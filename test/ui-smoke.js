@@ -85,6 +85,12 @@ async function run(name, env, fn) {
     E.click('act', { act: 'view', v: 'stats' }); assert.ok(E.get('view').innerHTML.includes('kpi'));
     E.click('act', { act: 'view', v: 'menu' }); await wait(() => E.get('view').innerHTML.includes('menukind'));
     assert.ok(E.get('view').innerHTML.includes('Open PDF') && E.get('view').innerHTML.includes('menuweek') === false, 'menu view: kinds + PDF link');
+    if (E.get('view').innerHTML.includes('<b>Hakklihakaste</b>')) {
+      assert.ok(E.get('view').innerHTML.includes('data-act="menufood"') && !E.get('view').innerHTML.includes('klass'), 'dishes are tappable, no grade label');
+      E.click('act', { act: 'menufood', d: '0', k: '0' }); const sh = E.get('sheet').innerHTML;
+      assert.ok(sh.includes('Hakklihakaste') && sh.includes('197') && sh.includes('15.6 g') && sh.includes('class="macro"') && sh.includes('laktoos') && sh.includes('26%'), 'nutrition sheet: kcal, fat, macro bar, allergens, share of the day');
+      E.click('act', { act: 'close' });
+    }
     if (E.get('view').innerHTML.includes('<b>Hakklihakaste</b>')) assert.ok(E.get('view').innerHTML.includes('🌱 Vegetarian option') && E.get('view').innerHTML.includes('748 kcal') && E.get('view').innerHTML.includes('title="laktoos"'), 'structured lunch menu');
     E.click('act', { act: 'menukind', v: 'after' }); assert.ok(E.get('view').innerHTML.includes('After-school group'));
     // bottom bar: pick Menu for slot 4, then Week for slot 1 (swaps with Day)

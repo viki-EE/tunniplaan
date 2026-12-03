@@ -28,10 +28,11 @@ const { startMock, setEnv } = require('./mock');
     assert.deepEqual(real.days.map((d) => d.find((x) => !x.alt).name), ['Hakklihakaste', 'Kanapihv', 'Kodune seljanka', 'Ahjus küpsetatud kala koore ja juustuga', 'Ühepajatoit']);
     assert.deepEqual(real.days.map((d) => d.filter((x) => x.alt).map((x) => x.name)), [['Pasta suvikõrvitsa ja tomatiga'], ['Läätse-köögiviljakotlet'], ['Rassolnik kruubiga'], ['Seene-tatrapada'], ['Aedviljahautis ubadega']]);
     assert.deepEqual(real.days.map((d) => d.length), [10, 11, 6, 10, 9]);
-    const hk = real.days[0][0]; assert.deepEqual([hk.info, hk.tags, hk.g, hk.kcal], ['sea- ja veisehakkliha, sibul, porgand, hapukoor, nisujahu, toiduõli', ['L', 'G'], 120, 197]);
-    assert.deepEqual(real.days[0].find((x) => x.name === 'Hibiskuse tee'), { name: 'Hibiskuse tee', info: '', tags: [], g: 200, kcal: null, alt: false });
+    const hk = real.days[0][0]; assert.deepEqual([hk.info, hk.tags, hk.g, hk.fat, hk.protein, hk.carbs, hk.kcal], ['sea- ja veisehakkliha, sibul, porgand, hapukoor, nisujahu, toiduõli', ['L', 'G'], 120, 15.63, 9.84, 4.24, 197]);
+    assert.deepEqual(real.totals[0], { fat: 26.83, protein: 26.91, carbs: 99.76, kcal: 748 }); assert.equal(real.days[1].find((x) => x.name === 'Seemnesegu').carbs, 1.01, '"1.01" with a dot');
+    assert.deepEqual(real.days[0].find((x) => x.name === 'Hibiskuse tee'), { name: 'Hibiskuse tee', info: '', tags: [], g: 200, fat: null, protein: null, carbs: null, kcal: null, alt: false });
     const pk = menu.parseTable(require('fs').readFileSync(require('path').join(__dirname, 'fixtures/pikapaev-01_12-04_12_2026.txt'), 'utf8'));
-    assert.deepEqual(pk.kcal, [null, 397, 408, 457, 419], 'after-school: no Monday, "Kokku:" with a colon'); assert.equal(pk.days[0].length, 0);
+    assert.deepEqual(pk.kcal, [null, 397, 408, 457, 419], 'after-school: no Monday, "Kokku:" with a colon'); assert.deepEqual(pk.totals[3], { fat: 18.47, protein: 15.63, carbs: 57.13, kcal: 457 }); assert.equal(pk.days[0].length, 0);
     assert.deepEqual(pk.days[3].map((x) => x.name), ['Lihasupp köögiviljadega', 'Kaerahelbepuder moosiga', 'Rukkileib, sepik', 'Õun']); assert.deepEqual(pk.days[3][1].tags, ['L', 'G']);
     assert.equal(menu.parseTable('Esmaspäev  Supp'), null, 'not a table → null');
     // endpoint (mock tallinn.ee page + a real tiny PDF)

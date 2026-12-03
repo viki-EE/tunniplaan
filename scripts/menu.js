@@ -55,13 +55,14 @@ const tidy = (lines) => lines.map((l) => l.trim().replace(/\s{3,}/g, ' · ')).fi
 
 // The caterer's table (Bramos): per day a header "Esmaspäev  Kogus, g  Rasvad, g …  Kcal", dishes whose names wrap
 // over several lines with the numbers on one of them, "Kokku" (day total), then the vegetarian alternative.
-// → { days: [[{ name, info, tags, g, kcal, alt }]], kcal: [5], grade, legend: { L: 'laktoos' }, notes: [] } or null.
+// → { days: [[{ name, info, tags, g, fat, protein, carbs, kcal, alt }]], kcal: [5], totals: [5 × { fat, protein, carbs, kcal }],
+//     grade, legend: { L: 'laktoos' }, notes: [] } or null. Numbers are per the listed portion (Kogus, g).
 const CODES = /^[A-ZÕÄÖÜ]{1,4}(\s*,\s*[A-ZÕÄÖÜ]{1,4})*$/;
 const num = (x) => { const n = Number(String(x).replace(',', '.')); return isFinite(n) ? n : null; };
 function parseTable(text) {
   const lines = String(text || '').replace(/\f/g, '\n').split('\n');
   if (!lines.some((l) => dayOf(l.trim().split(/\s+/)[0]) >= 0 && /Kogus/i.test(l))) return null;
-  const days = [[], [], [], [], []], kcal = [null, null, null, null, null], legend = {}, notes = [];
+  const days = [[], [], [], [], []], kcal = [null, null, null, null, null], totals = [null, null, null, null, null], legend = {}, notes = [];
   let d = -1, alt = false, it = null, tail = false, grade = '';
   const open = (x) => (x.match(/\(/g) || []).length > (x.match(/\)/g) || []).length;
   for (const raw of lines) {
@@ -77,8 +78,12 @@ function parseTable(text) {
     const wd = dayOf(tl.split(/\s+/)[0]);
     if (wd >= 0 && /Kogus/i.test(tl)) { d = wd; alt = false; it = null; continue; }
     if (d < 0) continue;
-    const k = tl.match(/^Kokku\b.*?(\d+)\s*$/i);
-    if (k || /^Kokku\b/i.test(tl)) { if (k) kcal[d] = Number(k[1]); alt = true; it = null; continue; }
+    if (/^Kokku\b/i.test(tl)) {
+      const ns = (tl.match(/\d[\d.,]*/g) || []).map(num);
+      if (ns.length) kcal[d] = ns[ns.length - 1];
+      if (ns.length >= 4) totals[d] = { fat: ns[ns.length - 4], protein: ns[ns.length - 3], carbs: ns[ns.length - 2], kcal: ns[ns.length - 1] };
+      alt = true; it = null; continue;
+    }
     const m = l.match(/^(.*?)(?:^|\s{2,})(\d[\d.,]*(?:\s+\d[\d.,]*)*)$/), t = (m ? m[1] : l).trim(), ns = m ? m[2].trim().split(/\s+/) : null;
     if (t) {
       const cont = it && (open(it.text) || /[,(–-]$/.test(it.text) || /^[(a-zõäöüšž]/.test(t));
@@ -91,10 +96,12 @@ function parseTable(text) {
     const tags = [...new Set(groups.filter((g) => CODES.test(g)).flatMap((g) => g.split(/\s*,\s*/)))];
     const info = groups.find((g) => !CODES.test(g)) || '';
     const name = text.replace(/\s*\(.*$/, '').replace(/[,\s]+$/, '').trim() || text;
-    return { name, info: info.replace(/\s+/g, ' ').replace(/\s+\)/g, ')').trim(), tags, g: ns ? num(ns[0]) : null, kcal: ns && ns.length >= 5 ? num(ns[ns.length - 1]) : null, alt };
+    const full = ns && ns.length >= 5; // Kogus, Rasvad, Valgud, Süsivesikud, Kcal
+    return { name, info: info.replace(/\s+/g, ' ').replace(/\s+\)/g, ')').trim(), tags, g: ns ? num(ns[0]) : null,
+      fat: full ? num(ns[1]) : null, protein: full ? num(ns[2]) : null, carbs: full ? num(ns[3]) : null, kcal: full ? num(ns[ns.length - 1]) : null, alt };
   }));
   if (!out.some((x) => x.length)) return null;
-  return { days: out, kcal, grade, legend, notes };
+  return { days: out, kcal, totals, grade, legend, notes };
 }
 
 // Layout text → five days of lines, or null if no weekday names were found.
