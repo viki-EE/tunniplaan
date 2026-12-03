@@ -105,6 +105,9 @@ async function run(name, env, fn) {
     assert.equal(E.ev('clusters([{ start: 540, end: 630 }, { start: 540, end: 585 }, { start: 585, end: 630 }, { start: 645, end: 690 }]).length'), 2);
     assert.equal(E.ev(`roomSeq({ parts: [{ l: { r: ['a'] } }, { l: { r: ['b'] } }, { l: { r: ['b'] } }] }).map((x) => x.k).join('>')`), 'a>b');
     assert.ok(E.ev('appPayload().items.every((x, i, a) => !a.some((y, j) => j !== i && y.s === x.s))'), 'app gets one item per time slot (no double reminders for parallel groups)');
+    assert.ok(['today', 'tomorrow', 'lunch', 'veg', 'nomenu', 'more'].every((k) => E.ev(`appPayload().str.${k}`)), 'widget labels sent to the app');
+    assert.equal(E.ev("(location.hash = '#|menu', readHash(), S.view)"), 'menu', 'app widgets/shortcuts open a view with #|menu');
+    assert.equal(E.ev("(location.hash = '#week', readHash(), S.view)"), 'week');
     // bottom bar: pick Menu for slot 4, then Week for slot 1 (swaps with Day)
     const nav = (v, i) => E.ev2('change', { value: v, closest: (sel) => (sel === '[data-nav]' ? { dataset: { nav: String(i) } } : null) });
     nav('menu', 3); assert.ok(E.get('bnav').innerHTML.includes('data-v="menu"') && !E.get('bnav').innerHTML.includes('data-v="bus"'), 'menu replaces bus in the bottom bar');

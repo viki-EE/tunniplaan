@@ -8,4 +8,16 @@
     <string name="retry">Повторить</string>
     <string name="pick">Откройте приложение и выберите класс</string>
     <string name="no_app">Нет приложения, чтобы открыть эту ссылку</string>
+    <string name="widget_day_name">Расписание · весь день</string>
+    <string name="widget_day_desc">Все уроки на сегодня</string>
+    <string name="widget_menu_name">Столовая · обед</string>
+    <string name="widget_menu_desc">Школьный обед на сегодня</string>
+    <string name="lunch">Школьный обед</string>
+    <string name="no_menu">Меню пока нет</string>
+    <string name="today">Сегодня</string>
+    <string name="tomorrow">Завтра</string>
+    <string name="sc_day">Сегодня</string>
+    <string name="sc_week">Неделя</string>
+    <string name="sc_menu">Столовая</string>
+    <string name="sc_bus">Автобус</string>
 </resources>

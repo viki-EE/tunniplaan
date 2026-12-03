@@ -12,7 +12,7 @@ import android.content.SharedPreferences;
 import android.os.Build;
 
 /**
- * One alarm at a time: fires at the next lesson start/end (to refresh the widget) or reminder time,
+ * One alarm at a time: fires at the next lesson start/end, reminder time or midnight (to refresh the widgets),
  * then schedules the following one. Also re-arms itself after a reboot or app update.
  */
 public class AlarmReceiver extends BroadcastReceiver {
@@ -23,13 +23,20 @@ public class AlarmReceiver extends BroadcastReceiver {
     public void onReceive(Context c, Intent intent) {
         Schedule d = Schedule.load(c);
         if (d.reminders) notifyDue(c, d, System.currentTimeMillis());
-        LessonWidget.updateAll(c);
+        Widgets.updateAll(c);
         scheduleNext(c);
+        if (Menu.stale(c) && MenuWidget.any(c)) {
+            final PendingResult pr = goAsync();
+            Menu.refresh(c, () -> {
+                MenuWidget.updateAll(c);
+                pr.finish();
+            });
+        }
     }
 
     static void scheduleNext(Context c) {
         Schedule d = Schedule.load(c);
-        long now = System.currentTimeMillis(), next = Long.MAX_VALUE;
+        long now = System.currentTimeMillis(), next = Schedule.nextMidnight(now);
         for (Schedule.Item it : d.items) {
             if (d.reminders) {
                 long r = it.s - d.minutes * 60_000L;
@@ -43,7 +50,6 @@ public class AlarmReceiver extends BroadcastReceiver {
         Intent i = new Intent(c, AlarmReceiver.class).setAction(ACTION_TICK);
         PendingIntent pi = PendingIntent.getBroadcast(c, 1, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         am.cancel(pi);
-        if (next == Long.MAX_VALUE) return;
         am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next + 500, pi);
     }
 

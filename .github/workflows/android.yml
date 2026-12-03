@@ -42,5 +42,5 @@ jobs:
           echo "::notice title=APK::$(du -h tunniplaan.apk | cut -f1) · version 1.${{ github.run_number }}"
           gh release create "app-1.${{ github.run_number }}" tunniplaan.apk \
             --title "Tunniplaan for Android 1.${{ github.run_number }}" \
-            --notes "Install: download **tunniplaan.apk** on your Android phone, open it and allow installing from your browser if asked. Then add the widget from your home screen (long-press → Widgets)." \
+            --notes "Install: download **tunniplaan.apk** on your Android phone, open it and allow installing from your browser if asked. Then add the widgets from your home screen (long-press → Widgets → Tunniplaan): now/next lesson, whole day, and today's lunch." \
             --target "${{ github.sha }}" --latest

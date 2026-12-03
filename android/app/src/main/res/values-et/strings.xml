@@ -8,4 +8,16 @@
     <string name="retry">Proovi uuesti</string>
     <string name="pick">Ava äpp ja vali oma klass</string>
     <string name="no_app">Selle lingi avamiseks pole sobivat äppi</string>
+    <string name="widget_day_name">Tunniplaan · terve päev</string>
+    <string name="widget_day_desc">Kõik tänased tunnid</string>
+    <string name="widget_menu_name">Söökla · tänane lõuna</string>
+    <string name="widget_menu_desc">Tänane koolilõuna</string>
+    <string name="lunch">Koolilõuna</string>
+    <string name="no_menu">Menüüd veel pole</string>
+    <string name="today">Täna</string>
+    <string name="tomorrow">Homme</string>
+    <string name="sc_day">Täna</string>
+    <string name="sc_week">Nädal</string>
+    <string name="sc_menu">Söökla</string>
+    <string name="sc_bus">Buss</string>
 </resources>

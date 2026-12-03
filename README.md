@@ -24,7 +24,10 @@ A faster, friendlier way to read the [Õismäe Gümnaasium EduPage timetable](ht
 - Estonian, English, Russian and Ukrainian. Dark, black (OLED), light or auto theme, adjustable size. Installable as an app, and it still opens offline.
 
 ## Android app
-Download **tunniplaan.apk** from [Releases](https://github.com/viki-EE/tunniplaan/releases/latest) on your phone, open it and allow installing from your browser if Android asks. The app shows the same site, and adds a **home-screen widget** (current and next lesson) and **notifications 5 minutes before each lesson** (Settings → Lesson reminders). GitHub Actions builds it from `android/` (`.github/workflows/android.yml`).
+Download **tunniplaan.apk** from [Releases](https://github.com/viki-EE/tunniplaan/releases/latest) on your phone, open it and allow installing from your browser if Android asks. The app shows the same site, and adds:
+- **Home-screen widgets** (long-press the home screen → Widgets → Tunniplaan): *now / next* lesson, the *whole day* with the current lesson highlighted, and *Söökla* with today's lunch (tomorrow's after school).
+- **App shortcuts**: long-press the app icon → Täna, Nädal, Söökla, Buss.
+- **Notifications 5 minutes before each lesson** (Settings → Lesson reminders), one per time slot even with group lessons. GitHub Actions builds it from `android/` (`.github/workflows/android.yml`).
 The signing key (`android/release.jks`) is public on purpose, so only install the APK from this repo's Releases page.
 
 **iPhone:** open the site in Safari → Share → *Add to Home Screen*.

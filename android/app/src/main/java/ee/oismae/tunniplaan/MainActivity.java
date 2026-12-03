@@ -82,7 +82,8 @@ public class MainActivity extends Activity {
             web.loadUrl(startUrl(getIntent()));
         }
         AlarmReceiver.scheduleNext(this);
-        LessonWidget.updateAll(this);
+        Widgets.updateAll(this);
+        if (Menu.stale(this)) Menu.refresh(this, () -> MenuWidget.updateAll(getApplicationContext()));
     }
 
     private String startUrl(Intent i) {
@@ -172,7 +173,13 @@ public class MainActivity extends Activity {
         public void setSchedule(String json) {
             Schedule.prefs(MainActivity.this).edit().putString("sched", json).apply();
             AlarmReceiver.scheduleNext(MainActivity.this);
-            LessonWidget.updateAll(MainActivity.this);
+            Widgets.updateAll(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void setMenu(String json) {
+            Menu.save(MainActivity.this, json);
+            MenuWidget.updateAll(MainActivity.this);
         }
 
         @JavascriptInterface

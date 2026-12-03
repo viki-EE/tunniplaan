@@ -4,6 +4,7 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -118,5 +119,30 @@ final class Schedule {
     static PendingIntent openApp(Context c) {
         Intent i = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         return PendingIntent.getActivity(c, 0, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    /** Opens the app on one view of the page ("day", "menu", …). */
+    static PendingIntent openApp(Context c, String view) {
+        Intent i = new Intent(c, MainActivity.class).setAction(Intent.ACTION_VIEW).setData(Uri.parse(MainActivity.HOME + "#|" + view))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        return PendingIntent.getActivity(c, 10 + Math.abs(view.hashCode() % 1000), i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    /** "Esmaspäev 7. dets" in the page's language. */
+    static String dayName(long ms, Locale l) {
+        String s = new SimpleDateFormat("EEEE d. MMM", l).format(new Date(ms));
+        return s.isEmpty() ? s : s.substring(0, 1).toUpperCase(l) + s.substring(1);
+    }
+
+    /** Next local midnight (+1 min), so "tomorrow" turns into "today" on the widgets. */
+    static long nextMidnight(long now) {
+        Calendar c = Calendar.getInstance();
+        c.setTimeInMillis(now);
+        c.add(Calendar.DAY_OF_MONTH, 1);
+        c.set(Calendar.HOUR_OF_DAY, 0);
+        c.set(Calendar.MINUTE, 1);
+        c.set(Calendar.SECOND, 0);
+        c.set(Calendar.MILLISECOND, 0);
+        return c.getTimeInMillis();
     }
 }

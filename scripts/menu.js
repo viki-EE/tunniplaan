@@ -227,6 +227,7 @@ async function fetchMenu({ url = MENU_URL, today, prev } = {}) {
         w.text = text.replace(/\f/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
         const tb = parseTable(text), s = tb ? null : splitDays(text);
         if (tb) Object.assign(w, tb); else if (s) { w.days = s.days; w.head = s.head; }
+        if (w.days && w.days.some((d) => d.length)) w.text = ''; // only kept as a fallback when the days couldn't be read
       }
     } catch (e) { w.error = String(e.message || e); }
     weeks.push(w);

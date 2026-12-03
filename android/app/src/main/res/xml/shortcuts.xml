@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press the app icon: jump straight to a view. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="day" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_day">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="ee.oismae.tunniplaan" android:targetClass="ee.oismae.tunniplaan.MainActivity"
+            android:data="https://viki-ee.github.io/tunniplaan/#|day" />
+    </shortcut>
+    <shortcut android:shortcutId="week" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_week">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="ee.oismae.tunniplaan" android:targetClass="ee.oismae.tunniplaan.MainActivity"
+            android:data="https://viki-ee.github.io/tunniplaan/#|week" />
+    </shortcut>
+    <shortcut android:shortcutId="menu" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_menu">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="ee.oismae.tunniplaan" android:targetClass="ee.oismae.tunniplaan.MainActivity"
+            android:data="https://viki-ee.github.io/tunniplaan/#|menu" />
+    </shortcut>
+    <shortcut android:shortcutId="bus" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_bus">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="ee.oismae.tunniplaan" android:targetClass="ee.oismae.tunniplaan.MainActivity"
+            android:data="https://viki-ee.github.io/tunniplaan/#|bus" />
+    </shortcut>
+</shortcuts>

@@ -9,4 +9,16 @@
     <string name="retry">Try again</string>
     <string name="pick">Open the app and pick your class</string>
     <string name="no_app">No app found to open this link</string>
+    <string name="widget_day_name">Tunniplaan · whole day</string>
+    <string name="widget_day_desc">All of today’s lessons</string>
+    <string name="widget_menu_name">Canteen · today’s lunch</string>
+    <string name="widget_menu_desc">Today’s school lunch</string>
+    <string name="lunch">School lunch</string>
+    <string name="no_menu">No menu yet</string>
+    <string name="today">Today</string>
+    <string name="tomorrow">Tomorrow</string>
+    <string name="sc_day">Today</string>
+    <string name="sc_week">Week</string>
+    <string name="sc_menu">Canteen</string>
+    <string name="sc_bus">Bus</string>
 </resources>
