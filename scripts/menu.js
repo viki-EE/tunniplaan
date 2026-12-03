@@ -145,9 +145,19 @@ function pickWeeks(links, today = isoToday()) {
   return out;
 }
 
+// Honest bot User-Agent (standard "compatible; name/version; +url" form) with the usual Accept headers.
+const HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (compatible; tunniplaan/1.0; +https://github.com/viki-EE/tunniplaan)',
+  Accept: 'text/html,application/xhtml+xml,application/pdf;q=0.9,*/*;q=0.8', 'Accept-Language': 'et,en;q=0.8',
+};
 async function get(url, ms = 20000) {
-  const r = await fetch(url, { signal: AbortSignal.timeout(ms), headers: { 'User-Agent': 'tunniplaan (github.com/viki-EE/tunniplaan)' } });
-  if (!r.ok) throw new Error(new URL(url).host + ' → HTTP ' + r.status);
+  const r = await fetch(url, { signal: AbortSignal.timeout(ms), headers: HEADERS });
+  if (!r.ok) {
+    // Say why, so the Actions log shows what kind of block it is.
+    const h = ['server', 'cf-ray', 'x-cache', 'via', 'x-amz-cf-pop', 'x-served-by'].map((k) => r.headers.get(k) && `${k}=${r.headers.get(k)}`).filter(Boolean).join(' ');
+    const body = (await r.text().catch(() => '')).replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
+    throw new Error(`${new URL(url).host} → HTTP ${r.status}${h ? ' [' + h + ']' : ''}${body ? ' “' + body + '”' : ''}`);
+  }
   return r;
 }
 
