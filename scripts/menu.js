@@ -179,7 +179,7 @@ const dm = (iso) => `${iso.slice(8, 10)}_${iso.slice(5, 7)}`;
 const fileUrl = (name) => FILES + encodeURIComponent(name).replace(/\(/g, '%28').replace(/\)/g, '%29');
 function weekMondays(today) {
   const wd = (new Date(today + 'T12:00:00Z').getUTCDay() + 6) % 7, mon = addDays(today, -wd);
-  return wd >= 5 ? [addDays(mon, 7), addDays(mon, 14)] : [mon, addDays(mon, 7)];
+  return [mon, addDays(mon, 7)]; // this week (also on the weekend, so its menu stays up until the next one is out) and next
 }
 function candidates(kind, mon) {
   const k = KINDS[kind], out = [];
@@ -231,7 +231,7 @@ async function fetchMenu({ url = MENU_URL, today, prev } = {}) {
     } catch (e) { w.error = String(e.message || e); }
     weeks.push(w);
   }
-  return { fetchedAt: new Date().toISOString(), source: url, via, pageError, pdftotext, weeks };
+  return require('./menu-i18n.js').translateMenu({ fetchedAt: new Date().toISOString(), source: url, via, pageError, pdftotext, weeks });
 }
 
 module.exports = { guessLinks, candidates, weekMondays, fileUrl, fetchMenu, findMenuLinks, parseRange, splitDays, parseTable, pickWeeks, pdfToText, MENU_URL };

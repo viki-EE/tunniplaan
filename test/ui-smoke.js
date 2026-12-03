@@ -63,7 +63,7 @@ async function run(name, env, fn) {
     const pe = wed.split('class="lesson').find((b) => b.includes('Liikumisõpetus'));
     assert.ok(pe, 'gym lesson rendered');
     assert.equal(count(pe, 'Tüdrukud'), 1, 'group name must appear once, not once per class');
-    for (const b of wed.split('class="lesson').slice(1)) assert.ok(count(b, 'data-go="room:') <= 1, 'room must not be shown twice in a lesson');
+    for (const b of wed.split('class="lesson').slice(1)) for (const row of b.split('class="gr ')) { const ids = row.match(/data-go="room:[^"]+"/g) || []; assert.equal(new Set(ids).size, ids.length, 'room must not be shown twice in a lesson'); }
     assert.ok(!/Terve klass/.test(wed), '"whole class" pseudo-group hidden');
     assert.ok(pe.includes('Rea Lillemets') || pe.includes('Sten Kaldma'), 'full teacher names shown');
     // --- other views
@@ -93,6 +93,17 @@ async function run(name, env, fn) {
     }
     if (E.get('view').innerHTML.includes('<b>Hakklihakaste</b>')) assert.ok(E.get('view').innerHTML.includes('🌱 Vegetarian option') && E.get('view').innerHTML.includes('748 kcal') && E.get('view').innerHTML.includes('title="laktoos"'), 'structured lunch menu');
     E.click('act', { act: 'menukind', v: 'after' }); assert.ok(E.get('view').innerHTML.includes('After-school group'));
+    // translated menu + lunch card on the day view (mock menu week 19–23.10, Monday has Hakklihakaste)
+    if (E.ev('MENU.data.pdftotext')) {
+      E.click('act', { act: 'menukind', v: 'lunch' }); assert.ok(E.get('view').innerHTML.includes('Minced meat sauce') && E.get('view').innerHTML.includes('translated automatically'), 'menu in English');
+      E.click('act', { act: 'menufood', d: '0', k: '0' }); assert.ok(E.get('sheet').innerHTML.includes('🇪🇪 Hakklihakaste'), 'popup shows the Estonian name too'); E.click('act', { act: 'close' });
+      E.click('go', { go: 'class:c1' }); E.click('act', { act: 'view', v: 'day' }); E.click('act', { act: 'day', d: '0' });
+      assert.ok(E.get('view').innerHTML.includes('class="card lunch"') && E.get('view').innerHTML.includes('Minced meat sauce') && E.get('view').innerHTML.includes('🌱 Pasta with tomato'), 'lunch card on Monday');
+      E.click('act', { act: 'day', d: '2' });
+    }
+    // parallel lessons: overlapping blocks form one cluster, a room change stays one block
+    assert.equal(E.ev('clusters([{ start: 540, end: 630 }, { start: 540, end: 585 }, { start: 585, end: 630 }, { start: 645, end: 690 }]).length'), 2);
+    assert.equal(E.ev(`roomSeq({ parts: [{ l: { r: ['a'] } }, { l: { r: ['b'] } }, { l: { r: ['b'] } }] }).map((x) => x.k).join('>')`), 'a>b');
     // bottom bar: pick Menu for slot 4, then Week for slot 1 (swaps with Day)
     const nav = (v, i) => E.ev2('change', { value: v, closest: (sel) => (sel === '[data-nav]' ? { dataset: { nav: String(i) } } : null) });
     nav('menu', 3); assert.ok(E.get('bnav').innerHTML.includes('data-v="menu"') && !E.get('bnav').innerHTML.includes('data-v="bus"'), 'menu replaces bus in the bottom bar');

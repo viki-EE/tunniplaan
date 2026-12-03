@@ -10,6 +10,8 @@ Live: https://viki-ee.github.io/tunniplaan/ · Repo: github.com/viki-EE/tunnipla
 - `scripts/build-static.js` + `scripts/extras.js` — Pages build (3×/day via `.github/workflows/pages.yml`): timetable JSON, change history (`data/changes.json`), `.ics` calendars.
 - `android/` — plain-Java Android app (WebView of the live site + widget + lesson reminders). Built and released by `.github/workflows/android.yml` (APK on Releases).
 - `scripts/menu.js` — canteen menu: scrapes PDF links from tallinn.ee/et/oismae-gumnaasium/sookla-menuu, `pdftotext -layout` → caterer table (dishes, allergens, kcal, 🌱 option; fixture in test/fixtures) or plain weekday split (`data/menu.json`, `/api/menu`). www.tallinn.ee shows Cloudflare's bot check to GitHub runners (403), so the build then tries likely PDF names on files.tallinn.ee (`guessLinks`) and reuses links already published. The workflow installs poppler-utils.
+- `scripts/menu-i18n.js` — menu translations et → en/ru/uk from a built-in dictionary (DISHES = whole dish names, WORDS = ingredients + compound parts). New dishes fall back to word-by-word; the build log lists them ("Menu translation" warning) so they can be added to DISHES.
+- Day/week views: `mergeBlocks` (same lesson across periods, room may change → "001 → 031") and `clusters` (overlapping blocks = parallel groups, shown as one card with a row per group).
 - `test/` — `node test/api.test.js`, `node test/ui-smoke.js` and `node test/menu.test.js` (all must pass).
 
 ## Rules

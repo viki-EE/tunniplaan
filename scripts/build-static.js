@@ -55,6 +55,7 @@ const note = (lvl, title, msg) => console.log(process.env.GITHUB_ACTIONS ? `::${
   let menu;
   try {
     menu = await fetchMenu({ prev: await live('menu.json') });
+    if (menu.untranslated.length || menu.wordByWord.length) note('warning', 'Menu translation', `${menu.wordByWord.length ? 'translated word by word (add to DISHES in scripts/menu-i18n.js): ' + menu.wordByWord.join('; ') : ''}${menu.untranslated.length ? ' · left in Estonian: ' + menu.untranslated.join(', ') : ''}`);
     note(menu.pdftotext ? 'notice' : 'warning', 'Menu', `${menu.via === 'guess' ? '(page blocked: ' + menu.pageError.slice(0, 80) + ' → found PDFs by name) ' : ''}${menu.weeks.length} PDFs: ${menu.weeks.map((w) => w.label + (w.days ? ' ✓' : w.error ? ' ✗ ' + w.error : ' (no days found)')).join('; ')}${menu.pdftotext ? '' : ' — pdftotext missing, links only'}`);
   } catch (e) {
     const prev = await live('menu.json');

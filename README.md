@@ -13,7 +13,9 @@ A faster, friendlier way to read the [Õismäe Gümnaasium EduPage timetable](ht
 - **Teachers**: who's at school today, who's teaching right now, who has a day off.
 - **Events**: tests, homework, trips. School breaks and public holidays are built in. Share an event with classmates as a link.
 - **Bus**: routes from your address to the first lesson and back, plus live departures from Kullerkupu, Meelespea and Rukkilille (via peatus.ee).
-- **Menu (Söökla)**: this week's school lunch and after-school group menu, day by day, read from the PDFs on the [school's menu page](https://www.tallinn.ee/et/oismae-gumnaasium/sookla-menuu).
+- **Menu (Söökla)**: this week's school lunch and after-school group menu, day by day, read from the PDFs on the [school's menu page](https://www.tallinn.ee/et/oismae-gumnaasium/sookla-menuu). Tap a dish for kcal, protein, fat, carbs and allergens. Translated to English, Russian and Ukrainian. Today's lunch also shows on the Day view.
+- **Group lessons** (girls/boys PE, language groups) are shown as one card with a row per group, including room changes (001 → 031).
+- **Bottom bar** on phones: pick your 4 views in Settings.
 - **Weather** for the trip to school and back, with what-to-wear tips.
 - **Meet**: compare classes and teachers to find common free time.
 - Groups filter ("my groups"), notes per subject, a pack-your-bag checklist, a focus mode with a big clock, the bell schedule and a calendar (.ics) export.
@@ -46,6 +48,7 @@ Optional env vars: `SCHOOL=oismae`, `PORT=3000`, `YEAR=2026`, `HOST=0.0.0.0`, `S
     scripts/build-static.js   builds the Pages site into _site/
     scripts/extras.js         timetable change history + .ics calendar files
     scripts/menu.js           canteen menu: finds the week's PDFs on tallinn.ee, pdftotext → days
+    scripts/menu-i18n.js      menu translations (built-in dictionary, et → en/ru/uk)
     seed/timetable.json       fallback copy if EduPage can't be reached
     android/                  Android app (WebView + widget + reminders), plain Java
     test/                     node test/api.test.js · node test/ui-smoke.js · node test/menu.test.js

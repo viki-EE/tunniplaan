@@ -53,6 +53,20 @@ const { startMock, setEnv } = require('./mock');
     const again = await menu.guessLinks('2026-12-03', g); assert.equal(again.links.length, 2);
     assert.equal(again.tried.n, menu.candidates('lunch', '2026-12-07').length + menu.candidates('after', '2026-12-07').length, 'known weeks are not guessed again, only next week');
     await assert.rejects(menu.fetchMenu({ url: base + '/blocked', today: '2027-03-03' }), /none found/);
+    // translations: every dish and ingredient of both real menus is in the dictionary
+    const { translateMenu, phrase } = require('../scripts/menu-i18n.js');
+    const both = translateMenu({ weeks: [real, pk] });
+    assert.deepEqual(both.untranslated, [], 'no Estonian words left'); assert.deepEqual(both.wordByWord, [], 'all dishes have a proper translation');
+    const hk2 = both.weeks[0].days[0][0];
+    assert.deepEqual([hk2.tr.en.name, hk2.tr.ru.name, hk2.tr.uk.name], ['Minced meat sauce', 'Соус из фарша', 'Соус із фаршу']);
+    assert.equal(hk2.tr.en.info, 'pork and beef mince, onion, carrot, sour cream, wheat flour, cooking oil');
+    assert.equal(both.weeks[0].tr.en.legend.G, 'gluten'); assert.ok(/PRIA/.test(both.weeks[0].tr.en.notes[0]) && /head chef/.test(both.weeks[0].tr.en.notes[0]), 'notes translated sentence by sentence');
+    // new dishes: word by word (compounds split, "-ga" = with)
+    const u = new Set();
+    assert.equal(phrase('Lihapallid tomatikastmega', u).en, 'Meatballs with tomato sauce');
+    assert.equal(phrase('Brokoli-juustusupp', u).en, 'Broccoli cheese soup'); assert.equal(phrase('Brokoli-juustusupp', u).ru, 'Суп (брокколи, сыр)');
+    const p2 = phrase('Kanakoivad ahjukartuliga xyzkaste', u); assert.equal(p2.ok, false); assert.ok(u.has('xyzkaste'), 'unknown words are reported');
+    assert.deepEqual(menu.weekMondays('2026-12-05'), ['2026-11-30', '2026-12-07'], 'on Saturday: this week + next');
     console.log('PASS menu: links, dates, caterer table, rows/columns, /api/menu, blocked page → guessed PDFs');
   } catch (e) { console.error('FAIL menu', e); process.exitCode = 1; }
   server.close(); m.server.close();
