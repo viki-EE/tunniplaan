@@ -87,6 +87,12 @@ async function run(name, env, fn) {
     assert.ok(E.get('view').innerHTML.includes('Open PDF') && E.get('view').innerHTML.includes('menuweek') === false, 'menu view: kinds + PDF link');
     if (E.get('view').innerHTML.includes('<b>Hakklihakaste</b>')) assert.ok(E.get('view').innerHTML.includes('🌱 Vegetarian option') && E.get('view').innerHTML.includes('748 kcal') && E.get('view').innerHTML.includes('title="laktoos"'), 'structured lunch menu');
     E.click('act', { act: 'menukind', v: 'after' }); assert.ok(E.get('view').innerHTML.includes('After-school group'));
+    // bottom bar: pick Menu for slot 4, then Week for slot 1 (swaps with Day)
+    const nav = (v, i) => E.ev2('change', { value: v, closest: (sel) => (sel === '[data-nav]' ? { dataset: { nav: String(i) } } : null) });
+    nav('menu', 3); assert.ok(E.get('bnav').innerHTML.includes('data-v="menu"') && !E.get('bnav').innerHTML.includes('data-v="bus"'), 'menu replaces bus in the bottom bar');
+    nav('week', 0); assert.deepEqual([...E.ev('navMain()')], ['week', 'day', 'live', 'menu'], 'picking a view already in the bar swaps the two');
+    assert.ok(E.ev('settingsHtml()').includes('data-nav="3"') && E.ev('navMore()').includes('bus'), 'settings has 4 pickers; bus moved to More');
+    E.click('act', { act: 'reset' }); assert.deepEqual([...E.ev('navMain()')], ['day', 'week', 'live', 'bus'], 'reset restores the default bar');
     E.click('go', { go: 'class:c1' }); E.click('act', { act: 'view', v: 'meet' });
     E.ev('S.meet.push({type:"teacher",id:"t1"})'); E.ev('render()');
     assert.ok(E.get('view').innerHTML.includes('Common free slots') && E.get('view').innerHTML.includes('m-all'), 'meet finds slots');
