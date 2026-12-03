@@ -43,7 +43,16 @@ const { startMock, setEnv } = require('./mock');
       assert.deepEqual(A.days[0], ['Hakklihakaste, kartul', 'Kapsasalat']); assert.deepEqual(A.days[4], ['Pannkoogid moosiga']);
     }
     else console.log('(pdftotext not installed: PDF → text part skipped)');
-    console.log('PASS menu: links, dates, caterer table, rows/columns, /api/menu');
+    // page blocked by Cloudflare → find this week's PDFs on files.tallinn.ee by name
+    const base = `http://127.0.0.1:${m.port}`;
+    const g = await menu.fetchMenu({ url: base + '/blocked', today: '2026-12-03' });
+    assert.equal(g.via, 'guess'); assert.ok(/403/.test(g.pageError));
+    assert.deepEqual(g.weeks.map((w) => [w.kind, w.from, w.to, decodeURIComponent(w.url.split('/').pop())]), [['lunch', '2026-11-30', '2026-12-04', 'Koolilõuna_menüü_30_11-04_12_2026_TOG.pdf'], ['after', '2026-12-01', '2026-12-04', 'Pikapäevarühma_menüü_01_12-04_12_2026 (1).pdf']]);
+    if (g.pdftotext) assert.ok(g.weeks[0].days.some((d) => d.length), 'guessed PDF parsed');
+    const again = await menu.guessLinks('2026-12-03', g); assert.equal(again.links.length, 2);
+    assert.equal(again.tried.n, menu.candidates('lunch', '2026-12-07').length + menu.candidates('after', '2026-12-07').length, 'known weeks are not guessed again, only next week');
+    await assert.rejects(menu.fetchMenu({ url: base + '/blocked', today: '2027-03-03' }), /none found/);
+    console.log('PASS menu: links, dates, caterer table, rows/columns, /api/menu, blocked page → guessed PDFs');
   } catch (e) { console.error('FAIL menu', e); process.exitCode = 1; }
   server.close(); m.server.close();
 })();

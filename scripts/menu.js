@@ -161,13 +161,57 @@ async function get(url, ms = 20000) {
   return r;
 }
 
-async function fetchMenu({ url = MENU_URL, today } = {}) {
-  const html = await (await get(url)).text();
-  const links = findMenuLinks(html, url);
-  if (!links.length) throw new Error('no menu PDFs found on ' + url);
+// ---------- when the menu page is blocked: try the PDF names directly ----------
+// The PDFs live on files.tallinn.ee under names like
+//   Koolilõuna_menüü_30_11-04_12_2026_TOG.pdf · Pikapäevarühma_menüü_01_12-04_12_2026 (1).pdf
+// so for this week and next we try the likely variants (start Mon/Tue, end Fri/Thu, a few suffixes).
+const FILES = (process.env.MENU_FILES || 'https://files.tallinn.ee/live/s3fs-public/inline-files/').replace(/\/?$/, '/');
+const KINDS = { lunch: { prefix: 'Koolilõuna_menüü_', suffixes: ['_TOG', '', '_TOG (1)', ' (1)', '_TOG_0', '_0'] }, after: { prefix: 'Pikapäevarühma_menüü_', suffixes: ['', ' (1)', '_TOG', '_0'] } };
+const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const dm = (iso) => `${iso.slice(8, 10)}_${iso.slice(5, 7)}`;
+const fileUrl = (name) => FILES + encodeURIComponent(name).replace(/\(/g, '%28').replace(/\)/g, '%29');
+function weekMondays(today) {
+  const wd = (new Date(today + 'T12:00:00Z').getUTCDay() + 6) % 7, mon = addDays(today, -wd);
+  return wd >= 5 ? [addDays(mon, 7), addDays(mon, 14)] : [mon, addDays(mon, 7)];
+}
+function candidates(kind, mon) {
+  const k = KINDS[kind], out = [];
+  for (const end of [addDays(mon, 4), addDays(mon, 3)]) for (const start of [mon, addDays(mon, 1), addDays(mon, 2)]) for (const suf of k.suffixes)
+    out.push({ url: fileUrl(`${k.prefix}${dm(start)}-${dm(end)}_${end.slice(0, 4)}${suf}.pdf`), from: start, to: end });
+  return out;
+}
+async function exists(url) {
+  try { const r = await fetch(url, { method: 'HEAD', headers: HEADERS, signal: AbortSignal.timeout(10000) }); return { ok: r.ok && /pdf|octet/i.test(r.headers.get('content-type') || ''), status: r.status, server: r.headers.get('server') || '' }; }
+  catch (e) { return { ok: false, status: 0, server: String(e.message || e) }; }
+}
+// prev: last published menu.json (its links are reused, so we don't re-guess known weeks)
+async function guessLinks(today = isoToday(), prev = null) {
+  const known = ((prev && prev.weeks) || []).filter((w) => w.from && w.to >= today && w.url && w.url.startsWith(FILES));
+  const links = [], tried = { n: 0, first: null };
+  for (const kind of Object.keys(KINDS)) for (const mon of weekMondays(today)) {
+    const k = known.find((w) => w.kind === kind && w.from >= mon && w.from <= addDays(mon, 4));
+    if (k) { links.push({ kind, label: k.label, url: k.url, from: k.from, to: k.to }); continue; }
+    for (const c of candidates(kind, mon)) {
+      const r = await exists(c.url); tried.n++; if (!tried.first) tried.first = r;
+      if (r.ok) { links.push({ kind, label: `${kind === 'lunch' ? 'Koolilõuna' : 'Pikapäevarühma'} menüü ${c.from.slice(8)}.${c.from.slice(5, 7)}-${c.to.slice(8)}.${c.to.slice(5, 7)}.${c.to.slice(0, 4)}`, url: c.url, from: c.from, to: c.to }); break; }
+    }
+  }
+  return { links, tried };
+}
+
+async function fetchMenu({ url = MENU_URL, today, prev } = {}) {
+  let links, via = 'page', pageError = null;
+  try {
+    links = findMenuLinks(await (await get(url)).text(), url);
+    if (!links.length) throw new Error('no menu PDFs found on ' + url);
+  } catch (e) {
+    pageError = String(e.message || e);
+    const g = await guessLinks(today, prev); links = g.links; via = 'guess';
+    if (!links.length) throw new Error(`${pageError}; guessed ${g.tried.n} PDF names on files.tallinn.ee, none found (first: HTTP ${g.tried.first && g.tried.first.status} ${g.tried.first && g.tried.first.server})`);
+  }
   const weeks = [];
   let pdftotext = true;
-  for (const l of pickWeeks(links, today)) {
+  for (const l of via === 'page' ? pickWeeks(links, today) : links) {
     const w = { ...l, days: null, head: [], text: '' };
     try {
       const text = pdfToText(Buffer.from(await (await get(l.url, 30000)).arrayBuffer()));
@@ -180,7 +224,7 @@ async function fetchMenu({ url = MENU_URL, today } = {}) {
     } catch (e) { w.error = String(e.message || e); }
     weeks.push(w);
   }
-  return { fetchedAt: new Date().toISOString(), source: url, pdftotext, weeks };
+  return { fetchedAt: new Date().toISOString(), source: url, via, pageError, pdftotext, weeks };
 }
 
-module.exports = { fetchMenu, findMenuLinks, parseRange, splitDays, parseTable, pickWeeks, pdfToText, MENU_URL };
+module.exports = { guessLinks, candidates, weekMondays, fileUrl, fetchMenu, findMenuLinks, parseRange, splitDays, parseTable, pickWeeks, pdfToText, MENU_URL };

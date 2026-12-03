@@ -54,8 +54,8 @@ const note = (lvl, title, msg) => console.log(process.env.GITHUB_ACTIONS ? `::${
   // Canteen menu (PDFs on tallinn.ee → text). Keep the live copy if the school site is down.
   let menu;
   try {
-    menu = await fetchMenu();
-    note(menu.pdftotext ? 'notice' : 'warning', 'Menu', `${menu.weeks.length} PDFs: ${menu.weeks.map((w) => w.label + (w.days ? ' ✓' : w.error ? ' ✗ ' + w.error : ' (no days found)')).join('; ')}${menu.pdftotext ? '' : ' — pdftotext missing, links only'}`);
+    menu = await fetchMenu({ prev: await live('menu.json') });
+    note(menu.pdftotext ? 'notice' : 'warning', 'Menu', `${menu.via === 'guess' ? '(page blocked: ' + menu.pageError.slice(0, 80) + ' → found PDFs by name) ' : ''}${menu.weeks.length} PDFs: ${menu.weeks.map((w) => w.label + (w.days ? ' ✓' : w.error ? ' ✗ ' + w.error : ' (no days found)')).join('; ')}${menu.pdftotext ? '' : ' — pdftotext missing, links only'}`);
   } catch (e) {
     const prev = await live('menu.json');
     note('warning', 'Menu', `${e.message}; ${prev ? 'keeping the previous copy' : 'no menu published'}`);

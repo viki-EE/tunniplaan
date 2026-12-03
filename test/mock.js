@@ -83,6 +83,8 @@ function startMock() {
         res.end(JSON.stringify({ hourly: { time, ...H }, daily: { time: ['2026-10-21', '2026-10-22'], weather_code: [61, 3], temperature_2m_max: [2, 3], temperature_2m_min: [-3, -2], sunrise: ['2026-10-21T07:40', '2026-10-22T07:42'], sunset: ['2026-10-21T17:50', '2026-10-22T17:48'] }, current: { time: '2026-10-21T09:00', temperature_2m: 0, apparent_temperature: -3, weather_code: 61, wind_speed_10m: 5 } })); return;
       }
       if (req.url === '/sookla-menuu') { res.setHeader('Content-Type', 'text/html'); return res.end('<ul><li><a href="/files/Koolil%C3%B5una_men%C3%BC%C3%BC_19_10-23_10_2026.pdf">Koolilõuna menüü kooliastmeti 19-23.10.2026</a></li><li><a href="/files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_19_10-23_10_2026.pdf"><span>Pikapäevarühma menüü 19-23.10.2026</span></a></li></ul>'); }
+      if (req.url === '/blocked') { res.statusCode = 403; res.setHeader('Server', 'cloudflare'); return res.end('<title>Just a moment...</title>Enable JavaScript and cookies to continue'); }
+      if (req.url.startsWith('/files/') && !MOCK_FILES.includes(decodeURIComponent(req.url.slice(7)))) { res.statusCode = 404; return res.end(); }
       if (req.url.startsWith('/files/') && req.url.endsWith('.pdf')) { res.setHeader('Content-Type', 'application/pdf'); return res.end(menuPdf(/Pikap/.test(decodeURIComponent(req.url)) ? 'after' : 'lunch')); }
       if (req.url.startsWith('/timetable/') && req.method === 'GET') { res.setHeader('Content-Type', 'text/html'); return res.end('<html></html>'); }
       res.statusCode = 404; res.end('{}');
@@ -91,6 +93,8 @@ function startMock() {
   return new Promise((ok) => server.listen(0, () => ok({ server, calls, port: server.address().port })));
 }
 // A tiny real PDF (days as rows), so the menu test goes PDF → pdftotext → days.
+// files.tallinn.ee: only these exist (real names; the last two are found by guessing when the page is blocked)
+const MOCK_FILES = ['Koolilõuna_menüü_19_10-23_10_2026.pdf', 'Pikapäevarühma_menüü_19_10-23_10_2026.pdf', 'Koolilõuna_menüü_30_11-04_12_2026_TOG.pdf', 'Pikapäevarühma_menüü_01_12-04_12_2026 (1).pdf'];
 function menuPdf(kind = 'lunch') {
   // lunch: the caterer's table layout (as in the real PDFs); after-school: plain weekday rows
   const rows = kind === 'lunch'
@@ -110,6 +114,6 @@ function menuPdf(kind = 'lunch') {
   return Buffer.from(out, 'latin1');
 }
 const setEnv = (port) => {
-  Object.assign(process.env, { EDUPAGE_BASE: `http://127.0.0.1:${port}`, GEOCODE_BASE: `http://127.0.0.1:${port}`, OTP_URL: `http://127.0.0.1:${port}/otp`, WEATHER_BASE: `http://127.0.0.1:${port}`, MENU_URL: `http://127.0.0.1:${port}/sookla-menuu`, SCHOOL_LAT: '59.40', SCHOOL_LON: '24.65', GEO_GAP: '0', PORT: '0', DATA_DIR: require('fs').mkdtempSync(require('os').tmpdir() + '/oismae-test-') });
+  Object.assign(process.env, { EDUPAGE_BASE: `http://127.0.0.1:${port}`, GEOCODE_BASE: `http://127.0.0.1:${port}`, OTP_URL: `http://127.0.0.1:${port}/otp`, WEATHER_BASE: `http://127.0.0.1:${port}`, MENU_URL: `http://127.0.0.1:${port}/sookla-menuu`, MENU_FILES: `http://127.0.0.1:${port}/files/`, SCHOOL_LAT: '59.40', SCHOOL_LON: '24.65', GEO_GAP: '0', PORT: '0', DATA_DIR: require('fs').mkdtempSync(require('os').tmpdir() + '/oismae-test-') });
 };
 module.exports = { startMock, setEnv, menuPdf };
