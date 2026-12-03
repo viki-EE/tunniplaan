@@ -30,6 +30,9 @@ const { startMock, setEnv } = require('./mock');
     assert.deepEqual(real.days.map((d) => d.length), [10, 11, 6, 10, 9]);
     const hk = real.days[0][0]; assert.deepEqual([hk.info, hk.tags, hk.g, hk.kcal], ['sea- ja veisehakkliha, sibul, porgand, hapukoor, nisujahu, toiduõli', ['L', 'G'], 120, 197]);
     assert.deepEqual(real.days[0].find((x) => x.name === 'Hibiskuse tee'), { name: 'Hibiskuse tee', info: '', tags: [], g: 200, kcal: null, alt: false });
+    const pk = menu.parseTable(require('fs').readFileSync(require('path').join(__dirname, 'fixtures/pikapaev-01_12-04_12_2026.txt'), 'utf8'));
+    assert.deepEqual(pk.kcal, [null, 397, 408, 457, 419], 'after-school: no Monday, "Kokku:" with a colon'); assert.equal(pk.days[0].length, 0);
+    assert.deepEqual(pk.days[3].map((x) => x.name), ['Lihasupp köögiviljadega', 'Kaerahelbepuder moosiga', 'Rukkileib, sepik', 'Õun']); assert.deepEqual(pk.days[3][1].tags, ['L', 'G']);
     assert.equal(menu.parseTable('Esmaspäev  Supp'), null, 'not a table → null');
     // endpoint (mock tallinn.ee page + a real tiny PDF)
     const j = await (await fetch(`http://127.0.0.1:${server.address().port}/api/menu`)).json();

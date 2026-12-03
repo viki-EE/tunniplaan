@@ -1913,6 +1913,7 @@ function menuView() {
   if (MENU.data.stale) h += `<div class="note">${esc(t('m_old'))}</div>`;
   if (w.days && w.days.some((d) => d && d.length)) {
     h += '<div class="menu">' + w.days.map((lines, i) => {
+      if (!lines || !lines.length) return '';
       const date = w.from ? (() => { const d = new Date(w.from + 'T12:00:00'); d.setDate(d.getDate() + ((i - (d.getDay() + 6) % 7) + 7) % 7); return d; })() : null;
       const isT = date && iso(date) === today;
       const lg = w.legend || {}, tags = (x) => (x.tags || []).filter((c) => lg[c] && c !== 'T').map((c) => `<span class="tg" title="${esc(lg[c])}">${esc(c)}</span>`).join('');
