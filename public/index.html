@@ -123,6 +123,9 @@ a.lk:hover{color:var(--acc2);border-bottom-color:var(--acc2)}
 .gap{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:12.5px;padding:0 8px;font-weight:600}
 .gap:before,.gap:after{content:"";height:1px;background:var(--line);flex:1}
 .gap.win{color:var(--ok)}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.menu .card h2{margin:0 0 8px;font-size:16px}.menu .card.today{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),var(--shadow)}
+.menu ul{margin:0;padding-left:18px;line-height:1.5}.menu pre{white-space:pre-wrap;font:13px/1.45 ui-monospace,monospace;margin:0}
 .empty{padding:56px 20px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:var(--r);font-size:15px}
 
 /* week grid */
@@ -804,7 +807,7 @@ function render() {
   const e = entOf(S.sel.type, S.sel.id);
   const ls = lessonsFor(e).filter(visible);
   const st = status(ls);
-  const hero = (S.view === 'staff' || S.view === 'events') ? '' : (isNarrow() && S.view !== 'day') ? slimHero(e, st) : heroHtml(e, ls, st);
+  const hero = (S.view === 'staff' || S.view === 'events' || S.view === 'menu') ? '' : (isNarrow() && S.view !== 'day') ? slimHero(e, st) : heroHtml(e, ls, st);
   const akey = `${S.view}|${S.sel.type}:${S.sel.id}|${S.day}|${S.wk}`, anim = !S.tick && akey !== S.akey; S.akey = akey;
   { const cl = document.documentElement.classList; if (cl) cl.toggle('noanim', !anim); }
   $('#app').innerHTML = hero + tabsHtml() + '<div id="view"></div>';
@@ -875,7 +878,7 @@ function mineHtml() {
 }
 function tabsHtml() {
   const ti = nowInfo().day, v = S.view;
-  const TABS = ['day', 'week', 'live', 'staff', 'events', 'bus', 'stats', 'meet'];
+  const TABS = ['day', 'week', 'live', 'staff', 'events', 'bus', 'menu', 'stats', 'meet'];
   let right = '';
   if (v === 'day') right += `<div class="days">${[0, 1, 2, 3, 4].map((i) => dayBtn(i, ti)).join('')}</div>`;
   if (v === 'bus') right += `<div class="days">${[0, 1, 2, 3, 4].map((i) => dayBtn(i, ti)).join('')}</div>`;
@@ -1099,7 +1102,7 @@ function select(type, id, view) {
   if (!entOf(type, id)) return;
   S.sel = { type, id }; LS.set('sel', S.sel);
   S.recent = [{ type, id }, ...S.recent.filter((r) => !(r.type === type && r.id === id))].slice(0, 8); LS.set('recent', S.recent);
-  if (view) S.view = view; else if (S.view === 'staff' || S.view === 'events') S.view = 'day';
+  if (view) S.view = view; else if (S.view === 'staff' || S.view === 'events' || S.view === 'menu') S.view = 'day';
   if (S.view === 'meet') S.meet = [];
   LS.set('view', S.view);
   window.scrollTo && window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1243,7 +1246,7 @@ document.addEventListener('click', (ev) => {
   const set = ev.target.closest('[data-set]');
   if (set) { const k = set.dataset.set; const v = set.dataset.v !== undefined ? set.dataset.v : !S.settings[k]; setSetting(k, v); return; }
   const go = ev.target.closest('[data-go]');
-  if (go) { const [type, ...r] = go.dataset.go.split(':'); select(type, r.join(':'), ['live', 'staff', 'events'].includes(S.view) ? 'day' : undefined); return; }
+  if (go) { const [type, ...r] = go.dataset.go.split(':'); select(type, r.join(':'), ['live', 'staff', 'events', 'menu'].includes(S.view) ? 'day' : undefined); return; }
   const a = ev.target.closest('[data-act]');
   if (a && actions[a.dataset.act]) actions[a.dataset.act](a, ev);
 });
@@ -1879,9 +1882,54 @@ function searchHint(e) {
   return esc(alt);
 }
 
+/* ---- canteen menu (PDFs from the school's page, turned into text by the build) ---- */
+Object.assign(I18N.en, { menu: 'Menu', m_lunch: 'School lunch', m_after: 'After-school group', m_pdf: 'Open PDF', m_loading: 'Loading the menu…', m_err: 'Couldn’t load the menu.', m_none: 'No menu published yet.', m_raw: 'Couldn’t split this menu by day — here’s the full text:', m_link: 'This menu can only be opened as a PDF.', m_src: 'From the school website', m_today: 'Today', m_old: 'Saved copy — the school website didn’t answer.' });
+Object.assign(I18N.et, { menu: 'Söökla', m_lunch: 'Koolilõuna', m_after: 'Pikapäevarühm', m_pdf: 'Ava PDF', m_loading: 'Laen menüüd…', m_err: 'Menüüd ei õnnestunud laadida.', m_none: 'Menüüd pole veel avaldatud.', m_raw: 'Menüüd ei õnnestunud päevadeks jagada — siin on kogu tekst:', m_link: 'Seda menüüd saab avada ainult PDF-ina.', m_src: 'Kooli kodulehelt', m_today: 'Täna', m_old: 'Salvestatud koopia — kooli koduleht ei vastanud.' });
+Object.assign(I18N.ru, { menu: 'Столовая', m_lunch: 'Школьный обед', m_after: 'Группа продлённого дня', m_pdf: 'Открыть PDF', m_loading: 'Загружаю меню…', m_err: 'Не удалось загрузить меню.', m_none: 'Меню ещё не опубликовано.', m_raw: 'Не удалось разделить меню по дням — весь текст:', m_link: 'Это меню можно открыть только как PDF.', m_src: 'С сайта школы', m_today: 'Сегодня', m_old: 'Сохранённая копия — сайт школы не ответил.' });
+Object.assign(I18N.uk, { menu: 'Їдальня', m_lunch: 'Шкільний обід', m_after: 'Група продовженого дня', m_pdf: 'Відкрити PDF', m_loading: 'Завантажую меню…', m_err: 'Не вдалося завантажити меню.', m_none: 'Меню ще не опубліковано.', m_raw: 'Не вдалося розділити меню по днях — весь текст:', m_link: 'Це меню можна відкрити лише як PDF.', m_src: 'З сайту школи', m_today: 'Сьогодні', m_old: 'Збережена копія — сайт школи не відповів.' });
+const MENU = { data: null, err: null, busy: false, kind: LS.get('menuKind', 'lunch'), w: null };
+function loadMenu() {
+  if (MENU.busy || MENU.data) return; MENU.busy = true;
+  fetch('/api/menu').then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status); MENU.data = j; })
+    .catch((e) => { MENU.err = String(e.message || e); }).finally(() => { MENU.busy = false; if (S.view === 'menu') render(); });
+}
+function menuView() {
+  const v = $('#view');
+  if (!MENU.data) { loadMenu(); v.innerHTML = `<div class="empty">${esc(MENU.err ? t('m_err') + ' ' + MENU.err : t('m_loading'))}</div>`; return; }
+  const all = MENU.data.weeks || [];
+  if (!all.length) { v.innerHTML = `<div class="empty">${esc(t('m_none'))}</div>`; return; }
+  const kinds = ['lunch', 'after'].filter((k) => all.some((w) => w.kind === k));
+  const kind = kinds.includes(MENU.kind) ? MENU.kind : kinds[0];
+  const weeks = all.filter((w) => w.kind === kind).sort((a, b) => String(a.from).localeCompare(String(b.from)));
+  const today = iso(nowDate());
+  let w = weeks.find((x) => x.url === MENU.w) || weeks.find((x) => x.from && x.from <= today && today <= x.to) || weeks.find((x) => x.from && x.from > today) || weeks[weeks.length - 1];
+  const dd = (x) => { const [, m, d] = x.split('-'); return `${+d}.${+m}`; };
+  const wlabel = (x) => x.from ? `${dd(x.from)}–${dd(x.to)}` : x.label;
+  let h = `<div class="controls">${kinds.length > 1 ? `<div class="seg">${kinds.map((k) => `<button data-act="menukind" data-v="${k}" class="${k === kind ? 'on' : ''}">${esc(t('m_' + k))}</button>`).join('')}</div>` : `<span class="pill">${esc(t('m_' + kind))}</span>`}
+    ${weeks.length > 1 ? `<div class="seg">${weeks.map((x) => `<button data-act="menuweek" data-v="${esc(x.url)}" class="${x === w ? 'on' : ''}">${esc(wlabel(x))}</button>`).join('')}</div>` : `<span class="pill">${esc(wlabel(w))}</span>`}
+    <div class="sp"></div><a class="btn" style="display:inline-flex;align-items:center" href="${esc(w.url)}" target="_blank" rel="noopener">📄 ${esc(t('m_pdf'))}</a></div>`;
+  if (MENU.data.stale) h += `<div class="note">${esc(t('m_old'))}</div>`;
+  if (w.days && w.days.some((d) => d.length)) {
+    h += '<div class="menu">' + w.days.map((lines, i) => {
+      const date = w.from ? (() => { const d = new Date(w.from + 'T12:00:00'); d.setDate(d.getDate() + ((i - (d.getDay() + 6) % 7) + 7) % 7); return d; })() : null;
+      const isT = date && iso(date) === today;
+      return `<div class="card${isT ? ' today' : ''}"><h2>${esc(t('d_long')[i])}${date ? ` <small style="color:var(--mute);font-weight:600">${esc(fmtD(date))}</small>` : ''}${isT ? ` <span class="pill">${esc(t('m_today'))}</span>` : ''}</h2>${lines.length ? `<ul>${lines.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<span style="color:var(--mute)">—</span>'}</div>`;
+    }).join('') + '</div>';
+  } else if (w.text) h += `<div class="note">${esc(t('m_raw'))}</div><div class="card menu" style="display:block"><pre>${esc(w.text)}</pre></div>`;
+  else h += `<div class="empty">${esc(t('m_link'))}</div>`;
+  if (w.head && w.head.length) h += `<div class="note">${w.head.map(esc).join(' · ')}</div>`;
+  h += `<div class="note">${esc(t('m_src'))}: <a href="${esc(MENU.data.source || '')}" target="_blank" rel="noopener">tallinn.ee</a>${MENU.data.fetchedAt ? ' · ' + esc(fmtD(new Date(MENU.data.fetchedAt), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : ''}</div>`;
+  v.innerHTML = h;
+}
+views.menu = menuView;
+Object.assign(actions, {
+  menukind(a) { MENU.kind = a.dataset.v; MENU.w = null; LS.set('menuKind', MENU.kind); render(); },
+  menuweek(a) { MENU.w = a.dataset.v; render(); },
+});
+
 /* ============ v6: phone navigation, share links, compact views ============ */
-const NAV_MAIN = ['day', 'week', 'live', 'bus'], NAV_MORE = ['staff', 'events', 'stats', 'meet'];
-const NAV_ICON = { day: '📅', week: '🗓️', live: '🟢', bus: '🚌', staff: '👩‍🏫', events: '📌', stats: '📊', meet: '🤝', more: '☰' };
+const NAV_MAIN = ['day', 'week', 'live', 'bus'], NAV_MORE = ['staff', 'events', 'menu', 'stats', 'meet'];
+const NAV_ICON = { day: '📅', week: '🗓️', live: '🟢', bus: '🚌', staff: '👩‍🏫', events: '📌', stats: '📊', meet: '🤝', menu: '🍽️', more: '☰' };
 function renderNav() {
   const el = $('#bnav'); if (!el) return;
   const v = S.view, inMore = NAV_MORE.includes(v);

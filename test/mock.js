@@ -82,13 +82,29 @@ function startMock() {
         for (const day of ['2026-10-21', '2026-10-22']) for (let h = 0; h < 24; h++) { time.push(`${day}T${String(h).padStart(2, '0')}:00`); H.temperature_2m.push(-1); H.apparent_temperature.push(-5); H.precipitation_probability.push(70); H.precipitation.push(0.4); H.snowfall.push(0); H.weather_code.push(61); H.wind_speed_10m.push(5); H.wind_gusts_10m.push(8); H.uv_index.push(0); }
         res.end(JSON.stringify({ hourly: { time, ...H }, daily: { time: ['2026-10-21', '2026-10-22'], weather_code: [61, 3], temperature_2m_max: [2, 3], temperature_2m_min: [-3, -2], sunrise: ['2026-10-21T07:40', '2026-10-22T07:42'], sunset: ['2026-10-21T17:50', '2026-10-22T17:48'] }, current: { time: '2026-10-21T09:00', temperature_2m: 0, apparent_temperature: -3, weather_code: 61, wind_speed_10m: 5 } })); return;
       }
+      if (req.url === '/sookla-menuu') { res.setHeader('Content-Type', 'text/html'); return res.end('<ul><li><a href="/files/Koolil%C3%B5una_men%C3%BC%C3%BC_19_10-23_10_2026.pdf">Koolilõuna menüü kooliastmeti 19-23.10.2026</a></li><li><a href="/files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_19_10-23_10_2026.pdf"><span>Pikapäevarühma menüü 19-23.10.2026</span></a></li></ul>'); }
+      if (req.url.startsWith('/files/') && req.url.endsWith('.pdf')) { res.setHeader('Content-Type', 'application/pdf'); return res.end(menuPdf()); }
       if (req.url.startsWith('/timetable/') && req.method === 'GET') { res.setHeader('Content-Type', 'text/html'); return res.end('<html></html>'); }
       res.statusCode = 404; res.end('{}');
     });
   });
   return new Promise((ok) => server.listen(0, () => ok({ server, calls, port: server.address().port })));
 }
+// A tiny real PDF (days as rows), so the menu test goes PDF → pdftotext → days.
+function menuPdf() {
+  const rows = [['Esmasp\\344ev 19.10', 'Hakklihakaste, kartul'], ['', 'Kapsasalat'], ['Teisip\\344ev', 'Seljanka'], ['Kolmap\\344ev', 'Kana-riisipada'], ['Neljap\\344ev', 'Kalapulgad'], ['Reede', 'Pannkoogid moosiga']];
+  let y = 760; const ops = ['BT /F1 12 Tf 50 800 Td (Koolil\\365una men\\374\\374 19.10-23.10.2026) Tj ET'];
+  for (const [d, f] of rows) { if (d) ops.push(`BT /F1 11 Tf 50 ${y} Td (${d}) Tj ET`); ops.push(`BT /F1 11 Tf 220 ${y} Td (${f}) Tj ET`); y -= 22; }
+  const stream = ops.join('\n'), objs = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>',
+    `<< /Length ${Buffer.byteLength(stream, 'latin1')} >>\nstream\n${stream}\nendstream`, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'];
+  let out = '%PDF-1.4\n'; const off = [];
+  objs.forEach((o, i) => { off.push(Buffer.byteLength(out, 'latin1')); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+  const x = Buffer.byteLength(out, 'latin1');
+  out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${off.map((o) => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`;
+  return Buffer.from(out, 'latin1');
+}
 const setEnv = (port) => {
-  Object.assign(process.env, { EDUPAGE_BASE: `http://127.0.0.1:${port}`, GEOCODE_BASE: `http://127.0.0.1:${port}`, OTP_URL: `http://127.0.0.1:${port}/otp`, WEATHER_BASE: `http://127.0.0.1:${port}`, SCHOOL_LAT: '59.40', SCHOOL_LON: '24.65', GEO_GAP: '0', PORT: '0', DATA_DIR: require('fs').mkdtempSync(require('os').tmpdir() + '/oismae-test-') });
+  Object.assign(process.env, { EDUPAGE_BASE: `http://127.0.0.1:${port}`, GEOCODE_BASE: `http://127.0.0.1:${port}`, OTP_URL: `http://127.0.0.1:${port}/otp`, WEATHER_BASE: `http://127.0.0.1:${port}`, MENU_URL: `http://127.0.0.1:${port}/sookla-menuu`, SCHOOL_LAT: '59.40', SCHOOL_LON: '24.65', GEO_GAP: '0', PORT: '0', DATA_DIR: require('fs').mkdtempSync(require('os').tmpdir() + '/oismae-test-') });
 };
-module.exports = { startMock, setEnv };
+module.exports = { startMock, setEnv, menuPdf };

@@ -375,6 +375,12 @@ async function getWeather(force) {
     return data;
   } catch (e) { if (weatherCache.data) return { ...weatherCache.data, stale: true }; throw e; }
 }
+const menuCache = { at: 0, data: null };
+async function getMenu(force) {
+  if (!force && menuCache.data && Date.now() - menuCache.at < 3 * 3600e3) return menuCache.data;
+  try { menuCache.data = await require('./scripts/menu.js').fetchMenu(); menuCache.at = Date.now(); return menuCache.data; }
+  catch (e) { if (menuCache.data) return { ...menuCache.data, stale: true }; throw e; }
+}
 const sendJson = (res, code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)); };
 async function handleApi(url, res) {
   try {
@@ -383,6 +389,7 @@ async function handleApi(url, res) {
       if (q.length < 3 || q.length > 200) return sendJson(res, 400, { error: 'query too short' });
       return sendJson(res, 200, await geocode(q));
     }
+    if (url.pathname === '/api/menu') return sendJson(res, 200, await getMenu(url.searchParams.has('refresh')));
     if (url.pathname === '/api/weather') return sendJson(res, 200, await getWeather(url.searchParams.has('refresh')));
     if (url.pathname === '/api/departures') { const at = Number(url.searchParams.get('at')) || 0; return sendJson(res, 200, await getDepartures(at > 1e9 ? at : 0)); }
     if (url.pathname === '/api/route') {
@@ -413,7 +420,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
-  if (['/api/geocode', '/api/weather', '/api/route', '/api/departures'].includes(url.pathname)) return handleApi(url, res);
+  if (['/api/geocode', '/api/menu', '/api/weather', '/api/route', '/api/departures'].includes(url.pathname)) return handleApi(url, res);
   if (url.pathname === '/api/changes') return sendJson(res, 200, []); // change history is built by the GitHub Pages job
   if (url.pathname === '/api/lan') return sendJson(res, 200, { shared: HOST !== '127.0.0.1' && HOST !== 'localhost', port: PORT, urls: lanUrls() });
   if (url.pathname === '/api/debug') {

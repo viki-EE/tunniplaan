@@ -83,6 +83,9 @@ async function run(name, env, fn) {
     assert.equal(count(E.get('view').innerHTML.split('class="lesson').find((b) => b.includes('Liik')), '10A Tüdrukud'), 1);
     // stats + meet for teacher & class
     E.click('act', { act: 'view', v: 'stats' }); assert.ok(E.get('view').innerHTML.includes('kpi'));
+    E.click('act', { act: 'view', v: 'menu' }); await wait(() => E.get('view').innerHTML.includes('menukind'));
+    assert.ok(E.get('view').innerHTML.includes('Open PDF') && E.get('view').innerHTML.includes('menuweek') === false, 'menu view: kinds + PDF link');
+    E.click('act', { act: 'menukind', v: 'after' }); assert.ok(E.get('view').innerHTML.includes('After-school group'));
     E.click('go', { go: 'class:c1' }); E.click('act', { act: 'view', v: 'meet' });
     E.ev('S.meet.push({type:"teacher",id:"t1"})'); E.ev('render()');
     assert.ok(E.get('view').innerHTML.includes('Common free slots') && E.get('view').innerHTML.includes('m-all'), 'meet finds slots');
