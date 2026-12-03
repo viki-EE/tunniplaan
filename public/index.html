@@ -124,8 +124,10 @@ a.lk:hover{color:var(--acc2);border-bottom-color:var(--acc2)}
 .gap:before,.gap:after{content:"";height:1px;background:var(--line);flex:1}
 .gap.win{color:var(--ok)}
 .menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
-.menu .card h2{margin:0 0 8px;font-size:16px}.menu .card.today{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),var(--shadow)}
-.menu ul{margin:0;padding-left:18px;line-height:1.5}.menu pre{white-space:pre-wrap;font:13px/1.45 ui-monospace,monospace;margin:0}
+.menu .card h2{margin:0 0 8px;font-size:16px}@media (max-width:700px){.menu .card.today{order:-1}}
+.menu .card.today{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),var(--shadow)}
+.menu ul{margin:0;padding-left:18px;line-height:1.5}.menu li small{display:block;color:var(--mute);font-size:12px;line-height:1.35;margin-bottom:3px}
+.menu .tg{font-size:10px;font-weight:750;color:var(--mute);margin-left:4px;letter-spacing:.3px}.menu .veg{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}.menu .veg>b{display:block;font-size:12px;color:var(--mute);margin-bottom:2px}.menu .sub{color:var(--mute);font-size:12.5px;font-weight:600;margin:-4px 0 8px}.note a{color:var(--acc)}.menu pre{white-space:pre-wrap;font:13px/1.45 ui-monospace,monospace;margin:0}
 .empty{padding:56px 20px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:var(--r);font-size:15px}
 
 /* week grid */
@@ -1883,10 +1885,10 @@ function searchHint(e) {
 }
 
 /* ---- canteen menu (PDFs from the school's page, turned into text by the build) ---- */
-Object.assign(I18N.en, { menu: 'Menu', m_lunch: 'School lunch', m_after: 'After-school group', m_pdf: 'Open PDF', m_loading: 'Loading the menu…', m_err: 'Couldn’t load the menu.', m_none: 'No menu published yet.', m_raw: 'Couldn’t split this menu by day — here’s the full text:', m_link: 'This menu can only be opened as a PDF.', m_src: 'From the school website', m_today: 'Today', m_old: 'Saved copy — the school website didn’t answer.' });
-Object.assign(I18N.et, { menu: 'Söökla', m_lunch: 'Koolilõuna', m_after: 'Pikapäevarühm', m_pdf: 'Ava PDF', m_loading: 'Laen menüüd…', m_err: 'Menüüd ei õnnestunud laadida.', m_none: 'Menüüd pole veel avaldatud.', m_raw: 'Menüüd ei õnnestunud päevadeks jagada — siin on kogu tekst:', m_link: 'Seda menüüd saab avada ainult PDF-ina.', m_src: 'Kooli kodulehelt', m_today: 'Täna', m_old: 'Salvestatud koopia — kooli koduleht ei vastanud.' });
-Object.assign(I18N.ru, { menu: 'Столовая', m_lunch: 'Школьный обед', m_after: 'Группа продлённого дня', m_pdf: 'Открыть PDF', m_loading: 'Загружаю меню…', m_err: 'Не удалось загрузить меню.', m_none: 'Меню ещё не опубликовано.', m_raw: 'Не удалось разделить меню по дням — весь текст:', m_link: 'Это меню можно открыть только как PDF.', m_src: 'С сайта школы', m_today: 'Сегодня', m_old: 'Сохранённая копия — сайт школы не ответил.' });
-Object.assign(I18N.uk, { menu: 'Їдальня', m_lunch: 'Шкільний обід', m_after: 'Група продовженого дня', m_pdf: 'Відкрити PDF', m_loading: 'Завантажую меню…', m_err: 'Не вдалося завантажити меню.', m_none: 'Меню ще не опубліковано.', m_raw: 'Не вдалося розділити меню по днях — весь текст:', m_link: 'Це меню можна відкрити лише як PDF.', m_src: 'З сайту школи', m_today: 'Сьогодні', m_old: 'Збережена копія — сайт школи не відповів.' });
+Object.assign(I18N.en, { m_veg: 'Vegetarian option', menu: 'Menu', m_lunch: 'School lunch', m_after: 'After-school group', m_pdf: 'Open PDF', m_loading: 'Loading the menu…', m_err: 'Couldn’t load the menu.', m_none: 'No menu published yet.', m_raw: 'Couldn’t split this menu by day — here’s the full text:', m_link: 'This menu can only be opened as a PDF.', m_src: 'From the school website', m_today: 'Today', m_old: 'Saved copy — the school website didn’t answer.' });
+Object.assign(I18N.et, { m_veg: 'Taimetoit', menu: 'Söökla', m_lunch: 'Koolilõuna', m_after: 'Pikapäevarühm', m_pdf: 'Ava PDF', m_loading: 'Laen menüüd…', m_err: 'Menüüd ei õnnestunud laadida.', m_none: 'Menüüd pole veel avaldatud.', m_raw: 'Menüüd ei õnnestunud päevadeks jagada — siin on kogu tekst:', m_link: 'Seda menüüd saab avada ainult PDF-ina.', m_src: 'Kooli kodulehelt', m_today: 'Täna', m_old: 'Salvestatud koopia — kooli koduleht ei vastanud.' });
+Object.assign(I18N.ru, { m_veg: 'Вегетарианский вариант', menu: 'Столовая', m_lunch: 'Школьный обед', m_after: 'Группа продлённого дня', m_pdf: 'Открыть PDF', m_loading: 'Загружаю меню…', m_err: 'Не удалось загрузить меню.', m_none: 'Меню ещё не опубликовано.', m_raw: 'Не удалось разделить меню по дням — весь текст:', m_link: 'Это меню можно открыть только как PDF.', m_src: 'С сайта школы', m_today: 'Сегодня', m_old: 'Сохранённая копия — сайт школы не ответил.' });
+Object.assign(I18N.uk, { m_veg: 'Вегетаріанський варіант', menu: 'Їдальня', m_lunch: 'Шкільний обід', m_after: 'Група продовженого дня', m_pdf: 'Відкрити PDF', m_loading: 'Завантажую меню…', m_err: 'Не вдалося завантажити меню.', m_none: 'Меню ще не опубліковано.', m_raw: 'Не вдалося розділити меню по днях — весь текст:', m_link: 'Це меню можна відкрити лише як PDF.', m_src: 'З сайту школи', m_today: 'Сьогодні', m_old: 'Збережена копія — сайт школи не відповів.' });
 const MENU = { data: null, err: null, busy: false, kind: LS.get('menuKind', 'lunch'), w: null };
 function loadMenu() {
   if (MENU.busy || MENU.data) return; MENU.busy = true;
@@ -1907,17 +1909,23 @@ function menuView() {
   const wlabel = (x) => x.from ? `${dd(x.from)}–${dd(x.to)}` : x.label;
   let h = `<div class="controls">${kinds.length > 1 ? `<div class="seg">${kinds.map((k) => `<button data-act="menukind" data-v="${k}" class="${k === kind ? 'on' : ''}">${esc(t('m_' + k))}</button>`).join('')}</div>` : `<span class="pill">${esc(t('m_' + kind))}</span>`}
     ${weeks.length > 1 ? `<div class="seg">${weeks.map((x) => `<button data-act="menuweek" data-v="${esc(x.url)}" class="${x === w ? 'on' : ''}">${esc(wlabel(x))}</button>`).join('')}</div>` : `<span class="pill">${esc(wlabel(w))}</span>`}
-    <div class="sp"></div><a class="btn" style="display:inline-flex;align-items:center" href="${esc(w.url)}" target="_blank" rel="noopener">📄 ${esc(t('m_pdf'))}</a></div>`;
+    ${w.grade ? `<span class="pill">${esc(w.grade)}</span>` : ''}<div class="sp"></div><a class="btn" style="display:inline-flex;align-items:center" href="${esc(w.url)}" target="_blank" rel="noopener">📄 ${esc(t('m_pdf'))}</a></div>`;
   if (MENU.data.stale) h += `<div class="note">${esc(t('m_old'))}</div>`;
-  if (w.days && w.days.some((d) => d.length)) {
+  if (w.days && w.days.some((d) => d && d.length)) {
     h += '<div class="menu">' + w.days.map((lines, i) => {
       const date = w.from ? (() => { const d = new Date(w.from + 'T12:00:00'); d.setDate(d.getDate() + ((i - (d.getDay() + 6) % 7) + 7) % 7); return d; })() : null;
       const isT = date && iso(date) === today;
-      return `<div class="card${isT ? ' today' : ''}"><h2>${esc(t('d_long')[i])}${date ? ` <small style="color:var(--mute);font-weight:600">${esc(fmtD(date))}</small>` : ''}${isT ? ` <span class="pill">${esc(t('m_today'))}</span>` : ''}</h2>${lines.length ? `<ul>${lines.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<span style="color:var(--mute)">—</span>'}</div>`;
+      const lg = w.legend || {}, tags = (x) => (x.tags || []).filter((c) => lg[c] && c !== 'T').map((c) => `<span class="tg" title="${esc(lg[c])}">${esc(c)}</span>`).join('');
+      const li = (x, k) => typeof x === 'string' ? `<li>${esc(x)}</li>` : `<li>${k === 0 ? `<b>${esc(x.name)}</b>` : esc(x.name)}${tags(x)}${x.info && (k === 0 || x.alt) ? `<small>${esc(x.info)}</small>` : ''}</li>`;
+      const main = lines.filter((x) => !x.alt), veg = lines.filter((x) => x.alt);
+      const sub = [date ? fmtD(date) : '', w.kcal && w.kcal[i] ? w.kcal[i] + ' kcal' : ''].filter(Boolean).join(' · ');
+      return `<div class="card${isT ? ' today' : ''}"><h2>${esc(t('d_long')[i])}${isT ? ` <span class="pill">${esc(t('m_today'))}</span>` : ''}</h2>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}${lines.length ? `<ul>${main.map(li).join('')}</ul>${veg.length ? `<div class="veg"><b>🌱 ${esc(t('m_veg'))}</b><ul>${veg.map((x) => li(x, 0)).join('')}</ul></div>` : ''}` : '<span style="color:var(--mute)">—</span>'}</div>`;
     }).join('') + '</div>';
   } else if (w.text) h += `<div class="note">${esc(t('m_raw'))}</div><div class="card menu" style="display:block"><pre>${esc(w.text)}</pre></div>`;
   else h += `<div class="empty">${esc(t('m_link'))}</div>`;
   if (w.head && w.head.length) h += `<div class="note">${w.head.map(esc).join(' · ')}</div>`;
+  if (w.legend && Object.keys(w.legend).length) h += `<div class="note">${Object.entries(w.legend).map(([k, v]) => `<b>${esc(k)}</b> ${esc(v)}`).join(' · ')}</div>`;
+  if (w.notes && w.notes.length) h += w.notes.map((x) => `<div class="note">${esc(x)}</div>`).join('');
   h += `<div class="note">${esc(t('m_src'))}: <a href="${esc(MENU.data.source || '')}" target="_blank" rel="noopener">tallinn.ee</a>${MENU.data.fetchedAt ? ' · ' + esc(fmtD(new Date(MENU.data.fetchedAt), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : ''}</div>`;
   v.innerHTML = h;
 }

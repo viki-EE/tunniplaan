@@ -85,6 +85,7 @@ async function run(name, env, fn) {
     E.click('act', { act: 'view', v: 'stats' }); assert.ok(E.get('view').innerHTML.includes('kpi'));
     E.click('act', { act: 'view', v: 'menu' }); await wait(() => E.get('view').innerHTML.includes('menukind'));
     assert.ok(E.get('view').innerHTML.includes('Open PDF') && E.get('view').innerHTML.includes('menuweek') === false, 'menu view: kinds + PDF link');
+    if (E.get('view').innerHTML.includes('<b>Hakklihakaste</b>')) assert.ok(E.get('view').innerHTML.includes('🌱 Vegetarian option') && E.get('view').innerHTML.includes('748 kcal') && E.get('view').innerHTML.includes('title="laktoos"'), 'structured lunch menu');
     E.click('act', { act: 'menukind', v: 'after' }); assert.ok(E.get('view').innerHTML.includes('After-school group'));
     E.click('go', { go: 'class:c1' }); E.click('act', { act: 'view', v: 'meet' });
     E.ev('S.meet.push({type:"teacher",id:"t1"})'); E.ev('render()');

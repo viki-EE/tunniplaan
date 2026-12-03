@@ -22,12 +22,25 @@ const { startMock, setEnv } = require('./mock');
     const cols = menu.splitDays('Esmaspäev      Teisipäev      Kolmapäev      Neljapäev      Reede\nSupp           Seljanka       Kana           Kala           Pannkoogid\nLeib           Leib           Salat          Püree          Piim');
     assert.deepEqual(cols.days.map((d) => d[0]), ['Supp', 'Seljanka', 'Kana', 'Kala', 'Pannkoogid']); assert.deepEqual(cols.days[2], ['Kana', 'Salat']);
     assert.equal(menu.splitDays('no weekdays here'), null);
+    // the real caterer table (text of Koolilõuna_menüü_30_11-04_12_2026_TOG.pdf via pdftotext -layout)
+    const real = menu.parseTable(require('fs').readFileSync(require('path').join(__dirname, 'fixtures/koolilouna-30_11-04_12_2026.txt'), 'utf8'));
+    assert.equal(real.grade, '4.-9. klass'); assert.deepEqual(real.kcal, [748, 744, 721, 785, 737]); assert.equal(real.legend.G, 'gluteen');
+    assert.deepEqual(real.days.map((d) => d.find((x) => !x.alt).name), ['Hakklihakaste', 'Kanapihv', 'Kodune seljanka', 'Ahjus küpsetatud kala koore ja juustuga', 'Ühepajatoit']);
+    assert.deepEqual(real.days.map((d) => d.filter((x) => x.alt).map((x) => x.name)), [['Pasta suvikõrvitsa ja tomatiga'], ['Läätse-köögiviljakotlet'], ['Rassolnik kruubiga'], ['Seene-tatrapada'], ['Aedviljahautis ubadega']]);
+    assert.deepEqual(real.days.map((d) => d.length), [10, 11, 6, 10, 9]);
+    const hk = real.days[0][0]; assert.deepEqual([hk.info, hk.tags, hk.g, hk.kcal], ['sea- ja veisehakkliha, sibul, porgand, hapukoor, nisujahu, toiduõli', ['L', 'G'], 120, 197]);
+    assert.deepEqual(real.days[0].find((x) => x.name === 'Hibiskuse tee'), { name: 'Hibiskuse tee', info: '', tags: [], g: 200, kcal: null, alt: false });
+    assert.equal(menu.parseTable('Esmaspäev  Supp'), null, 'not a table → null');
     // endpoint (mock tallinn.ee page + a real tiny PDF)
     const j = await (await fetch(`http://127.0.0.1:${server.address().port}/api/menu`)).json();
     assert.equal(j.weeks.length, 2); assert.deepEqual(j.weeks.map((w) => w.kind).sort(), ['after', 'lunch']);
-    if (j.pdftotext) { const w = j.weeks[0]; assert.deepEqual(w.days[0], ['Hakklihakaste, kartul', 'Kapsasalat']); assert.deepEqual(w.days[4], ['Pannkoogid moosiga']); }
+    if (j.pdftotext) {
+      const L = j.weeks.find((w) => w.kind === 'lunch'), A = j.weeks.find((w) => w.kind === 'after');
+      assert.deepEqual(L.days[0].map((x) => [x.name, x.alt]), [['Hakklihakaste', false], ['Piim 2,5%', false], ['Pasta tomatiga', true]]); assert.equal(L.kcal[0], 748); assert.equal(L.legend.L, 'laktoos');
+      assert.deepEqual(A.days[0], ['Hakklihakaste, kartul', 'Kapsasalat']); assert.deepEqual(A.days[4], ['Pannkoogid moosiga']);
+    }
     else console.log('(pdftotext not installed: PDF → text part skipped)');
-    console.log('PASS menu: links, dates, rows/columns, /api/menu');
+    console.log('PASS menu: links, dates, caterer table, rows/columns, /api/menu');
   } catch (e) { console.error('FAIL menu', e); process.exitCode = 1; }
   server.close(); m.server.close();
 })();

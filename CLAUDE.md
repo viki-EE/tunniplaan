@@ -9,7 +9,7 @@ Live: https://viki-ee.github.io/tunniplaan/ · Repo: github.com/viki-EE/tunnipla
 - `server.js` — local Node server (no npm deps): EduPage scrape + normalize, weather, peatus.ee routes/departures, events.
 - `scripts/build-static.js` + `scripts/extras.js` — Pages build (3×/day via `.github/workflows/pages.yml`): timetable JSON, change history (`data/changes.json`), `.ics` calendars.
 - `android/` — plain-Java Android app (WebView of the live site + widget + lesson reminders). Built and released by `.github/workflows/android.yml` (APK on Releases).
-- `scripts/menu.js` — canteen menu: scrapes PDF links from tallinn.ee/et/oismae-gumnaasium/sookla-menuu, `pdftotext -layout` → 5 days (`data/menu.json`, `/api/menu`). The workflow installs poppler-utils.
+- `scripts/menu.js` — canteen menu: scrapes PDF links from tallinn.ee/et/oismae-gumnaasium/sookla-menuu, `pdftotext -layout` → caterer table (dishes, allergens, kcal, 🌱 option; fixture in test/fixtures) or plain weekday split (`data/menu.json`, `/api/menu`). The workflow installs poppler-utils.
 - `test/` — `node test/api.test.js`, `node test/ui-smoke.js` and `node test/menu.test.js` (all must pass).
 
 ## Rules

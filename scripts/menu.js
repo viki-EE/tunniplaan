@@ -53,6 +53,50 @@ function pdfToText(buf) {
 // Non-empty lines, trimmed; wide gaps between table columns become " · ".
 const tidy = (lines) => lines.map((l) => l.trim().replace(/\s{3,}/g, ' · ')).filter(Boolean);
 
+// The caterer's table (Bramos): per day a header "Esmaspäev  Kogus, g  Rasvad, g …  Kcal", dishes whose names wrap
+// over several lines with the numbers on one of them, "Kokku" (day total), then the vegetarian alternative.
+// → { days: [[{ name, info, tags, g, kcal, alt }]], kcal: [5], grade, legend: { L: 'laktoos' }, notes: [] } or null.
+const CODES = /^[A-ZÕÄÖÜ]{1,4}(\s*,\s*[A-ZÕÄÖÜ]{1,4})*$/;
+const num = (x) => { const n = Number(String(x).replace(',', '.')); return isFinite(n) ? n : null; };
+function parseTable(text) {
+  const lines = String(text || '').replace(/\f/g, '\n').split('\n');
+  if (!lines.some((l) => dayOf(l.trim().split(/\s+/)[0]) >= 0 && /Kogus/i.test(l))) return null;
+  const days = [[], [], [], [], []], kcal = [null, null, null, null, null], legend = {}, notes = [];
+  let d = -1, alt = false, it = null, tail = false, grade = '';
+  const open = (x) => (x.match(/\(/g) || []).length > (x.match(/\)/g) || []).length;
+  for (const raw of lines) {
+    const l = raw.replace(/\s+$/, ''), tl = l.trim();
+    if (!tl) continue;
+    if (/OÜ BRAMOS|Reg nr/i.test(tl)) { const g = tl.match(/(\d{1,2}\.\s*[-–]\s*\d{1,2}\.\s*klass\w*)/i); if (g) grade = g[1]; continue; }
+    if (/^N(ä|a)dala keskmine/i.test(tl)) { tail = true; continue; }
+    if (tail || /^\*/.test(tl)) {
+      tail = true; const m = tl.match(/^\*\s*([A-ZÕÄÖÜ]{1,4})\s+[–-]\s+(.+)$/);
+      if (m) legend[m[1]] = m[2].trim(); else if (/^\*/.test(tl) || !notes.length) notes.push(tl.replace(/^\*\s*/, '')); else notes[notes.length - 1] += ' ' + tl;
+      continue;
+    }
+    const wd = dayOf(tl.split(/\s+/)[0]);
+    if (wd >= 0 && /Kogus/i.test(tl)) { d = wd; alt = false; it = null; continue; }
+    if (d < 0) continue;
+    const k = tl.match(/^Kokku\b.*?(\d+)\s*$/i);
+    if (k || /^Kokku\b/i.test(tl)) { if (k) kcal[d] = Number(k[1]); alt = true; it = null; continue; }
+    const m = l.match(/^(.*?)(?:^|\s{2,})(\d[\d.,]*(?:\s+\d[\d.,]*)*)$/), t = (m ? m[1] : l).trim(), ns = m ? m[2].trim().split(/\s+/) : null;
+    if (t) {
+      const cont = it && (open(it.text) || /[,(–-]$/.test(it.text) || /^[(a-zõäöüšž]/.test(t));
+      if (cont) it.text += ' ' + t; else { it = { text: t, ns: null, alt }; days[d].push(it); }
+    }
+    if (ns && it && !it.ns) it.ns = ns;
+  }
+  const out = days.map((ds) => ds.map(({ text, ns, alt }) => {
+    const groups = [...text.matchAll(/\(([^()]*)\)/g)].map((x) => x[1].trim());
+    const tags = [...new Set(groups.filter((g) => CODES.test(g)).flatMap((g) => g.split(/\s*,\s*/)))];
+    const info = groups.find((g) => !CODES.test(g)) || '';
+    const name = text.replace(/\s*\(.*$/, '').replace(/[,\s]+$/, '').trim() || text;
+    return { name, info: info.replace(/\s+/g, ' ').replace(/\s+\)/g, ')').trim(), tags, g: ns ? num(ns[0]) : null, kcal: ns && ns.length >= 5 ? num(ns[ns.length - 1]) : null, alt };
+  }));
+  if (!out.some((x) => x.length)) return null;
+  return { days: out, kcal, grade, legend, notes };
+}
+
 // Layout text → five days of lines, or null if no weekday names were found.
 // Handles both shapes: days as rows (weekday at the start of a block) and days as columns (all five on one line).
 function splitDays(text) {
@@ -118,11 +162,15 @@ async function fetchMenu({ url = MENU_URL, today } = {}) {
     try {
       const text = pdfToText(Buffer.from(await (await get(l.url, 30000)).arrayBuffer()));
       if (text == null) pdftotext = false;
-      else { w.text = text.replace(/\f/g, '\n').replace(/\n{3,}/g, '\n\n').trim(); const s = splitDays(text); if (s) { w.days = s.days; w.head = s.head; } }
+      else {
+        w.text = text.replace(/\f/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+        const tb = parseTable(text), s = tb ? null : splitDays(text);
+        if (tb) Object.assign(w, tb); else if (s) { w.days = s.days; w.head = s.head; }
+      }
     } catch (e) { w.error = String(e.message || e); }
     weeks.push(w);
   }
   return { fetchedAt: new Date().toISOString(), source: url, pdftotext, weeks };
 }
 
-module.exports = { fetchMenu, findMenuLinks, parseRange, splitDays, pickWeeks, pdfToText, MENU_URL };
+module.exports = { fetchMenu, findMenuLinks, parseRange, splitDays, parseTable, pickWeeks, pdfToText, MENU_URL };

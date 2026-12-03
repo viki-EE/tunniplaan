@@ -83,7 +83,7 @@ function startMock() {
         res.end(JSON.stringify({ hourly: { time, ...H }, daily: { time: ['2026-10-21', '2026-10-22'], weather_code: [61, 3], temperature_2m_max: [2, 3], temperature_2m_min: [-3, -2], sunrise: ['2026-10-21T07:40', '2026-10-22T07:42'], sunset: ['2026-10-21T17:50', '2026-10-22T17:48'] }, current: { time: '2026-10-21T09:00', temperature_2m: 0, apparent_temperature: -3, weather_code: 61, wind_speed_10m: 5 } })); return;
       }
       if (req.url === '/sookla-menuu') { res.setHeader('Content-Type', 'text/html'); return res.end('<ul><li><a href="/files/Koolil%C3%B5una_men%C3%BC%C3%BC_19_10-23_10_2026.pdf">Koolilõuna menüü kooliastmeti 19-23.10.2026</a></li><li><a href="/files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_19_10-23_10_2026.pdf"><span>Pikapäevarühma menüü 19-23.10.2026</span></a></li></ul>'); }
-      if (req.url.startsWith('/files/') && req.url.endsWith('.pdf')) { res.setHeader('Content-Type', 'application/pdf'); return res.end(menuPdf()); }
+      if (req.url.startsWith('/files/') && req.url.endsWith('.pdf')) { res.setHeader('Content-Type', 'application/pdf'); return res.end(menuPdf(/Pikap/.test(decodeURIComponent(req.url)) ? 'after' : 'lunch')); }
       if (req.url.startsWith('/timetable/') && req.method === 'GET') { res.setHeader('Content-Type', 'text/html'); return res.end('<html></html>'); }
       res.statusCode = 404; res.end('{}');
     });
@@ -91,10 +91,15 @@ function startMock() {
   return new Promise((ok) => server.listen(0, () => ok({ server, calls, port: server.address().port })));
 }
 // A tiny real PDF (days as rows), so the menu test goes PDF → pdftotext → days.
-function menuPdf() {
-  const rows = [['Esmasp\\344ev 19.10', 'Hakklihakaste, kartul'], ['', 'Kapsasalat'], ['Teisip\\344ev', 'Seljanka'], ['Kolmap\\344ev', 'Kana-riisipada'], ['Neljap\\344ev', 'Kalapulgad'], ['Reede', 'Pannkoogid moosiga']];
+function menuPdf(kind = 'lunch') {
+  // lunch: the caterer's table layout (as in the real PDFs); after-school: plain weekday rows
+  const rows = kind === 'lunch'
+    ? [['Esmasp\\344ev', 'Kogus, g', 'Rasvad, g', 'Valgud, g', 'S\\374sivesikud, g', 'Kcal'], ['Hakklihakaste (sea- ja veisehakkliha,'], ['', '120', '15,63', '9,84', '4,24', '197'], ['sibul) (L, G)'], ['Piim 2,5% (L) (PRIA)', '100', '2,5', '3,4', '4,55', '54'], ['             Kokku', '', '26,83', '26,91', '99,76', '748'],
+      ['Pasta tomatiga (pasta, tomat) (G), (T)', '250', '4,37', '8,4', '41,5', '249'], ['Teisip\\344ev', 'Kogus, g', 'Rasvad, g', 'Valgud, g', 'S\\374sivesikud, g', 'Kcal'], ['Seljanka (L)', '250', '15,91', '9,91', '14,28', '240'], ['* L \\226 laktoos'], ['* G \\226 gluteen']]
+    : [['Esmasp\\344ev 19.10', 'Hakklihakaste, kartul'], ['', 'Kapsasalat'], ['Teisip\\344ev', 'Seljanka'], ['Kolmap\\344ev', 'Kana-riisipada'], ['Neljap\\344ev', 'Kalapulgad'], ['Reede', 'Pannkoogid moosiga']];
   let y = 760; const ops = ['BT /F1 12 Tf 50 800 Td (Koolil\\365una men\\374\\374 19.10-23.10.2026) Tj ET'];
-  for (const [d, f] of rows) { if (d) ops.push(`BT /F1 11 Tf 50 ${y} Td (${d}) Tj ET`); ops.push(`BT /F1 11 Tf 220 ${y} Td (${f}) Tj ET`); y -= 22; }
+  const X = kind === 'lunch' ? [40, 280, 330, 380, 430, 500] : [50, 220];
+  for (const r of rows) { r.forEach((c, i) => { if (c) ops.push(`BT /F1 ${kind === 'lunch' ? 9 : 11} Tf ${X[i]} ${y} Td (${c.replace(/[()]/g, '\\$&')}) Tj ET`); }); y -= 16; }
   const stream = ops.join('\n'), objs = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
     '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>',
     `<< /Length ${Buffer.byteLength(stream, 'latin1')} >>\nstream\n${stream}\nendstream`, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'];
