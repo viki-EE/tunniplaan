@@ -28,6 +28,7 @@
       if (init && /PUT|POST/i.test(init.method || '')) return json(JSON.parse(init.body || '[]')); // saved only on this device
       try { const r = await realFetch('data/events.json', { cache: 'no-cache' }); return json(r.ok ? await r.json() : []); } catch (_) { return json([]); }
     },
+    async menu() { const r = await realFetch('data/menu.json', { cache: 'no-cache' }); return r.ok ? json(await r.json()) : json({ error: 'menu not built yet' }, 404); },
     async lan() { return json({ shared: false, static: true, urls: [] }); },
     async changes() { try { const r = await realFetch('data/changes.json', { cache: 'no-cache' }); return json(r.ok ? await r.json() : []); } catch (_) { return json([]); } },
     async geocode(u) {

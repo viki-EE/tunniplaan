@@ -6,6 +6,7 @@ const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, '_site');
 process.env.DATA_DIR = fs.mkdtempSync(path.join(require('os').tmpdir(), 'tt-'));
 const { fetchFresh, getSchool, getNearStops } = require('../server.js');
 const { updateChanges, writeIcsFiles } = require('./extras.js');
+const { fetchMenu } = require('./menu.js');
 // Public URL of the Pages site when built on GitHub Actions (owner.github.io/repo/).
 const SITE = (() => { const r = process.env.GITHUB_REPOSITORY; if (!r) return ''; const [o, n] = r.split('/'); const ol = o.toLowerCase(); return n.toLowerCase() === `${ol}.github.io` ? `https://${ol}.github.io/` : `https://${ol}.github.io/${n}/`; })();
 // GitHub Actions shows these as annotations on the run page.
@@ -49,6 +50,18 @@ const note = (lvl, title, msg) => console.log(process.env.GITHUB_ACTIONS ? `::${
   try { const s = await getSchool(); meta.school = { lat: s.lat, lon: s.lon }; } catch (e) { note('warning', 'Geocode', e.message); }
   try { meta.stops = await getNearStops(); note(meta.stops.length ? 'notice' : 'warning', 'Bus stops', meta.stops.map((s) => s.name + ' ' + s.code).join(', ') || 'none found'); } catch (e) { note('warning', 'Bus stops', e.message); }
   fs.writeFileSync(path.join(OUT, 'data', 'meta.json'), JSON.stringify(meta));
+
+  // Canteen menu (PDFs on tallinn.ee → text). Keep the live copy if the school site is down.
+  let menu;
+  try {
+    menu = await fetchMenu();
+    note(menu.pdftotext ? 'notice' : 'warning', 'Menu', `${menu.weeks.length} PDFs: ${menu.weeks.map((w) => w.label + (w.days ? ' ✓' : w.error ? ' ✗ ' + w.error : ' (no days found)')).join('; ')}${menu.pdftotext ? '' : ' — pdftotext missing, links only'}`);
+  } catch (e) {
+    const prev = await live('menu.json');
+    note('warning', 'Menu', `${e.message}; ${prev ? 'keeping the previous copy' : 'no menu published'}`);
+    menu = prev ? { ...prev, stale: true } : { fetchedAt: null, weeks: [], error: e.message };
+  }
+  fs.writeFileSync(path.join(OUT, 'data', 'menu.json'), JSON.stringify(menu));
 
   const ev = path.join(ROOT, 'events.json');
   fs.writeFileSync(path.join(OUT, 'data', 'events.json'), fs.existsSync(ev) ? fs.readFileSync(ev) : '[]');

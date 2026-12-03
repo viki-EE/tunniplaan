@@ -13,6 +13,7 @@ A faster, friendlier way to read the [Õismäe Gümnaasium EduPage timetable](ht
 - **Teachers**: who's at school today, who's teaching right now, who has a day off.
 - **Events**: tests, homework, trips. School breaks and public holidays are built in. Share an event with classmates as a link.
 - **Bus**: routes from your address to the first lesson and back, plus live departures from Kullerkupu, Meelespea and Rukkilille (via peatus.ee).
+- **Menu (Söökla)**: this week's school lunch and after-school group menu, day by day, read from the PDFs on the [school's menu page](https://www.tallinn.ee/et/oismae-gumnaasium/sookla-menuu).
 - **Weather** for the trip to school and back, with what-to-wear tips.
 - **Meet**: compare classes and teachers to find common free time.
 - Groups filter ("my groups"), notes per subject, a pack-your-bag checklist, a focus mode with a big clock, the bell schedule and a calendar (.ics) export.
@@ -27,10 +28,10 @@ The signing key (`android/release.jks`) is public on purpose, so only install th
 **iPhone:** open the site in Safari → Share → *Add to Home Screen*.
 
 ## How it works
-GitHub Actions (`.github/workflows/pages.yml`) runs `scripts/build-static.js` three times a day. The script downloads the public timetable from EduPage and publishes `public/` plus `data/*.json` to GitHub Pages. Weather, address search and buses are fetched straight from the visitor's browser. Events and settings stay in that browser; to publish school-wide events, commit an `events.json` to the repo root.
+GitHub Actions (`.github/workflows/pages.yml`) runs `scripts/build-static.js` three times a day. The script downloads the public timetable from EduPage and the canteen menu PDFs from tallinn.ee (turned into text with `pdftotext`), and publishes `public/` plus `data/*.json` to GitHub Pages. Weather, address search and buses are fetched straight from the visitor's browser. Events and settings stay in that browser; to publish school-wide events, commit an `events.json` to the repo root.
 
 ## Run it on your own computer
-Needs Node 18+ (no `npm install`).
+Needs Node 18+ (no `npm install`). The menu view needs `pdftotext` (poppler) on the PATH; without it, it just links the PDFs.
 
     node server.js        # then open http://localhost:3000
 
@@ -44,9 +45,10 @@ Optional env vars: `SCHOOL=oismae`, `PORT=3000`, `YEAR=2026`, `HOST=0.0.0.0`, `S
     public/static-api.js      browser stand-in for the API on GitHub Pages
     scripts/build-static.js   builds the Pages site into _site/
     scripts/extras.js         timetable change history + .ics calendar files
+    scripts/menu.js           canteen menu: finds the week's PDFs on tallinn.ee, pdftotext → days
     seed/timetable.json       fallback copy if EduPage can't be reached
     android/                  Android app (WebView + widget + reminders), plain Java
-    test/                     node test/api.test.js · node test/ui-smoke.js
+    test/                     node test/api.test.js · node test/ui-smoke.js · node test/menu.test.js
 
 ## Keyboard
 `/` search · `← →` day · `[ ]` week · `T` today · `D W L S M E B P` views · `K` focus · `+ −` size · `F` favourite · `1–9` favourites · `?` help
