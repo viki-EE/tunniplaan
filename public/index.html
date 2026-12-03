@@ -126,8 +126,8 @@ a.lk:hover{color:var(--acc2);border-bottom-color:var(--acc2)}
 .menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 .menu .card h2{margin:0 0 8px;font-size:16px}@media (max-width:700px){.menu .card.today{order:-1}}
 .menu .card.today{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),var(--shadow)}
-.menu ul{margin:0;padding-left:18px;line-height:1.5}.menu li small{display:block;color:var(--mute);font-size:12px;line-height:1.35;margin-bottom:3px}
-.menu .tg{font-size:10px;font-weight:750;color:var(--mute);margin-left:4px;letter-spacing:.3px}.menu .veg{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}.menu li.fd{cursor:pointer;border-radius:8px;margin:0 -6px;padding:1px 6px}.menu li.fd:hover,.menu li.fd:focus-visible{background:color-mix(in srgb,var(--text) 7%,transparent);outline:none}
+.menu ul{margin:0;padding:0;list-style:none;line-height:1.45}.menu li{padding:3px 0}.menu li+li{border-top:1px dashed color-mix(in srgb,var(--line) 70%,transparent)}.menu li small{display:block;color:var(--mute);font-size:12px;line-height:1.35;margin-bottom:3px}
+.menu .tg{font-size:10px;font-weight:750;color:var(--mute);margin-left:4px;letter-spacing:.3px}.menu .veg{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}.menu li.fd{cursor:pointer;border-radius:8px;margin:0 -6px;padding:3px 6px}.menu li.fd:hover,.menu li.fd:focus-visible{background:color-mix(in srgb,var(--text) 7%,transparent);outline:none}
 .kpis.nut{grid-template-columns:repeat(auto-fit,minmax(92px,1fr));margin:6px 0 12px}.kpis.nut .kpi{padding:10px 12px}.kpis.nut .kpi b{font-size:20px}
 .macro{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--line)}.macro i{display:block}
 .macrol{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 6px;font-size:12.5px;font-weight:600}.macrol span{display:flex;align-items:center;gap:6px}.macrol i{width:10px;height:10px;border-radius:3px;display:inline-block}.macrol small{flex-basis:100%;color:var(--mute);font-weight:500}
@@ -242,7 +242,8 @@ kbd.k{font:700 12px inherit;border:1px solid var(--line);border-bottom-width:2px
 }
 /* ---- v3 ---- */
 .par{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:10px}
-.rarr{color:var(--mute);font-weight:800;font-size:13px;align-self:center}
+.rarr{color:var(--mute);font-weight:800;font-size:13px;align-self:center}.rarr::before{content:'→'}
+@media(max-width:640px){.lesson:not(.grp)>.rooms .rarr{flex-basis:100%;text-align:center;line-height:.9;margin:-2px 0}.lesson:not(.grp)>.rooms .rarr::before{content:'↓'}}
 .lesson.grp{align-items:start;grid-template-columns:82px minmax(0,1fr)}
 .lesson.grp .n{flex-wrap:nowrap;justify-content:space-between}.lesson.grp .hb{display:flex;gap:6px;flex:none}.gpills{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 @media(max-width:640px){.lesson.grp{grid-template-columns:54px minmax(0,1fr)!important}}
@@ -255,6 +256,7 @@ kbd.k{font:700 12px inherit;border:1px solid var(--line);border-bottom-width:2px
 .gr .gt{margin-left:8px;font-size:12px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
 .gr.gnow b::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--now);margin-right:7px;vertical-align:middle;box-shadow:0 0 0 3px color-mix(in srgb,var(--now) 25%,transparent)}
 .gr .rooms .room{padding:6px 10px;font-size:14px;min-width:46px}.lesson .gr .rooms{max-width:none;flex-wrap:nowrap;gap:5px}
+.then{margin-top:12px;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--line) 80%,transparent);color:var(--mute);font-size:13.5px}.then b{color:var(--text);font-weight:700}
 .prows{display:grid;gap:3px;margin-top:6px;font-size:14px;color:var(--mute)}.prows b{color:var(--text)}
 .par .lesson{border-left-style:solid}
 .dr{display:flex!important;gap:8px;align-items:center;padding:5px 0;font-size:13.5px;border-top:1px dashed color-mix(in srgb,var(--line) 60%,transparent)}
@@ -790,11 +792,12 @@ const nowInfo = () => { const d = nowDate(); return { day: (d.getDay() + 6) % 7,
 function status(ls) {
   const { day, min, date } = nowInfo(); let live = null, next = null;
   const off = offOn(iso(date)); if (off) return { day, min, live, next, off };
-  if (day < 5) for (const l of ls) {
-    if (l.d !== day) continue;
-    const [s, e] = lspan(l);
-    if (min >= s && min < e) live = live || l;
-    else if (s > min && (!next || s < lspan(next)[0])) next = l;
+  if (day < 5) for (const b of mergeBlocks(ls.filter((l) => l.d === day).sort((a, b) => a.p - b.p))) {
+    b.parts.forEach((x, i) => {
+      if (min >= x.s && min < x.en) live = live || x.l;
+      // a later period of a lesson that is still running isn't "next"; after a break inside it, it is
+      else if (x.s > min && (i === 0 || min >= b.parts[i - 1].en) && (!next || x.s < lspan(next)[0])) next = x.l;
+    });
   }
   return { day, min, live, next };
 }
@@ -813,8 +816,8 @@ function groupLabels(l, sel) {
 function metaHtml(l, sel, withRooms) {
   const parts = [];
   if (sel.type !== 'teacher') l.t.forEach((id) => IDX.teacher[id] && parts.push(link('teacher', id, ename({ type: 'teacher', ...IDX.teacher[id] }))));
-  if (sel.type !== 'class') l.c.forEach((id) => IDX.class[id] && parts.push(link('class', id, IDX.class[id].short)));
-  const gl = groupLabels(l, sel); if (gl.length) parts.push(`<span>${esc(gl.join(', '))}</span>`);
+  if (sel.type !== 'class') l.c.forEach((id) => { if (!IDX.class[id]) return; const gn = [...new Set(l.g.map((g) => IDX.group[g]).filter((g) => g && !g.whole && g.name && g.classId === id).map((g) => g.name))]; parts.push(link('class', id, IDX.class[id].short) + (gn.length ? ` <span>${esc(gn.join(', '))}</span>` : '')); });
+  const gl = groupLabels(l, sel).filter((x) => sel.type === 'class' || !l.c.some((id) => IDX.class[id] && x.startsWith(IDX.class[id].short + ' '))); if (gl.length) parts.push(`<span>${esc(gl.join(', '))}</span>`);
   if (withRooms && sel.type !== 'room') l.r.forEach((id) => IDX.room[id] && parts.push(link('room', id, IDX.room[id].short)));
   return parts.join(' · ') || '—';
 }
@@ -850,13 +853,31 @@ function heroLesson(l, ls, e, lead) {
   return `<div class="big">${esc(names.join(' / '))}</div><div class="meta">${lead.replace(/ · $/, '')}</div>
     <div class="prows">${ps.map((x) => `<div>${names.length > 1 ? `<b>${esc(subj(x).name)}</b> · ` : ''}${metaHtml(x, e, true)}</div>`).join('')}</div>`;
 }
+// Weekend / holiday / after school: when and with what the next school day starts.
+function nextDayHtml(ls, st, e) {
+  const now = nowDate();
+  for (let k = 0; k < 120; k++) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + k), wd = (d.getDay() + 6) % 7;
+    if (wd > 4 || noSchool(iso(d))) continue;
+    const c = dayClusters(ls, wd)[0]; if (!c || (k === 0 && c.start <= st.min)) continue;
+    const w = S.sel.type === 'room' ? '' : whereLine(c, e);
+    return `<div class="then">📅 ${esc(t('h_nextday'))} · <b>${esc(k === 1 ? t('h_tomorrow') : t('d_long')[wd] + ' ' + fmtD(d))}, ${fmt(c.start)}</b> · ${esc(clusterName(c))}${w ? ' · ' + esc(w) : ''}</div>`;
+  }
+  return '';
+}
+function thenHtml(ls, st, e) {
+  const cs = dayClusters(ls, st.day), cur = cs.find((c) => st.min >= c.start && st.min < c.end), nx = cur && cs.find((c) => c.start >= cur.end);
+  if (!nx) return `<div class="then">🏁 ${esc(t('h_last'))}</div>`;
+  const w = S.sel.type === 'room' ? '' : whereLine(nx, e);
+  return `<div class="then">↪ ${esc(t('h_then'))} · <b>${fmt(nx.start)} ${esc(clusterName(nx))}</b>${w ? ' · ' + esc(w) : ''}</div>`;
+}
 function heroHtml(e, ls, st) {
   const P = DATA.periods, today = ls.filter((l) => l.d === st.day).sort((a, b) => a.p - b.p);
   let now;
   if (st.live) {
     const [s, en] = lspan(st.live);
     now = `<div class="lbl"><span class="dot"></span>${esc(t('right_now'))}</div>
-      ${heroLesson(st.live, ls, e, `${esc(t('min_left', { n: Math.max(1, Math.ceil(en - st.min)) }))} · `)}
+      ${heroLesson(st.live, ls, e, `${esc(t('min_left', { n: Math.max(1, Math.ceil(en - st.min)) }))} · `)}${thenHtml(ls, st, e)}
       <div class="bar"><b style="width:${Math.min(100, Math.max(0, (st.min - s) / (en - s) * 100)).toFixed(1)}%"></b></div>`;
   } else if (st.next) {
     const [s] = lspan(st.next);
@@ -865,7 +886,7 @@ function heroHtml(e, ls, st) {
   } else {
     const before = st.day < 5 && today.length && st.min < lspan(today[0])[0];
     now = `<div class="lbl">${esc(t('right_now'))}</div><div class="big">${esc(st.off ? '🏝️ ' + st.off.title : st.day > 4 ? t('weekend') : before ? t('before_school') : t('nothing_more'))}</div>
-      <div class="meta">${st.off ? esc(backIn(st.off)) : `${weekPeriods(ls)} ${esc(t('lessons_week'))}`}</div>`;
+      <div class="meta">${st.off ? esc(backIn(st.off)) : `${weekPeriods(ls)} ${esc(t('lessons_week'))}`}</div>${before ? '' : nextDayHtml(ls, st, e)}`;
   }
   const pills = [];
   if (today.length && !st.off) {
@@ -1269,11 +1290,11 @@ function maybeNotify() {
   const e = entOf(S.sel.type, S.sel.id); if (!e) return;
   const st = status(lessonsFor(e).filter(visible));
   if (!st.next) return;
-  const [s] = lspan(st.next), left = s - st.min, key = `${st.day}-${st.next.p}-${e.id}`;
+  const [s] = lspan(st.next), left = s - st.min, key = `${st.day}-${s}-${e.id}`; // one per start time, even with parallel groups
   if (left > 0 && left <= 5 && !notified.has(key)) {
     notified.add(key);
-    const rooms = st.next.r.map((id) => IDX.room[id] && IDX.room[id].short).filter(Boolean).join(', ');
-    try { new Notification(`${subj(st.next).name} · ${fmt(s)}`, { body: [rooms && (t('type_room') + ' ' + rooms), ename(e)].filter(Boolean).join(' · ') }); } catch {}
+    const c = clusterOf(st.next, lessonsFor(e).filter(visible)), rooms = c ? whereLine(c, e) : '';
+    try { new Notification(`${c ? clusterName(c) : subj(st.next).name} · ${fmt(s)}`, { body: [rooms && (c && c.blocks.length > 1 ? rooms : t('type_room') + ' ' + rooms), ename(e)].filter(Boolean).join(' · ') }); } catch {}
   }
 }
 
@@ -1419,11 +1440,19 @@ function mergeBlocks(items) {
 // Rooms of a block in order: "001 → 031" when the room changes between periods.
 function roomSeq(b) { const out = []; for (const x of b.parts) { const k = x.l.r.join(','); if (!out.length || out[out.length - 1].k !== k) out.push({ k, r: x.l.r }); } return out; }
 const roomLinks = (ids) => ids.map((id) => IDX.room[id] ? `<a class="room" data-go="room:${esc(id)}">${esc(IDX.room[id].short)}</a>` : '').join('');
-const roomsHtml = (b) => S.sel.type === 'room' ? '' : roomSeq(b).map((x) => roomLinks(x.r)).filter(Boolean).join('<span class="rarr">→</span>');
+const roomsHtml = (b) => S.sel.type === 'room' ? '' : roomSeq(b).map((x) => roomLinks(x.r)).filter(Boolean).join('<span class="rarr"></span>');
 const hasBreak = (b) => b.parts.some((x, i) => i && x.s - b.parts[i - 1].en > 0);
 // Blocks that overlap in time (e.g. girls' and boys' PE) form one cluster.
 function clusters(bl) { const out = []; for (const b of bl) { const c = out[out.length - 1]; if (c && b.start < c.end) { c.blocks.push(b); c.end = Math.max(c.end, b.end); } else out.push({ start: b.start, end: b.end, blocks: [b] }); } return out; }
 const periodRange = (blocks) => { const P = DATA.periods, a = Math.min(...blocks.map((b) => b.l.p)), z = Math.max(...blocks.flatMap((b) => b.parts.map((x) => Math.min(x.l.p + x.l.n - 1, P.length - 1)))); return { a, z, n: new Set(blocks.flatMap((b) => b.parts.flatMap((x) => Array.from({ length: x.l.n }, (_, k) => x.l.p + k)))).size }; };
+const dayClusters = (ls, d) => clusters(mergeBlocks(ls.filter((l) => l.d === d).sort((a, b) => a.p - b.p)));
+const clusterOf = (l, ls) => dayClusters(ls, l.d).find((c) => c.blocks.some((b) => b.parts.some((x) => x.l === l)));
+const roomText = (b) => roomSeq(b).map((x) => x.r.map((id) => IDX.room[id] && IDX.room[id].short).filter(Boolean).join(', ')).filter(Boolean).join(' → ');
+function whereLine(c, sel) {
+  if (c.blocks.length === 1) return roomText(c.blocks[0]);
+  return c.blocks.map((b) => `${groupLabels(b.l, sel).filter((g) => g !== subj(b.l).name).join(', ') || subj(b.l).name} ${roomText(b)}`.trim()).join(' · ');
+}
+const clusterName = (c) => [...new Set(c.blocks.map((b) => subj(b.l).name))].join(' / ');
 function chainHtml(b) {
   const P = DATA.periods; let h = '<div class="chain">';
   b.parts.forEach((x, i) => {
@@ -1855,15 +1884,16 @@ function focusRender() {
   const d = nowDate(), e = entOf(S.sel.type, S.sel.id), st = status(lessonsFor(e).filter(visible));
   const sec = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();
   const cd = (m) => { const s = Math.max(0, Math.round(m * 60 - sec)), h = Math.floor(s / 3600); return (h ? h + ':' : '') + String(Math.floor(s / 60) % 60).padStart(h ? 2 : 1, '0') + ':' + String(s % 60).padStart(2, '0'); };
-  const rooms = (l) => l.r.map((id) => IDX.room[id] && IDX.room[id].short).filter(Boolean).join(', ');
+  const all = lessonsFor(e).filter(visible), rooms = (l) => { const c = clusterOf(l, all); return c ? whereLine(c, e) : l.r.map((id) => IDX.room[id] && IDX.room[id].short).filter(Boolean).join(', '); };
+  const sname = (l) => { const c = clusterOf(l, all); return c ? clusterName(c) : subj(l).name; };
   let body = '';
   if (st.live) {
     const [a, b] = lspan(st.live);
-    body += `<div class="fl">${esc(t('f_now'))}</div><div class="fb">${esc(subj(st.live).name)}</div><div class="fm">${esc(rooms(st.live))} · ${fmt(a)}–${fmt(b)}</div><div class="fbar"><b style="width:${Math.min(100, (sec / 60 - a) / (b - a) * 100).toFixed(2)}%"></b></div><div class="fl">${esc(t('f_ends'))}</div><div class="cd">${cd(b)}</div>`;
+    body += `<div class="fl">${esc(t('f_now'))}</div><div class="fb">${esc(sname(st.live))}</div><div class="fm">${esc(rooms(st.live))} · ${fmt(a)}–${fmt(b)}</div><div class="fbar"><b style="width:${Math.min(100, (sec / 60 - a) / (b - a) * 100).toFixed(2)}%"></b></div><div class="fl">${esc(t('f_ends'))}</div><div class="cd">${cd(b)}</div>`;
   }
   if (st.next) {
     const [a] = lspan(st.next);
-    body += `<div class="fl">${esc(t('f_next'))}</div><div class="fb" style="font-size:clamp(22px,4vw,40px)">${esc(subj(st.next).name)}</div><div class="fm">${esc(rooms(st.next))} · ${fmt(a)}</div>${st.live ? '' : `<div class="fl">${esc(t('f_starts'))}</div><div class="cd">${cd(a)}</div>`}`;
+    body += `<div class="fl">${esc(t('f_next'))}</div><div class="fb" style="font-size:clamp(22px,4vw,40px)">${esc(sname(st.next))}</div><div class="fm">${esc(rooms(st.next))} · ${fmt(a)}</div>${st.live ? '' : `<div class="fl">${esc(t('f_starts'))}</div><div class="cd">${cd(a)}</div>`}`;
   }
   if (!st.live && !st.next) body += `<div class="fb" style="margin-top:20px">${esc(st.off ? '🏝️ ' + st.off.title : t('f_free'))}</div>`;
   el.innerHTML = `<button class="ib fx" data-act="focusclose">✕</button><div class="fm">${esc(ename(e))}</div><div class="clk">${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}<small style="font-size:.35em;color:var(--mute)">:${String(d.getSeconds()).padStart(2, '0')}</small></div>${body}`;
@@ -1953,10 +1983,10 @@ function searchHint(e) {
 }
 
 /* ---- canteen menu (PDFs from the school's page, turned into text by the build) ---- */
-Object.assign(I18N.en, { m_auto: 'Dishes translated automatically from Estonian.', m_oldweek: 'Next week’s menu isn’t out yet — showing the latest one.', x_groups: '{n} groups', m_tap: 'Tap a dish for nutrition info.', m_portion: 'Portion', m_protein: 'Protein', m_fat: 'Fat', m_carbs: 'Carbs', m_energy: 'Share of the energy (kcal)', m_ingr: 'Ingredients', m_allerg: 'Allergens', m_daytot: 'All of {d}’s menu', m_share: 'this dish is {p}%', m_nodata: 'No nutrition info for this item.', m_nodata_g: 'Portion {g} g — no other nutrition info in the menu.', m_page: 'Menu on the school website', st_nav: 'Bottom bar', st_nav_d: 'Which 4 views sit at the bottom on a phone. The rest are under ☰.', m_veg: 'Vegetarian option', menu: 'Menu', m_lunch: 'School lunch', m_after: 'After-school group', m_pdf: 'Open PDF', m_loading: 'Loading the menu…', m_err: 'Couldn’t load the menu.', m_none: 'No menu published yet.', m_raw: 'Couldn’t split this menu by day — here’s the full text:', m_link: 'This menu can only be opened as a PDF.', m_src: 'From the school website', m_today: 'Today', m_old: 'Saved copy — the school website didn’t answer.' });
-Object.assign(I18N.et, { m_auto: 'Toidud on eesti keelest automaatselt tõlgitud.', m_oldweek: 'Uue nädala menüüd pole veel avaldatud — näitan viimast.', x_groups: '{n} rühma', m_tap: 'Toiteväärtuse nägemiseks vajuta toidul.', m_portion: 'Kogus', m_protein: 'Valgud', m_fat: 'Rasvad', m_carbs: 'Süsivesikud', m_energy: 'Osa energiast (kcal)', m_ingr: 'Koostis', m_allerg: 'Allergeenid', m_daytot: 'Kogu menüü ({d})', m_share: 'see toit on {p}%', m_nodata: 'Selle kohta toiteväärtust pole.', m_nodata_g: 'Kogus {g} g — muud toiteväärtust menüüs pole.', m_page: 'Menüü kooli kodulehel', st_nav: 'Alumine riba', st_nav_d: 'Millised 4 vaadet on telefonis all. Ülejäänud on ☰ all.', m_veg: 'Taimetoit', menu: 'Söökla', m_lunch: 'Koolilõuna', m_after: 'Pikapäevarühm', m_pdf: 'Ava PDF', m_loading: 'Laen menüüd…', m_err: 'Menüüd ei õnnestunud laadida.', m_none: 'Menüüd pole veel avaldatud.', m_raw: 'Menüüd ei õnnestunud päevadeks jagada — siin on kogu tekst:', m_link: 'Seda menüüd saab avada ainult PDF-ina.', m_src: 'Kooli kodulehelt', m_today: 'Täna', m_old: 'Salvestatud koopia — kooli koduleht ei vastanud.' });
-Object.assign(I18N.ru, { m_auto: 'Блюда переведены с эстонского автоматически.', m_oldweek: 'Меню на новую неделю ещё не опубликовано — показано последнее.', x_groups: '{n} группы', m_tap: 'Нажмите на блюдо, чтобы увидеть пищевую ценность.', m_portion: 'Порция', m_protein: 'Белки', m_fat: 'Жиры', m_carbs: 'Углеводы', m_energy: 'Доля энергии (ккал)', m_ingr: 'Состав', m_allerg: 'Аллергены', m_daytot: 'Всё меню ({d})', m_share: 'это блюдо — {p}%', m_nodata: 'Пищевая ценность не указана.', m_nodata_g: 'Порция {g} г — другой информации в меню нет.', m_page: 'Меню на сайте школы', st_nav: 'Нижняя панель', st_nav_d: 'Какие 4 раздела внизу на телефоне. Остальные — в ☰.', m_veg: 'Вегетарианский вариант', menu: 'Столовая', m_lunch: 'Школьный обед', m_after: 'Группа продлённого дня', m_pdf: 'Открыть PDF', m_loading: 'Загружаю меню…', m_err: 'Не удалось загрузить меню.', m_none: 'Меню ещё не опубликовано.', m_raw: 'Не удалось разделить меню по дням — весь текст:', m_link: 'Это меню можно открыть только как PDF.', m_src: 'С сайта школы', m_today: 'Сегодня', m_old: 'Сохранённая копия — сайт школы не ответил.' });
-Object.assign(I18N.uk, { m_auto: 'Страви перекладено з естонської автоматично.', m_oldweek: 'Меню на новий тиждень ще не опубліковано — показано останнє.', x_groups: '{n} групи', m_tap: 'Натисніть на страву, щоб побачити харчову цінність.', m_portion: 'Порція', m_protein: 'Білки', m_fat: 'Жири', m_carbs: 'Вуглеводи', m_energy: 'Частка енергії (ккал)', m_ingr: 'Склад', m_allerg: 'Алергени', m_daytot: 'Усе меню ({d})', m_share: 'ця страва — {p}%', m_nodata: 'Харчова цінність не вказана.', m_nodata_g: 'Порція {g} г — іншої інформації в меню немає.', m_page: 'Меню на сайті школи', st_nav: 'Нижня панель', st_nav_d: 'Які 4 розділи внизу на телефоні. Решта — у ☰.', m_veg: 'Вегетаріанський варіант', menu: 'Їдальня', m_lunch: 'Шкільний обід', m_after: 'Група продовженого дня', m_pdf: 'Відкрити PDF', m_loading: 'Завантажую меню…', m_err: 'Не вдалося завантажити меню.', m_none: 'Меню ще не опубліковано.', m_raw: 'Не вдалося розділити меню по днях — весь текст:', m_link: 'Це меню можна відкрити лише як PDF.', m_src: 'З сайту школи', m_today: 'Сьогодні', m_old: 'Збережена копія — сайт школи не відповів.' });
+Object.assign(I18N.en, { h_nextday: 'Next school day', h_tomorrow: 'Tomorrow', h_then: 'Then', h_last: 'Last lesson today', m_auto: 'Dishes translated automatically from Estonian.', m_oldweek: 'Next week’s menu isn’t out yet — showing the latest one.', x_groups: '{n} groups', m_tap: 'Tap a dish for nutrition info.', m_portion: 'Portion', m_protein: 'Protein', m_fat: 'Fat', m_carbs: 'Carbs', m_energy: 'Share of the energy (kcal)', m_ingr: 'Ingredients', m_allerg: 'Allergens', m_daytot: 'All of {d}’s menu', m_share: 'this dish is {p}%', m_nodata: 'No nutrition info for this item.', m_nodata_g: 'Portion {g} g — no other nutrition info in the menu.', m_page: 'Menu on the school website', st_nav: 'Bottom bar', st_nav_d: 'Which 4 views sit at the bottom on a phone. The rest are under ☰.', m_veg: 'Vegetarian option', menu: 'Menu', m_lunch: 'School lunch', m_after: 'After-school group', m_pdf: 'Open PDF', m_loading: 'Loading the menu…', m_err: 'Couldn’t load the menu.', m_none: 'No menu published yet.', m_raw: 'Couldn’t split this menu by day — here’s the full text:', m_link: 'This menu can only be opened as a PDF.', m_src: 'From the school website', m_today: 'Today', m_old: 'Saved copy — the school website didn’t answer.' });
+Object.assign(I18N.et, { h_nextday: 'Järgmine koolipäev', h_tomorrow: 'Homme', h_then: 'Seejärel', h_last: 'Tänane viimane tund', m_auto: 'Toidud on eesti keelest automaatselt tõlgitud.', m_oldweek: 'Uue nädala menüüd pole veel avaldatud — näitan viimast.', x_groups: '{n} rühma', m_tap: 'Toiteväärtuse nägemiseks vajuta toidul.', m_portion: 'Kogus', m_protein: 'Valgud', m_fat: 'Rasvad', m_carbs: 'Süsivesikud', m_energy: 'Osa energiast (kcal)', m_ingr: 'Koostis', m_allerg: 'Allergeenid', m_daytot: 'Kogu menüü ({d})', m_share: 'see toit on {p}%', m_nodata: 'Selle kohta toiteväärtust pole.', m_nodata_g: 'Kogus {g} g — muud toiteväärtust menüüs pole.', m_page: 'Menüü kooli kodulehel', st_nav: 'Alumine riba', st_nav_d: 'Millised 4 vaadet on telefonis all. Ülejäänud on ☰ all.', m_veg: 'Taimetoit', menu: 'Söökla', m_lunch: 'Koolilõuna', m_after: 'Pikapäevarühm', m_pdf: 'Ava PDF', m_loading: 'Laen menüüd…', m_err: 'Menüüd ei õnnestunud laadida.', m_none: 'Menüüd pole veel avaldatud.', m_raw: 'Menüüd ei õnnestunud päevadeks jagada — siin on kogu tekst:', m_link: 'Seda menüüd saab avada ainult PDF-ina.', m_src: 'Kooli kodulehelt', m_today: 'Täna', m_old: 'Salvestatud koopia — kooli koduleht ei vastanud.' });
+Object.assign(I18N.ru, { h_nextday: 'Следующий учебный день', h_tomorrow: 'Завтра', h_then: 'Затем', h_last: 'Последний урок сегодня', m_auto: 'Блюда переведены с эстонского автоматически.', m_oldweek: 'Меню на новую неделю ещё не опубликовано — показано последнее.', x_groups: '{n} группы', m_tap: 'Нажмите на блюдо, чтобы увидеть пищевую ценность.', m_portion: 'Порция', m_protein: 'Белки', m_fat: 'Жиры', m_carbs: 'Углеводы', m_energy: 'Доля энергии (ккал)', m_ingr: 'Состав', m_allerg: 'Аллергены', m_daytot: 'Всё меню ({d})', m_share: 'это блюдо — {p}%', m_nodata: 'Пищевая ценность не указана.', m_nodata_g: 'Порция {g} г — другой информации в меню нет.', m_page: 'Меню на сайте школы', st_nav: 'Нижняя панель', st_nav_d: 'Какие 4 раздела внизу на телефоне. Остальные — в ☰.', m_veg: 'Вегетарианский вариант', menu: 'Столовая', m_lunch: 'Школьный обед', m_after: 'Группа продлённого дня', m_pdf: 'Открыть PDF', m_loading: 'Загружаю меню…', m_err: 'Не удалось загрузить меню.', m_none: 'Меню ещё не опубликовано.', m_raw: 'Не удалось разделить меню по дням — весь текст:', m_link: 'Это меню можно открыть только как PDF.', m_src: 'С сайта школы', m_today: 'Сегодня', m_old: 'Сохранённая копия — сайт школы не ответил.' });
+Object.assign(I18N.uk, { h_nextday: 'Наступний навчальний день', h_tomorrow: 'Завтра', h_then: 'Потім', h_last: 'Останній урок сьогодні', m_auto: 'Страви перекладено з естонської автоматично.', m_oldweek: 'Меню на новий тиждень ще не опубліковано — показано останнє.', x_groups: '{n} групи', m_tap: 'Натисніть на страву, щоб побачити харчову цінність.', m_portion: 'Порція', m_protein: 'Білки', m_fat: 'Жири', m_carbs: 'Вуглеводи', m_energy: 'Частка енергії (ккал)', m_ingr: 'Склад', m_allerg: 'Алергени', m_daytot: 'Усе меню ({d})', m_share: 'ця страва — {p}%', m_nodata: 'Харчова цінність не вказана.', m_nodata_g: 'Порція {g} г — іншої інформації в меню немає.', m_page: 'Меню на сайті школи', st_nav: 'Нижня панель', st_nav_d: 'Які 4 розділи внизу на телефоні. Решта — у ☰.', m_veg: 'Вегетаріанський варіант', menu: 'Їдальня', m_lunch: 'Шкільний обід', m_after: 'Група продовженого дня', m_pdf: 'Відкрити PDF', m_loading: 'Завантажую меню…', m_err: 'Не вдалося завантажити меню.', m_none: 'Меню ще не опубліковано.', m_raw: 'Не вдалося розділити меню по днях — весь текст:', m_link: 'Це меню можна відкрити лише як PDF.', m_src: 'З сайту школи', m_today: 'Сьогодні', m_old: 'Збережена копія — сайт школи не відповів.' });
 const MENU = { data: null, err: null, busy: false, kind: LS.get('menuKind', 'lunch'), w: null };
 // Dish text in the current language (translations come from scripts/menu-i18n.js at build time).
 const mtr = (x) => (S.settings.lang !== 'et' && x.tr && x.tr[S.settings.lang]) || x;
@@ -1968,7 +1998,7 @@ function loadMenu() {
 }
 function menuView() {
   const v = $('#view');
-  if (!MENU.data) { loadMenu(); v.innerHTML = `<div class="empty">${esc(MENU.err ? t('m_err') + ' ' + MENU.err : t('m_loading'))}</div>`; return; }
+  if (!MENU.data) { loadMenu(); v.innerHTML = MENU.err ? `<div class="empty">${esc(t('m_err') + ' ' + MENU.err)}</div>` : `<div class="menu" aria-busy="true" aria-label="${esc(t('m_loading'))}">${'<div class="skel"></div>'.repeat(5)}</div>`; return; }
   const all = MENU.data.weeks || [];
   if (!all.length) { v.innerHTML = `<div class="empty">${esc(t('m_none'))}<br><br><a class="btn" style="display:inline-flex;align-items:center" href="https://www.tallinn.ee/et/oismae-gumnaasium/sookla-menuu" target="_blank" rel="noopener">🍽️ ${esc(t('m_page'))}</a></div>`; return; }
   const kinds = ['lunch', 'after'].filter((k) => all.some((w) => w.kind === k));
@@ -2226,10 +2256,9 @@ function appPayload() {
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + k), wd = (d.getDay() + 6) % 7;
     if (wd > 4 || noSchool(iso(d))) continue;
     const base = d.getTime();
-    for (const b of mergeBlocks(ls.filter((l) => l.d === wd).sort((x, y) => x.p - y.p))) {
-      const l = b.l, room = l.r.map((id) => IDX.room[id] && IDX.room[id].short).filter(Boolean).join(', ');
-      const who = e.type === 'teacher' ? l.c.map((id) => IDX.class[id] && IDX.class[id].short).filter(Boolean).join(', ') : l.t.map((id) => IDX.teacher[id] && ename({ type: 'teacher', ...IDX.teacher[id] })).filter(Boolean).join(', ');
-      items.push({ s: base + b.start * 6e4, e: base + b.end * 6e4, t: subj(l).name, r: room, x: who });
+    for (const c of dayClusters(ls, wd)) {
+      const who = [...new Set(c.blocks.flatMap((b) => e.type === 'teacher' ? b.l.c.map((id) => IDX.class[id] && IDX.class[id].short) : b.l.t.map((id) => IDX.teacher[id] && ename({ type: 'teacher', ...IDX.teacher[id] }))).filter(Boolean))].join(', ');
+      items.push({ s: base + c.start * 6e4, e: base + c.end * 6e4, t: clusterName(c), r: e.type === 'room' ? '' : whereLine(c, e), x: c.blocks.length > 1 ? '' : who });
     }
   }
   return { name: ename(e), lang: S.settings.lang, reminders: !!S.settings.notify, minutes: 5, str: { now: t('f_now'), next: t('f_next'), none: t('f_free'), min: t('u_m'), room: t('type_room'), ...({ en: { until: 'until', then: 'Then' }, et: { until: 'kuni', then: 'Seejärel' }, ru: { until: 'до', then: 'Потом' }, uk: { until: 'до', then: 'Потім' } }[S.settings.lang] || {}) }, items };

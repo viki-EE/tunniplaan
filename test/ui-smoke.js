@@ -80,7 +80,7 @@ async function run(name, env, fn) {
     // clicking a teacher link jumps to teacher & leaves live view
     E.click('go', { go: 'teacher:t2' }); assert.ok(app().includes('Rea Lillemets') && app().includes('Teacher'), 'teacher selected');
     assert.ok(E.get('view').innerHTML.includes('10A') && E.get('view').innerHTML.includes('Tüdrukud'), 'teacher view shows class-prefixed group');
-    assert.equal(count(E.get('view').innerHTML.split('class="lesson').find((b) => b.includes('Liik')), '10A Tüdrukud'), 1);
+    assert.equal(count(E.get('view').innerHTML.split('class="lesson').find((b) => b.includes('Liik')).replace(/<[^>]+>/g, ''), '10A Tüdrukud'), 1);
     // stats + meet for teacher & class
     E.click('act', { act: 'view', v: 'stats' }); assert.ok(E.get('view').innerHTML.includes('kpi'));
     E.click('act', { act: 'view', v: 'menu' }); await wait(() => E.get('view').innerHTML.includes('menukind'));
@@ -104,6 +104,7 @@ async function run(name, env, fn) {
     // parallel lessons: overlapping blocks form one cluster, a room change stays one block
     assert.equal(E.ev('clusters([{ start: 540, end: 630 }, { start: 540, end: 585 }, { start: 585, end: 630 }, { start: 645, end: 690 }]).length'), 2);
     assert.equal(E.ev(`roomSeq({ parts: [{ l: { r: ['a'] } }, { l: { r: ['b'] } }, { l: { r: ['b'] } }] }).map((x) => x.k).join('>')`), 'a>b');
+    assert.ok(E.ev('appPayload().items.every((x, i, a) => !a.some((y, j) => j !== i && y.s === x.s))'), 'app gets one item per time slot (no double reminders for parallel groups)');
     // bottom bar: pick Menu for slot 4, then Week for slot 1 (swaps with Day)
     const nav = (v, i) => E.ev2('change', { value: v, closest: (sel) => (sel === '[data-nav]' ? { dataset: { nav: String(i) } } : null) });
     nav('menu', 3); assert.ok(E.get('bnav').innerHTML.includes('data-v="menu"') && !E.get('bnav').innerHTML.includes('data-v="bus"'), 'menu replaces bus in the bottom bar');
