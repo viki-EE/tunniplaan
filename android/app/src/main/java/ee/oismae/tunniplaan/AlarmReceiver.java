@@ -84,7 +84,7 @@ public class AlarmReceiver extends BroadcastReceiver {
                 .setWhen(it.s)
                 .setShowWhen(true)
                 .setAutoCancel(true)
-                .setColor(0xFF7C5CFF)
+                .setColor(0xFF2A49C8)
                 .setContentIntent(Schedule.openApp(c));
         try {
             nm.notify((int) ((it.s / 60_000L) % Integer.MAX_VALUE), b.build());

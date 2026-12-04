@@ -47,7 +47,7 @@ public class MenuWidget extends AppWidgetProvider {
         Menu.Day d = Menu.pick(Menu.load(c), s.lang, now);
         String lunch = s.str("lunch", c.getString(R.string.lunch));
         if (d == null) {
-            v.setTextViewText(R.id.mhead, lunch.toUpperCase(s.locale()));
+            v.setTextViewText(R.id.mhead, lunch);
             v.setTextViewText(R.id.mkcal, "");
             v.setTextViewText(R.id.mmain, s.str("nomenu", c.getString(R.string.no_menu)));
             for (int id : new int[]{R.id.minfo, R.id.mveg, R.id.msides}) v.setViewVisibility(id, View.GONE);
@@ -56,7 +56,7 @@ public class MenuWidget extends AppWidgetProvider {
         String when = Schedule.sameDay(d.date, now) ? s.str("today", c.getString(R.string.today))
                 : Schedule.sameDay(d.date, now + 86_400_000L) ? s.str("tomorrow", c.getString(R.string.tomorrow))
                 : Schedule.dayName(d.date, s.locale());
-        v.setTextViewText(R.id.mhead, (lunch + " · " + when).toUpperCase(s.locale()));
+        v.setTextViewText(R.id.mhead, lunch + " · " + when);
         v.setTextViewText(R.id.mkcal, d.kcal > 0 ? d.kcal + " kcal" : "");
         v.setTextViewText(R.id.mmain, d.main.isEmpty() ? d.veg : d.main);
         show(v, R.id.minfo, d.info);

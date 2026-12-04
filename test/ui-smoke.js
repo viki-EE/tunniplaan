@@ -91,14 +91,14 @@ async function run(name, env, fn) {
       assert.ok(sh.includes('Hakklihakaste') && sh.includes('197') && sh.includes('15.6 g') && sh.includes('class="macro"') && sh.includes('laktoos') && sh.includes('26%'), 'nutrition sheet: kcal, fat, macro bar, allergens, share of the day');
       E.click('act', { act: 'close' });
     }
-    if (E.get('view').innerHTML.includes('<b>Hakklihakaste</b>')) assert.ok(E.get('view').innerHTML.includes('🌱 Vegetarian option') && E.get('view').innerHTML.includes('748 kcal') && E.get('view').innerHTML.includes('title="laktoos"'), 'structured lunch menu');
+    if (E.get('view').innerHTML.includes('<b>Hakklihakaste</b>')) assert.ok(E.get('view').innerHTML.includes('#i-leaf') && E.get('view').innerHTML.includes('Vegetarian option') && E.get('view').innerHTML.includes('748 kcal') && E.get('view').innerHTML.includes('title="laktoos"'), 'structured lunch menu');
     E.click('act', { act: 'menukind', v: 'after' }); assert.ok(E.get('view').innerHTML.includes('After-school group'));
     // translated menu + lunch card on the day view (mock menu week 19–23.10, Monday has Hakklihakaste)
     if (E.ev('MENU.data.pdftotext')) {
       E.click('act', { act: 'menukind', v: 'lunch' }); assert.ok(E.get('view').innerHTML.includes('Minced meat sauce') && E.get('view').innerHTML.includes('translated automatically'), 'menu in English');
-      E.click('act', { act: 'menufood', d: '0', k: '0' }); assert.ok(E.get('sheet').innerHTML.includes('🇪🇪 Hakklihakaste'), 'popup shows the Estonian name too'); E.click('act', { act: 'close' });
+      E.click('act', { act: 'menufood', d: '0', k: '0' }); assert.ok(E.get('sheet').innerHTML.includes('In Estonian: Hakklihakaste'), 'popup shows the Estonian name too'); E.click('act', { act: 'close' });
       E.click('go', { go: 'class:c1' }); E.click('act', { act: 'view', v: 'day' }); E.click('act', { act: 'day', d: '0' });
-      assert.ok(E.get('view').innerHTML.includes('class="card lunch"') && E.get('view').innerHTML.includes('Minced meat sauce') && E.get('view').innerHTML.includes('🌱 Pasta with tomato'), 'lunch card on Monday');
+      assert.ok(E.get('view').innerHTML.includes('class="card lunch"') && E.get('view').innerHTML.includes('Minced meat sauce') && E.get('view').innerHTML.includes('Pasta with tomato'), 'lunch card on Monday');
       E.click('act', { act: 'day', d: '2' });
     }
     // parallel lessons: overlapping blocks form one cluster, a room change stays one block
@@ -144,11 +144,11 @@ async function run(name, env, fn) {
     await wait(() => E.ev('WX') !== null); E.ev('render()');
     E.click('go', { go: 'class:c2' });
     assert.ok(view().includes('link2') && view().includes('chain'), 'two identical lessons in a row are merged into one block');
-    assert.ok(view().includes('☕'), 'break icon between merged periods');
+    assert.ok(view().includes('#i-coffee'), 'break icon between merged periods');
     assert.equal(count(view(), 'lesson multi'), 1, 'merged into one card, not two');
     assert.ok(view().includes('class="card wx"') && view().includes('dr_') === false, 'weather card');
-    assert.ok(view().includes('🧥') && view().includes('☂️'), 'dress tips (cold + rain)');
-    assert.ok(view().includes('🦺'), 'reflector tip when dark at commute');
+    assert.ok(view().includes('#i-shirt') && view().includes('#i-umbrella'), 'dress tips (cold + rain)');
+    assert.ok(view().includes('#i-moon'), 'reflector tip when dark at commute');
     // per-group timetable + my-groups filter
     E.click('go', { go: 'class:c1' });
     assert.ok(E.ev("ENTS.some(e=>e.type==='group')"), 'group entities searchable');
@@ -164,17 +164,17 @@ async function run(name, env, fn) {
     E.click('act', { act: 'buspick', i: '0' }); assert.ok(E.ev('S.home.lat') === 59.41);
     await wait(() => E.get('busres').innerHTML.includes('class="it'));
     const bus = E.get('busres').innerHTML;
-    assert.ok(bus.includes('✅') && bus.includes('⚠') && bus.includes('★'), 'on-time, late and best markers');
+    assert.ok(bus.includes('class="ok"') && bus.includes('class="bad"') && bus.includes(E.ev("t('bus_best')")), 'on-time, late and best markers');
     assert.ok(bus.includes('07:25') && bus.includes('36'), 'times + route numbers');
     await wait(() => E.get('deps').innerHTML.includes('class="dep"'));
     assert.ok(E.get('deps').innerHTML.includes('Kullerkupu') && E.get('deps').innerHTML.includes('Balti jaam') && E.get('deps').innerHTML.includes('09:07'), 'departure board');
     E.ev("render()"); E.click('act', { act: 'day', d: '4' });
     E.click('act', { act: 'view', v: 'day' }); E.click('act', { act: 'day', d: '2' });
-    E.click('act', { act: 'view', v: 'day' }); await wait(() => E.get('busline').innerHTML.includes('🚌'));
+    E.click('act', { act: 'view', v: 'day' }); await wait(() => E.get('busline').innerHTML.includes('#i-bus'));
     assert.ok(E.get('busline').innerHTML.includes('33'), 'day view bus line picks latest on-time departure');
     // staff
     E.click('act', { act: 'view', v: 'staff' }); assert.ok(view().includes('stt') && view().includes('Rea Lillemets'), 'staff table');
-    assert.ok(view().includes('🟢') && view().includes('🔴'), 'present / in-lesson states');
+    assert.ok(view().includes(E.ev("t('st_idle')")) && view().includes('nowdot'), 'present / in-lesson states');
     E.click('act', { act: 'stafff', f: 'off' }); assert.ok(!view().includes('Mari Tamm'), 'Mari has lessons today');
     // events + holidays
     assert.ok(E.ev("allEvents().some(e=>e.date==='2026-12-24'&&e.type==='holiday')") && E.ev("allEvents().some(e=>e.date==='2027-03-26')"), 'holidays incl. Good Friday 2027 (Easter 28 Mar)');
@@ -188,7 +188,7 @@ async function run(name, env, fn) {
     E.click('act', { act: 'evmonth', d: '1' }); E.click('act', { act: 'evmonth', d: '0' });
     E.click('go', { go: 'class:c1' }); E.click('act', { act: 'view', v: 'day' }); E.click('act', { act: 'day', d: '3' });
     assert.ok(view().includes('evp') && view().includes('kontrolltöö'), 'event banner on Thursday');
-    assert.ok(E.get('app').innerHTML.includes('📝'), 'next-event pill in hero');
+    assert.ok(E.get('app').innerHTML.includes('#i-note'), 'next-event pill in hero');
     E.click('act', { act: 'evquick', s: 'Matemaatika', c: 'c1', date: '2026-10-21' }); assert.ok(E.get('sheet').innerHTML.includes('Matemaatika: ') && E.get('sheet').innerHTML.includes('value="hw" selected'), 'homework quick-add prefilled'); E.click('act', { act: 'close' });
     E.click('act', { act: 'view', v: 'day' }); E.click('act', { act: 'wk', o: '1' }); E.click('act', { act: 'day', d: '0' });
     assert.ok(E.get('view').innerHTML.includes('offday') && E.get('view').innerHTML.includes('Autumn break'), 'autumn break replaces lessons on 26 Oct');

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#090B12</color>
-    <color name="acc">#7C5CFF</color>
-    <color name="acc2">#22D3EE</color>
+    <color name="bg">#15181E</color>
+    <color name="acc">#9DB0FF</color>
+    <color name="acc2">#FFE14D</color>
     <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:statusBarColor">@color/bg</item>

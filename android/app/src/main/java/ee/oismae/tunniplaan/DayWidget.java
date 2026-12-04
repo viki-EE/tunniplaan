@@ -58,7 +58,7 @@ public class DayWidget extends AppWidgetProvider {
         String when = Schedule.sameDay(first.s, now) ? s.str("today", c.getString(R.string.today))
                 : Schedule.sameDay(first.s, now + 86_400_000L) ? s.str("tomorrow", c.getString(R.string.tomorrow))
                 : Schedule.dayName(first.s, s.locale());
-        v.setTextViewText(R.id.dhead, (s.name + " · " + when).toUpperCase(s.locale()));
+        v.setTextViewText(R.id.dhead, s.name + " · " + when);
         v.setTextViewText(R.id.dspan, Schedule.hm(day.get(0).s) + "–" + Schedule.hm(day.get(day.size() - 1).e));
 
         for (int i = 0; i < ROW.length; i++) {
@@ -70,9 +70,9 @@ public class DayWidget extends AppWidgetProvider {
             v.setTextViewText(NAME[i], it.t);
             v.setTextViewText(ROOM[i], it.r);
             v.setInt(ROW[i], "setBackgroundResource", live ? R.drawable.widget_now : 0);
-            v.setTextColor(NAME[i], past ? 0x77EAEDF8 : 0xFFEAEDF8);
-            v.setTextColor(TIME[i], live ? 0xFFFF7A93 : past ? 0x558F98B8 : 0xFF8F98B8);
-            v.setTextColor(ROOM[i], past ? 0x558F98B8 : 0xFFB9C0DA);
+            v.setTextColor(NAME[i], live ? 0xFF1A1D23 : past ? 0x66E8EBF0 : 0xFFE8EBF0);
+            v.setTextColor(TIME[i], live ? 0xFF1A1D23 : past ? 0x556C7583 : 0xFF9AA3B1);
+            v.setTextColor(ROOM[i], live ? 0xFF1A1D23 : past ? 0x556C7583 : 0xFFC4CAD6);
         }
         int more = day.size() - ROW.length;
         v.setViewVisibility(R.id.dmore, more > 0 ? View.VISIBLE : View.GONE);

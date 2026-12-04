@@ -14,6 +14,13 @@ Live: https://viki-ee.github.io/tunniplaan/ · Repo: github.com/viki-EE/tunnipla
 - Day/week views: `mergeBlocks` (same lesson across periods, room may change → "001 → 031") and `clusters` (overlapping blocks = parallel groups, shown as one card with a row per group).
 - `test/` — `node test/api.test.js`, `node test/ui-smoke.js` and `node test/menu.test.js` (all must pass).
 
+## Design ("the marked-up timetable")
+- Ink on paper; colour only where it means something: subject tabs (`SUBJ_COLORS`), the yellow highlighter `--hl` **only** for what is happening now (current lesson, now cell, today marker, active nav item), `--bad` for changes/errors. No gradients, glows or neon.
+- Tokens in `:root` (light) and `:root[data-theme=dark]`; old names (`--panel`, `--acc2`…) are aliases for inline styles in the JS.
+- Fira Sans (self-hosted in `public/fonts`, OFL) — one family; times and rooms use tabular figures. Sentence case, no all-caps labels.
+- Icons: SVG sprite right after `<body>`, use `ic('name')` in JS. No emoji in the UI or in I18N strings.
+- Day view is one sheet (`.list.tt`) with hairline rows; week grid is one sheet with 1px rules. Phone sheets open from the bottom.
+
 ## Rules
 - Commit as `viki-EE <viki-EE@users.noreply.github.com>` only. Never use any other name or email, and don't add Co-Authored-By lines (they show up as extra contributors).
 - Keep replies short; the owner prefers brief answers.

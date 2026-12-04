@@ -56,6 +56,12 @@ public class LessonWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.nowlbl, lbl);
         v.setTextViewText(R.id.nowtitle, first.t);
         v.setTextViewText(R.id.nowsub, Schedule.join(first.r, first.x));
+        // the highlighter marks only a lesson that is on right now
+        boolean live = cur != null;
+        v.setInt(R.id.nowbox, "setBackgroundResource", live ? R.drawable.widget_now : R.drawable.widget_box);
+        v.setTextColor(R.id.nowlbl, live ? 0xB31A1D23 : 0xFF9AA3B1);
+        v.setTextColor(R.id.nowtitle, live ? 0xFF1A1D23 : 0xFFFFFFFF);
+        v.setTextColor(R.id.nowsub, live ? 0xCC1A1D23 : 0xCCE8EBF0);
 
         Schedule.Item after = d.nextAfter(first.s);
         if (after == null || !Schedule.sameDay(after.s, first.s)) {
@@ -69,8 +75,9 @@ public class LessonWidget extends AppWidgetProvider {
         return v;
     }
 
+    /** Sentence case: "Praegu", not "PRAEGU". */
     private static String up(String s, Schedule d) {
-        return s.toUpperCase(d.locale());
+        return s.isEmpty() ? s : s.substring(0, 1).toUpperCase(d.locale()) + s.substring(1);
     }
 
     private static void hideNext(RemoteViews v) {
