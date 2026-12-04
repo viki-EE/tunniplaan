@@ -19,6 +19,7 @@ Live: https://viki-ee.github.io/tunniplaan/ · Repo: github.com/viki-EE/tunnipla
 - Tokens in `:root` (light) and `:root[data-theme=dark]`; old names (`--panel`, `--acc2`…) are aliases for inline styles in the JS.
 - Fira Sans (self-hosted in `public/fonts`, OFL) — one family; times and rooms use tabular figures. Sentence case, no all-caps labels.
 - Icons: SVG sprite right after `<body>`, use `ic('name')` in JS. No emoji in the UI or in I18N strings.
+- Logo: the school's owl, traced from the emblem into one path (`#i-owl` in the sprite). Header: `currentColor` (black on light, white on dark). App/PWA icons: white owl on black (`icon.svg`, `icon-*.png`, Android `ic_launcher_fg.xml`).
 - Day view is one sheet (`.list.tt`) with hairline rows; week grid is one sheet with 1px rules. Phone sheets open from the bottom.
 
 ## Rules
