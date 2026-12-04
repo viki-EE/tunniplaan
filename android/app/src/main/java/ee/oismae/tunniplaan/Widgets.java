@@ -11,5 +11,6 @@ final class Widgets {
         LessonWidget.updateAll(c);
         DayWidget.updateAll(c);
         MenuWidget.updateAll(c);
+        CountdownWidget.updateAll(c);
     }
 }

@@ -113,6 +113,7 @@ public class MainActivity extends Activity {
         AlarmReceiver.scheduleNext(this);
         Widgets.updateAll(this);
         if (Menu.stale(this)) Menu.refresh(this, () -> MenuWidget.updateAll(getApplicationContext()));
+        if (Changes.due(this)) Changes.check(this, null);
     }
 
     private String startUrl(Intent i) {

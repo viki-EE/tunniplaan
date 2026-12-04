@@ -20,4 +20,10 @@
     <string name="sc_week">Nädal</string>
     <string name="sc_menu">Söökla</string>
     <string name="sc_bus">Buss</string>
+    <string name="channel_day">Õhtune kokkuvõte</string>
+    <string name="channel_chg">Tunniplaani muudatused</string>
+    <string name="widget_cd_name">Tunniplaan · tulemas</string>
+    <string name="widget_cd_desc">Mitu päeva veel vaheajani, eksamini või kontrolltööni</string>
+    <string name="cd_none">Midagi pole tulemas</string>
+    <string name="cd_days">päeva</string>
 </resources>

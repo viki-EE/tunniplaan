@@ -20,4 +20,10 @@
     <string name="sc_week">Неделя</string>
     <string name="sc_menu">Столовая</string>
     <string name="sc_bus">Автобус</string>
+    <string name="channel_day">Вечерняя сводка</string>
+    <string name="channel_chg">Изменения в расписании</string>
+    <string name="widget_cd_name">Расписание · скоро</string>
+    <string name="widget_cd_desc">Сколько дней до каникул, экзамена или контрольной</string>
+    <string name="cd_none">Ничего не запланировано</string>
+    <string name="cd_days">дн.</string>
 </resources>

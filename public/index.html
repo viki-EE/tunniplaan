@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#15181e">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/fira-sans-regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/fira-sans-semibold.woff" as="font" type="font/woff" crossorigin>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="Õismäe Gümnaasiumi tunniplaan: tänased tunnid, nädal, vabad ruumid, õpetajad, bussid ja ilm — kiire ja mugav ka telefonis.">
@@ -26,7 +28,7 @@
 :root{
   /* paper (light) */
   --bg:#f3f5f8;--surface:#fff;--surface2:#eef1f5;--line:#dfe3ea;--line2:#c9d0db;
-  --text:#1a1d23;--mute:#5d6573;--faint:#8b93a1;
+  --text:#1a1d23;--mute:#5d6573;--faint:#6b7381;
   --acc:#2a49c8;--on-acc:#fff;
   --hl:#ffe14d;--hl-ink:#1a1d23;--hl-wash:rgba(255,225,77,.38);--now:#d9a400;
   --ok:#1d7d52;--warn:#a86a10;--bad:#c63b37;
@@ -39,7 +41,7 @@
 }
 :root[data-theme=dark]{
   --bg:#15181e;--surface:#1c2027;--surface2:#242932;--line:#2d333e;--line2:#3b4350;
-  --text:#e8ebf0;--mute:#9aa3b1;--faint:#6c7583;
+  --text:#e8ebf0;--mute:#9aa3b1;--faint:#848d9b;
   --acc:#e8ebf0;--on-acc:#14171d;
   --hl-wash:rgba(255,225,77,.07);--now:#ffd43b;
   --ok:#5fc795;--warn:#e5b54a;--bad:#f07a72;
@@ -364,7 +366,7 @@ table.ft th{color:var(--mute);font-size:13px;font-weight:500}
 .sheet h3{margin:0 0 14px;font-size:19px;font-weight:600;letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .sheet h3 .ib{margin:-6px -10px -6px 0}
 .opt>div:first-child{min-width:0;overflow-wrap:break-word}
-.sheet .opt{flex-wrap:wrap}.sheet .opt>.seg{flex:0 0 auto;max-width:100%}
+.sheet .opt:has(>.seg){flex-wrap:wrap}.sheet .opt>.seg{flex:0 0 auto;max-width:100%}
 .opt{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
 .opt:last-of-type{border-bottom:0}
 .optcol{display:block}
@@ -429,12 +431,12 @@ kbd.k{font:600 12px/1.4 inherit;border:1px solid var(--line2);border-bottom-widt
 .mc2>b{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;align-self:flex-start;padding:0 3px;border-radius:3px}
 .mc2.td>b{background:var(--hl);color:var(--hl-ink)}
 .mc2 .e{padding:2px 6px;border-radius:4px;background:color-mix(in srgb,var(--c) 14%,var(--surface));border-left:3px solid var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fld{display:grid;gap:6px;margin-bottom:12px}
+.fld{display:grid;gap:6px;margin-bottom:12px;min-width:0}
 .fld label{font-size:13.5px;font-weight:500;color:var(--mute)}
-.fld input,.fld select,.fld textarea{height:40px;border-radius:var(--r-s);border:1px solid var(--line);background:var(--surface);padding:0 12px;outline:none;font:inherit;color:inherit;width:100%}
+.fld input,.fld select,.fld textarea{height:40px;border-radius:var(--r-s);border:1px solid var(--line);background:var(--surface);padding:0 12px;outline:none;font:inherit;color:inherit;width:100%;min-width:0}
 .fld textarea{height:80px;padding:10px 12px;resize:vertical}
 .fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--acc)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.two>*{min-width:0}
 input[type=range]{accent-color:var(--acc);width:150px}
 .calbtns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .chr{display:grid;grid-template-columns:20px 104px 1fr;gap:8px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
@@ -528,7 +530,7 @@ input[type=range]{accent-color:var(--acc);width:150px}
 @media (max-width:860px){.hero{grid-template-columns:1fr}.brand small{display:none}.title h1{font-size:28px}}
 @media (max-width:640px){
   body{font-size:15px}
-  .wrap{padding:0 14px calc(96px + env(safe-area-inset-bottom))}
+  .wrap{padding:0 14px calc(112px + env(safe-area-inset-bottom))}
   .top{margin:0 -14px;padding:10px 14px}
   .top-in{gap:2px;flex-wrap:wrap}.brand{flex:1 1 0;gap:9px}.brand b{font-size:16px}.brand .logo{width:32px;height:32px}
   .top [data-act=focus]{display:none}
@@ -644,6 +646,9 @@ a.lk[data-go^="room:"]{font-weight:600;color:var(--text);font-variant-numeric:ta
 /* tablets: header stays on one line */
 @media (min-width:641px) and (max-width:1000px){.top-in{flex-wrap:nowrap;gap:4px}.search{min-width:140px;margin:0 8px}}
 @media (max-width:640px){
+  .month{grid-template-columns:repeat(7,minmax(0,1fr))}.month .dh{padding:6px 0}
+  .mc2{min-height:58px;padding:5px 3px;gap:3px}.mc2>b{font-size:12.5px}
+  .mc2 .e{font-size:0;height:5px;padding:0;border:0;background:var(--c);border-radius:3px}.mc2 .e>*{display:none}
   .controls>.seg{flex:1 1 100%}.controls>.seg button{flex:1;white-space:normal;line-height:1.25;text-align:center}
   .sheet .opt .seg.g4{display:grid;grid-template-columns:1fr 1fr}
 }
@@ -808,7 +813,7 @@ const I18N = {
     d_short: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], d_long: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
     type_class: 'Class', type_teacher: 'Teacher', type_room: 'Room', type_subject: 'Subject',
     t_classes: 'Classes', t_teachers: 'Teachers', t_rooms: 'Rooms',
-    right_now: 'Right now', up_next: 'Up next · in {n}', min_left: '{n} min left', nothing_more: 'Nothing more today', weekend: 'Weekend',
+    right_now: 'Right now', up_next: 'Up next · in {n}', min_left: '{n} left', nothing_more: 'Nothing more today', weekend: 'Weekend',
     before_school: 'School day hasn’t started yet', lessons_week: 'periods / week', no_lessons: 'No lessons {d}', d_on: ['on Monday', 'on Tuesday', 'on Wednesday', 'on Thursday', 'on Friday'],
     brk: '{n} min break', win: 'Free window · {n} min', period: 'period', favs_h: 'Favourites', recent_h: 'Recent', all_classes: 'Classes',
     pill_span: '{a}–{b}', pill_left: '{n} left today', pill_total: '{n} periods today', pill_ends: 'Ends {t}', pill_day_done: 'Done for today',
@@ -823,7 +828,7 @@ const I18N = {
     saved_fav: 'Added to favourites', removed_fav: 'Removed from favourites', ics_done: 'Calendar file downloaded', refreshed: 'Timetable refreshed',
     offline: 'Showing the last saved copy — couldn’t reach EduPage.', loading_err: 'Couldn’t load the timetable.', run_hint: 'Make sure the server is running (node server.js).', demo: 'Preview with demo data', demo_banner: 'Demo data — not the real timetable.',
     st_title: 'Settings', st_lang: 'Language', st_theme: 'Theme', st_dark: 'Dark', st_light: 'Light', st_auto: 'Auto', st_accent: 'Accent colour',
-    st_compact: 'Compact week grid', st_compact_d: 'Smaller cells, hides details', st_names: 'Full teacher names', st_names_d: 'Off = short codes', st_notify: 'Lesson reminders', st_notify_d: 'Notification 5 min before the next lesson (tab must stay open)',
+    st_compact: 'Compact week grid', st_compact_d: 'Smaller cells, hides details', st_names: 'Full teacher names', st_names_d: 'Off = short codes', st_notify: 'Lesson reminders', st_notify_d: 'Notification {n} min before the next lesson (tab must stay open)',
     st_notify_denied: 'Notifications are blocked in your browser.', st_close: 'Close', st_reset: 'Reset all settings',
     help_title: 'Keyboard shortcuts', k_search: 'Search', k_days: 'Previous / next day', k_today: 'Jump to today', k_views: 'Day · Week · Live · Stats · Meet', k_fav: 'Toggle favourite', k_favs: 'Open favourite 1–9', k_help: 'This help', k_esc: 'Close',
     foot: 'Data from {s}.edupage.org', fetched: 'fetched', timetable: 'timetable', from: 'from',
@@ -834,7 +839,7 @@ const I18N = {
     d_short: ['E', 'T', 'K', 'N', 'R'], d_long: ['Esmaspäev', 'Teisipäev', 'Kolmapäev', 'Neljapäev', 'Reede'],
     type_class: 'Klass', type_teacher: 'Õpetaja', type_room: 'Ruum', type_subject: 'Aine',
     t_classes: 'Klassid', t_teachers: 'Õpetajad', t_rooms: 'Ruumid',
-    right_now: 'Praegu', up_next: 'Järgmine · {n} pärast', min_left: '{n} min jäänud', nothing_more: 'Tänaseks on kõik', weekend: 'Nädalavahetus',
+    right_now: 'Praegu', up_next: 'Järgmine · {n} pärast', min_left: '{n} jäänud', nothing_more: 'Tänaseks on kõik', weekend: 'Nädalavahetus',
     before_school: 'Koolipäev pole veel alanud', lessons_week: 'tundi nädalas', no_lessons: '{d} tunde pole', d_on: ['esmaspäeval', 'teisipäeval', 'kolmapäeval', 'neljapäeval', 'reedel'],
     brk: '{n} min vahetund', win: 'Aken · {n} min', period: 'tund', favs_h: 'Lemmikud', recent_h: 'Hiljutised', all_classes: 'Klassid',
     pill_span: '{a}–{b}', pill_left: '{n} tundi veel', pill_total: '{n} tundi täna', pill_ends: 'Lõpeb {t}', pill_day_done: 'Tänaseks valmis',
@@ -849,7 +854,7 @@ const I18N = {
     saved_fav: 'Lisatud lemmikutesse', removed_fav: 'Eemaldatud lemmikutest', ics_done: 'Kalendrifail alla laaditud', refreshed: 'Tunniplaan värskendatud',
     offline: 'Näitan viimast salvestatud koopiat — EduPage’iga ei saanud ühendust.', loading_err: 'Tunniplaani laadimine ebaõnnestus.', run_hint: 'Veendu, et server töötab (node server.js).', demo: 'Eelvaade demoandmetega', demo_banner: 'Demoandmed — mitte päris tunniplaan.',
     st_title: 'Seaded', st_lang: 'Keel', st_theme: 'Teema', st_dark: 'Tume', st_light: 'Hele', st_auto: 'Auto', st_accent: 'Rõhuvärv',
-    st_compact: 'Kompaktne nädalavaade', st_compact_d: 'Väiksemad lahtrid', st_names: 'Õpetajate täisnimed', st_names_d: 'Väljas = lühendid', st_notify: 'Tunni meeldetuletus', st_notify_d: 'Teavitus 5 min enne järgmist tundi (leht peab olema avatud)',
+    st_compact: 'Kompaktne nädalavaade', st_compact_d: 'Väiksemad lahtrid', st_names: 'Õpetajate täisnimed', st_names_d: 'Väljas = lühendid', st_notify: 'Tunni meeldetuletus', st_notify_d: 'Teavitus {n} min enne järgmist tundi (leht peab olema avatud)',
     st_notify_denied: 'Brauser blokeerib teavitused.', st_close: 'Sulge', st_reset: 'Lähtesta seaded',
     help_title: 'Kiirklahvid', k_search: 'Otsing', k_days: 'Eelmine / järgmine päev', k_today: 'Tänane päev', k_views: 'Päev · Nädal · Praegu · Statistika · Kohtumine', k_fav: 'Lemmik sisse/välja', k_favs: 'Ava lemmik 1–9', k_help: 'See abi', k_esc: 'Sulge',
     foot: 'Andmed: {s}.edupage.org', fetched: 'laaditud', timetable: 'tunniplaan', from: 'alates',
@@ -901,14 +906,14 @@ I18N.ru = {
   brand_sub: 'Расписание', search_ph: 'Класс, учитель, кабинет или предмет…', day: 'День', week: 'Неделя', live: 'Сейчас', stats: 'Статистика', meet: 'Встреча', staff: 'Учителя', events: 'События', bus: 'Автобус',
   d_short: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт'], d_long: ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница'],
   type_class: 'Класс', type_teacher: 'Учитель', type_room: 'Кабинет', type_subject: 'Предмет', type_group: 'Группа', t_classes: 'Классы', t_teachers: 'Учителя', t_rooms: 'Кабинеты',
-  right_now: 'Сейчас', up_next: 'Дальше · через {n}', min_left: 'осталось {n} мин', nothing_more: 'На сегодня всё', weekend: 'Выходные', before_school: 'Учебный день ещё не начался', lessons_week: 'уроков в неделю', no_lessons: '{d} уроков нет', d_on: ['в понедельник', 'во вторник', 'в среду', 'в четверг', 'в пятницу'],
+  right_now: 'Сейчас', up_next: 'Дальше · через {n}', min_left: 'осталось {n}', nothing_more: 'На сегодня всё', weekend: 'Выходные', before_school: 'Учебный день ещё не начался', lessons_week: 'уроков в неделю', no_lessons: '{d} уроков нет', d_on: ['в понедельник', 'во вторник', 'в среду', 'в четверг', 'в пятницу'],
   brk: 'перемена {n} мин', win: 'Окно · {n} мин', favs_h: 'Избранное', recent_h: 'Недавние', all_classes: 'Классы', pill_left: 'ещё {n} ур.', pill_day_done: 'На сегодня всё',
   free: 'Свободно', now: 'Сейчас', free_only: 'Только свободные', filter: 'Фильтр…', live_closed: 'Школа сейчас закрыта — показан следующий учебный день. Выберите день и урок.', live_count: '{a} занято · {b} свободно',
   s_lessons: 'Уроков в неделю', s_hours: 'Часов в неделю', s_windows: 'Окон', s_busiest: 'Самый загруженный', s_teachers: 'Учителей', s_rooms: 'Кабинетов', s_classes: 'Классов', s_perday: 'Уроков по дням', s_subjects: 'Предметы', s_firstlast: 'Начало и конец дня', s_day: 'День', s_start: 'Начало', s_end: 'Конец', s_periods: 'Уроков', none: 'Нет уроков',
   meet_hint: 'Добавьте классы или учителей, чтобы найти время, когда все свободны.', meet_add: 'Добавить для сравнения…', meet_all: 'Все свободны', meet_some: 'Часть занята', meet_none: 'Все заняты', meet_common: 'Общее свободное время', meet_nocommon: 'Общего свободного времени нет.', meet_busy_n: '{a}/{b} заняты',
   weeks_both: 'Обе недели', week_n: 'Неделя {n}', star: 'В избранное', ics: 'Экспорт в календарь', print: 'Печать', refresh: 'Обновить', help: 'Горячие клавиши', settings: 'Настройки',
   saved_fav: 'Добавлено в избранное', removed_fav: 'Удалено из избранного', ics_done: 'Файл календаря загружен', refreshed: 'Расписание обновлено', offline: 'Показана последняя сохранённая копия — EduPage недоступен.', loading_err: 'Не удалось загрузить расписание.', run_hint: 'Убедитесь, что сервер запущен (node server.js).', demo: 'Демо-данные', demo_banner: 'Демо-данные — не настоящее расписание.',
-  st_title: 'Настройки', st_lang: 'Язык', st_theme: 'Тема', st_dark: 'Тёмная', st_light: 'Светлая', st_auto: 'Авто', st_accent: 'Акцентный цвет', st_compact: 'Компактная неделя', st_compact_d: 'Меньше ячейки', st_names: 'Полные имена учителей', st_names_d: 'Выкл. = сокращения', st_notify: 'Напоминания об уроках', st_notify_d: 'Уведомление за 5 мин до урока (вкладка должна быть открыта)', st_notify_denied: 'Уведомления заблокированы в браузере.', st_close: 'Закрыть', st_reset: 'Сбросить настройки',
+  st_title: 'Настройки', st_lang: 'Язык', st_theme: 'Тема', st_dark: 'Тёмная', st_light: 'Светлая', st_auto: 'Авто', st_accent: 'Акцентный цвет', st_compact: 'Компактная неделя', st_compact_d: 'Меньше ячейки', st_names: 'Полные имена учителей', st_names_d: 'Выкл. = сокращения', st_notify: 'Напоминания об уроках', st_notify_d: 'Уведомление за {n} мин до урока (вкладка должна быть открыта)', st_notify_denied: 'Уведомления заблокированы в браузере.', st_close: 'Закрыть', st_reset: 'Сбросить настройки',
   help_title: 'Горячие клавиши', k_search: 'Поиск', k_days: 'Предыдущий / следующий день', k_today: 'К сегодняшнему дню', k_views: 'День · Неделя · Сейчас · Статистика · Встреча', k_fav: 'Избранное', k_favs: 'Открыть избранное 1–9', k_help: 'Эта справка', k_esc: 'Закрыть', k_weeks: 'Предыдущая / следующая неделя', k_more: 'События · Автобус · Учителя', k_zoom: 'Меньше / больше интерфейс',
   foot: 'Данные: {s}.edupage.org', fetched: 'загружено', timetable: 'расписание', from: 'с',
   wk_prev: 'Прошлая неделя', wk_next: 'Следующая неделя', x_periods: '{n} урока подряд', t_off: 'Вероятно, в этот день не в школе.', off_days: 'Нет уроков: {d}', grp_h: 'Мои группы', grp_all: 'Все',
@@ -931,14 +936,14 @@ I18N.uk = {
   brand_sub: 'Розклад', search_ph: 'Клас, вчитель, кабінет або предмет…', day: 'День', week: 'Тиждень', live: 'Зараз', stats: 'Статистика', meet: 'Зустріч', staff: 'Вчителі', events: 'Події', bus: 'Автобус',
   d_short: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт'], d_long: ['Понеділок', 'Вівторок', 'Середа', 'Четвер', 'П’ятниця'],
   type_class: 'Клас', type_teacher: 'Вчитель', type_room: 'Кабінет', type_subject: 'Предмет', type_group: 'Група', t_classes: 'Класи', t_teachers: 'Вчителі', t_rooms: 'Кабінети',
-  right_now: 'Зараз', up_next: 'Далі · через {n}', min_left: 'лишилось {n} хв', nothing_more: 'На сьогодні все', weekend: 'Вихідні', before_school: 'Навчальний день ще не почався', lessons_week: 'уроків на тиждень', no_lessons: '{d} уроків немає', d_on: ['у понеділок', 'у вівторок', 'у середу', 'у четвер', 'у п’ятницю'],
+  right_now: 'Зараз', up_next: 'Далі · через {n}', min_left: 'лишилось {n}', nothing_more: 'На сьогодні все', weekend: 'Вихідні', before_school: 'Навчальний день ще не почався', lessons_week: 'уроків на тиждень', no_lessons: '{d} уроків немає', d_on: ['у понеділок', 'у вівторок', 'у середу', 'у четвер', 'у п’ятницю'],
   brk: 'перерва {n} хв', win: 'Вікно · {n} хв', favs_h: 'Обране', recent_h: 'Нещодавні', all_classes: 'Класи', pill_left: 'ще {n} ур.', pill_day_done: 'На сьогодні все',
   free: 'Вільно', now: 'Зараз', free_only: 'Лише вільні', filter: 'Фільтр…', live_closed: 'Школа зараз зачинена — показано наступний навчальний день. Оберіть день і урок.', live_count: '{a} зайнято · {b} вільно',
   s_lessons: 'Уроків на тиждень', s_hours: 'Годин на тиждень', s_windows: 'Вікон', s_busiest: 'Найзавантаженіший', s_teachers: 'Вчителів', s_rooms: 'Кабінетів', s_classes: 'Класів', s_perday: 'Уроків по днях', s_subjects: 'Предмети', s_firstlast: 'Початок і кінець дня', s_day: 'День', s_start: 'Початок', s_end: 'Кінець', s_periods: 'Уроків', none: 'Немає уроків',
   meet_hint: 'Додайте класи або вчителів, щоб знайти час, коли всі вільні.', meet_add: 'Додати для порівняння…', meet_all: 'Усі вільні', meet_some: 'Частина зайнята', meet_none: 'Усі зайняті', meet_common: 'Спільний вільний час', meet_nocommon: 'Спільного вільного часу немає.', meet_busy_n: '{a}/{b} зайнято',
   weeks_both: 'Обидва тижні', week_n: 'Тиждень {n}', star: 'В обране', ics: 'Експорт у календар', print: 'Друк', refresh: 'Оновити', help: 'Гарячі клавіші', settings: 'Налаштування',
   saved_fav: 'Додано в обране', removed_fav: 'Видалено з обраного', ics_done: 'Файл календаря завантажено', refreshed: 'Розклад оновлено', offline: 'Показано останню збережену копію — EduPage недоступний.', loading_err: 'Не вдалося завантажити розклад.', run_hint: 'Переконайтеся, що сервер запущено (node server.js).', demo: 'Демо-дані', demo_banner: 'Демо-дані — не справжній розклад.',
-  st_title: 'Налаштування', st_lang: 'Мова', st_theme: 'Тема', st_dark: 'Темна', st_light: 'Світла', st_auto: 'Авто', st_accent: 'Акцентний колір', st_compact: 'Компактний тиждень', st_compact_d: 'Менші клітинки', st_names: 'Повні імена вчителів', st_names_d: 'Вимк. = скорочення', st_notify: 'Нагадування про уроки', st_notify_d: 'Сповіщення за 5 хв до уроку (вкладка має бути відкрита)', st_notify_denied: 'Сповіщення заблоковано в браузері.', st_close: 'Закрити', st_reset: 'Скинути налаштування',
+  st_title: 'Налаштування', st_lang: 'Мова', st_theme: 'Тема', st_dark: 'Темна', st_light: 'Світла', st_auto: 'Авто', st_accent: 'Акцентний колір', st_compact: 'Компактний тиждень', st_compact_d: 'Менші клітинки', st_names: 'Повні імена вчителів', st_names_d: 'Вимк. = скорочення', st_notify: 'Нагадування про уроки', st_notify_d: 'Сповіщення за {n} хв до уроку (вкладка має бути відкрита)', st_notify_denied: 'Сповіщення заблоковано в браузері.', st_close: 'Закрити', st_reset: 'Скинути налаштування',
   help_title: 'Гарячі клавіші', k_search: 'Пошук', k_days: 'Попередній / наступний день', k_today: 'До сьогодні', k_views: 'День · Тиждень · Зараз · Статистика · Зустріч', k_fav: 'Обране', k_favs: 'Відкрити обране 1–9', k_help: 'Ця довідка', k_esc: 'Закрити', k_weeks: 'Попередній / наступний тиждень', k_more: 'Події · Автобус · Вчителі', k_zoom: 'Менший / більший інтерфейс',
   foot: 'Дані: {s}.edupage.org', fetched: 'завантажено', timetable: 'розклад', from: 'з',
   wk_prev: 'Минулий тиждень', wk_next: 'Наступний тиждень', x_periods: '{n} уроки поспіль', t_off: 'Імовірно, цього дня не в школі.', off_days: 'Немає уроків: {d}', grp_h: 'Мої групи', grp_all: 'Усі',
@@ -971,12 +976,12 @@ Object.assign(I18N.ru, {"more": "Ещё", "tools": "Инструменты", "sh
 Object.assign(I18N.uk, {"more": "Ще", "tools": "Інструменти", "share": "Поділитися", "updated": "оновлено", "static_old": "Розклад може бути застарілим — оновлено {t}.", "bus_priv_s": "Адреса надсилається прямо з браузера до OpenStreetMap (пошук) та peatus.ee (маршрути) і зберігається лише в цьому браузері.", "ev_local": "Зберігається лише на цьому пристрої. Щоб надіслати однокласникам, скористайтеся «Поділитися посиланням».", "ev_share": "Поділитися посиланням", "ev_import_h": "Додати цю подію?", "ev_import_add": "Додати до моїх подій", "ev_import_ok": "Подію додано", "ev_import_dup": "У вас уже є подія з такою назвою цього дня."});
 Object.assign(I18N.ru, {"period": "урок", "pill_span": "{a}–{b}", "pill_total": "{n} уроков сегодня", "pill_ends": "Конец в {t}", "busy": "занят", "live_target": "Показано: {d}, {p}-й урок ({a}–{b})", "brk_lunch": "Перемена {n} мин"});
 Object.assign(I18N.uk, {"period": "урок", "pill_span": "{a}–{b}", "pill_total": "{n} уроків сьогодні", "pill_ends": "Кінець о {t}", "busy": "зайнятий", "live_target": "Показано: {d}, {p}-й урок ({a}–{b})", "brk_lunch": "Перерва {n} хв"});
-Object.assign(I18N.en, {"cal_h": "Add to calendar", "cal_sub_p": "Subscribe once and {n}’s timetable stays up to date in your calendar app (school breaks and holidays are left out).", "cal_apple": "iPhone / Mac", "cal_note": "Updates can take a few hours to show up in your calendar app.", "cal_note_c": "Includes every group in the class. Updates can take a few hours to show up.", "cal_once": "One-time copy", "cal_dl": "Download .ics file", "chg_pill": "Timetable changed", "chg_h": "Timetable changes", "chg_big": "A new timetable was published on EduPage.", "chg_none": "No changes in the last weeks.", "chg_note": "Compared with the previous copy, checked every few hours. Substitutions are not published by the school.", "wk_in": "Weekend in {t}", "u_d": "d", "u_h": "h", "u_m": "min", "st_black": "Black", "app_h": "Android app", "app_short": "Android app", "app_row": "Widget for your home screen and lesson reminders", "app_p": "The app has the same timetable plus a home-screen widget (now / next lesson) and reminders before each lesson.", "app_s1": "Download the file below.", "app_s2": "Open it. If Android asks, allow installing apps from your browser.", "app_s3": "Open “Tunniplaan”, pick your class, then long-press the home screen → Widgets to add the widget.", "app_dl": "Download for Android (.apk)", "app_ios": "iPhone: open this page in Safari → Share → “Add to Home Screen”.", "st_notify_app": "A notification 5 min before each lesson"});
-Object.assign(I18N.et, {"cal_h": "Lisa kalendrisse", "cal_sub_p": "Telli üks kord ja {n} tunniplaan püsib su kalendris ajakohane (koolivaheajad ja pühad jäetakse välja).", "cal_apple": "iPhone / Mac", "cal_note": "Muudatuste jõudmine kalendrisse võib võtta paar tundi.", "cal_note_c": "Sisaldab kõiki klassi gruppe. Muudatuste jõudmine kalendrisse võib võtta paar tundi.", "cal_once": "Ühekordne koopia", "cal_dl": "Lae alla .ics fail", "chg_pill": "Tunniplaan muutus", "chg_h": "Tunniplaani muudatused", "chg_big": "EduPage’is avaldati uus tunniplaan.", "chg_none": "Viimastel nädalatel muudatusi pole.", "chg_note": "Võrdlus eelmise koopiaga, kontrollitakse iga paari tunni järel. Asendusi kool EduPage’is ei avalda.", "wk_in": "Nädalavahetuseni {t}", "u_d": "p", "u_h": "t", "u_m": "min", "st_black": "Must", "app_h": "Androidi äpp", "app_short": "Androidi äpp", "app_row": "Vidin avaekraanile ja tunni meeldetuletused", "app_p": "Äpis on sama tunniplaan ning lisaks avaekraani vidin (praegune / järgmine tund) ja meeldetuletus enne iga tundi.", "app_s1": "Lae allolev fail alla.", "app_s2": "Ava see. Kui Android küsib, luba brauserist rakenduste installimine.", "app_s3": "Ava „Tunniplaan“, vali oma klass, siis vajuta avaekraanil pikalt → Vidinad, et vidin lisada.", "app_dl": "Lae alla Androidile (.apk)", "app_ios": "iPhone: ava see leht Safaris → Jaga → „Lisa avakuvale“.", "st_notify_app": "Teade 5 min enne iga tundi"});
-Object.assign(I18N.ru, {"cal_h": "Добавить в календарь", "cal_sub_p": "Подпишитесь один раз, и расписание {n} будет обновляться в календаре (каникулы и праздники исключены).", "cal_apple": "iPhone / Mac", "cal_note": "Изменения могут появиться в календаре через несколько часов.", "cal_note_c": "Включает все группы класса. Изменения могут появиться через несколько часов.", "cal_once": "Разовая копия", "cal_dl": "Скачать файл .ics", "chg_pill": "Расписание изменилось", "chg_h": "Изменения расписания", "chg_big": "В EduPage опубликовано новое расписание.", "chg_none": "За последние недели изменений нет.", "chg_note": "Сравнение с предыдущей копией, проверка каждые несколько часов. Замены школа не публикует.", "wk_in": "До выходных {t}", "u_d": "д", "u_h": "ч", "u_m": "мин", "st_black": "Чёрная", "app_h": "Приложение для Android", "app_short": "Android", "app_row": "Виджет на главный экран и напоминания об уроках", "app_p": "В приложении то же расписание, а также виджет (текущий / следующий урок) и напоминание перед каждым уроком.", "app_s1": "Скачайте файл ниже.", "app_s2": "Откройте его. Если Android спросит, разрешите установку из браузера.", "app_s3": "Откройте «Tunniplaan», выберите класс, затем удерживайте палец на главном экране → Виджеты.", "app_dl": "Скачать для Android (.apk)", "app_ios": "iPhone: откройте страницу в Safari → Поделиться → «На экран Домой».", "st_notify_app": "Уведомление за 5 мин до урока"});
-Object.assign(I18N.uk, {"cal_h": "Додати до календаря", "cal_sub_p": "Підпишіться один раз, і розклад {n} оновлюватиметься в календарі (канікули й свята виключено).", "cal_apple": "iPhone / Mac", "cal_note": "Зміни можуть зʼявитися в календарі за кілька годин.", "cal_note_c": "Містить усі групи класу. Зміни можуть зʼявитися за кілька годин.", "cal_once": "Разова копія", "cal_dl": "Завантажити файл .ics", "chg_pill": "Розклад змінився", "chg_h": "Зміни розкладу", "chg_big": "В EduPage опубліковано новий розклад.", "chg_none": "За останні тижні змін немає.", "chg_note": "Порівняння з попередньою копією, перевірка кожні кілька годин. Заміни школа не публікує.", "wk_in": "До вихідних {t}", "u_d": "д", "u_h": "год", "u_m": "хв", "st_black": "Чорна", "app_h": "Застосунок для Android", "app_short": "Android", "app_row": "Віджет на головний екран і нагадування про уроки", "app_p": "У застосунку той самий розклад, а також віджет (поточний / наступний урок) і нагадування перед кожним уроком.", "app_s1": "Завантажте файл нижче.", "app_s2": "Відкрийте його. Якщо Android запитає, дозвольте встановлення з браузера.", "app_s3": "Відкрийте «Tunniplaan», оберіть клас, потім утримуйте палець на головному екрані → Віджети.", "app_dl": "Завантажити для Android (.apk)", "app_ios": "iPhone: відкрийте сторінку в Safari → Поділитися → «На початковий екран».", "st_notify_app": "Сповіщення за 5 хв до уроку"});
+Object.assign(I18N.en, {"cal_h": "Add to calendar", "cal_sub_p": "Subscribe once and {n}’s timetable stays up to date in your calendar app (school breaks and holidays are left out).", "cal_apple": "iPhone / Mac", "cal_note": "Updates can take a few hours to show up in your calendar app.", "cal_note_c": "Includes every group in the class. Updates can take a few hours to show up.", "cal_once": "One-time copy", "cal_dl": "Download .ics file", "chg_pill": "Timetable changed", "chg_h": "Timetable changes", "chg_big": "A new timetable was published on EduPage.", "chg_none": "No changes in the last weeks.", "chg_note": "Compared with the previous copy, checked every few hours. Substitutions are not published by the school.", "wk_in": "Weekend in {t}", "u_d": "d", "u_h": "h", "u_m": "min", "st_black": "Black", "app_h": "Android app", "app_short": "Android app", "app_row": "Widget for your home screen and lesson reminders", "app_p": "The app has the same timetable plus a home-screen widget (now / next lesson) and reminders before each lesson.", "app_s1": "Download the file below.", "app_s2": "Open it. If Android asks, allow installing apps from your browser.", "app_s3": "Open “Tunniplaan”, pick your class, then long-press the home screen → Widgets to add the widget.", "app_dl": "Download for Android (.apk)", "app_ios": "iPhone: open this page in Safari → Share → “Add to Home Screen”.", "st_notify_app": "A notification {n} min before each lesson"});
+Object.assign(I18N.et, {"cal_h": "Lisa kalendrisse", "cal_sub_p": "Telli üks kord ja {n} tunniplaan püsib su kalendris ajakohane (koolivaheajad ja pühad jäetakse välja).", "cal_apple": "iPhone / Mac", "cal_note": "Muudatuste jõudmine kalendrisse võib võtta paar tundi.", "cal_note_c": "Sisaldab kõiki klassi gruppe. Muudatuste jõudmine kalendrisse võib võtta paar tundi.", "cal_once": "Ühekordne koopia", "cal_dl": "Lae alla .ics fail", "chg_pill": "Tunniplaan muutus", "chg_h": "Tunniplaani muudatused", "chg_big": "EduPage’is avaldati uus tunniplaan.", "chg_none": "Viimastel nädalatel muudatusi pole.", "chg_note": "Võrdlus eelmise koopiaga, kontrollitakse iga paari tunni järel. Asendusi kool EduPage’is ei avalda.", "wk_in": "Nädalavahetuseni {t}", "u_d": "p", "u_h": "t", "u_m": "min", "st_black": "Must", "app_h": "Androidi äpp", "app_short": "Androidi äpp", "app_row": "Vidin avaekraanile ja tunni meeldetuletused", "app_p": "Äpis on sama tunniplaan ning lisaks avaekraani vidin (praegune / järgmine tund) ja meeldetuletus enne iga tundi.", "app_s1": "Lae allolev fail alla.", "app_s2": "Ava see. Kui Android küsib, luba brauserist rakenduste installimine.", "app_s3": "Ava „Tunniplaan“, vali oma klass, siis vajuta avaekraanil pikalt → Vidinad, et vidin lisada.", "app_dl": "Lae alla Androidile (.apk)", "app_ios": "iPhone: ava see leht Safaris → Jaga → „Lisa avakuvale“.", "st_notify_app": "Teade {n} min enne iga tundi"});
+Object.assign(I18N.ru, {"cal_h": "Добавить в календарь", "cal_sub_p": "Подпишитесь один раз, и расписание {n} будет обновляться в календаре (каникулы и праздники исключены).", "cal_apple": "iPhone / Mac", "cal_note": "Изменения могут появиться в календаре через несколько часов.", "cal_note_c": "Включает все группы класса. Изменения могут появиться через несколько часов.", "cal_once": "Разовая копия", "cal_dl": "Скачать файл .ics", "chg_pill": "Расписание изменилось", "chg_h": "Изменения расписания", "chg_big": "В EduPage опубликовано новое расписание.", "chg_none": "За последние недели изменений нет.", "chg_note": "Сравнение с предыдущей копией, проверка каждые несколько часов. Замены школа не публикует.", "wk_in": "До выходных {t}", "u_d": "д", "u_h": "ч", "u_m": "мин", "st_black": "Чёрная", "app_h": "Приложение для Android", "app_short": "Android", "app_row": "Виджет на главный экран и напоминания об уроках", "app_p": "В приложении то же расписание, а также виджет (текущий / следующий урок) и напоминание перед каждым уроком.", "app_s1": "Скачайте файл ниже.", "app_s2": "Откройте его. Если Android спросит, разрешите установку из браузера.", "app_s3": "Откройте «Tunniplaan», выберите класс, затем удерживайте палец на главном экране → Виджеты.", "app_dl": "Скачать для Android (.apk)", "app_ios": "iPhone: откройте страницу в Safari → Поделиться → «На экран Домой».", "st_notify_app": "Уведомление за {n} мин до урока"});
+Object.assign(I18N.uk, {"cal_h": "Додати до календаря", "cal_sub_p": "Підпишіться один раз, і розклад {n} оновлюватиметься в календарі (канікули й свята виключено).", "cal_apple": "iPhone / Mac", "cal_note": "Зміни можуть зʼявитися в календарі за кілька годин.", "cal_note_c": "Містить усі групи класу. Зміни можуть зʼявитися за кілька годин.", "cal_once": "Разова копія", "cal_dl": "Завантажити файл .ics", "chg_pill": "Розклад змінився", "chg_h": "Зміни розкладу", "chg_big": "В EduPage опубліковано новий розклад.", "chg_none": "За останні тижні змін немає.", "chg_note": "Порівняння з попередньою копією, перевірка кожні кілька годин. Заміни школа не публікує.", "wk_in": "До вихідних {t}", "u_d": "д", "u_h": "год", "u_m": "хв", "st_black": "Чорна", "app_h": "Застосунок для Android", "app_short": "Android", "app_row": "Віджет на головний екран і нагадування про уроки", "app_p": "У застосунку той самий розклад, а також віджет (поточний / наступний урок) і нагадування перед кожним уроком.", "app_s1": "Завантажте файл нижче.", "app_s2": "Відкрийте його. Якщо Android запитає, дозвольте встановлення з браузера.", "app_s3": "Відкрийте «Tunniplaan», оберіть клас, потім утримуйте палець на головному екрані → Віджети.", "app_dl": "Завантажити для Android (.apk)", "app_ios": "iPhone: відкрийте сторінку в Safari → Поділитися → «На початковий екран».", "st_notify_app": "Сповіщення за {n} хв до уроку"});
 const BL = (typeof navigator !== 'undefined' && navigator.language ? navigator.language : 'en').slice(0, 2);
-const DEFAULTS = { lang: I18N[BL] ? BL : 'en', theme: 'auto', accent: 'ink', sv: 2, compact: false, fullNames: true, notify: false, scale: 100, wide: false, printMode: 'color', palette: 'vivid', nav: ['day', 'week', 'live', 'bus'] };
+const DEFAULTS = { lang: I18N[BL] ? BL : 'en', theme: 'auto', accent: 'ink', sv: 2, compact: false, fullNames: true, notify: false, scale: 100, wide: false, printMode: 'color', palette: 'vivid', nav: ['day', 'week', 'live', 'bus'], remindMin: '5', evening: false, chgAlerts: true };
 const S = {
   settings: { ...DEFAULTS, ...LS.get('settings', {}) },
   sel: LS.get('sel', null), view: LS.get('view', 'day'), day: 0,
@@ -1001,6 +1006,18 @@ function buildIndex() {
   DATA.rooms.forEach((x) => IDX.room[x.id] = x);
   DATA.subjects.forEach((x) => IDX.subject[x.id] = x);
   (DATA.groups || []).forEach((x) => IDX.group[x.id] = { ...x, short: ((IDX.class[x.classId] && IDX.class[x.classId].short + ' ') || '') + x.name });
+  // A double lesson that runs over the class's lunch (e.g. 6B technology 10:45–12:30, lunch 11:25–11:45) is split in two,
+  // so the day shows "10:45–11:25 · lunch · 11:45–12:30" like the school day really goes.
+  LUNCHC.clear();
+  DATA.lessons = DATA.lessons.flatMap((l) => {
+    if (l.n < 2) return [l];
+    const lu = lunchFor(l); if (!lu) return [l];
+    for (let j = l.p; j < l.p + l.n - 1 && j < DATA.periods.length - 1; j++) {
+      const z = mins(DATA.periods[j].end);
+      if (z > lu[0] && z <= lu[1]) return [{ ...l, n: j - l.p + 1 }, { ...l, p: j + 1, n: l.p + l.n - 1 - j }];
+    }
+    return [l];
+  });
   ENTS = [];
   for (const type of ['class', 'teacher', 'room', 'subject']) for (const x of DATA[type === 'class' ? 'classes' : type + 's']) ENTS.push({ type, ...x, _s: fold(x.short + ' ' + x.name) });
   for (const g of Object.values(IDX.group)) if (!g.whole && g.name && g.classId) ENTS.push({ type: 'group', id: g.id, name: g.short, short: g.short, _s: fold(g.short) });
@@ -1052,14 +1069,27 @@ const nowInfo = () => { const d = nowDate(); return { day: (d.getDay() + 6) % 7,
 function status(ls) {
   const { day, min, date } = nowInfo(); let live = null, next = null;
   const off = offOn(iso(date)); if (off) return { day, min, live, next, off };
+  let span = null; const cand = [];
   if (day < 5) for (const b of mergeBlocks(ls.filter((l) => l.d === day).sort((a, b) => a.p - b.p))) {
     b.parts.forEach((x, i) => {
-      if (min >= x.s && min < x.en) live = live || x.l;
+      if (min >= x.s && min < x.en) {
+        if (!live) {
+          // a double lesson (9:00–10:30) runs on without a break: count the whole stretch
+          let a = x.s, z = x.en;
+          for (let j = i - 1; j >= 0 && b.parts[j].en >= a; j--) a = Math.min(a, b.parts[j].s);
+          for (let j = i + 1; j < b.parts.length && b.parts[j].s <= z; j++) z = Math.max(z, b.parts[j].en);
+          span = [a, z];
+        }
+        live = live || x.l;
+      }
       // a later period of a lesson that is still running isn't "next"; after a break inside it, it is
-      else if (x.s > min && (i === 0 || min >= b.parts[i - 1].en) && (!next || x.s < lspan(next)[0])) next = x.l;
+      else if (x.s > min && (i === 0 || min >= b.parts[i - 1].en)) cand.push(x);
     });
   }
-  return { day, min, live, next };
+  // while a lesson runs, "next" is what comes after it (not another group's lesson that starts in the middle of it)
+  const after = live ? (span || lspan(live))[1] : min;
+  for (const x of cand) if (x.s >= after && (!next || x.s < lspan(next)[0])) next = x.l;
+  return { day, min, live, next, span: live ? span || lspan(live) : null };
 }
 
 /* ---- clickable meta ---- */
@@ -1139,9 +1169,9 @@ function heroHtml(e, ls, st) {
   const P = DATA.periods, today = ls.filter((l) => l.d === st.day).sort((a, b) => a.p - b.p);
   let now;
   if (st.live) {
-    const [s, en] = lspan(st.live);
+    const [s, en] = st.span;
     now = `<div class="lbl"><span class="dot"></span>${esc(t('right_now'))}</div>
-      ${heroLesson(st.live, ls, e, `${esc(t('min_left', { n: Math.max(1, Math.ceil(en - st.min)) }))} · `, true)}${thenHtml(ls, st, e)}
+      ${heroLesson(st.live, ls, e, `${esc(t('min_left', { n: durTxt(Math.max(1, Math.ceil(en - st.min))) }))} · `, true)}${thenHtml(ls, st, e)}
       <div class="bar"><b style="width:${Math.min(100, Math.max(0, (st.min - s) / (en - s) * 100)).toFixed(1)}%"></b></div>`;
   } else if (st.next) {
     const [s] = lspan(st.next), cid = e.type === 'class' || e.type === 'group' ? selClassId() : null, lu = cid && st.day < 5 ? lunchOf(cid, st.day) : null;
@@ -1436,7 +1466,7 @@ function attachSearch(input, box, onPick) {
       html = hits.map(row).join('');
     }
     cur = 0;
-    box.innerHTML = html || `<div style="padding:12px;color:var(--mute)">${esc(t('none'))}</div>`;
+    box.innerHTML = html || `<div style="padding:12px 14px;color:var(--mute)">${esc(t('no_results'))}</div>`;
     box.classList.add('open');
   }
   const choose = (e) => { box.classList.remove('open'); input.value = ''; input.blur(); onPick(e); };
@@ -1487,7 +1517,7 @@ function readHash() {
 }
 function updateTitle(st, e) {
   let tt = 'Õismäe Gümnaasium · Tunniplaan';
-  if (st.live) tt = `${subj(st.live).name} · ${Math.max(1, Math.ceil(lspan(st.live)[1] - st.min))} min — ${ename(e)}`;
+  if (st.live) tt = `${subj(st.live).name} · ${durTxt(Math.max(1, Math.ceil(st.span[1] - st.min)))} — ${ename(e)}`;
   else if (st.next) tt = `${t('up_next', { n: durTxt(Math.ceil(lspan(st.next)[0] - st.min)) })} — ${ename(e)}`;
   else tt = `${ename(e)} · Õismäe Gümnaasium`;
   document.title = tt;
@@ -1528,7 +1558,7 @@ function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList
 function openModal(html) { $('#sheet').innerHTML = html; $('#modal').classList.add('open'); }
 function closeModal() { $('#modal').classList.remove('open'); }
 function settingsHtml() {
-  const s = S.settings, sw = (k, on) => `<button class="switch ${on ? 'on' : ''}" data-set="${k}" aria-pressed="${on}"></button>`;
+  const s = S.settings, sw = (k, on, lbl) => `<button class="switch ${on ? 'on' : ''}" data-set="${k}" role="switch" aria-checked="${!!on}" aria-label="${esc(lbl || '')}"></button>`;
   const seg = (k, opts) => `<div class="seg${opts.length > 3 && k === 'palette' ? ' g4' : ''}">${opts.map(([v, l]) => `<button data-set="${k}" data-v="${v}" class="${s[k] === v ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>`;
   const row = (label, ctl, sub) => `<div class="opt"><div>${esc(label)}${sub ? `<small>${esc(sub)}</small>` : ''}</div>${ctl}</div>`;
   return `<h3>${esc(t('st_title'))}<button class="ib" data-act="close" aria-label="${esc(t('st_close'))}">${ic('close')}</button></h3>
@@ -1536,13 +1566,15 @@ function settingsHtml() {
     ${row(t('st_theme'), seg('theme', [['dark', t('st_dark')], ['black', t('st_black')], ['light', t('st_light')], ['auto', t('st_auto')]]))}
     ${row(t('st_accent'), `<div class="swatches">${['ink', 'violet', 'emerald', 'rose', 'amber'].map((v) => `<button class="sw ${s.accent === v ? 'on' : ''}" data-set="accent" data-v="${v}" data-v-name="${v}" aria-label="${v}"></button>`).join('')}</div>`)}
     ${row(t('st_pal'), seg('palette', [['vivid', t('pal_vivid')], ['pastel', t('pal_pastel')], ['cb', t('pal_cb')], ['mono', t('pal_mono')]]))}
-    ${row(t('st_scale'), `<span style="display:flex;gap:8px;align-items:center"><input type="range" min="70" max="160" step="5" value="${s.scale}" data-range="scale"><b id="scalev">${s.scale}%</b></span>`)}
-    ${row(t('st_wide'), sw('wide', s.wide), t('st_wide_d'))}
-    ${row(t('st_names'), sw('fullNames', s.fullNames), t('st_names_d'))}
-    ${row(t('st_compact'), sw('compact', s.compact), t('st_compact_d'))}
+    ${row(t('st_scale'), `<span style="display:flex;gap:8px;align-items:center"><input type="range" min="70" max="160" step="5" value="${s.scale}" data-range="scale" aria-label="${esc(t('st_scale'))}"><b id="scalev">${s.scale}%</b></span>`)}
+    ${row(t('st_wide'), sw('wide', s.wide, t('st_wide')), t('st_wide_d'))}
+    ${row(t('st_names'), sw('fullNames', s.fullNames, t('st_names')), t('st_names_d'))}
+    ${row(t('st_compact'), sw('compact', s.compact, t('st_compact')), t('st_compact_d'))}
     ${row(t('st_print'), seg('printMode', [['color', t('st_print_c')], ['bw', t('st_print_bw')]]))}
     <div class="opt optcol"><div>${esc(t('st_nav'))}<small>${esc(t('st_nav_d'))}</small></div><div class="navpick">${navMain().map((v, i) => `<select class="sel" data-nav="${i}" aria-label="${esc(t('st_nav'))} ${i + 1}">${ALL_VIEWS.map((k) => `<option value="${k}" ${k === v ? 'selected' : ''}>${esc(t(k))}</option>`).join('')}</select>`).join('')}</div></div>
-    ${row(t('st_notify'), sw('notify', s.notify), t(IN_APP ? 'st_notify_app' : 'st_notify_d'))}
+    ${row(t('st_notify'), sw('notify', s.notify, t('st_notify')), t(IN_APP ? 'st_notify_app' : 'st_notify_d', { n: lead() }))}
+    ${s.notify ? row(t('st_lead'), seg('remindMin', [['5', '5 min'], ['10', '10 min'], ['15', '15 min']])) : ''}
+    ${IN_APP ? row(t('st_eve'), sw('evening', s.evening, t('st_eve')), t('st_eve_d')) + row(t('st_chg'), sw('chgAlerts', s.chgAlerts !== false, t('st_chg')), t('st_chg_d')) : ''}
     ${IN_APP ? '' : row(t('app_h'), `<button class="btn" data-act="getapp">${ic('app')}${esc(t('app_short'))}</button>`, t('app_row'))}
     <div style="margin-top:16px;display:flex;gap:10px"><button class="btn" data-act="reset">${esc(t('st_reset'))}</button><div class="sp"></div><button class="btn pri" data-act="close">${esc(t('st_close'))}</button></div>`;
 }
@@ -1565,6 +1597,7 @@ function applySettings() {
   // the Android app's status/navigation bars follow the page (older app versions don't have setBars)
   try { const app = window.TunniplaanApp; if (app && typeof app.setBars === 'function') app.setBars(bar, !dark); } catch {}
 }
+const lead = () => [5, 10, 15].includes(+S.settings.remindMin) ? +S.settings.remindMin : 5;
 function setSetting(k, v) {
   if (k === 'notify' && v) {
     if (!('Notification' in window)) { toast(t('st_notify_denied')); return; }
@@ -1584,7 +1617,7 @@ function maybeNotify() {
   const st = status(lessonsFor(e).filter(visible));
   if (!st.next) return;
   const [s] = lspan(st.next), left = s - st.min, key = `${st.day}-${s}-${e.id}`; // one per start time, even with parallel groups
-  if (left > 0 && left <= 5 && !notified.has(key)) {
+  if (left > 0 && left <= lead() && !notified.has(key)) {
     notified.add(key);
     const c = clusterOf(st.next, lessonsFor(e).filter(visible)), rooms = c ? whereLine(c, e) : '';
     try { new Notification(`${c ? clusterName(c) : subj(st.next).name} · ${fmt(s)}`, { body: [rooms && (c && c.blocks.length > 1 ? rooms : t('type_room') + ' ' + rooms), ename(e)].filter(Boolean).join(' · ') }); } catch {}
@@ -1609,7 +1642,7 @@ const actions = {
 document.addEventListener('click', (ev) => {
   if (ev.target.id === 'modal') return closeModal();
   const set = ev.target.closest('[data-set]');
-  if (set) { const k = set.dataset.set; const v = set.dataset.v !== undefined ? set.dataset.v : !S.settings[k]; setSetting(k, v); return; }
+  if (set) { const k = set.dataset.set; const v = set.dataset.v !== undefined ? set.dataset.v : k === 'chgAlerts' ? S.settings[k] === false : !S.settings[k]; setSetting(k, v); return; }
   const go = ev.target.closest('[data-go]');
   if (go) { const [type, ...r] = go.dataset.go.split(':'); select(type, r.join(':'), ['live', 'staff', 'events', 'menu'].includes(S.view) ? 'day' : undefined); return; }
   const a = ev.target.closest('[data-act]');
@@ -2160,14 +2193,16 @@ const HASH0 = String((typeof location !== 'undefined' && location.hash) || '');
 S.notes = LS.get('notes', {}); S.bag = LS.get('bag', {});
 const noteOf = (l) => S.notes[subj(l).name] || '';
 function noteForm(name) {
-  return `<h3>${esc(name)}<button class="ib" data-act="close" aria-label="${esc(t('st_close'))}">${ic('close')}</button></h3><p class="note">${esc(t('note_add'))}</p>
+  return `<h3>${esc(name)}<button class="ib" data-act="close" aria-label="${esc(t('st_close'))}">${ic('close')}</button></h3><p class="note">${esc(t('note_lbl'))}</p>
     <textarea id="notetxt" rows="3" style="width:100%;font:inherit;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text)" placeholder="${esc(t('note_ph'))}">${esc(S.notes[name] || '')}</textarea>
     <div style="margin-top:12px;display:flex;gap:10px">${S.notes[name] ? `<button class="btn" data-act="notesave" data-s="${esc(name)}" data-del="1">${esc(t('note_del'))}</button>` : ''}<div class="sp"></div><button class="btn pri" data-act="notesave" data-s="${esc(name)}">${esc(t('note_save'))}</button></div>`;
 }
 function bagHtml(items, dIso, gym) {
   if (!items.length || !S.sel || S.sel.type === 'room') return '';
   const seen = new Map();
-  items.forEach((l) => { const n = subj(l).name; if (!seen.has(n)) seen.set(n, l); });
+  const skip = /klassijuhata|pikap(ä|a)ev|konsultatsioon|söögi|class teacher|homeroom/i; // nothing to pack for these
+  items.forEach((l) => { const n = subj(l).name; if (!seen.has(n) && !skip.test(n)) seen.set(n, l); });
+  if (!seen.size && !gym) return '';
   const done = S.bag[dIso] || [];
   const due = allEvents().filter((e) => !e.done && e.date === dIso && ['hw', 'test', 'exam', 'deadline'].includes(e.type) && evRelevant(e, S.sel));
   const li = (key, label, sub, c) => `<li data-act="bagtick" data-k="${esc(key)}" data-date="${dIso}" class="${done.includes(key) ? 'ok' : ''}" style="--c:${c}"><span>${done.includes(key) ? ic('check') : ''}</span><div>${esc(label)}${sub ? `<small>${esc(sub)}</small>` : ''}</div></li>`;
@@ -2200,7 +2235,7 @@ function focusRender() {
   const sname = (l) => { const c = clusterOf(l, all); return c ? clusterName(c) : subj(l).name; };
   let body = '';
   if (st.live) {
-    const [a, b] = lspan(st.live);
+    const [a, b] = st.span;
     body += `<div class="fl">${esc(t('f_now'))}</div><div class="fb"><span class="mk">${esc(sname(st.live))}</span></div><div class="fm">${esc(rooms(st.live))} · ${fmt(a)}–${fmt(b)}</div><div class="fbar"><b style="width:${Math.min(100, (sec / 60 - a) / (b - a) * 100).toFixed(2)}%"></b></div><div class="fl">${esc(t('f_ends'))}</div><div class="cd">${cd(b)}</div>`;
   }
   if (st.next) {
@@ -2296,6 +2331,14 @@ function searchHint(e) {
 }
 
 /* ---- canteen menu (PDFs from the school's page, turned into text by the build) ---- */
+Object.assign(I18N.en, { st_lead: 'How early', st_eve: 'Evening summary', st_eve_d: 'At 19:00: tomorrow’s lessons, what to bring and lunch', st_chg: 'Timetable change alerts', st_chg_d: 'A notification when your timetable changes', eve_t: 'Tomorrow: {n} lessons · {a}–{b}', eve_first: 'First: {s}', cd_h: 'Coming up' });
+Object.assign(I18N.et, { st_lead: 'Mitu minutit enne', st_eve: 'Õhtune kokkuvõte', st_eve_d: 'Kell 19: homsed tunnid, mida kaasa võtta ja lõuna', st_chg: 'Teavitus tunniplaani muudatustest', st_chg_d: 'Teade, kui sinu tunniplaan muutub', eve_t: 'Homme: {n} tundi · {a}–{b}', eve_first: 'Esimene: {s}', cd_h: 'Tulemas' });
+Object.assign(I18N.ru, { st_lead: 'За сколько минут', st_eve: 'Вечерняя сводка', st_eve_d: 'В 19:00: завтрашние уроки, что взять и обед', st_chg: 'Изменения в расписании', st_chg_d: 'Уведомление, когда ваше расписание меняется', eve_t: 'Завтра уроков: {n} · {a}–{b}', eve_first: 'Первый: {s}', cd_h: 'Скоро' });
+Object.assign(I18N.uk, { st_lead: 'За скільки хвилин', st_eve: 'Вечірній підсумок', st_eve_d: 'О 19:00: завтрашні уроки, що взяти й обід', st_chg: 'Зміни в розкладі', st_chg_d: 'Сповіщення, коли ваш розклад змінюється', eve_t: 'Завтра уроків: {n} · {a}–{b}', eve_first: 'Перший: {s}', cd_h: 'Незабаром' });
+Object.assign(I18N.en, { no_results: 'Nothing found', note_lbl: 'Note for this subject', offline_now: 'You are offline — showing the saved copy.' });
+Object.assign(I18N.et, { no_results: 'Midagi ei leitud', note_lbl: 'Märkus selle aine kohta', offline_now: 'Ühendus puudub — näitan salvestatud koopiat.' });
+Object.assign(I18N.ru, { no_results: 'Ничего не найдено', note_lbl: 'Заметка к предмету', offline_now: 'Нет подключения — показана сохранённая копия.' });
+Object.assign(I18N.uk, { no_results: 'Нічого не знайдено', note_lbl: 'Нотатка до предмета', offline_now: 'Немає зʼєднання — показано збережену копію.' });
 Object.assign(I18N.en, { brk_lunch: '{n} min lunch break', lunch_now: 'Lunch break · next lesson at {t}', lunch_h: 'Lunch breaks', lunch_g: 'Grades {a}–{b}', lunch_x: 'Today for {c}: {t}' });
 Object.assign(I18N.et, { brk_lunch: '{n} min söögivahetund', lunch_now: 'Söögivahetund · järgmine tund kell {t}', lunch_h: 'Söögivahetunnid', lunch_g: '{a}.–{b}. klass', lunch_x: 'Täna {c}: {t}' });
 Object.assign(I18N.ru, { brk_lunch: 'обеденная перемена {n} мин', lunch_now: 'Обеденная перемена · следующий урок в {t}', lunch_h: 'Обеденные перемены', lunch_g: '{a}–{b} классы', lunch_x: 'Сегодня у {c}: {t}' });
@@ -2424,7 +2467,7 @@ function moreHtml() {
 function slimHero(e, st) {
   let now = '';
   if (st.off) now = esc(st.off.title);
-  else if (st.live) now = `<span class="dot"></span> ${esc(subj(st.live).name)} · ${esc(t('min_left', { n: Math.max(1, Math.ceil(lspan(st.live)[1] - st.min)) }))}`;
+  else if (st.live) now = `<span class="dot"></span> ${esc(subj(st.live).name)} · ${esc(t('min_left', { n: durTxt(Math.max(1, Math.ceil(st.span[1] - st.min))) }))}`;
   else if (st.next) now = `${esc(t('up_next', { n: durTxt(Math.ceil(lspan(st.next)[0] - st.min)) }))}: ${esc(subj(st.next).name)}`;
   return `<button class="slim card" data-act="view" data-v="day"><span class="tag ${e.type}">${esc(t('type_' + e.type))}</span><b>${esc(ename(e))}</b><span class="sn">${now}</span></button>`;
 }
@@ -2471,6 +2514,7 @@ function relTime(ts) {
   if (s < 129600) return rtf.format(-Math.round(s / 3600), 'hour');
   return rtf.format(-Math.round(s / 86400), 'day');
 }
+try { window.addEventListener('online', () => DATA && renderFootBanner()); window.addEventListener('offline', () => DATA && renderFootBanner()); } catch {}
 function renderFootBanner() {
   const tt = DATA.timetable || {}, at = Date.parse(DATA.fetchedAt || '') || 0, loc = LOC[S.settings.lang] || 'en';
   const when = at ? `${relTime(at)} (${new Date(at).toLocaleString(loc, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })})` : '';
@@ -2479,7 +2523,7 @@ function renderFootBanner() {
   const valid = m ? t('tt_valid', { a: fmtD(new Date(+m[3], m[2] - 1, +m[1]), dO), b: fmtD(new Date(+m[6], m[5] - 1, +m[4]), dO) }) : tt.name || t('timetable');
   $('#foot').innerHTML = `Tallinna Õismäe Gümnaasium · ${esc(t('foot', { s: DATA.school }))}<br>${esc(valid)}${when ? ` · ${esc(t('updated'))} ${esc(when)}` : ''}`;
   const old = window.STATIC && at && Date.now() - at > 36 * 3600e3;
-  $('#banner').innerHTML = DEMO ? `<div class="banner">${esc(t('demo_banner'))}</div>` : (window.STATIC && (DATA.stale || old)) ? `<div class="banner">${esc(t('static_old', { t: when || '?' }))}</div>` : DATA.stale ? `<div class="banner">${esc(t('offline'))}</div>` : '';
+  $('#banner').innerHTML = DEMO ? `<div class="banner">${esc(t('demo_banner'))}</div>` : (typeof navigator !== 'undefined' && navigator.onLine === false) ? `<div class="banner">${esc(t('offline_now'))}</div>` : (window.STATIC && (DATA.stale || old)) ? `<div class="banner">${esc(t('static_old', { t: when || '?' }))}</div>` : DATA.stale ? `<div class="banner">${esc(t('offline'))}</div>` : '';
 }
 // meet view: list per day on phones instead of the wide grid
 function meetListHtml() {
@@ -2538,9 +2582,16 @@ function chgMatch(x, e) {
   if (e.type === 'group') { const c = IDX.class[e.classId]; return !!c && x.classes.includes(c.short); }
   return false;
 }
+// EduPage sometimes just tags a lesson with a whole-class group ("Klass", "Klass1"): not a change anyone notices
+const chgNorm = (x) => ({ ...x, groups: (x.groups || []).filter((g) => !/^klass\s*\d*$/i.test(g)) });
+const chgKey = (x) => [x.d, x.start, x.end, x.subj, x.groups.join(), x.classes.join(), x.teachers.join(), x.rooms.join()].join('|');
 function changesFor(e, days = 14) {
-  return CHG.filter((c) => Date.now() - Date.parse(c.at) < days * 864e5).map((c) => c.big ? { ...c } : { ...c, added: (c.added || []).filter((x) => chgMatch(x, e)), removed: (c.removed || []).filter((x) => chgMatch(x, e)) })
-    .filter((c) => c.big || c.added.length || c.removed.length).reverse();
+  return CHG.filter((c) => Date.now() - Date.parse(c.at) < days * 864e5).map((c) => {
+    if (c.big) return { ...c };
+    const add = (c.added || []).filter((x) => chgMatch(x, e)).map(chgNorm), rem = (c.removed || []).filter((x) => chgMatch(x, e)).map(chgNorm);
+    const ak = new Set(add.map(chgKey)), rk = new Set(rem.map(chgKey));
+    return { ...c, added: add.filter((x) => !rk.has(chgKey(x))), removed: rem.filter((x) => !ak.has(chgKey(x))) };
+  }).filter((c) => c.big || c.added.length || c.removed.length).reverse();
 }
 function chgHtml(e) {
   const loc = LOC[S.settings.lang] || 'en', list = changesFor(e, 45);
@@ -2581,6 +2632,20 @@ function appHtml() {
     <p class="note" style="margin-top:12px">${esc(t('app_ios'))}</p>`;
 }
 let APP_LAST = '';
+// Evening summary for the app ("Tomorrow: 6 lessons · 9:00–14:30" + first lesson, gym kit, tests, lunch)
+function eveSummary(e, ls, di, wd) {
+  const items = ls.filter((l) => l.d === wd); if (!items.length) return null;
+  const first = Math.min(...items.map((l) => lspan(l)[0])), last = Math.max(...items.map((l) => lspan(l)[1]));
+  const n = new Set(items.flatMap((l) => Array.from({ length: l.n }, (_, k) => l.p + k))).size;
+  const f = items.filter((l) => lspan(l)[0] === first).sort((a, b) => a.p - b.p)[0], fr = f.r.map((id) => IDX.room[id] && IDX.room[id].short).filter(Boolean).join(', ');
+  const parts = [t('eve_first', { s: subj(f).name + (fr && e.type !== 'room' ? ' · ' + fr : '') })];
+  if (items.some((l) => /kehal|liikum|sport|physical|\bpe\b/i.test(subj(l).name)) && e.type !== 'teacher') parts.push(t('bag_gym'));
+  for (const v of allEvents().filter((x) => !x.done && x.date === di && ['hw', 'test', 'exam', 'deadline', 'trip'].includes(x.type) && evRelevant(x, S.sel))) parts.push(v.title);
+  const w = MENU.data && (MENU.data.weeks || []).find((x) => x.kind === 'lunch' && x.from && x.from <= di && di <= x.to), it = w && w.days && w.days[wd];
+  const main = it && it.length && typeof it[0] === 'object' ? (it.find((x) => !x.alt) || it[0]) : null;
+  if (main && e.type !== 'room') parts.push(t('m_lunch') + ': ' + mtr(main).name);
+  return { title: t('eve_t', { n, a: fmt(first), b: fmt(last) }), text: parts.join(' · ') };
+}
 function appPayload() {
   const e = S.sel && entOf(S.sel.type, S.sel.id); if (!e) return null;
   const ls = lessonsFor(e).filter(visible), now = nowDate(), items = [];
@@ -2593,7 +2658,18 @@ function appPayload() {
       items.push({ s: base + c.start * 6e4, e: base + c.end * 6e4, t: clusterName(c), r: e.type === 'room' ? '' : whereLine(c, e), x: c.blocks.length > 1 ? '' : who });
     }
   }
-  return { name: ename(e), lang: S.settings.lang, reminders: !!S.settings.notify, minutes: 5, str: { now: t('f_now'), next: t('f_next'), none: t('f_free'), min: t('u_m'), room: t('type_room'), today: t('m_today'), tomorrow: t('h_tomorrow'), lunch: t('m_lunch'), veg: t('m_veg'), nomenu: t('m_none'), more: t('w_more'), ...({ en: { until: 'until', then: 'Then' }, et: { until: 'kuni', then: 'Seejärel' }, ru: { until: 'до', then: 'Потом' }, uk: { until: 'до', then: 'Потім' } }[S.settings.lang] || {}) }, items };
+  const today = iso(now), eve = [], cd = [];
+  if (S.settings.evening) for (let k = 1; k < 15 && eve.length < 10; k++) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + k), wd = (d.getDay() + 6) % 7, di = iso(d);
+    if (wd > 4 || noSchool(di)) continue;
+    const x = eveSummary(e, ls, di, wd); if (!x) continue;
+    const at = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1, 19, 0).getTime(); if (at > now.getTime()) eve.push({ at, ...x });
+  }
+  for (const v of allEvents().filter((x) => ['break', 'exam', 'test', 'deadline'].includes(x.type) && !x.done && (x.end || x.date) >= today && x.date >= today && evRelevant(x, S.sel)).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3))
+    cd.push({ t: v.title, at: new Date(v.date + 'T00:00:00').getTime(), y: v.type });
+  const ck = e.type === 'teacher' ? e.name : e.type === 'group' ? ((IDX.class[e.classId] || {}).short || '') : e.short;
+  return { name: ename(e), lang: S.settings.lang, reminders: !!S.settings.notify, minutes: lead(), evening: !!S.settings.evening, eve, cd,
+    chg: { on: S.settings.chgAlerts !== false, type: e.type === 'group' ? 'class' : e.type, key: ck || '' }, days: t('d_short'), str: { chg: t('chg_h'), chg_big: t('chg_big'), cd: t('cd_h'), dleft: t('u_d'), eve: t('st_eve'), now: t('f_now'), next: t('f_next'), none: t('f_free'), min: t('u_m'), room: t('type_room'), today: t('m_today'), tomorrow: t('h_tomorrow'), lunch: t('m_lunch'), veg: t('m_veg'), nomenu: t('m_none'), more: t('w_more'), ...({ en: { until: 'until', then: 'Then' }, et: { until: 'kuni', then: 'Seejärel' }, ru: { until: 'до', then: 'Потом' }, uk: { until: 'до', then: 'Потім' } }[S.settings.lang] || {}) }, items };
 }
 function syncApp() {
   if (!IN_APP || !DATA) return;
@@ -2622,6 +2698,7 @@ Object.assign(actions, {
 { // settings: reminders go through the app's own notifications when running inside it
   const _set = setSetting;
   setSetting = function (k, v) {
+    if (IN_APP && ['remindMin', 'evening', 'chgAlerts'].includes(k)) { const r = _set(k, v); if (v === true) { try { window.TunniplaanApp.setReminders(true); } catch {} } APP_LAST = ''; syncApp(); return r; }
     if (k === 'notify' && IN_APP) { S.settings.notify = !!v; LS.set('settings', S.settings); try { window.TunniplaanApp.setReminders(!!v); } catch {} APP_LAST = ''; syncApp(); if ($('#modal').classList.contains('open')) $('#sheet').innerHTML = settingsHtml(); return; }
     return _set(k, v);
   };

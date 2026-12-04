@@ -25,9 +25,18 @@ final class Schedule {
         String t = "", r = "", x = "";
     }
 
+    /** Evening summary (19:00 the day before) or an upcoming date for the countdown widget. */
+    static final class Note {
+        long at;
+        String title = "", text = "", type = "";
+    }
+
     String name = "", lang = "et";
-    boolean reminders;
+    boolean reminders, evening, chgOn = true;
     int minutes = 5;
+    String chgType = "", chgKey = "";
+    final List<Note> eve = new ArrayList<>(), countdown = new ArrayList<>();
+    JSONArray days = new JSONArray();
     JSONObject str = new JSONObject();
     final List<Item> items = new ArrayList<>();
 
@@ -47,6 +56,17 @@ final class Schedule {
             d.minutes = Math.max(1, j.optInt("minutes", 5));
             JSONObject s = j.optJSONObject("str");
             if (s != null) d.str = s;
+            d.evening = j.optBoolean("evening", false);
+            JSONArray dn = j.optJSONArray("days");
+            if (dn != null) d.days = dn;
+            JSONObject ch = j.optJSONObject("chg");
+            if (ch != null) {
+                d.chgOn = ch.optBoolean("on", true);
+                d.chgType = ch.optString("type", "");
+                d.chgKey = ch.optString("key", "");
+            }
+            notes(j.optJSONArray("eve"), d.eve, "title", "text");
+            notes(j.optJSONArray("cd"), d.countdown, "t", "y");
             JSONArray a = j.optJSONArray("items");
             if (a != null) {
                 for (int i = 0; i < a.length(); i++) {
@@ -65,6 +85,19 @@ final class Schedule {
         }
         d.items.sort((p, q) -> Long.compare(p.s, q.s));
         return d;
+    }
+
+    private static void notes(JSONArray a, List<Note> out, String titleKey, String textKey) {
+        if (a == null) return;
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject o = a.optJSONObject(i);
+            if (o == null || o.optLong("at") <= 0) continue;
+            Note n = new Note();
+            n.at = o.optLong("at");
+            n.title = o.optString(titleKey, "");
+            if ("y".equals(textKey)) n.type = o.optString("y", ""); else n.text = o.optString(textKey, "");
+            out.add(n);
+        }
     }
 
     String str(String k, String def) {

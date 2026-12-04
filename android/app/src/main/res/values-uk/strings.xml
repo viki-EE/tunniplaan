@@ -20,4 +20,10 @@
     <string name="sc_week">Тиждень</string>
     <string name="sc_menu">Їдальня</string>
     <string name="sc_bus">Автобус</string>
+    <string name="channel_day">Вечірній підсумок</string>
+    <string name="channel_chg">Зміни в розкладі</string>
+    <string name="widget_cd_name">Розклад · незабаром</string>
+    <string name="widget_cd_desc">Скільки днів до канікул, іспиту чи контрольної</string>
+    <string name="cd_none">Нічого не заплановано</string>
+    <string name="cd_days">дн.</string>
 </resources>

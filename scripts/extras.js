@@ -30,7 +30,7 @@ function readable(l, tt, T, PT) {
     d: l.d, start: P[l.p] ? P[l.p][0] : 0, end: P[last] ? P[last][1] : 0,
     subj: (T.subj[l.s] && T.subj[l.s].name) || '?',
     teachers: names(l.t, T.teacher, 'name'), classes: names(l.c, T.cls), rooms: names(l.r, T.room),
-    groups: l.g.map((id) => T.group[id]).filter((g) => g && !g.whole && g.name).map((g) => g.name).sort(),
+    groups: l.g.map((id) => T.group[id]).filter((g) => g && !g.whole && g.name && !/^klass\s*\d*$/i.test(g.name)).map((g) => g.name).sort(),
   };
 }
 const sig = (x) => [x.d, x.start, x.end, x.subj, x.teachers.join(','), x.classes.join(','), x.rooms.join(','), x.groups.join(',')].join('|');

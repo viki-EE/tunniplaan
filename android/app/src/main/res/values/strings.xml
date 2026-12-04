@@ -21,4 +21,10 @@
     <string name="sc_week">Week</string>
     <string name="sc_menu">Canteen</string>
     <string name="sc_bus">Bus</string>
+    <string name="channel_day">Daily summary</string>
+    <string name="channel_chg">Timetable changes</string>
+    <string name="widget_cd_name">Tunniplaan · coming up</string>
+    <string name="widget_cd_desc">Days until the next break, exam or test</string>
+    <string name="cd_none">Nothing coming up</string>
+    <string name="cd_days">days</string>
 </resources>

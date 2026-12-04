@@ -60,7 +60,7 @@ public class MenuWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.mkcal, d.kcal > 0 ? d.kcal + " kcal" : "");
         v.setTextViewText(R.id.mmain, d.main.isEmpty() ? d.veg : d.main);
         show(v, R.id.minfo, d.info);
-        show(v, R.id.mveg, d.veg.isEmpty() || d.main.isEmpty() ? "" : "🌱 " + d.veg);
+        show(v, R.id.mveg, d.veg.isEmpty() || d.main.isEmpty() ? "" : s.str("veg", "Vegetarian") + ": " + d.veg);
         show(v, R.id.msides, d.sides);
         return v;
     }

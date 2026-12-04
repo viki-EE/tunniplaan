@@ -21,13 +21,15 @@ A faster, friendlier way to read the [Õismäe Gümnaasium EduPage timetable](ht
 - Groups filter ("my groups"), notes per subject, a pack-your-bag checklist, a focus mode with a big clock, the bell schedule and a calendar (.ics) export.
 - **Calendar subscription**: Google Calendar, iPhone or Outlook keep your class's or teacher's timetable up to date (breaks and holidays left out).
 - **Timetable changes**: if EduPage's timetable changes, a ⚠️ pill shows exactly what moved.
+- Lunch breaks per class (the lesson before lunch ends early, e.g. 11:25), national exam dates for 9th and 12th grade, trimester ends.
 - Estonian, English, Russian and Ukrainian. Dark, black (OLED), light or auto theme, adjustable size. Installable as an app, and it still opens offline.
 
 ## Android app
 Download **tunniplaan.apk** from [Releases](https://github.com/viki-EE/tunniplaan/releases/latest) on your phone, open it and allow installing from your browser if Android asks. The app shows the same site, and adds:
-- **Home-screen widgets** (long-press the home screen → Widgets → Tunniplaan): *now / next* lesson, the *whole day* with the current lesson highlighted, and *Söökla* with today's lunch (tomorrow's after school).
+- **Home-screen widgets** (long-press the home screen → Widgets → Tunniplaan): *now / next* lesson, the *whole day* with the current lesson highlighted, *Söökla* with today's lunch (tomorrow's after school), and *coming up* (days until the next break, exam or test).
 - **App shortcuts**: long-press the app icon → Täna, Nädal, Söökla, Buss.
-- **Notifications 5 minutes before each lesson** (Settings → Lesson reminders), one per time slot even with group lessons. GitHub Actions builds it from `android/` (`.github/workflows/android.yml`).
+- **Notifications** (Settings): 5, 10 or 15 minutes before each lesson (one per time slot even with group lessons); an optional *evening summary* at 19:00 (tomorrow's lessons, first lesson and room, gym kit, tests, lunch); and an alert when your class's / teacher's / room's timetable changes.
+GitHub Actions builds the app from `android/` (`.github/workflows/android.yml`).
 The signing key (`android/release.jks`) is public on purpose, so only install the APK from this repo's Releases page.
 
 **iPhone:** open the site in Safari → Share → *Add to Home Screen*.
