@@ -254,7 +254,7 @@ a.lk:hover{color:var(--acc);text-decoration-color:var(--acc)}
 
 /* week grid: one sheet, hairline rules */
 .gridwrap{overflow:auto;padding-bottom:6px}
-.grid{display:grid;grid-template-columns:64px repeat(5,minmax(160px,1fr));gap:1px;min-width:900px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.grid{display:grid;grid-template-columns:60px repeat(5,minmax(128px,1fr));gap:1px;min-width:720px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .grid>*{background:var(--surface)}
 .grid .h{padding:10px;text-align:center;font-weight:600;color:var(--mute);font-size:13.5px;background:var(--surface2);position:relative}
 .grid .h.today{color:var(--text)}
@@ -317,9 +317,10 @@ a.btn{text-decoration:none;color:inherit}
 .kpi{padding:13px 15px;border-radius:var(--r-s);background:var(--surface);border:1px solid var(--line)}
 .kpi b{display:block;font-size:26px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .kpi span{color:var(--mute);font-size:13px}
+.kpi.w b{font-size:20px;line-height:1.3;padding:3px 0 2px;overflow-wrap:break-word}
 h2{font-size:16px;font-weight:600;color:var(--text);margin:0 0 12px;display:flex;gap:7px;align-items:center}
 h2 .i{color:var(--mute)}
-.barrow{display:grid;grid-template-columns:90px 1fr 32px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.barrow{display:grid;grid-template-columns:minmax(84px,38%) 1fr 28px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
 .track{height:10px;border-radius:99px;background:var(--surface2);overflow:hidden}
 .track i{display:block;height:100%;border-radius:99px;background:var(--c,var(--acc));transition:width .6s}
 .barrow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}
@@ -329,6 +330,7 @@ table.ft td,table.ft th{overflow-wrap:anywhere;padding:9px 6px;border-bottom:1px
 table.ft th{color:var(--mute);font-size:13px;font-weight:500}
 .stt{width:100%;border-collapse:collapse;font-size:14px}
 .stt th,.stt td{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.stt td:last-child{white-space:normal;min-width:110px}
 .stt th{color:var(--mute);font-size:13px;font-weight:500;position:sticky;top:0;background:var(--surface)}
 .stt tr.row{cursor:pointer}.stt tr.row:hover td{background:var(--surface2)}
 .stt td.today,.stt th.today{background:color-mix(in srgb,var(--hl) 12%,var(--surface))}
@@ -513,7 +515,7 @@ input[type=range]{accent-color:var(--acc);width:150px}
 .slim b{font-size:16px;font-weight:600;flex:none}.slim .sn{margin-left:auto;color:var(--mute);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .slim .dot{display:inline-block;margin-right:3px;vertical-align:middle}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(76px,100%),1fr));gap:6px}
-.mbtn{min-width:0;overflow-wrap:break-word;hyphens:auto;display:flex;flex-direction:column;align-items:center;gap:6px;padding:13px 4px 11px;border-radius:var(--r-s);background:var(--surface2);font-size:13px;font-weight:500;text-align:center;color:var(--text)}
+.mbtn{min-width:0;overflow-wrap:break-word;hyphens:manual;display:flex;flex-direction:column;align-items:center;gap:6px;padding:13px 4px 11px;border-radius:var(--r-s);background:var(--surface2);font-size:13px;font-weight:500;text-align:center;color:var(--text)}
 .mbtn i{font-style:normal;display:grid;place-items:center}.mbtn i .i{width:22px;height:22px;color:var(--mute)}
 .mbtn.on{background:var(--text);color:var(--bg)}.mbtn.on i .i{color:var(--bg)}
 .mh{margin:18px 0 8px;font-size:13.5px;font-weight:500;color:var(--mute)}
@@ -580,7 +582,7 @@ input[type=range]{accent-color:var(--acc);width:150px}
 @keyframes sheetup{from{transform:translateY(40px);opacity:.4}}
 /* Slow phones: no transitions while scrolling lists */
 @media (hover:none){.lesson,.tile{transition:none}}
-@media (hover:none),(pointer:coarse){.fav i{display:none}}
+@media (hover:none),(pointer:coarse),(max-width:640px){.fav i{display:none}}
 .noanim *{animation:none!important}
 .inapp [data-act=print],.inapp #b-phone,.inapp [data-act=getapp]{display:none!important}
 
@@ -628,6 +630,24 @@ a.lk[data-go^="room:"]{font-weight:600;color:var(--text);font-variant-numeric:ta
   .gap{padding-left:66px}
 }
 .nw{white-space:nowrap}
+/* lesson details (tap a lesson) */
+.lesson[data-act]{cursor:pointer}
+.lsw{display:flex;gap:7px;align-items:center;color:var(--mute);margin:-6px 0 14px;font-size:14px;font-variant-numeric:tabular-nums}.lsw .i{color:var(--faint);flex:none}
+.lsr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0 11px 13px;border-top:1px solid var(--line);position:relative}
+.lsr::before{content:'';position:absolute;left:0;top:13px;bottom:13px;width:3px;border-radius:2px;background:var(--c)}
+.lsr b{font-weight:600}.lsr .m{display:block;color:var(--mute);font-size:14px;margin-top:1px}.lsr b+.m,.lsr .nw+.m{margin-top:2px}
+.lsd{border-bottom:1px solid var(--line)}
+.lsa{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.lsa .btn{flex:1 1 140px}
+@media (hover:none),(max-width:640px){.lesson .addhw,.lesson.grp .hb{display:none}}
+.evpast .i{transition:transform .15s}.evpast.open .i{transform:rotate(90deg)}.evpast .n{color:var(--mute);font-variant-numeric:tabular-nums}
+/* tablets: header stays on one line */
+@media (min-width:641px) and (max-width:1000px){.top-in{flex-wrap:nowrap;gap:4px}.search{min-width:140px;margin:0 8px}}
+@media (max-width:640px){
+  .controls>.seg{flex:1 1 100%}.controls>.seg button{flex:1;white-space:normal;line-height:1.25;text-align:center}
+  .sheet .opt .seg.g4{display:grid;grid-template-columns:1fr 1fr}
+}
+/* title card: facts on top, the day strip on the bottom edge (lines up with the now card) */
+@media (min-width:861px){.hero>.title{display:flex;flex-direction:column}.hero>.title>.chips{margin-bottom:16px}.hero>.title>.strip{margin-top:auto}}
 /* print */
 .pmeasure .wrap{width:var(--pw,1062px)!important;max-width:none!important;zoom:1!important;padding:0!important}
 .pmeasure .grid{min-width:0!important}.pmeasure .gridwrap{overflow:visible!important}
@@ -786,7 +806,7 @@ const I18N = {
     d_short: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], d_long: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
     type_class: 'Class', type_teacher: 'Teacher', type_room: 'Room', type_subject: 'Subject',
     t_classes: 'Classes', t_teachers: 'Teachers', t_rooms: 'Rooms',
-    right_now: 'Right now', up_next: 'Up next · in {n} min', min_left: '{n} min left', nothing_more: 'Nothing more today', weekend: 'Weekend',
+    right_now: 'Right now', up_next: 'Up next · in {n}', min_left: '{n} min left', nothing_more: 'Nothing more today', weekend: 'Weekend',
     before_school: 'School day hasn’t started yet', lessons_week: 'periods / week', no_lessons: 'No lessons {d}', d_on: ['on Monday', 'on Tuesday', 'on Wednesday', 'on Thursday', 'on Friday'],
     brk: '{n} min break', win: 'Free window · {n} min', period: 'period', favs_h: 'Favourites', recent_h: 'Recent', all_classes: 'Classes',
     pill_span: '{a}–{b}', pill_left: '{n} left today', pill_total: '{n} periods today', pill_ends: 'Ends {t}', pill_day_done: 'Done for today',
@@ -812,7 +832,7 @@ const I18N = {
     d_short: ['E', 'T', 'K', 'N', 'R'], d_long: ['Esmaspäev', 'Teisipäev', 'Kolmapäev', 'Neljapäev', 'Reede'],
     type_class: 'Klass', type_teacher: 'Õpetaja', type_room: 'Ruum', type_subject: 'Aine',
     t_classes: 'Klassid', t_teachers: 'Õpetajad', t_rooms: 'Ruumid',
-    right_now: 'Praegu', up_next: 'Järgmine · {n} min pärast', min_left: '{n} min jäänud', nothing_more: 'Tänaseks on kõik', weekend: 'Nädalavahetus',
+    right_now: 'Praegu', up_next: 'Järgmine · {n} pärast', min_left: '{n} min jäänud', nothing_more: 'Tänaseks on kõik', weekend: 'Nädalavahetus',
     before_school: 'Koolipäev pole veel alanud', lessons_week: 'tundi nädalas', no_lessons: '{d} tunde pole', d_on: ['esmaspäeval', 'teisipäeval', 'kolmapäeval', 'neljapäeval', 'reedel'],
     brk: '{n} min vahetund', win: 'Aken · {n} min', period: 'tund', favs_h: 'Lemmikud', recent_h: 'Hiljutised', all_classes: 'Klassid',
     pill_span: '{a}–{b}', pill_left: '{n} tundi veel', pill_total: '{n} tundi täna', pill_ends: 'Lõpeb {t}', pill_day_done: 'Tänaseks valmis',
@@ -879,7 +899,7 @@ I18N.ru = {
   brand_sub: 'Расписание', search_ph: 'Класс, учитель, кабинет или предмет…', day: 'День', week: 'Неделя', live: 'Сейчас', stats: 'Статистика', meet: 'Встреча', staff: 'Учителя', events: 'События', bus: 'Автобус',
   d_short: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт'], d_long: ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница'],
   type_class: 'Класс', type_teacher: 'Учитель', type_room: 'Кабинет', type_subject: 'Предмет', type_group: 'Группа', t_classes: 'Классы', t_teachers: 'Учителя', t_rooms: 'Кабинеты',
-  right_now: 'Сейчас', up_next: 'Дальше · через {n} мин', min_left: 'осталось {n} мин', nothing_more: 'На сегодня всё', weekend: 'Выходные', before_school: 'Учебный день ещё не начался', lessons_week: 'уроков в неделю', no_lessons: '{d} уроков нет', d_on: ['в понедельник', 'во вторник', 'в среду', 'в четверг', 'в пятницу'],
+  right_now: 'Сейчас', up_next: 'Дальше · через {n}', min_left: 'осталось {n} мин', nothing_more: 'На сегодня всё', weekend: 'Выходные', before_school: 'Учебный день ещё не начался', lessons_week: 'уроков в неделю', no_lessons: '{d} уроков нет', d_on: ['в понедельник', 'во вторник', 'в среду', 'в четверг', 'в пятницу'],
   brk: 'перемена {n} мин', win: 'Окно · {n} мин', favs_h: 'Избранное', recent_h: 'Недавние', all_classes: 'Классы', pill_left: 'ещё {n} ур.', pill_day_done: 'На сегодня всё',
   free: 'Свободно', now: 'Сейчас', free_only: 'Только свободные', filter: 'Фильтр…', live_closed: 'Школа сейчас закрыта — показан следующий учебный день. Выберите день и урок.', live_count: '{a} занято · {b} свободно',
   s_lessons: 'Уроков в неделю', s_hours: 'Часов в неделю', s_windows: 'Окон', s_busiest: 'Самый загруженный', s_teachers: 'Учителей', s_rooms: 'Кабинетов', s_classes: 'Классов', s_perday: 'Уроков по дням', s_subjects: 'Предметы', s_firstlast: 'Начало и конец дня', s_day: 'День', s_start: 'Начало', s_end: 'Конец', s_periods: 'Уроков', none: 'Нет уроков',
@@ -909,7 +929,7 @@ I18N.uk = {
   brand_sub: 'Розклад', search_ph: 'Клас, вчитель, кабінет або предмет…', day: 'День', week: 'Тиждень', live: 'Зараз', stats: 'Статистика', meet: 'Зустріч', staff: 'Вчителі', events: 'Події', bus: 'Автобус',
   d_short: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт'], d_long: ['Понеділок', 'Вівторок', 'Середа', 'Четвер', 'П’ятниця'],
   type_class: 'Клас', type_teacher: 'Вчитель', type_room: 'Кабінет', type_subject: 'Предмет', type_group: 'Група', t_classes: 'Класи', t_teachers: 'Вчителі', t_rooms: 'Кабінети',
-  right_now: 'Зараз', up_next: 'Далі · через {n} хв', min_left: 'лишилось {n} хв', nothing_more: 'На сьогодні все', weekend: 'Вихідні', before_school: 'Навчальний день ще не почався', lessons_week: 'уроків на тиждень', no_lessons: '{d} уроків немає', d_on: ['у понеділок', 'у вівторок', 'у середу', 'у четвер', 'у п’ятницю'],
+  right_now: 'Зараз', up_next: 'Далі · через {n}', min_left: 'лишилось {n} хв', nothing_more: 'На сьогодні все', weekend: 'Вихідні', before_school: 'Навчальний день ще не почався', lessons_week: 'уроків на тиждень', no_lessons: '{d} уроків немає', d_on: ['у понеділок', 'у вівторок', 'у середу', 'у четвер', 'у п’ятницю'],
   brk: 'перерва {n} хв', win: 'Вікно · {n} хв', favs_h: 'Обране', recent_h: 'Нещодавні', all_classes: 'Класи', pill_left: 'ще {n} ур.', pill_day_done: 'На сьогодні все',
   free: 'Вільно', now: 'Зараз', free_only: 'Лише вільні', filter: 'Фільтр…', live_closed: 'Школа зараз зачинена — показано наступний навчальний день. Оберіть день і урок.', live_count: '{a} зайнято · {b} вільно',
   s_lessons: 'Уроків на тиждень', s_hours: 'Годин на тиждень', s_windows: 'Вікон', s_busiest: 'Найзавантаженіший', s_teachers: 'Вчителів', s_rooms: 'Кабінетів', s_classes: 'Класів', s_perday: 'Уроків по днях', s_subjects: 'Предмети', s_firstlast: 'Початок і кінець дня', s_day: 'День', s_start: 'Початок', s_end: 'Кінець', s_periods: 'Уроків', none: 'Немає уроків',
@@ -935,10 +955,10 @@ I18N.uk = {
   st_scale: 'Розмір інтерфейсу', st_wide: 'На всю ширину', st_wide_d: 'Використати весь екран', st_print: 'Кольори друку', st_print_c: 'Кольоровий', st_print_bw: 'Чорно-білий', st_pal: 'Кольори предметів', pal_vivid: 'Яскраві', pal_pastel: 'Пастельні', pal_cb: 'Для дальтоніків', pal_mono: 'Моно',
 };
 
-Object.assign(I18N.en, {"welcome_h": "Welcome!", "welcome_p": "Pick your class to start. You can switch any time with search (/), and star ☆ more classes or teachers.", "welcome_teacher": "Teacher? Type your name in the search box instead.", "phone_h": "Open on your phone", "phone_p": "Phone and PC must be on the same Wi-Fi. Scan the code or type the address:", "phone_off": "Phone access is off. Close the server and start it with start-phone.bat instead of start.bat (Windows may ask to allow Node.js on the network — allow Private networks).", "phone_copy": "Copy", "copied": "Copied", "note_add": "Note for this subject (e.g. bring calculator)", "note_ph": "e.g. bring calculator, workbook p. 42", "note_save": "Save", "note_del": "Remove", "bag_h": "What to bring {d}", "bag_gym": "Sports clothes & shoes", "bag_due": "Due this day", "bag_tip": "Tap items to tick them off.", "focus": "Focus mode", "k_focus": "Focus mode (big clock)", "bell_h": "Bell schedule", "f_now": "Now", "f_next": "Next", "f_ends": "ends in", "f_starts": "starts in", "f_free": "No more lessons today", "swipe": ""});
-Object.assign(I18N.et, {"welcome_h": "Tere tulemast!", "welcome_p": "Vali alustuseks oma klass. Saad alati otsingust (/) vahetada ning tärniga ☆ lisada klasse või õpetajaid.", "welcome_teacher": "Õpetaja? Kirjuta oma nimi otsingukasti.", "phone_h": "Ava telefonis", "phone_p": "Telefon ja arvuti peavad olema samas WiFi-s. Skaneeri kood või sisesta aadress:", "phone_off": "Telefoniga ligipääs on väljas. Sulge server ja käivita start.bat asemel start-phone.bat (Windows võib küsida Node.js võrguluba — luba privaatvõrgud).", "phone_copy": "Kopeeri", "copied": "Kopeeritud", "note_add": "Märkus selle aine kohta (nt too kalkulaator)", "note_ph": "nt too kalkulaator, töövihik lk 42", "note_save": "Salvesta", "note_del": "Eemalda", "bag_h": "Mida {d} kaasa võtta", "bag_gym": "Spordiriided ja -jalanõud", "bag_due": "Sel päeval tähtaeg", "bag_tip": "Puuduta asju, et need ära märkida.", "focus": "Fookusrežiim", "k_focus": "Fookusrežiim (suur kell)", "bell_h": "Tunnikellad", "f_now": "Praegu", "f_next": "Järgmine", "f_ends": "lõpuni", "f_starts": "alguseni", "f_free": "Täna rohkem tunde pole", "swipe": ""});
-Object.assign(I18N.ru, {"welcome_h": "Добро пожаловать!", "welcome_p": "Выберите свой класс. Сменить можно в любой момент через поиск (/), а звёздочкой ☆ добавить другие классы или учителей.", "welcome_teacher": "Учитель? Введите своё имя в поиске.", "phone_h": "Открыть на телефоне", "phone_p": "Телефон и ПК должны быть в одной Wi-Fi сети. Отсканируйте код или введите адрес:", "phone_off": "Доступ с телефона выключен. Закройте сервер и запустите start-phone.bat вместо start.bat (Windows может спросить доступ Node.js к сети — разрешите частные сети).", "phone_copy": "Копировать", "copied": "Скопировано", "note_add": "Заметка к предмету (напр. взять калькулятор)", "note_ph": "напр. калькулятор, тетрадь стр. 42", "note_save": "Сохранить", "note_del": "Удалить", "bag_h": "Что взять {d}", "bag_gym": "Спортивная форма и обувь", "bag_due": "Сдать в этот день", "bag_tip": "Нажмите на пункт, чтобы отметить.", "focus": "Режим фокуса", "k_focus": "Режим фокуса (большие часы)", "bell_h": "Расписание звонков", "f_now": "Сейчас", "f_next": "Далее", "f_ends": "до конца", "f_starts": "до начала", "f_free": "Сегодня уроков больше нет", "swipe": ""});
-Object.assign(I18N.uk, {"welcome_h": "Ласкаво просимо!", "welcome_p": "Оберіть свій клас. Змінити можна будь-коли через пошук (/), а зірочкою ☆ додати інші класи чи вчителів.", "welcome_teacher": "Вчитель? Введіть своє імʼя в пошуку.", "phone_h": "Відкрити на телефоні", "phone_p": "Телефон і ПК мають бути в одній Wi-Fi мережі. Відскануйте код або введіть адресу:", "phone_off": "Доступ з телефону вимкнено. Закрийте сервер і запустіть start-phone.bat замість start.bat (Windows може запитати доступ Node.js до мережі — дозвольте приватні мережі).", "phone_copy": "Копіювати", "copied": "Скопійовано", "note_add": "Нотатка до предмета (напр. взяти калькулятор)", "note_ph": "напр. калькулятор, зошит с. 42", "note_save": "Зберегти", "note_del": "Видалити", "bag_h": "Що взяти {d}", "bag_gym": "Спортивний одяг і взуття", "bag_due": "Здати цього дня", "bag_tip": "Торкніться пункту, щоб позначити.", "focus": "Режим фокусу", "k_focus": "Режим фокусу (великий годинник)", "bell_h": "Розклад дзвінків", "f_now": "Зараз", "f_next": "Далі", "f_ends": "до кінця", "f_starts": "до початку", "f_free": "Сьогодні уроків більше немає", "swipe": ""});
+Object.assign(I18N.en, {"welcome_h": "Welcome!", "welcome_p": "Pick your class to start. You can switch any time with search and save more classes or teachers with the star.", "welcome_teacher": "Teacher? Type your name in the search box instead.", "phone_h": "Open on your phone", "phone_p": "Phone and PC must be on the same Wi-Fi. Scan the code or type the address:", "phone_off": "Phone access is off. Close the server and start it with start-phone.bat instead of start.bat (Windows may ask to allow Node.js on the network — allow Private networks).", "phone_copy": "Copy", "copied": "Copied", "note_add": "Note for this subject (e.g. bring calculator)", "note_ph": "e.g. bring calculator, workbook p. 42", "note_save": "Save", "note_del": "Remove", "bag_h": "What to bring {d}", "bag_gym": "Sports clothes & shoes", "bag_due": "Due this day", "bag_tip": "Tap items to tick them off.", "focus": "Focus mode", "k_focus": "Focus mode (big clock)", "bell_h": "Bell schedule", "f_now": "Now", "f_next": "Next", "f_ends": "ends in", "f_starts": "starts in", "f_free": "No more lessons today", "swipe": ""});
+Object.assign(I18N.et, {"welcome_h": "Tere tulemast!", "welcome_p": "Vali alustuseks oma klass. Otsingust saad alati vahetada ning tärniga lisada klasse või õpetajaid.", "welcome_teacher": "Õpetaja? Kirjuta oma nimi otsingukasti.", "phone_h": "Ava telefonis", "phone_p": "Telefon ja arvuti peavad olema samas WiFi-s. Skaneeri kood või sisesta aadress:", "phone_off": "Telefoniga ligipääs on väljas. Sulge server ja käivita start.bat asemel start-phone.bat (Windows võib küsida Node.js võrguluba — luba privaatvõrgud).", "phone_copy": "Kopeeri", "copied": "Kopeeritud", "note_add": "Märkus selle aine kohta (nt too kalkulaator)", "note_ph": "nt too kalkulaator, töövihik lk 42", "note_save": "Salvesta", "note_del": "Eemalda", "bag_h": "Mida {d} kaasa võtta", "bag_gym": "Spordiriided ja -jalanõud", "bag_due": "Sel päeval tähtaeg", "bag_tip": "Puuduta asju, et need ära märkida.", "focus": "Fookus­režiim", "k_focus": "Fookusrežiim (suur kell)", "bell_h": "Tunnikellad", "f_now": "Praegu", "f_next": "Järgmine", "f_ends": "lõpuni", "f_starts": "alguseni", "f_free": "Täna rohkem tunde pole", "swipe": ""});
+Object.assign(I18N.ru, {"welcome_h": "Добро пожаловать!", "welcome_p": "Выберите свой класс. Сменить можно в любой момент через поиск, а звёздочкой — добавить другие классы или учителей.", "welcome_teacher": "Учитель? Введите своё имя в поиске.", "phone_h": "Открыть на телефоне", "phone_p": "Телефон и ПК должны быть в одной Wi-Fi сети. Отсканируйте код или введите адрес:", "phone_off": "Доступ с телефона выключен. Закройте сервер и запустите start-phone.bat вместо start.bat (Windows может спросить доступ Node.js к сети — разрешите частные сети).", "phone_copy": "Копировать", "copied": "Скопировано", "note_add": "Заметка к предмету (напр. взять калькулятор)", "note_ph": "напр. калькулятор, тетрадь стр. 42", "note_save": "Сохранить", "note_del": "Удалить", "bag_h": "Что взять {d}", "bag_gym": "Спортивная форма и обувь", "bag_due": "Сдать в этот день", "bag_tip": "Нажмите на пункт, чтобы отметить.", "focus": "Режим фокуса", "k_focus": "Режим фокуса (большие часы)", "bell_h": "Расписание звонков", "f_now": "Сейчас", "f_next": "Далее", "f_ends": "до конца", "f_starts": "до начала", "f_free": "Сегодня уроков больше нет", "swipe": ""});
+Object.assign(I18N.uk, {"welcome_h": "Ласкаво просимо!", "welcome_p": "Оберіть свій клас. Змінити можна будь-коли через пошук, а зірочкою — додати інші класи чи вчителів.", "welcome_teacher": "Вчитель? Введіть своє імʼя в пошуку.", "phone_h": "Відкрити на телефоні", "phone_p": "Телефон і ПК мають бути в одній Wi-Fi мережі. Відскануйте код або введіть адресу:", "phone_off": "Доступ з телефону вимкнено. Закрийте сервер і запустіть start-phone.bat замість start.bat (Windows може запитати доступ Node.js до мережі — дозвольте приватні мережі).", "phone_copy": "Копіювати", "copied": "Скопійовано", "note_add": "Нотатка до предмета (напр. взяти калькулятор)", "note_ph": "напр. калькулятор, зошит с. 42", "note_save": "Зберегти", "note_del": "Видалити", "bag_h": "Що взяти {d}", "bag_gym": "Спортивний одяг і взуття", "bag_due": "Здати цього дня", "bag_tip": "Торкніться пункту, щоб позначити.", "focus": "Режим фокусу", "k_focus": "Режим фокусу (великий годинник)", "bell_h": "Розклад дзвінків", "f_now": "Зараз", "f_next": "Далі", "f_ends": "до кінця", "f_starts": "до початку", "f_free": "Сьогодні уроків більше немає", "swipe": ""});
 Object.assign(I18N.en, {"back_in": "Back to school {d} · in {n} d", "wk_free": "No lessons"});
 Object.assign(I18N.et, {"back_in": "Kooli tagasi {d} · {n} p pärast", "wk_free": "Tunde pole"});
 Object.assign(I18N.ru, {"back_in": "В школу {d} · через {n} дн.", "wk_free": "Нет уроков"});
@@ -1106,7 +1126,7 @@ function heroHtml(e, ls, st) {
       <div class="bar"><b style="width:${Math.min(100, Math.max(0, (st.min - s) / (en - s) * 100)).toFixed(1)}%"></b></div>`;
   } else if (st.next) {
     const [s] = lspan(st.next);
-    now = `<div class="lbl">${esc(t('up_next', { n: Math.ceil(s - st.min) }))}</div>
+    now = `<div class="lbl">${esc(t('up_next', { n: durTxt(Math.ceil(s - st.min)) }))}</div>
       ${heroLesson(st.next, ls, e, `${fmt(s)} · `)}`;
   } else {
     const before = st.day < 5 && today.length && st.min < lspan(today[0])[0];
@@ -1126,7 +1146,7 @@ function heroHtml(e, ls, st) {
   const total = weekPeriods(ls);
   let sub = `${esc(t('type_' + e.type))} · <span class="nw">${total} ${esc(t('lessons_week'))}</span>`;
   if (e.type === 'teacher' || e.type === 'room' || e.type === 'subject') { /* sub already informative */ }
-  if (e.name && e.short && e.name !== e.short && e.type !== 'teacher') sub = `${esc(e.name)} · ${sub}`;
+  if (e.name && e.short && fold(e.name) !== fold(e.short) && e.type !== 'teacher') sub = `${esc(e.name)} · ${sub}`;
   if (today.length && !st.off) sub += ` · <span class="nw">${esc(t('pill_span', { a: fmt(Math.min(...today.map((l) => lspan(l)[0]))), b: fmt(Math.max(...today.map((l) => lspan(l)[1]))) }))}</span>`;
   else if (e.type === 'teacher' && e.short && e.short !== e.name) sub = `${esc(e.short)} · ${sub}`;
   return `<section class="hero">
@@ -1167,6 +1187,28 @@ function tabsHtml() {
 }
 
 /* ---- day ---- */
+const LSH = [];
+function lessonSheet({ c, dIso }) {
+  const P = DATA.periods, pr = periodRange(c.blocks), l0 = c.blocks[0].l, d = new Date(dIso + 'T12:00:00');
+  const names = [...new Set(c.blocks.map((b) => subj(b.l).name))];
+  const per = `#${esc(P[pr.a].name)}${pr.z > pr.a ? '–#' + esc(P[pr.z].name) : ''}`;
+  const rows = c.blocks.map((b) => {
+    const gl = groupLabels(b.l, S.sel).filter((g) => g !== subj(b.l).name);
+    const head = names.length > 1 ? subj(b.l).name + (gl.length ? ' · ' + gl.join(', ') : '') : gl.join(', ');
+    const own = b.start !== c.start || b.end !== c.end ? ` <span class="nw">${fmt(b.start)}–${fmt(b.end)}</span>` : '';
+    const who = [];
+    if (S.sel.type !== 'teacher') b.l.t.forEach((id) => IDX.teacher[id] && who.push(link('teacher', id, ename({ type: 'teacher', ...IDX.teacher[id] }))));
+    if (S.sel.type !== 'class') b.l.c.forEach((id) => IDX.class[id] && who.push(link('class', id, IDX.class[id].short)));
+    if (!head && !who.length) who.push(metaHtml(b.l, S.sel, false));
+    return `<div class="lsr" style="--c:${lcolor(b.l)}"><div>${head ? `<b>${esc(head)}</b>${own}` : own}<span class="m">${who.join(' · ')}</span></div><div class="rooms">${roomsHtml(b)}</div></div>`;
+  }).join('');
+  const nt = names.map((n) => S.notes[n] ? `<div class="note2">${ic('note')}<span>${esc(S.notes[n])}</span></div>` : '').join('');
+  const s0 = esc(subj(l0).name);
+  return `<h3>${esc(names.join(' / '))}<button class="ib" data-act="close" aria-label="${esc(t('st_close'))}">${ic('close')}</button></h3>
+    <p class="lsw">${ic('clock', 's')}<span>${esc(t('d_long')[(d.getDay() + 6) % 7] || '')}, ${esc(fmtD(d))} · <span class="nw">${fmt(c.start)}–${fmt(c.end)}</span> · ${per}</span></p>
+    <div class="lsd">${rows}</div>${nt}
+    <div class="lsa"><button class="btn" data-act="evquick" data-s="${s0}" data-c="${esc(l0.c[0] || '')}" data-date="${dIso}">${ic('plus')}${esc(t('ls_hw'))}</button><button class="btn" data-act="note" data-s="${s0}">${ic('note')}${esc(t(S.notes[subj(l0).name] ? 'ls_note_e' : 'ls_note'))}</button></div>`;
+}
 function dayView(ls) {
   const { min, day: ti } = nowInfo(), day = S.day, isToday = day === ti && S.wk === 0, dIso = iso(dateOfDay(day)), e = S.sel;
   const items = ls.filter((l) => l.d === day).sort((a, b) => a.p - b.p || subj(a).name.localeCompare(subj(b).name));
@@ -1177,6 +1219,7 @@ function dayView(ls) {
   let h = eventChips(dIso) + wxHtml(dIso, first, last, gym) + (S.home && first !== null ? `<div class="busline" id="busline"></div>` : '');
   if (!items.length) { const nl = t('no_lessons', { d: t('d_on')[day] }); $('#view').innerHTML = h + `<div class="empty">${ic('day')}<b>${esc(nl[0].toUpperCase() + nl.slice(1))}</b>${e.type === 'teacher' ? `<small>${esc(t('t_off'))}</small>` : ''}</div>`; return; }
   const P = DATA.periods; let prevEnd = null;
+  LSH.length = 0;
   h += '<div class="list tt">';
   const pnum = (a, z) => `#${esc(P[a].name)}${z > a ? '–#' + esc(P[z].name) : ''}`;
   const btns = (l) => `<button class="addhw" data-act="evquick" data-s="${esc(subj(l).name)}" data-c="${esc(l.c[0] || '')}" data-date="${dIso}" title="${esc(t('hw_add'))}">${ic('plus')}</button><button class="addhw" data-act="note" data-s="${esc(subj(l).name)}" title="${esc(t('note_add'))}">${ic('note')}</button>`;
@@ -1188,7 +1231,7 @@ function dayView(ls) {
     const tcol = `<div class="t">${fmt(c.start)}<small>${fmt(c.end)}<span>${pnum(pr.a, pr.z)}</span></small></div>`;
     if (c.blocks.length === 1) {
       const b = c.blocks[0], l = b.l;
-      h += `<div class="lesson ${hasBreak(b) ? 'multi' : ''} ${isLive(b.start, b.end) ? 'live' : ''} ${isPast(b.end) ? 'past' : ''}" style="--c:${lcolor(l)};${delay}">${tcol}
+      h += `<div class="lesson ${hasBreak(b) ? 'multi' : ''} ${isLive(b.start, b.end) ? 'live' : ''} ${isPast(b.end) ? 'past' : ''}" data-act="lsheet" data-i="${LSH.push({ c, dIso }) - 1}" style="--c:${lcolor(l)};${delay}">${tcol}
         <div><div class="n">${esc(subj(l).name)}${b.n > 1 ? `<span class="link2">${esc(t('x_periods', { n: b.n }))}</span>` : ''}</div><div class="m">${metaHtml(l, S.sel, false)}</div>${hasBreak(b) ? chainHtml(b) : ''}${note(l)}</div>
         <div class="rooms">${roomsHtml(b)}${btns(l)}</div></div>`;
     } else {
@@ -1202,7 +1245,7 @@ function dayView(ls) {
         const own = b.start !== c.start || b.end !== c.end ? `<span class="gt">${fmt(b.start)}–${fmt(b.end)}</span>` : '';
         return `<div class="gr ${isLive(b.start, b.end) ? 'gnow' : ''}" style="--c:${lcolor(l)}"><div><b>${esc(main) || sub}</b>${own}${main ? `<span class="gm">${sub}</span>` : ''}${one ? '' : note(l)}</div><div class="rooms">${roomsHtml(b)}${one ? '' : btns(l)}</div></div>`;
       }).join('');
-      h += `<div class="lesson grp ${c.blocks.some((b) => isLive(b.start, b.end)) ? 'live' : ''} ${isPast(c.end) ? 'past' : ''}" style="--c:${lcolor(l0)};${delay}">${tcol}
+      h += `<div class="lesson grp ${c.blocks.some((b) => isLive(b.start, b.end)) ? 'live' : ''} ${isPast(c.end) ? 'past' : ''}" data-act="lsheet" data-i="${LSH.push({ c, dIso }) - 1}" style="--c:${lcolor(l0)};${delay}">${tcol}
         <div><div class="n"><span>${esc(names.join(' / '))}</span>${one ? `<span class="hb">${btns(l0)}</span>` : ''}</div><div class="gpills">${pr.n > 1 ? `<span class="link2">${esc(t('x_periods', { n: pr.n }))}</span>` : ''}<span class="gcount">${esc(t('x_groups', { n: c.blocks.length }))}</span></div>${one ? note(l0) : ''}<div class="grows">${rows}</div></div></div>`;
     }
     prevEnd = Math.max(prevEnd ?? 0, c.end);
@@ -1312,9 +1355,9 @@ function statsView(ls) {
   ls.forEach((l) => { const n = subj(l).name; bySubj[n] = (bySubj[n] || 0) + l.n; });
   const subs = Object.entries(bySubj).sort((a, b) => b[1] - a[1]).slice(0, 12), smax = subs.length ? subs[0][1] : 1;
   const uniq = (k) => new Set(ls.flatMap((l) => l[k])).size;
-  const kpi = (n, l) => `<div class="kpi"><b>${n}</b><span>${esc(l)}</span></div>`;
+  const kpi = (n, l) => `<div class="kpi${typeof n === 'string' && !/^[\d.,\s]+$/.test(n) ? ' w' : ''}"><b>${esc(String(n))}</b><span>${esc(l)}</span></div>`;
   $('#view').innerHTML = `
-    <div class="kpis">${kpi(total, t('s_lessons'))}${kpi((minutes / 60).toFixed(1), t('s_hours'))}${kpi(windows, t('s_windows'))}${kpi(perDay[busiest].length ? t('d_long')[busiest] : '—', t('s_busiest'))}
+    <div class="kpis">${kpi(total, t('s_lessons'))}${kpi((minutes / 60).toLocaleString(LOC[S.settings.lang] || 'en-GB', { maximumFractionDigits: 1 }), t('s_hours'))}${kpi(windows, t('s_windows'))}${kpi(perDay[busiest].length ? t('d_long')[busiest] : '—', t('s_busiest'))}
       ${S.sel.type !== 'teacher' ? kpi(uniq('t'), t('s_teachers')) : kpi(uniq('c'), t('s_classes'))}${S.sel.type !== 'room' ? kpi(uniq('r'), t('s_rooms')) : ''}</div>
     <div class="cols">
       <div class="card"><h2>${esc(t('s_perday'))}</h2>${perDay.map((o, d) => `<div class="barrow"><span>${esc(t('d_long')[d])}</span><div class="track"><i style="width:${(o.length / mx * 100).toFixed(0)}%"></i></div><b>${o.length}</b></div>`).join('')}</div>
@@ -1425,7 +1468,7 @@ function readHash() {
 function updateTitle(st, e) {
   let tt = 'Õismäe Gümnaasium · Tunniplaan';
   if (st.live) tt = `${subj(st.live).name} · ${Math.max(1, Math.ceil(lspan(st.live)[1] - st.min))} min — ${ename(e)}`;
-  else if (st.next) tt = `${t('up_next', { n: Math.ceil(lspan(st.next)[0] - st.min) })} — ${ename(e)}`;
+  else if (st.next) tt = `${t('up_next', { n: durTxt(Math.ceil(lspan(st.next)[0] - st.min)) })} — ${ename(e)}`;
   else tt = `${ename(e)} · Õismäe Gümnaasium`;
   document.title = tt;
 }
@@ -1466,7 +1509,7 @@ function openModal(html) { $('#sheet').innerHTML = html; $('#modal').classList.a
 function closeModal() { $('#modal').classList.remove('open'); }
 function settingsHtml() {
   const s = S.settings, sw = (k, on) => `<button class="switch ${on ? 'on' : ''}" data-set="${k}" aria-pressed="${on}"></button>`;
-  const seg = (k, opts) => `<div class="seg">${opts.map(([v, l]) => `<button data-set="${k}" data-v="${v}" class="${s[k] === v ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>`;
+  const seg = (k, opts) => `<div class="seg${opts.length > 3 && k === 'palette' ? ' g4' : ''}">${opts.map(([v, l]) => `<button data-set="${k}" data-v="${v}" class="${s[k] === v ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>`;
   const row = (label, ctl, sub) => `<div class="opt"><div>${esc(label)}${sub ? `<small>${esc(sub)}</small>` : ''}</div>${ctl}</div>`;
   return `<h3>${esc(t('st_title'))}<button class="ib" data-act="close" aria-label="${esc(t('st_close'))}">${ic('close')}</button></h3>
     ${row(t('st_lang'), seg('lang', [['en', 'EN'], ['et', 'ET'], ['ru', 'RU'], ['uk', 'UA']]))}
@@ -1859,7 +1902,7 @@ function eventsView() {
   const up = list.filter((e) => (e.end || e.date) >= today && (!e.ro || S.evType !== 'all' || dayDiff(e.date) <= 75)).sort((a, b) => a.date.localeCompare(b.date) || (a.time || '').localeCompare(b.time || ''));
   const past = list.filter((e) => (e.end || e.date) < today).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 30);
   h += `<h2>${esc(t('ev_upcoming'))}</h2>${up.slice(0, 60).map(evCard).join('') || `<div class="empty">${esc(t('ev_none'))}</div>`}`;
-  if (past.length) h += `<h2 style="margin-top:20px"><button class="btn" data-act="evpast">${S.evPast ? '▾' : '▸'} ${esc(t('ev_past'))} (${past.length})</button></h2>${S.evPast ? past.map(evCard).join('') : ''}`;
+  if (past.length) h += `<h2 style="margin-top:20px"><button class="btn evpast${S.evPast ? ' open' : ''}" data-act="evpast" aria-expanded="${S.evPast ? 'true' : 'false'}">${ic('chev')}${esc(t('ev_past'))} <span class="n">${past.length}</span></button></h2>${S.evPast ? past.map(evCard).join('') : ''}`;
   $('#view').innerHTML = h;
 }
 
@@ -2167,6 +2210,7 @@ Object.assign(actions, {
   bagtick(a) { const d = a.dataset.date, k = a.dataset.k, cur = S.bag[d] || []; S.bag[d] = cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k]; for (const x of Object.keys(S.bag)) if (x < iso(new Date(nowDate() - 14 * 864e5))) delete S.bag[x]; LS.set('bag', S.bag); render(); },
   focus: focusOpen, focusclose: focusClose,
   bells() { openModal(bellsHtml()); },
+  lsheet(a) { if (String(getSelection && getSelection()).trim()) return; const x = LSH[+a.dataset.i]; if (x) openModal(lessonSheet(x)); },
   phone: phoneOpen,
   copy(a) { try { navigator.clipboard.writeText(a.dataset.v).then(() => toast(t('copied'))); } catch {} },
   onblang(a) { S.settings.lang = a.dataset.v; LS.set('settings', S.settings); applySettings(); $('#sheet').innerHTML = onboardHtml(); render(); },
@@ -2202,7 +2246,7 @@ function nextSchoolDay() {
 
 // search result hint: where is this teacher/class/room right now (else the full/short name)
 function searchHint(e) {
-  const alt = e.type === 'teacher' ? (e.short && e.short !== ename(e) ? e.short : '') : (e.name && e.name !== e.short ? e.name : '');
+  const sh = fold(ename(e)).replace(/[\s.]/g, ''), alt = (e.type === 'teacher' ? [e.short] : [e.name, e.short]).find((x) => x && fold(x).replace(/[\s.]/g, '') !== sh) || '';
   try {
     const st = status(lessonsFor(e).filter(visible)), l = st.live;
     if (l) {
@@ -2215,6 +2259,10 @@ function searchHint(e) {
 }
 
 /* ---- canteen menu (PDFs from the school's page, turned into text by the build) ---- */
+Object.assign(I18N.en, { ls_hw: 'Add homework', ls_note: 'Add note', ls_note_e: 'Edit note' });
+Object.assign(I18N.et, { ls_hw: 'Lisa kodutöö', ls_note: 'Lisa märkus', ls_note_e: 'Muuda märkust' });
+Object.assign(I18N.ru, { ls_hw: 'Добавить ДЗ', ls_note: 'Заметка', ls_note_e: 'Изменить заметку' });
+Object.assign(I18N.uk, { ls_hw: 'Додати ДЗ', ls_note: 'Нотатка', ls_note_e: 'Змінити нотатку' });
 Object.assign(I18N.en, { m_orig: 'In Estonian', w_more: '+{n} more', h_nextday: 'Next school day', h_tomorrow: 'Tomorrow', h_then: 'Then', h_last: 'Last lesson today', m_auto: 'Dishes translated automatically from Estonian.', m_oldweek: 'Next week’s menu isn’t out yet — showing the latest one.', x_groups: '{n} groups', m_tap: 'Tap a dish for nutrition info.', m_portion: 'Portion', m_protein: 'Protein', m_fat: 'Fat', m_carbs: 'Carbs', m_energy: 'Share of the energy (kcal)', m_ingr: 'Ingredients', m_allerg: 'Allergens', m_daytot: 'All of {d}’s menu', m_share: 'this dish is {p}%', m_nodata: 'No nutrition info for this item.', m_nodata_g: 'Portion {g} g — no other nutrition info in the menu.', m_page: 'Menu on the school website', st_nav: 'Bottom bar', st_nav_d: 'Which 4 views sit at the bottom on a phone. The rest are under More.', m_veg: 'Vegetarian option', menu: 'Menu', m_lunch: 'School lunch', m_after: 'After-school group', m_pdf: 'Open PDF', m_loading: 'Loading the menu…', m_err: 'Couldn’t load the menu.', m_none: 'No menu published yet.', m_raw: 'Couldn’t split this menu by day — here’s the full text:', m_link: 'This menu can only be opened as a PDF.', m_src: 'From the school website', m_today: 'Today', m_old: 'Saved copy — the school website didn’t answer.' });
 Object.assign(I18N.et, { m_orig: 'Eesti keeles', w_more: '+{n} veel', h_nextday: 'Järgmine koolipäev', h_tomorrow: 'Homme', h_then: 'Seejärel', h_last: 'Tänane viimane tund', m_auto: 'Toidud on eesti keelest automaatselt tõlgitud.', m_oldweek: 'Uue nädala menüüd pole veel avaldatud — näitan viimast.', x_groups: '{n} rühma', m_tap: 'Toiteväärtuse nägemiseks vajuta toidul.', m_portion: 'Kogus', m_protein: 'Valgud', m_fat: 'Rasvad', m_carbs: 'Süsivesikud', m_energy: 'Osa energiast (kcal)', m_ingr: 'Koostis', m_allerg: 'Allergeenid', m_daytot: 'Kogu menüü ({d})', m_share: 'see toit on {p}%', m_nodata: 'Selle kohta toiteväärtust pole.', m_nodata_g: 'Kogus {g} g — muud toiteväärtust menüüs pole.', m_page: 'Menüü kooli kodulehel', st_nav: 'Alumine riba', st_nav_d: 'Millised 4 vaadet on telefonis all. Ülejäänud leiad nupu Rohkem alt.', m_veg: 'Taimetoit', menu: 'Söökla', m_lunch: 'Koolilõuna', m_after: 'Pikapäevarühm', m_pdf: 'Ava PDF', m_loading: 'Laen menüüd…', m_err: 'Menüüd ei õnnestunud laadida.', m_none: 'Menüüd pole veel avaldatud.', m_raw: 'Menüüd ei õnnestunud päevadeks jagada — siin on kogu tekst:', m_link: 'Seda menüüd saab avada ainult PDF-ina.', m_src: 'Kooli kodulehelt', m_today: 'Täna', m_old: 'Salvestatud koopia — kooli koduleht ei vastanud.' });
 Object.assign(I18N.ru, { m_orig: 'По-эстонски', w_more: 'ещё {n}', h_nextday: 'Следующий учебный день', h_tomorrow: 'Завтра', h_then: 'Затем', h_last: 'Последний урок сегодня', m_auto: 'Блюда переведены с эстонского автоматически.', m_oldweek: 'Меню на новую неделю ещё не опубликовано — показано последнее.', x_groups: '{n} группы', m_tap: 'Нажмите на блюдо, чтобы увидеть пищевую ценность.', m_portion: 'Порция', m_protein: 'Белки', m_fat: 'Жиры', m_carbs: 'Углеводы', m_energy: 'Доля энергии (ккал)', m_ingr: 'Состав', m_allerg: 'Аллергены', m_daytot: 'Всё меню ({d})', m_share: 'это блюдо — {p}%', m_nodata: 'Пищевая ценность не указана.', m_nodata_g: 'Порция {g} г — другой информации в меню нет.', m_page: 'Меню на сайте школы', st_nav: 'Нижняя панель', st_nav_d: 'Какие 4 раздела внизу на телефоне. Остальные — в разделе «Ещё».', m_veg: 'Вегетарианский вариант', menu: 'Столовая', m_lunch: 'Школьный обед', m_after: 'Группа продлённого дня', m_pdf: 'Открыть PDF', m_loading: 'Загружаю меню…', m_err: 'Не удалось загрузить меню.', m_none: 'Меню ещё не опубликовано.', m_raw: 'Не удалось разделить меню по дням — весь текст:', m_link: 'Это меню можно открыть только как PDF.', m_src: 'С сайта школы', m_today: 'Сегодня', m_old: 'Сохранённая копия — сайт школы не ответил.' });
@@ -2328,7 +2376,7 @@ function slimHero(e, st) {
   let now = '';
   if (st.off) now = esc(st.off.title);
   else if (st.live) now = `<span class="dot"></span> ${esc(subj(st.live).name)} · ${esc(t('min_left', { n: Math.max(1, Math.ceil(lspan(st.live)[1] - st.min)) }))}`;
-  else if (st.next) now = `${esc(t('up_next', { n: Math.ceil(lspan(st.next)[0] - st.min) }))}: ${esc(subj(st.next).name)}`;
+  else if (st.next) now = `${esc(t('up_next', { n: durTxt(Math.ceil(lspan(st.next)[0] - st.min)) }))}: ${esc(subj(st.next).name)}`;
   return `<button class="slim card" data-act="view" data-v="day"><span class="tag ${e.type}">${esc(t('type_' + e.type))}</span><b>${esc(ename(e))}</b><span class="sn">${now}</span></button>`;
 }
 async function shareNow() {
@@ -2465,7 +2513,7 @@ function chgRows(c, e, row) {
 function chgPill(e) { const n = changesFor(e).length; return n ? `<button class="pill warnp" data-act="changes">${ic('alert')}${esc(t('chg_pill'))}</button>` : ''; }
 
 // --- countdown to the weekend (after the last lesson on Friday)
-function durTxt(m) { m = Math.max(0, Math.round(m)); const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60; return d ? `${d} ${t('u_d')} ${h} ${t('u_h')}` : h ? `${h} ${t('u_h')} ${mm} ${t('u_m')}` : `${mm} ${t('u_m')}`; }
+function durTxt(m) { m = Math.max(0, Math.round(m)); const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60; return d ? `${d} ${t('u_d')}${h ? ` ${h} ${t('u_h')}` : ''}` : h ? `${h} ${t('u_h')}${mm ? ` ${mm} ${t('u_m')}` : ''}` : `${mm} ${t('u_m')}`; }
 function weekendPill(ls, st) {
   if (st.off || st.day > 4) return '';
   const fri = ls.filter((l) => l.d === 4), end = fri.length ? Math.max(...fri.map((l) => lspan(l)[1])) : 15 * 60;
