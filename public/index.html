@@ -40,7 +40,7 @@
 :root[data-theme=dark]{
   --bg:#15181e;--surface:#1c2027;--surface2:#242932;--line:#2d333e;--line2:#3b4350;
   --text:#e8ebf0;--mute:#9aa3b1;--faint:#6c7583;
-  --acc:#9db0ff;--on-acc:#14171d;
+  --acc:#e8ebf0;--on-acc:#14171d;
   --hl-wash:rgba(255,225,77,.07);--now:#ffd43b;
   --ok:#5fc795;--warn:#e5b54a;--bad:#f07a72;
   --shadow:0 22px 60px rgba(0,0,0,.5);
@@ -79,11 +79,12 @@ a.lk:hover{color:var(--acc);text-decoration-color:var(--acc)}
 .top{position:sticky;top:0;z-index:30;margin:0 -20px;padding:12px 20px;background:var(--bg);border-bottom:1px solid var(--line)}
 .top-in{max-width:1180px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand>div{min-width:0}
 .brand .logo{width:38px;height:38px;flex:none;color:var(--text)}
-.brand b{display:block;font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.15;white-space:nowrap}
+.brand b{display:block;font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand small{display:block;color:var(--mute);font-size:13px;line-height:1.2}
 .search{position:relative;flex:1 1 260px;max-width:460px;min-width:200px;margin-left:12px}
-.search input{width:100%;height:40px;border-radius:var(--r-s);border:1px solid var(--line);background:var(--surface);padding:0 40px 0 38px;outline:none;transition:border-color .15s}
+.search input{text-overflow:ellipsis;width:100%;height:40px;border-radius:var(--r-s);border:1px solid var(--line);background:var(--surface);padding:0 40px 0 38px;outline:none;transition:border-color .15s}
 .search input::placeholder{color:var(--faint)}
 .search input:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
 .search>.i{position:absolute;left:11px;top:10px;color:var(--faint);pointer-events:none}
@@ -125,8 +126,10 @@ a.lk:hover{color:var(--acc);text-decoration-color:var(--acc)}
 .pill .i{width:15px;height:15px;vertical-align:0}
 .pill.warnp{background:color-mix(in srgb,var(--bad) 11%,var(--surface));color:var(--bad);cursor:pointer;font-weight:600}
 .then,.prows{color:var(--mute);font-size:14px}
-.then{margin-top:12px;padding-top:11px;border-top:1px solid var(--line)}
-.then .i{margin-right:5px;vertical-align:-3px}
+.then{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start}
+.then>.i{margin-top:2px;color:var(--faint)}
+.then small{display:block;font-size:12.5px;color:var(--faint);line-height:1.3}
+.then span{display:block;line-height:1.45}
 .then b{color:var(--text);font-weight:600}
 .prows{display:grid;gap:3px;margin-top:6px}.prows b{color:var(--text);font-weight:600}
 .strip{position:relative;height:8px;border-radius:99px;background:var(--surface2);margin-top:16px;overflow:hidden}
@@ -162,8 +165,8 @@ a.lk:hover{color:var(--acc);text-decoration-color:var(--acc)}
 
 /* day: the timetable sheet */
 .list{display:grid;gap:8px}
-.list.tt{display:block;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.lesson{display:grid;grid-template-columns:76px 1fr auto;gap:16px;align-items:center;padding:15px 18px 15px 20px;position:relative;background:var(--surface)}
+.list.tt{container:tt/inline-size;display:block;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.lesson{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:16px;align-items:center;padding:15px 18px 15px 20px;position:relative;background:var(--surface)}
 .list:not(.tt) .lesson{border:1px solid var(--line);border-radius:var(--r)}
 .list.tt>*+*{border-top:1px solid var(--line)}
 .lesson::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 3px 3px 0;background:var(--c)}
@@ -194,7 +197,7 @@ a.lk:hover{color:var(--acc);text-decoration-color:var(--acc)}
 .gap.win{color:var(--ok);font-weight:500}
 .lesson.multi{align-items:start}
 .chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:9px}
-.pp{font-size:12.5px;font-weight:500;padding:2px 8px;border-radius:5px;background:color-mix(in srgb,var(--c) 14%,var(--surface));font-variant-numeric:tabular-nums}
+.pp{white-space:nowrap;font-size:12.5px;font-weight:500;padding:2px 8px;border-radius:5px;background:color-mix(in srgb,var(--c) 14%,var(--surface));font-variant-numeric:tabular-nums}
 .bk{font-size:12.5px;color:var(--mute);display:inline-flex;gap:4px;align-items:center}.bk .i{width:15px;height:15px}
 .note2{margin-top:6px;font-size:13.5px;color:var(--mute);display:flex;gap:6px;align-items:flex-start}.note2 .i{width:16px;height:16px;margin-top:2px;color:var(--warn)}
 /* parallel groups (girls / boys, language groups): one row per group */
@@ -202,16 +205,17 @@ a.lk:hover{color:var(--acc);text-decoration-color:var(--acc)}
 .lesson.grp .n{flex-wrap:nowrap;justify-content:space-between}.lesson.grp .hb{display:flex;gap:2px;flex:none;margin:-4px -6px 0 0}
 .gpills{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .grows{margin-top:8px;display:grid}
-.gr{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:9px 0 9px 12px;border-top:1px solid var(--line);position:relative}
+.gr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0 9px 12px;border-top:1px solid var(--line);position:relative}
 .gr::before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:2px;background:color-mix(in srgb,var(--c) 75%,transparent)}
 .gr:last-child{padding-bottom:0}.gr:last-child::before{bottom:3px}
 .gr b{font-weight:600;font-size:15px}.gr .gm{display:block;color:var(--mute);font-size:13.5px;margin-top:1px;line-height:1.45}
-.gr .gt{margin-left:8px;font-size:13px;font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums}
+.gr .gt{white-space:nowrap;margin-left:8px;font-size:13px;font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums}
 .lesson:not(.live) .gr.gnow b{background:var(--hl);color:var(--hl-ink);border-radius:3px;padding:0 4px;margin-left:-4px}
 .gr .rooms .room{font-size:14px;min-width:46px;padding:3px 9px}.lesson .gr .rooms{max-width:none;flex-wrap:nowrap;gap:5px}
-.par{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:10px}
+.par{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:10px}
 .empty{padding:48px 20px;text-align:center;color:var(--mute);border:1px dashed var(--line2);border-radius:var(--r);font-size:15px;line-height:1.6}
 .empty .i{width:28px;height:28px;display:block;margin:0 auto 8px;color:var(--faint)}
+.empty b{display:block;color:var(--text);font-weight:600}.empty small{display:block;font-size:14px;margin-top:2px}
 .offday{font-size:17px}
 
 /* lunch card on the day view */
@@ -226,10 +230,11 @@ a.lk:hover{color:var(--acc);text-decoration-color:var(--acc)}
 .card.lunch .chev{color:var(--faint);display:flex}
 
 /* menu */
-.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:10px}
 .menu .card{padding:16px 18px}
 .menu .card h2{margin:0;font-size:16px;font-weight:600;color:var(--text);display:flex;gap:8px;align-items:center}
-.menu .card.today{border-color:var(--line2);box-shadow:inset 0 4px 0 var(--hl)}
+.menu .card.today{border-color:var(--line2)}
+.menu .card.today h2>span:first-child{background:var(--hl);color:var(--hl-ink);border-radius:3px;padding:0 4px;margin-left:-4px}
 @media (max-width:700px){.menu .card.today{order:-1}}
 .menu .sub{color:var(--mute);font-size:13px;margin:2px 0 10px;font-variant-numeric:tabular-nums}
 .menu ul{margin:0;padding:0;list-style:none;line-height:1.4}
@@ -242,7 +247,7 @@ a.lk:hover{color:var(--acc);text-decoration-color:var(--acc)}
 .menu .veg{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .menu .veg>b{display:flex;gap:5px;align-items:center;font-size:13px;font-weight:500;color:var(--ok);margin-bottom:2px}.menu .veg>b .i{width:15px;height:15px}
 .menu pre{white-space:pre-wrap;font:13px/1.45 ui-monospace,monospace;margin:0}
-.kpis.nut{grid-template-columns:repeat(auto-fit,minmax(92px,1fr));margin:6px 0 12px}.kpis.nut .kpi{padding:10px 12px}.kpis.nut .kpi b{font-size:21px}
+.kpis.nut{grid-template-columns:repeat(auto-fit,minmax(min(92px,100%),1fr));margin:6px 0 12px}.kpis.nut .kpi{padding:10px 12px}.kpis.nut .kpi b{font-size:21px}
 .macro{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--line)}.macro i{display:block}
 .macrol{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 6px;font-size:13px;font-weight:500}.macrol span{display:flex;align-items:center;gap:6px}.macrol i{width:10px;height:10px;border-radius:3px;display:inline-block}.macrol small{flex-basis:100%;color:var(--mute);font-weight:400}
 .orig{color:var(--mute);font-size:13.5px;margin:-8px 0 12px}
@@ -273,31 +278,31 @@ a.lk:hover{color:var(--acc);text-decoration-color:var(--acc)}
 .agenda .ad h3{margin:0 0 4px;font-size:15px;font-weight:600;display:flex;justify-content:space-between;align-items:baseline;color:var(--text)}
 .agenda .ad h3 small,.agenda .ad h3 span{color:var(--mute);font-weight:400;font-size:13px}
 .agenda .ad.today h3>:first-child{background:var(--hl);color:var(--hl-ink);border-radius:3px;padding:0 4px;margin-left:-4px}
-.agenda .ar{display:grid;grid-template-columns:50px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.agenda .ar{display:grid;grid-template-columns:50px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .agenda .ar:first-of-type{border-top:0}
 .agenda .ar .tm{font-variant-numeric:tabular-nums;font-weight:600;font-size:14px}
 .agenda .ar .tm small{display:block;color:var(--faint);font-weight:400;font-size:12px}
 .agenda .ar .sn{border-left:3px solid var(--c);padding-left:9px;min-width:0}
 .agenda .ar .sn b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .agenda .ar .sn span{color:var(--mute);font-size:13px}
-.agenda .ar .sn .gl{display:flex;gap:6px;align-items:baseline;margin-top:1px}.agenda .ar .sn .gl i{font-style:normal;font-weight:600;color:var(--text)}.agenda .ar .sn .gl em{font-style:normal;margin-left:auto;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums;padding-left:8px}
+.agenda .ar .sn .gl{display:flex;flex-wrap:wrap;gap:0 6px;align-items:baseline;margin-top:1px}.agenda .ar .sn .gl i{font-style:normal;font-weight:600;color:var(--text)}.agenda .ar .sn .gl em{font-style:normal;margin-left:auto;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums;padding-left:8px}
 .agenda .ar .rm{font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
 .agenda .ar.now{background:var(--hl-wash);margin:0 -14px;padding-left:14px;padding-right:14px;box-shadow:inset 4px 0 0 var(--hl)}
 
 /* controls */
 .controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-.sel,.txt{height:38px;border-radius:var(--r-s);border:1px solid var(--line);background:var(--surface);padding:0 12px;outline:none}
+.sel,.txt{max-width:100%;min-width:0;height:38px;border-radius:var(--r-s);border:1px solid var(--line);background:var(--surface);padding:0 12px;outline:none}
 .sel:focus,.txt:focus{border-color:var(--acc)}
 .btn{height:38px;padding:0 14px;border-radius:var(--r-s);background:var(--surface);border:1px solid var(--line);font-weight:500;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;transition:border-color .15s,background .15s}
 .btn:hover{border-color:var(--line2);background:var(--surface2)}
 .btn .i{width:18px;height:18px}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
-.btn.pri:hover{background:color-mix(in srgb,var(--acc) 88%,var(--text))}
+.btn.pri:hover{background:color-mix(in srgb,var(--acc) 86%,var(--bg))}
 .btn.on{border-color:var(--ok);color:var(--ok)}
 a.btn{text-decoration:none;color:inherit}
 
 /* now (free rooms etc.) */
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:8px}
 .tile{padding:12px 14px 12px 16px;border-radius:var(--r-s);background:var(--surface);border:1px solid var(--line);cursor:pointer;text-align:left;display:block;width:100%;position:relative;transition:border-color .15s}
 .tile::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 2px 2px 0;background:var(--c,var(--line2))}
 .tile:hover{border-color:var(--line2)}
@@ -307,8 +312,8 @@ a.btn{text-decoration:none;color:inherit}
 .tile .fr{color:var(--ok);font-weight:600}
 
 /* stats */
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:8px;margin-bottom:12px}
 .kpi{padding:13px 15px;border-radius:var(--r-s);background:var(--surface);border:1px solid var(--line)}
 .kpi b{display:block;font-size:26px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .kpi span{color:var(--mute);font-size:13px}
@@ -320,7 +325,7 @@ h2 .i{color:var(--mute)}
 .barrow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}
 .barrow b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 table.ft{width:100%;border-collapse:collapse;font-size:14px}
-table.ft td,table.ft th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}
+table.ft td,table.ft th{overflow-wrap:anywhere;padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}
 table.ft th{color:var(--mute);font-size:13px;font-weight:500}
 .stt{width:100%;border-collapse:collapse;font-size:14px}
 .stt th,.stt td{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
@@ -355,6 +360,8 @@ table.ft th{color:var(--mute);font-size:13px;font-weight:500}
 @keyframes sheetin{from{opacity:0;transform:translateY(10px) scale(.985)}}
 .sheet h3{margin:0 0 14px;font-size:19px;font-weight:600;letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .sheet h3 .ib{margin:-6px -10px -6px 0}
+.opt>div:first-child{min-width:0;overflow-wrap:break-word}
+.sheet .opt{flex-wrap:wrap}.sheet .opt>.seg{flex:0 0 auto;max-width:100%}
 .opt{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
 .opt:last-of-type{border-bottom:0}
 .optcol{display:block}
@@ -364,7 +371,7 @@ table.ft th{color:var(--mute);font-size:13px;font-weight:500}
 .swatches{display:flex;gap:8px}
 .sw{width:26px;height:26px;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line2)}
 .sw.on{box-shadow:0 0 0 2px var(--text)}
-.sw[data-v=ink]{background:#2a49c8}.sw[data-v=violet]{background:#6247d1}.sw[data-v=emerald]{background:#16795a}.sw[data-v=rose]{background:#c0365a}.sw[data-v=amber]{background:#a3570c}
+.sw[data-v=ink]{background:#2a49c8}:root[data-theme=dark] .sw[data-v=ink]{background:#e8ebf0}.sw[data-v=violet]{background:#6247d1}.sw[data-v=emerald]{background:#16795a}.sw[data-v=rose]{background:#c0365a}.sw[data-v=amber]{background:#a3570c}
 .switch{width:44px;height:26px;border-radius:99px;background:var(--surface2);box-shadow:inset 0 0 0 1px var(--line2);position:relative;transition:background .2s;flex:none}
 .switch:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s}
 .switch.on{background:var(--acc);box-shadow:none}
@@ -402,7 +409,7 @@ kbd.k{font:600 12px/1.4 inherit;border:1px solid var(--line2);border-bottom-widt
 .evp::before{content:"";position:absolute;left:6px;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--c)}
 .evp .i{width:16px;height:16px;color:var(--mute)}
 .evp[data-act]{cursor:pointer}.evp[data-act]:hover{border-color:var(--line2)}
-.evcard{display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;padding:12px 16px 12px 18px;border-radius:var(--r-s);background:var(--surface);border:1px solid var(--line);margin-bottom:8px;position:relative}
+.evcard{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 16px 12px 18px;border-radius:var(--r-s);background:var(--surface);border:1px solid var(--line);margin-bottom:8px;position:relative}
 .evcard::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:0 3px 3px 0;background:var(--c)}
 .evcard.done{color:var(--faint)}.evcard.done .evt{text-decoration:line-through}
 .evd{text-align:center;line-height:1.1}.evd b{display:block;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}.evd small{color:var(--mute);font-weight:500;font-size:12.5px}
@@ -447,11 +454,13 @@ input[type=range]{accent-color:var(--acc);width:150px}
 .legs i{font-style:normal;color:var(--faint)}
 .stops{color:var(--mute);font-size:13px;margin-top:8px;line-height:1.5;display:flex;gap:5px;align-items:center}
 .addr{display:flex;gap:8px;flex-wrap:wrap}
-.addr .txt{flex:1;min-width:220px}
+.addr .txt{flex:1;min-width:min(220px,100%)}
+.controls .txt{flex:1 1 140px}
+.card .search{min-width:0;margin-left:0}
 .geo{display:grid;gap:6px;margin-top:10px}
 .geo button{text-align:left;padding:10px 12px;border-radius:var(--r-s);background:var(--surface);border:1px solid var(--line);display:flex;gap:8px;align-items:center}
 .geo button:hover{border-color:var(--line2)}
-.depgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}
+.depgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:8px}
 .dep{padding:10px 12px;border-radius:var(--r-s);background:var(--surface2)}
 .dh2{margin-bottom:4px}.dh2 small{color:var(--mute);font-weight:500}
 .dr{display:grid;grid-template-columns:auto 1fr auto auto 10px;gap:8px;align-items:center;padding:5px 0;font-size:14px;border-top:1px solid var(--line)}
@@ -463,8 +472,8 @@ input[type=range]{accent-color:var(--acc);width:150px}
 
 /* bag */
 .bag{margin-top:12px}.bag h2{margin:0 0 10px}
-.bag ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
-.bag li{background:var(--surface2);border-radius:var(--r-s);padding:9px 10px;cursor:pointer;display:flex;gap:10px;align-items:flex-start;position:relative}
+.bag ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:6px}
+.bag li{min-width:0;overflow-wrap:break-word;background:var(--surface2);border-radius:var(--r-s);padding:9px 10px;cursor:pointer;display:flex;gap:10px;align-items:flex-start;position:relative}
 .bag li>span:first-child{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--line2);background:var(--surface);flex:none;margin-top:1px;display:grid;place-items:center;color:var(--on-acc)}
 .bag li.ok>span:first-child{background:var(--c,var(--acc));border-color:var(--c,var(--acc));color:#fff}
 .bag li>span:first-child .i{width:13px;height:13px}
@@ -503,8 +512,8 @@ input[type=range]{accent-color:var(--acc);width:150px}
 .slim{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px 14px;margin-bottom:12px;color:inherit;font:inherit;cursor:pointer}
 .slim b{font-size:16px;font-weight:600;flex:none}.slim .sn{margin-left:auto;color:var(--mute);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .slim .dot{display:inline-block;margin-right:3px;vertical-align:middle}
-.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.mbtn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:13px 4px 11px;border-radius:var(--r-s);background:var(--surface2);font-size:13px;font-weight:500;text-align:center;color:var(--text)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(76px,100%),1fr));gap:6px}
+.mbtn{min-width:0;overflow-wrap:break-word;hyphens:auto;display:flex;flex-direction:column;align-items:center;gap:6px;padding:13px 4px 11px;border-radius:var(--r-s);background:var(--surface2);font-size:13px;font-weight:500;text-align:center;color:var(--text)}
 .mbtn i{font-style:normal;display:grid;place-items:center}.mbtn i .i{width:22px;height:22px;color:var(--mute)}
 .mbtn.on{background:var(--text);color:var(--bg)}.mbtn.on i .i{color:var(--bg)}
 .mh{margin:18px 0 8px;font-size:13.5px;font-weight:500;color:var(--mute)}
@@ -518,7 +527,11 @@ input[type=range]{accent-color:var(--acc);width:150px}
   body{font-size:15px}
   .wrap{padding:0 14px calc(96px + env(safe-area-inset-bottom))}
   .top{margin:0 -14px;padding:10px 14px}
-  .top-in{gap:4px}.brand{flex:1}.brand b{font-size:16px}
+  .top-in{gap:2px;flex-wrap:wrap}.brand{flex:1 1 0;gap:9px}.brand b{font-size:16px}.brand .logo{width:32px;height:32px}
+  .top [data-act=focus]{display:none}
+  .top .sp{display:none}
+  .title [data-act=print]{display:none}
+  .title .row .ib{width:34px;height:34px}
   .search{order:5;flex-basis:100%;max-width:none;margin:6px 0 0}.search kbd{display:none}
   .ib{width:36px;height:36px}
   #b-bells,#b-help,#b-phone{display:none}
@@ -527,12 +540,17 @@ input[type=range]{accent-color:var(--acc);width:150px}
   .now .big{font-size:23px}
   .tabs>.seg:first-child{display:none}
   .tabs:empty{display:none}
-  .days{flex:1 1 100%}.days button{flex:1;justify-content:center;padding:8px 2px;font-size:14px}
-  .days button.today::after{left:25%;right:25%}
+  .card .controls .seg{flex:1 1 100%}.card .controls .seg button{flex:1;white-space:normal;line-height:1.25;text-align:center}
+  .days{flex:1 1 100%;min-width:0}.days button{flex:1 1 0;min-width:0;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 10px;font-size:12px;font-weight:500;line-height:1.1;color:var(--faint)}
+  .days button small{font-size:16px;font-weight:600;color:var(--text)}
+  .days button.today:not(.on){color:var(--text)}
+  .days button.on small{color:var(--bg)}
+  .days button.hol:not(.on) small{color:var(--faint)}
+  .days button.today::after{left:30%;right:30%;bottom:3px}
   .days button small:nth-of-type(2){display:none}
   .wknav{flex:1 1 100%;justify-content:center}.wknav b{min-width:0}
   .mine{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-14px;padding-right:14px}.mine::-webkit-scrollbar{display:none}.mine>*{flex:none}
-  .lesson{grid-template-columns:52px 1fr auto;gap:10px;padding:13px 12px 13px 16px}
+  .lesson{grid-template-columns:52px minmax(0,1fr) auto;gap:10px;padding:13px 12px 13px 16px}
   .lesson .t{font-size:15px}.lesson .t small{font-size:12.5px}
   .lesson .n{font-size:16px}
   .lesson .m{font-size:13.5px}
@@ -541,9 +559,11 @@ input[type=range]{accent-color:var(--acc);width:150px}
   .lesson.grp{grid-template-columns:52px minmax(0,1fr)!important}
   .gap{padding:6px 12px 6px 78px}
   .par{grid-template-columns:1fr}
-  .tiles{grid-template-columns:1fr 1fr;gap:6px}.tile{padding:10px 11px 10px 14px}
+  .tiles{grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:6px}.tile{min-width:0;overflow-wrap:break-word}
+  .evcard{grid-template-columns:44px minmax(0,1fr);gap:4px 12px}.evr{grid-column:2;justify-content:flex-start;margin-left:-8px}
+  .lesson .m,.gr .gm{overflow-wrap:break-word}.tile{padding:10px 11px 10px 14px}
   .stt th:not(:first-child):not(:last-child):not(.today),.stt td:not(:first-child):not(:last-child):not(.today){display:none}
-  .bag ul{grid-template-columns:1fr 1fr}
+  .bag ul{grid-template-columns:repeat(auto-fill,minmax(min(140px,100%),1fr))}
   .sheet .opt:has(.seg){flex-direction:column;align-items:stretch;gap:8px}.sheet .opt:has(.seg) .seg{max-width:100%;overflow-x:auto}.sheet .opt:has(.seg) .seg button{flex:1}
   .modal{align-items:flex-end;padding:0}
   .sheet{max-width:none;border-radius:18px 18px 0 0;border-bottom:0;max-height:90vh;padding-bottom:calc(22px + env(safe-area-inset-bottom))}
@@ -560,6 +580,7 @@ input[type=range]{accent-color:var(--acc);width:150px}
 @keyframes sheetup{from{transform:translateY(40px);opacity:.4}}
 /* Slow phones: no transitions while scrolling lists */
 @media (hover:none){.lesson,.tile{transition:none}}
+@media (hover:none),(pointer:coarse){.fav i{display:none}}
 .noanim *{animation:none!important}
 .inapp [data-act=print],.inapp #b-phone,.inapp [data-act=getapp]{display:none!important}
 
@@ -572,7 +593,7 @@ input[type=range]{accent-color:var(--acc);width:150px}
 .hero>.card{border:0;border-radius:0;background:none}
 .hero>.now{border-left:1px solid var(--line)}
 .title .row{margin:-4px -8px 0 0;align-items:flex-start}
-.title h1{margin:0;padding-top:2px}
+.title h1{margin:0;padding-top:2px;min-width:0;overflow-wrap:break-word;text-wrap:balance}
 .title .sub{margin-top:3px}
 .title .chips{gap:4px 16px;margin-top:12px}
 .title .chips .pill{background:none;padding:0;border-radius:0;font-weight:400;font-size:13.5px;color:var(--mute)}
@@ -588,7 +609,7 @@ a.lk[data-go^="room:"]{font-weight:600;color:var(--text);font-variant-numeric:ta
 .dayrow .wkt{height:34px;margin-left:6px}
 @media (max-width:860px){.hero>.now{border-left:0;border-top:1px solid var(--line)}}
 @media (max-width:640px){
-  .dayrow{flex:1 1 100%;margin:0 -6px}
+  .dayrow{flex:1 1 100%;margin:0 -6px;min-width:0}
   .dayrow .days{flex:1}
   .wxr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
   .wxr>div{min-width:0}
@@ -596,6 +617,17 @@ a.lk[data-go^="room:"]{font-weight:600;color:var(--text);font-variant-numeric:ta
   .wxr small{font-size:12px;line-height:1.35}
 }
 
+@container tt (max-width:330px){
+  .lesson,.lesson.grp{grid-template-columns:44px minmax(0,1fr) auto!important;gap:8px;padding:12px 10px 12px 14px}
+  .lesson.grp{grid-template-columns:44px minmax(0,1fr)!important}
+  .lesson .t{font-size:14.5px}.lesson .t small{font-size:12px}
+  .lesson .n{font-size:16px}
+  .lesson.grp .n>span:first-child{min-width:0;overflow-wrap:break-word;hyphens:auto}
+  .gr{grid-template-columns:minmax(0,1fr);gap:6px}
+  .gr .rooms,.lesson .gr .rooms{justify-content:flex-start;flex-wrap:wrap}
+  .gap{padding-left:66px}
+}
+.nw{white-space:nowrap}
 /* print */
 .pmeasure .wrap{width:var(--pw,1062px)!important;max-width:none!important;zoom:1!important;padding:0!important}
 .pmeasure .grid{min-width:0!important}.pmeasure .gridwrap{overflow:visible!important}
@@ -755,7 +787,7 @@ const I18N = {
     type_class: 'Class', type_teacher: 'Teacher', type_room: 'Room', type_subject: 'Subject',
     t_classes: 'Classes', t_teachers: 'Teachers', t_rooms: 'Rooms',
     right_now: 'Right now', up_next: 'Up next · in {n} min', min_left: '{n} min left', nothing_more: 'Nothing more today', weekend: 'Weekend',
-    before_school: 'School day hasn’t started yet', lessons_week: 'periods / week', no_lessons: 'No lessons on {d}',
+    before_school: 'School day hasn’t started yet', lessons_week: 'periods / week', no_lessons: 'No lessons {d}', d_on: ['on Monday', 'on Tuesday', 'on Wednesday', 'on Thursday', 'on Friday'],
     brk: '{n} min break', win: 'Free window · {n} min', period: 'period', favs_h: 'Favourites', recent_h: 'Recent', all_classes: 'Classes',
     pill_span: '{a}–{b}', pill_left: '{n} left today', pill_total: '{n} periods today', pill_ends: 'Ends {t}', pill_day_done: 'Done for today',
     free: 'Free', busy: 'in use', now: 'Now', free_only: 'Free only', filter: 'Filter…', live_target: 'Showing {d}, period {p} ({a}–{b})',
@@ -781,7 +813,7 @@ const I18N = {
     type_class: 'Klass', type_teacher: 'Õpetaja', type_room: 'Ruum', type_subject: 'Aine',
     t_classes: 'Klassid', t_teachers: 'Õpetajad', t_rooms: 'Ruumid',
     right_now: 'Praegu', up_next: 'Järgmine · {n} min pärast', min_left: '{n} min jäänud', nothing_more: 'Tänaseks on kõik', weekend: 'Nädalavahetus',
-    before_school: 'Koolipäev pole veel alanud', lessons_week: 'tundi nädalas', no_lessons: 'Päeval {d} tunde pole',
+    before_school: 'Koolipäev pole veel alanud', lessons_week: 'tundi nädalas', no_lessons: '{d} tunde pole', d_on: ['esmaspäeval', 'teisipäeval', 'kolmapäeval', 'neljapäeval', 'reedel'],
     brk: '{n} min vahetund', win: 'Aken · {n} min', period: 'tund', favs_h: 'Lemmikud', recent_h: 'Hiljutised', all_classes: 'Klassid',
     pill_span: '{a}–{b}', pill_left: '{n} tundi veel', pill_total: '{n} tundi täna', pill_ends: 'Lõpeb {t}', pill_day_done: 'Tänaseks valmis',
     free: 'Vaba', busy: 'kasutusel', now: 'Praegu', free_only: 'Ainult vabad', filter: 'Filtreeri…', live_target: 'Näitan: {d}, {p}. tund ({a}–{b})',
@@ -803,9 +835,9 @@ const I18N = {
 };
 /* ---- v3 translations (new keys; ru/uk full) ---- */
 Object.assign(I18N.en, {
-  ev_t_break: 'School break', ev_t_hw: 'Homework', no_school: 'No school', hw_add: 'Add homework / test', dep_h: 'Leaving school — next buses', dep_now: 'Now', dep_after: 'After last lesson ({t})', dep_in: '{n} min', dep_live: 'live', dep_none: 'No departures found', dep_err: 'Departures unavailable',
+  ev_t_break: 'School break', ev_t_hw: 'Homework', no_school: 'No school', hw_add: 'Add homework / test', dep_h: 'Next buses from school', dep_now: 'Now', dep_after: 'After last lesson ({t})', dep_in: '{n} min', dep_live: 'live', dep_none: 'No departures found', dep_err: 'Departures unavailable',
   staff: 'Staff', events: 'Events', bus: 'Bus', type_group: 'Group', brand_sub: 'Timetable',
-  wk_prev: 'Previous week', wk_next: 'Next week', x_periods: '{n} periods in a row', t_off: ' No lessons on {d} — probably not at school', off_days: 'No lessons: {d}', brk_lunch: '{n} min break',
+  wk_prev: 'Previous week', wk_next: 'Next week', x_periods: '{n} periods in a row', t_off: 'Probably not at school that day.', off_days: 'No lessons: {d}', brk_lunch: '{n} min break',
   grp_h: 'My groups', grp_all: 'Everyone',
   st_hint: 'No lessons ≠ certainly absent — duties and substitutions aren’t in the timetable.', st_search: 'Find a teacher…', st_all: 'All', st_present: 'At school today', st_off: 'Off today', st_busy: 'In lesson now',
   st_k_total: 'Teachers', st_k_present: 'Have lessons today', st_k_off: 'No lessons today', st_k_busy: 'Teaching right now', st_now: 'Now', st_in: 'In {r} · {c}', st_idle: 'Between lessons', st_noday: 'No lessons today', st_weekend: 'Weekend',
@@ -823,9 +855,9 @@ Object.assign(I18N.en, {
   k_weeks: 'Previous / next week', k_more: 'Events · Bus · Staff', k_zoom: 'Smaller / larger interface',
 });
 Object.assign(I18N.et, {
-  ev_t_break: 'Koolivaheaeg', ev_t_hw: 'Kodutöö', no_school: 'Koolivaba päev', hw_add: 'Lisa kodutöö / kontrolltöö', dep_h: 'Koolist lahkudes — järgmised bussid', dep_now: 'Praegu', dep_after: 'Pärast viimast tundi ({t})', dep_in: '{n} min', dep_live: 'reaalajas', dep_none: 'Väljumisi ei leitud', dep_err: 'Väljumised pole saadaval',
+  ev_t_break: 'Koolivaheaeg', ev_t_hw: 'Kodutöö', no_school: 'Koolivaba päev', hw_add: 'Lisa kodutöö / kontrolltöö', dep_h: 'Järgmised bussid koolist', dep_now: 'Praegu', dep_after: 'Pärast viimast tundi ({t})', dep_in: '{n} min', dep_live: 'reaalajas', dep_none: 'Väljumisi ei leitud', dep_err: 'Väljumised pole saadaval',
   staff: 'Õpetajad', events: 'Sündmused', bus: 'Buss', type_group: 'Grupp', brand_sub: 'Tunniplaan',
-  wk_prev: 'Eelmine nädal', wk_next: 'Järgmine nädal', x_periods: '{n} tundi järjest', t_off: ' Päeval {d} tunde pole — tõenäoliselt pole koolis', off_days: 'Tunde pole: {d}', brk_lunch: '{n} min vahetund',
+  wk_prev: 'Eelmine nädal', wk_next: 'Järgmine nädal', x_periods: '{n} tundi järjest', t_off: 'Tõenäoliselt pole sel päeval koolis.', off_days: 'Tunde pole: {d}', brk_lunch: '{n} min vahetund',
   grp_h: 'Minu grupid', grp_all: 'Kõik',
   st_hint: 'Tunde pole ≠ kindlasti puudub — valved ja asendused ei ole tunniplaanis.', st_search: 'Otsi õpetajat…', st_all: 'Kõik', st_present: 'Täna koolis', st_off: 'Täna vaba', st_busy: 'Praegu tunnis',
   st_k_total: 'Õpetajaid', st_k_present: 'Täna tunnid', st_k_off: 'Täna tunde pole', st_k_busy: 'Praegu tunnis', st_now: 'Praegu', st_in: '{r} · {c}', st_idle: 'Tundide vahel', st_noday: 'Täna tunde pole', st_weekend: 'Nädalavahetus',
@@ -843,11 +875,11 @@ Object.assign(I18N.et, {
   k_weeks: 'Eelmine / järgmine nädal', k_more: 'Sündmused · Buss · Õpetajad', k_zoom: 'Väiksem / suurem liides',
 });
 I18N.ru = {
-  ev_t_break: 'Каникулы', ev_t_hw: 'Домашнее задание', no_school: 'Нет занятий', hw_add: 'Добавить ДЗ / контрольную', dep_h: 'Из школы — ближайшие автобусы', dep_now: 'Сейчас', dep_after: 'После последнего урока ({t})', dep_in: '{n} мин', dep_live: 'онлайн', dep_none: 'Отправлений нет', dep_err: 'Отправления недоступны',
+  ev_t_break: 'Каникулы', ev_t_hw: 'Домашнее задание', no_school: 'Нет занятий', hw_add: 'Добавить ДЗ / контрольную', dep_h: 'Ближайшие автобусы от школы', dep_now: 'Сейчас', dep_after: 'После последнего урока ({t})', dep_in: '{n} мин', dep_live: 'онлайн', dep_none: 'Отправлений нет', dep_err: 'Отправления недоступны',
   brand_sub: 'Расписание', search_ph: 'Класс, учитель, кабинет или предмет…', day: 'День', week: 'Неделя', live: 'Сейчас', stats: 'Статистика', meet: 'Встреча', staff: 'Учителя', events: 'События', bus: 'Автобус',
   d_short: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт'], d_long: ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница'],
   type_class: 'Класс', type_teacher: 'Учитель', type_room: 'Кабинет', type_subject: 'Предмет', type_group: 'Группа', t_classes: 'Классы', t_teachers: 'Учителя', t_rooms: 'Кабинеты',
-  right_now: 'Сейчас', up_next: 'Дальше · через {n} мин', min_left: 'осталось {n} мин', nothing_more: 'На сегодня всё', weekend: 'Выходные', before_school: 'Учебный день ещё не начался', lessons_week: 'уроков в неделю', no_lessons: 'В {d} уроков нет',
+  right_now: 'Сейчас', up_next: 'Дальше · через {n} мин', min_left: 'осталось {n} мин', nothing_more: 'На сегодня всё', weekend: 'Выходные', before_school: 'Учебный день ещё не начался', lessons_week: 'уроков в неделю', no_lessons: '{d} уроков нет', d_on: ['в понедельник', 'во вторник', 'в среду', 'в четверг', 'в пятницу'],
   brk: 'перемена {n} мин', win: 'Окно · {n} мин', favs_h: 'Избранное', recent_h: 'Недавние', all_classes: 'Классы', pill_left: 'ещё {n} ур.', pill_day_done: 'На сегодня всё',
   free: 'Свободно', now: 'Сейчас', free_only: 'Только свободные', filter: 'Фильтр…', live_closed: 'Школа сейчас закрыта — показан следующий учебный день. Выберите день и урок.', live_count: '{a} занято · {b} свободно',
   s_lessons: 'Уроков в неделю', s_hours: 'Часов в неделю', s_windows: 'Окон', s_busiest: 'Самый загруженный', s_teachers: 'Учителей', s_rooms: 'Кабинетов', s_classes: 'Классов', s_perday: 'Уроков по дням', s_subjects: 'Предметы', s_firstlast: 'Начало и конец дня', s_day: 'День', s_start: 'Начало', s_end: 'Конец', s_periods: 'Уроков', none: 'Нет уроков',
@@ -857,7 +889,7 @@ I18N.ru = {
   st_title: 'Настройки', st_lang: 'Язык', st_theme: 'Тема', st_dark: 'Тёмная', st_light: 'Светлая', st_auto: 'Авто', st_accent: 'Акцентный цвет', st_compact: 'Компактная неделя', st_compact_d: 'Меньше ячейки', st_names: 'Полные имена учителей', st_names_d: 'Выкл. = сокращения', st_notify: 'Напоминания об уроках', st_notify_d: 'Уведомление за 5 мин до урока (вкладка должна быть открыта)', st_notify_denied: 'Уведомления заблокированы в браузере.', st_close: 'Закрыть', st_reset: 'Сбросить настройки',
   help_title: 'Горячие клавиши', k_search: 'Поиск', k_days: 'Предыдущий / следующий день', k_today: 'К сегодняшнему дню', k_views: 'День · Неделя · Сейчас · Статистика · Встреча', k_fav: 'Избранное', k_favs: 'Открыть избранное 1–9', k_help: 'Эта справка', k_esc: 'Закрыть', k_weeks: 'Предыдущая / следующая неделя', k_more: 'События · Автобус · Учителя', k_zoom: 'Меньше / больше интерфейс',
   foot: 'Данные: {s}.edupage.org', fetched: 'загружено', timetable: 'расписание', from: 'с',
-  wk_prev: 'Прошлая неделя', wk_next: 'Следующая неделя', x_periods: '{n} урока подряд', t_off: ' В {d} уроков нет — вероятно, не в школе', off_days: 'Нет уроков: {d}', grp_h: 'Мои группы', grp_all: 'Все',
+  wk_prev: 'Прошлая неделя', wk_next: 'Следующая неделя', x_periods: '{n} урока подряд', t_off: 'Вероятно, в этот день не в школе.', off_days: 'Нет уроков: {d}', grp_h: 'Мои группы', grp_all: 'Все',
   st_hint: 'Нет уроков ≠ точно отсутствует — дежурства и замены в расписании не отображаются.', st_search: 'Найти учителя…', st_all: 'Все', st_present: 'Сегодня в школе', st_off: 'Сегодня свободны', st_busy: 'Сейчас на уроке',
   st_k_total: 'Учителей', st_k_present: 'Сегодня есть уроки', st_k_off: 'Сегодня нет уроков', st_k_busy: 'Сейчас ведут урок', st_now: 'Сейчас', st_in: '{r} · {c}', st_idle: 'Между уроками', st_noday: 'Сегодня уроков нет', st_weekend: 'Выходные',
   ev_add: 'Добавить событие', ev_list: 'Список', ev_month: 'Месяц', ev_all: 'Все', ev_mine: 'Мои', ev_upcoming: 'Ближайшие', ev_past: 'Прошедшие', ev_none: 'Событий пока нет.', ev_edit: 'Изменить событие', ev_new: 'Новое событие',
@@ -873,11 +905,11 @@ I18N.ru = {
   st_scale: 'Размер интерфейса', st_wide: 'На всю ширину', st_wide_d: 'Использовать весь экран', st_print: 'Цвета печати', st_print_c: 'Цветная', st_print_bw: 'Чёрно-белая', st_pal: 'Цвета предметов', pal_vivid: 'Яркие', pal_pastel: 'Пастельные', pal_cb: 'Для дальтоников', pal_mono: 'Моно',
 };
 I18N.uk = {
-  ev_t_break: 'Канікули', ev_t_hw: 'Домашнє завдання', no_school: 'Немає занять', hw_add: 'Додати ДЗ / контрольну', dep_h: 'Зі школи — найближчі автобуси', dep_now: 'Зараз', dep_after: 'Після останнього уроку ({t})', dep_in: '{n} хв', dep_live: 'наживо', dep_none: 'Відправлень немає', dep_err: 'Відправлення недоступні',
+  ev_t_break: 'Канікули', ev_t_hw: 'Домашнє завдання', no_school: 'Немає занять', hw_add: 'Додати ДЗ / контрольну', dep_h: 'Найближчі автобуси від школи', dep_now: 'Зараз', dep_after: 'Після останнього уроку ({t})', dep_in: '{n} хв', dep_live: 'наживо', dep_none: 'Відправлень немає', dep_err: 'Відправлення недоступні',
   brand_sub: 'Розклад', search_ph: 'Клас, вчитель, кабінет або предмет…', day: 'День', week: 'Тиждень', live: 'Зараз', stats: 'Статистика', meet: 'Зустріч', staff: 'Вчителі', events: 'Події', bus: 'Автобус',
   d_short: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт'], d_long: ['Понеділок', 'Вівторок', 'Середа', 'Четвер', 'П’ятниця'],
   type_class: 'Клас', type_teacher: 'Вчитель', type_room: 'Кабінет', type_subject: 'Предмет', type_group: 'Група', t_classes: 'Класи', t_teachers: 'Вчителі', t_rooms: 'Кабінети',
-  right_now: 'Зараз', up_next: 'Далі · через {n} хв', min_left: 'лишилось {n} хв', nothing_more: 'На сьогодні все', weekend: 'Вихідні', before_school: 'Навчальний день ще не почався', lessons_week: 'уроків на тиждень', no_lessons: 'У {d} уроків немає',
+  right_now: 'Зараз', up_next: 'Далі · через {n} хв', min_left: 'лишилось {n} хв', nothing_more: 'На сьогодні все', weekend: 'Вихідні', before_school: 'Навчальний день ще не почався', lessons_week: 'уроків на тиждень', no_lessons: '{d} уроків немає', d_on: ['у понеділок', 'у вівторок', 'у середу', 'у четвер', 'у п’ятницю'],
   brk: 'перерва {n} хв', win: 'Вікно · {n} хв', favs_h: 'Обране', recent_h: 'Нещодавні', all_classes: 'Класи', pill_left: 'ще {n} ур.', pill_day_done: 'На сьогодні все',
   free: 'Вільно', now: 'Зараз', free_only: 'Лише вільні', filter: 'Фільтр…', live_closed: 'Школа зараз зачинена — показано наступний навчальний день. Оберіть день і урок.', live_count: '{a} зайнято · {b} вільно',
   s_lessons: 'Уроків на тиждень', s_hours: 'Годин на тиждень', s_windows: 'Вікон', s_busiest: 'Найзавантаженіший', s_teachers: 'Вчителів', s_rooms: 'Кабінетів', s_classes: 'Класів', s_perday: 'Уроків по днях', s_subjects: 'Предмети', s_firstlast: 'Початок і кінець дня', s_day: 'День', s_start: 'Початок', s_end: 'Кінець', s_periods: 'Уроків', none: 'Немає уроків',
@@ -887,7 +919,7 @@ I18N.uk = {
   st_title: 'Налаштування', st_lang: 'Мова', st_theme: 'Тема', st_dark: 'Темна', st_light: 'Світла', st_auto: 'Авто', st_accent: 'Акцентний колір', st_compact: 'Компактний тиждень', st_compact_d: 'Менші клітинки', st_names: 'Повні імена вчителів', st_names_d: 'Вимк. = скорочення', st_notify: 'Нагадування про уроки', st_notify_d: 'Сповіщення за 5 хв до уроку (вкладка має бути відкрита)', st_notify_denied: 'Сповіщення заблоковано в браузері.', st_close: 'Закрити', st_reset: 'Скинути налаштування',
   help_title: 'Гарячі клавіші', k_search: 'Пошук', k_days: 'Попередній / наступний день', k_today: 'До сьогодні', k_views: 'День · Тиждень · Зараз · Статистика · Зустріч', k_fav: 'Обране', k_favs: 'Відкрити обране 1–9', k_help: 'Ця довідка', k_esc: 'Закрити', k_weeks: 'Попередній / наступний тиждень', k_more: 'Події · Автобус · Вчителі', k_zoom: 'Менший / більший інтерфейс',
   foot: 'Дані: {s}.edupage.org', fetched: 'завантажено', timetable: 'розклад', from: 'з',
-  wk_prev: 'Минулий тиждень', wk_next: 'Наступний тиждень', x_periods: '{n} уроки поспіль', t_off: ' У {d} уроків немає — ймовірно, не в школі', off_days: 'Немає уроків: {d}', grp_h: 'Мої групи', grp_all: 'Усі',
+  wk_prev: 'Минулий тиждень', wk_next: 'Наступний тиждень', x_periods: '{n} уроки поспіль', t_off: 'Імовірно, цього дня не в школі.', off_days: 'Немає уроків: {d}', grp_h: 'Мої групи', grp_all: 'Усі',
   st_hint: 'Немає уроків ≠ точно відсутній — чергування й заміни в розкладі не відображаються.', st_search: 'Знайти вчителя…', st_all: 'Усі', st_present: 'Сьогодні в школі', st_off: 'Сьогодні вільні', st_busy: 'Зараз на уроці',
   st_k_total: 'Вчителів', st_k_present: 'Сьогодні є уроки', st_k_off: 'Сьогодні немає уроків', st_k_busy: 'Зараз ведуть урок', st_now: 'Зараз', st_in: '{r} · {c}', st_idle: 'Між уроками', st_noday: 'Сьогодні уроків немає', st_weekend: 'Вихідні',
   ev_add: 'Додати подію', ev_list: 'Список', ev_month: 'Місяць', ev_all: 'Усі', ev_mine: 'Мої', ev_upcoming: 'Найближчі', ev_past: 'Минулі', ev_none: 'Подій поки немає.', ev_edit: 'Змінити подію', ev_new: 'Нова подія',
@@ -903,10 +935,10 @@ I18N.uk = {
   st_scale: 'Розмір інтерфейсу', st_wide: 'На всю ширину', st_wide_d: 'Використати весь екран', st_print: 'Кольори друку', st_print_c: 'Кольоровий', st_print_bw: 'Чорно-білий', st_pal: 'Кольори предметів', pal_vivid: 'Яскраві', pal_pastel: 'Пастельні', pal_cb: 'Для дальтоніків', pal_mono: 'Моно',
 };
 
-Object.assign(I18N.en, {"welcome_h": "Welcome!", "welcome_p": "Pick your class to start. You can switch any time with search (/), and star ☆ more classes or teachers.", "welcome_teacher": "Teacher? Type your name in the search box instead.", "phone_h": "Open on your phone", "phone_p": "Phone and PC must be on the same Wi-Fi. Scan the code or type the address:", "phone_off": "Phone access is off. Close the server and start it with start-phone.bat instead of start.bat (Windows may ask to allow Node.js on the network — allow Private networks).", "phone_copy": "Copy", "copied": "Copied", "note_add": "Note for this subject (e.g. bring calculator)", "note_ph": "e.g. bring calculator, workbook p. 42", "note_save": "Save", "note_del": "Remove", "bag_h": "Pack your bag — {d}", "bag_gym": "Sports clothes & shoes", "bag_due": "Due this day", "bag_tip": "Tap items to tick them off.", "focus": "Focus mode", "k_focus": "Focus mode (big clock)", "bell_h": "Bell schedule", "f_now": "Now", "f_next": "Next", "f_ends": "ends in", "f_starts": "starts in", "f_free": "No more lessons today", "swipe": ""});
-Object.assign(I18N.et, {"welcome_h": "Tere tulemast!", "welcome_p": "Vali alustuseks oma klass. Saad alati otsingust (/) vahetada ning tärniga ☆ lisada klasse või õpetajaid.", "welcome_teacher": "Õpetaja? Kirjuta oma nimi otsingukasti.", "phone_h": "Ava telefonis", "phone_p": "Telefon ja arvuti peavad olema samas WiFi-s. Skaneeri kood või sisesta aadress:", "phone_off": "Telefoniga ligipääs on väljas. Sulge server ja käivita start.bat asemel start-phone.bat (Windows võib küsida Node.js võrguluba — luba privaatvõrgud).", "phone_copy": "Kopeeri", "copied": "Kopeeritud", "note_add": "Märkus selle aine kohta (nt too kalkulaator)", "note_ph": "nt too kalkulaator, töövihik lk 42", "note_save": "Salvesta", "note_del": "Eemalda", "bag_h": "Paki kott — {d}", "bag_gym": "Spordiriided ja -jalanõud", "bag_due": "Sel päeval tähtaeg", "bag_tip": "Puuduta asju, et need ära märkida.", "focus": "Fookusrežiim", "k_focus": "Fookusrežiim (suur kell)", "bell_h": "Tunnikellad", "f_now": "Praegu", "f_next": "Järgmine", "f_ends": "lõpuni", "f_starts": "alguseni", "f_free": "Täna rohkem tunde pole", "swipe": ""});
-Object.assign(I18N.ru, {"welcome_h": "Добро пожаловать!", "welcome_p": "Выберите свой класс. Сменить можно в любой момент через поиск (/), а звёздочкой ☆ добавить другие классы или учителей.", "welcome_teacher": "Учитель? Введите своё имя в поиске.", "phone_h": "Открыть на телефоне", "phone_p": "Телефон и ПК должны быть в одной Wi-Fi сети. Отсканируйте код или введите адрес:", "phone_off": "Доступ с телефона выключен. Закройте сервер и запустите start-phone.bat вместо start.bat (Windows может спросить доступ Node.js к сети — разрешите частные сети).", "phone_copy": "Копировать", "copied": "Скопировано", "note_add": "Заметка к предмету (напр. взять калькулятор)", "note_ph": "напр. калькулятор, тетрадь стр. 42", "note_save": "Сохранить", "note_del": "Удалить", "bag_h": "Собрать рюкзак — {d}", "bag_gym": "Спортивная форма и обувь", "bag_due": "Сдать в этот день", "bag_tip": "Нажмите на пункт, чтобы отметить.", "focus": "Режим фокуса", "k_focus": "Режим фокуса (большие часы)", "bell_h": "Расписание звонков", "f_now": "Сейчас", "f_next": "Далее", "f_ends": "до конца", "f_starts": "до начала", "f_free": "Сегодня уроков больше нет", "swipe": ""});
-Object.assign(I18N.uk, {"welcome_h": "Ласкаво просимо!", "welcome_p": "Оберіть свій клас. Змінити можна будь-коли через пошук (/), а зірочкою ☆ додати інші класи чи вчителів.", "welcome_teacher": "Вчитель? Введіть своє імʼя в пошуку.", "phone_h": "Відкрити на телефоні", "phone_p": "Телефон і ПК мають бути в одній Wi-Fi мережі. Відскануйте код або введіть адресу:", "phone_off": "Доступ з телефону вимкнено. Закрийте сервер і запустіть start-phone.bat замість start.bat (Windows може запитати доступ Node.js до мережі — дозвольте приватні мережі).", "phone_copy": "Копіювати", "copied": "Скопійовано", "note_add": "Нотатка до предмета (напр. взяти калькулятор)", "note_ph": "напр. калькулятор, зошит с. 42", "note_save": "Зберегти", "note_del": "Видалити", "bag_h": "Зібрати рюкзак — {d}", "bag_gym": "Спортивний одяг і взуття", "bag_due": "Здати цього дня", "bag_tip": "Торкніться пункту, щоб позначити.", "focus": "Режим фокусу", "k_focus": "Режим фокусу (великий годинник)", "bell_h": "Розклад дзвінків", "f_now": "Зараз", "f_next": "Далі", "f_ends": "до кінця", "f_starts": "до початку", "f_free": "Сьогодні уроків більше немає", "swipe": ""});
+Object.assign(I18N.en, {"welcome_h": "Welcome!", "welcome_p": "Pick your class to start. You can switch any time with search (/), and star ☆ more classes or teachers.", "welcome_teacher": "Teacher? Type your name in the search box instead.", "phone_h": "Open on your phone", "phone_p": "Phone and PC must be on the same Wi-Fi. Scan the code or type the address:", "phone_off": "Phone access is off. Close the server and start it with start-phone.bat instead of start.bat (Windows may ask to allow Node.js on the network — allow Private networks).", "phone_copy": "Copy", "copied": "Copied", "note_add": "Note for this subject (e.g. bring calculator)", "note_ph": "e.g. bring calculator, workbook p. 42", "note_save": "Save", "note_del": "Remove", "bag_h": "What to bring {d}", "bag_gym": "Sports clothes & shoes", "bag_due": "Due this day", "bag_tip": "Tap items to tick them off.", "focus": "Focus mode", "k_focus": "Focus mode (big clock)", "bell_h": "Bell schedule", "f_now": "Now", "f_next": "Next", "f_ends": "ends in", "f_starts": "starts in", "f_free": "No more lessons today", "swipe": ""});
+Object.assign(I18N.et, {"welcome_h": "Tere tulemast!", "welcome_p": "Vali alustuseks oma klass. Saad alati otsingust (/) vahetada ning tärniga ☆ lisada klasse või õpetajaid.", "welcome_teacher": "Õpetaja? Kirjuta oma nimi otsingukasti.", "phone_h": "Ava telefonis", "phone_p": "Telefon ja arvuti peavad olema samas WiFi-s. Skaneeri kood või sisesta aadress:", "phone_off": "Telefoniga ligipääs on väljas. Sulge server ja käivita start.bat asemel start-phone.bat (Windows võib küsida Node.js võrguluba — luba privaatvõrgud).", "phone_copy": "Kopeeri", "copied": "Kopeeritud", "note_add": "Märkus selle aine kohta (nt too kalkulaator)", "note_ph": "nt too kalkulaator, töövihik lk 42", "note_save": "Salvesta", "note_del": "Eemalda", "bag_h": "Mida {d} kaasa võtta", "bag_gym": "Spordiriided ja -jalanõud", "bag_due": "Sel päeval tähtaeg", "bag_tip": "Puuduta asju, et need ära märkida.", "focus": "Fookusrežiim", "k_focus": "Fookusrežiim (suur kell)", "bell_h": "Tunnikellad", "f_now": "Praegu", "f_next": "Järgmine", "f_ends": "lõpuni", "f_starts": "alguseni", "f_free": "Täna rohkem tunde pole", "swipe": ""});
+Object.assign(I18N.ru, {"welcome_h": "Добро пожаловать!", "welcome_p": "Выберите свой класс. Сменить можно в любой момент через поиск (/), а звёздочкой ☆ добавить другие классы или учителей.", "welcome_teacher": "Учитель? Введите своё имя в поиске.", "phone_h": "Открыть на телефоне", "phone_p": "Телефон и ПК должны быть в одной Wi-Fi сети. Отсканируйте код или введите адрес:", "phone_off": "Доступ с телефона выключен. Закройте сервер и запустите start-phone.bat вместо start.bat (Windows может спросить доступ Node.js к сети — разрешите частные сети).", "phone_copy": "Копировать", "copied": "Скопировано", "note_add": "Заметка к предмету (напр. взять калькулятор)", "note_ph": "напр. калькулятор, тетрадь стр. 42", "note_save": "Сохранить", "note_del": "Удалить", "bag_h": "Что взять {d}", "bag_gym": "Спортивная форма и обувь", "bag_due": "Сдать в этот день", "bag_tip": "Нажмите на пункт, чтобы отметить.", "focus": "Режим фокуса", "k_focus": "Режим фокуса (большие часы)", "bell_h": "Расписание звонков", "f_now": "Сейчас", "f_next": "Далее", "f_ends": "до конца", "f_starts": "до начала", "f_free": "Сегодня уроков больше нет", "swipe": ""});
+Object.assign(I18N.uk, {"welcome_h": "Ласкаво просимо!", "welcome_p": "Оберіть свій клас. Змінити можна будь-коли через пошук (/), а зірочкою ☆ додати інші класи чи вчителів.", "welcome_teacher": "Вчитель? Введіть своє імʼя в пошуку.", "phone_h": "Відкрити на телефоні", "phone_p": "Телефон і ПК мають бути в одній Wi-Fi мережі. Відскануйте код або введіть адресу:", "phone_off": "Доступ з телефону вимкнено. Закрийте сервер і запустіть start-phone.bat замість start.bat (Windows може запитати доступ Node.js до мережі — дозвольте приватні мережі).", "phone_copy": "Копіювати", "copied": "Скопійовано", "note_add": "Нотатка до предмета (напр. взяти калькулятор)", "note_ph": "напр. калькулятор, зошит с. 42", "note_save": "Зберегти", "note_del": "Видалити", "bag_h": "Що взяти {d}", "bag_gym": "Спортивний одяг і взуття", "bag_due": "Здати цього дня", "bag_tip": "Торкніться пункту, щоб позначити.", "focus": "Режим фокусу", "k_focus": "Режим фокусу (великий годинник)", "bell_h": "Розклад дзвінків", "f_now": "Зараз", "f_next": "Далі", "f_ends": "до кінця", "f_starts": "до початку", "f_free": "Сьогодні уроків більше немає", "swipe": ""});
 Object.assign(I18N.en, {"back_in": "Back to school {d} · in {n} d", "wk_free": "No lessons"});
 Object.assign(I18N.et, {"back_in": "Kooli tagasi {d} · {n} p pärast", "wk_free": "Tunde pole"});
 Object.assign(I18N.ru, {"back_in": "В школу {d} · через {n} дн.", "wk_free": "Нет уроков"});
@@ -1054,15 +1086,15 @@ function nextDayHtml(ls, st, e) {
     if (wd > 4 || noSchool(iso(d))) continue;
     const c = dayClusters(ls, wd)[0]; if (!c || (k === 0 && c.start <= st.min)) continue;
     const w = S.sel.type === 'room' ? '' : whereLine(c, e);
-    return `<div class="then">${ic('day', 's')} ${esc(t('h_nextday'))} · <b>${esc(k === 1 ? t('h_tomorrow') : t('d_long')[wd] + ' ' + fmtD(d))}, ${fmt(c.start)}</b> · ${esc(clusterName(c))}${w ? ' · ' + esc(w) : ''}</div>`;
+    return `<div class="then">${ic('day', 's')}<div><small>${esc(t('h_nextday'))}</small><span><b>${esc(k === 1 ? t('h_tomorrow') : t('d_long')[wd] + ' ' + fmtD(d))}, ${fmt(c.start)}</b> · ${esc(clusterName(c))}${w ? '\u00a0·\u00a0' + esc(w) : ''}</span></div></div>`;
   }
   return '';
 }
 function thenHtml(ls, st, e) {
   const cs = dayClusters(ls, st.day), cur = cs.find((c) => st.min >= c.start && st.min < c.end), nx = cur && cs.find((c) => c.start >= cur.end);
-  if (!nx) return `<div class="then">${ic('flag', 's')} ${esc(t('h_last'))}</div>`;
+  if (!nx) return `<div class="then">${ic('flag', 's')}<div><span>${esc(t('h_last'))}</span></div></div>`;
   const w = S.sel.type === 'room' ? '' : whereLine(nx, e);
-  return `<div class="then">${ic('then', 's')} ${esc(t('h_then'))} · <b>${fmt(nx.start)} ${esc(clusterName(nx))}</b>${w ? ' · ' + esc(w) : ''}</div>`;
+  return `<div class="then">${ic('then', 's')}<div><small>${esc(t('h_then'))}</small><span><b>${fmt(nx.start)} ${esc(clusterName(nx))}</b>${w ? '\u00a0·\u00a0' + esc(w) : ''}</span></div></div>`;
 }
 function heroHtml(e, ls, st) {
   const P = DATA.periods, today = ls.filter((l) => l.d === st.day).sort((a, b) => a.p - b.p);
@@ -1079,7 +1111,7 @@ function heroHtml(e, ls, st) {
   } else {
     const before = st.day < 5 && today.length && st.min < lspan(today[0])[0];
     now = `<div class="lbl">${esc(t('right_now'))}</div><div class="big">${st.off ? esc(st.off.title) : esc(st.day > 4 ? t('weekend') : before ? t('before_school') : t('nothing_more'))}</div>
-      <div class="meta">${st.off ? esc(backIn(st.off)) : `${weekPeriods(ls)} ${esc(t('lessons_week'))}`}</div>${before ? '' : nextDayHtml(ls, st, e)}`;
+      ${st.off ? `<div class="meta">${esc(backIn(st.off))}</div>` : ''}${before ? '' : nextDayHtml(ls, st, e)}`;
   }
   const pills = [];
   if (today.length && !st.off) {
@@ -1092,10 +1124,10 @@ function heroHtml(e, ls, st) {
   { const cp = chgPill(e); if (cp) pills.unshift(cp); const wp = weekendPill(ls, st); if (wp) pills.push(wp); }
   const isFav = S.favs.some((f) => sameEnt(f, e));
   const total = weekPeriods(ls);
-  let sub = `${esc(t('type_' + e.type))} · ${total} ${t('lessons_week')}`;
+  let sub = `${esc(t('type_' + e.type))} · <span class="nw">${total} ${esc(t('lessons_week'))}</span>`;
   if (e.type === 'teacher' || e.type === 'room' || e.type === 'subject') { /* sub already informative */ }
   if (e.name && e.short && e.name !== e.short && e.type !== 'teacher') sub = `${esc(e.name)} · ${sub}`;
-  if (today.length && !st.off) sub += ` · ${esc(t('pill_span', { a: fmt(Math.min(...today.map((l) => lspan(l)[0]))), b: fmt(Math.max(...today.map((l) => lspan(l)[1]))) }))}`;
+  if (today.length && !st.off) sub += ` · <span class="nw">${esc(t('pill_span', { a: fmt(Math.min(...today.map((l) => lspan(l)[0]))), b: fmt(Math.max(...today.map((l) => lspan(l)[1]))) }))}</span>`;
   else if (e.type === 'teacher' && e.short && e.short !== e.name) sub = `${esc(e.short)} · ${sub}`;
   return `<section class="hero">
     <div class="card title"><div class="row"><h1>${esc(ename(e))}</h1><div class="sp"></div>
@@ -1143,7 +1175,7 @@ function dayView(ls) {
   const off = noSchool(dIso);
   if (off) { $('#view').innerHTML = eventChips(dIso) + wxHtml(dIso, null, null, false) + `<div class="empty offday">${ic('palm')}<b>${esc(off.title)}</b><br>${esc(t('no_school'))}</div>`; return; }
   let h = eventChips(dIso) + wxHtml(dIso, first, last, gym) + (S.home && first !== null ? `<div class="busline" id="busline"></div>` : '');
-  if (!items.length) { $('#view').innerHTML = h + `<div class="empty">${esc(e.type === 'teacher' ? t('t_off', { d: t('d_long')[day] }) : t('no_lessons', { d: t('d_long')[day] }))}</div>`; return; }
+  if (!items.length) { const nl = t('no_lessons', { d: t('d_on')[day] }); $('#view').innerHTML = h + `<div class="empty">${ic('day')}<b>${esc(nl[0].toUpperCase() + nl.slice(1))}</b>${e.type === 'teacher' ? `<small>${esc(t('t_off'))}</small>` : ''}</div>`; return; }
   const P = DATA.periods; let prevEnd = null;
   h += '<div class="list tt">';
   const pnum = (a, z) => `#${esc(P[a].name)}${z > a ? '–#' + esc(P[z].name) : ''}`;
@@ -1663,8 +1695,8 @@ function chainHtml(b) {
   return h + '</div>';
 }
 function gapHtml(n, a, b) {
-  return n >= 50 ? `<div class="gap win"><span class="ic">${ic('window', 's')}</span>${esc(t('win', { n }))} · ${fmt(a)}–${fmt(b)}</div>`
-    : `<div class="gap"><span class="ic">${bkIcon(n)}</span>${esc(t('brk', { n }))} · ${fmt(a)}–${fmt(b)}</div>`;
+  return n >= 50 ? `<div class="gap win"><span class="ic">${ic('window', 's')}</span><span>${esc(t('win', { n }))} · <span class="nw">${fmt(a)}–${fmt(b)}</span></span></div>`
+    : `<div class="gap"><span class="ic">${bkIcon(n)}</span><span>${esc(t('brk', { n }))} · <span class="nw">${fmt(a)}–${fmt(b)}</span></span></div>`;
 }
 
 /* ---- weather + dress ---- */
@@ -2064,7 +2096,7 @@ function bagHtml(items, dIso, gym) {
   const li = (key, label, sub, c) => `<li data-act="bagtick" data-k="${esc(key)}" data-date="${dIso}" class="${done.includes(key) ? 'ok' : ''}" style="--c:${c}"><span>${done.includes(key) ? ic('check') : ''}</span><div>${esc(label)}${sub ? `<small>${esc(sub)}</small>` : ''}</div></li>`;
   let rows = [...seen.entries()].map(([n, l]) => li(n, n, S.notes[n] || '', lcolor(l)));
   if (gym) rows.push(li('__gym', t('bag_gym'), '', '#1d7d52'));
-  return `<div class="card bag"><h2>${ic('bag')}${esc(t('bag_h', { d: t('d_long')[S.day] }))}</h2><ul>${rows.join('')}</ul>
+  return `<div class="card bag"><h2>${ic('bag')}${esc(t('bag_h', { d: t('d_on')[S.day] }))}</h2><ul>${rows.join('')}</ul>
     ${due.length ? `<div class="due"><b>${esc(t('bag_due'))}:</b> ${due.map((e) => `<span class="pill">${evIcon(e)} ${esc(e.title)}</span>`).join('')}</div>` : ''}<div class="note" style="margin-top:8px">${esc(t('bag_tip'))}</div></div>`;
 }
 function bellsHtml() {
@@ -2222,7 +2254,7 @@ function menuView() {
       const li = (x, k) => typeof x === 'string' ? `<li>${esc(x)}</li>` : `<li class="fd" role="button" tabindex="0" data-act="menufood" data-d="${i}" data-k="${lines.indexOf(x)}">${k === 0 ? `<b>${esc(mtr(x).name)}</b>` : esc(mtr(x).name)}${tags(x)}${x.info && (k === 0 || x.alt) ? `<small>${esc(mtr(x).info || x.info)}</small>` : ''}</li>`;
       const main = lines.filter((x) => !x.alt), veg = lines.filter((x) => x.alt);
       const sub = [date ? fmtD(date) : '', w.kcal && w.kcal[i] ? w.kcal[i] + ' kcal' : ''].filter(Boolean).join(' · ');
-      return `<div class="card${isT ? ' today' : ''}"><h2>${esc(t('d_long')[i])}${isT ? ` <span class="pill">${esc(t('m_today'))}</span>` : ''}</h2>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}${lines.length ? `<ul>${main.map(li).join('')}</ul>${veg.length ? `<div class="veg"><b>${ic('leaf')}${esc(t('m_veg'))}</b><ul>${veg.map((x) => li(x, 0)).join('')}</ul></div>` : ''}` : '<span style="color:var(--mute)">—</span>'}</div>`;
+      return `<div class="card${isT ? ' today' : ''}"><h2><span>${esc(t('d_long')[i])}</span>${isT ? ` <span class="pill">${esc(t('m_today'))}</span>` : ''}</h2>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}${lines.length ? `<ul>${main.map(li).join('')}</ul>${veg.length ? `<div class="veg"><b>${ic('leaf')}${esc(t('m_veg'))}</b><ul>${veg.map((x) => li(x, 0)).join('')}</ul></div>` : ''}` : '<span style="color:var(--mute)">—</span>'}</div>`;
     }).join('') + '</div>';
   } else if (w.text) h += `<div class="note">${esc(t('m_raw'))}</div><div class="card menu" style="display:block"><pre>${esc(w.text)}</pre></div>`;
   else h += `<div class="empty">${esc(t('m_link'))}</div>`;
