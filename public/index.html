@@ -41,7 +41,7 @@
   --bg:#15181e;--surface:#1c2027;--surface2:#242932;--line:#2d333e;--line2:#3b4350;
   --text:#e8ebf0;--mute:#9aa3b1;--faint:#6c7583;
   --acc:#9db0ff;--on-acc:#14171d;
-  --hl-wash:rgba(255,225,77,.13);--now:#ffd43b;
+  --hl-wash:rgba(255,225,77,.07);--now:#ffd43b;
   --ok:#5fc795;--warn:#e5b54a;--bad:#f07a72;
   --shadow:0 22px 60px rgba(0,0,0,.5);
   color-scheme:dark;
@@ -563,6 +563,39 @@ input[type=range]{accent-color:var(--acc);width:150px}
 .noanim *{animation:none!important}
 .inapp [data-act=print],.inapp #b-phone,.inapp [data-act=getapp]{display:none!important}
 
+
+/* round 2 */
+:root[data-theme=dark] .cell.todaycol{background:color-mix(in srgb,var(--hl) 3%,var(--surface))}
+:root[data-theme=dark] .lesson.live .t,:root[data-theme=dark] .agenda .ar.now .tm{color:var(--hl)}
+.wx .chips{gap:4px 16px}.wx .chips .pill{background:none;padding:0;font-weight:400;font-size:13.5px;color:var(--mute)}.wx .chips .pill .i{color:var(--faint)}
+.hero{gap:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.hero>.card{border:0;border-radius:0;background:none}
+.hero>.now{border-left:1px solid var(--line)}
+.title .row{margin:-4px -8px 0 0;align-items:flex-start}
+.title h1{margin:0;padding-top:2px}
+.title .sub{margin-top:3px}
+.title .chips{gap:4px 16px;margin-top:12px}
+.title .chips .pill{background:none;padding:0;border-radius:0;font-weight:400;font-size:13.5px;color:var(--mute)}
+.title .chips .pill .i{color:var(--faint)}
+.title .chips .pill.warnp{color:var(--bad);font-weight:600}.title .chips .pill.warnp .i{color:var(--bad)}
+a.lk[data-go^="room:"]{font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+.chip b{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.chip b>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip em a.lk{text-decoration:none}
+.dayrow{display:flex;align-items:center;gap:2px}
+.dayrow .wkb{width:34px;height:34px}
+.dayrow .wkt{height:34px;margin-left:6px}
+@media (max-width:860px){.hero>.now{border-left:0;border-top:1px solid var(--line)}}
+@media (max-width:640px){
+  .dayrow{flex:1 1 100%;margin:0 -6px}
+  .dayrow .days{flex:1}
+  .wxr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .wxr>div{min-width:0}
+  .wxr b{font-size:16px}.wxr b .i{width:18px;height:18px}
+  .wxr small{font-size:12px;line-height:1.35}
+}
+
 /* print */
 .pmeasure .wrap{width:var(--pw,1062px)!important;max-width:none!important;zoom:1!important;padding:0!important}
 .pmeasure .grid{min-width:0!important}.pmeasure .gridwrap{overflow:visible!important}
@@ -888,7 +921,7 @@ Object.assign(I18N.et, {"cal_h": "Lisa kalendrisse", "cal_sub_p": "Telli üks ko
 Object.assign(I18N.ru, {"cal_h": "Добавить в календарь", "cal_sub_p": "Подпишитесь один раз, и расписание {n} будет обновляться в календаре (каникулы и праздники исключены).", "cal_apple": "iPhone / Mac", "cal_note": "Изменения могут появиться в календаре через несколько часов.", "cal_note_c": "Включает все группы класса. Изменения могут появиться через несколько часов.", "cal_once": "Разовая копия", "cal_dl": "Скачать файл .ics", "chg_pill": "Расписание изменилось", "chg_h": "Изменения расписания", "chg_big": "В EduPage опубликовано новое расписание.", "chg_none": "За последние недели изменений нет.", "chg_note": "Сравнение с предыдущей копией, проверка 3 раза в день. Замены школа не публикует.", "wk_in": "До выходных {t}", "u_d": "д", "u_h": "ч", "u_m": "мин", "st_black": "Чёрная", "app_h": "Приложение для Android", "app_short": "Android", "app_row": "Виджет на главный экран и напоминания об уроках", "app_p": "В приложении то же расписание, а также виджет (текущий / следующий урок) и напоминание перед каждым уроком.", "app_s1": "Скачайте файл ниже.", "app_s2": "Откройте его. Если Android спросит, разрешите установку из браузера.", "app_s3": "Откройте «Tunniplaan», выберите класс, затем удерживайте палец на главном экране → Виджеты.", "app_dl": "Скачать для Android (.apk)", "app_ios": "iPhone: откройте страницу в Safari → Поделиться → «На экран Домой».", "st_notify_app": "Уведомление за 5 мин до урока"});
 Object.assign(I18N.uk, {"cal_h": "Додати до календаря", "cal_sub_p": "Підпишіться один раз, і розклад {n} оновлюватиметься в календарі (канікули й свята виключено).", "cal_apple": "iPhone / Mac", "cal_note": "Зміни можуть зʼявитися в календарі за кілька годин.", "cal_note_c": "Містить усі групи класу. Зміни можуть зʼявитися за кілька годин.", "cal_once": "Разова копія", "cal_dl": "Завантажити файл .ics", "chg_pill": "Розклад змінився", "chg_h": "Зміни розкладу", "chg_big": "В EduPage опубліковано новий розклад.", "chg_none": "За останні тижні змін немає.", "chg_note": "Порівняння з попередньою копією, перевірка 3 рази на день. Заміни школа не публікує.", "wk_in": "До вихідних {t}", "u_d": "д", "u_h": "год", "u_m": "хв", "st_black": "Чорна", "app_h": "Застосунок для Android", "app_short": "Android", "app_row": "Віджет на головний екран і нагадування про уроки", "app_p": "У застосунку той самий розклад, а також віджет (поточний / наступний урок) і нагадування перед кожним уроком.", "app_s1": "Завантажте файл нижче.", "app_s2": "Відкрийте його. Якщо Android запитає, дозвольте встановлення з браузера.", "app_s3": "Відкрийте «Tunniplaan», оберіть клас, потім утримуйте палець на головному екрані → Віджети.", "app_dl": "Завантажити для Android (.apk)", "app_ios": "iPhone: відкрийте сторінку в Safari → Поділитися → «На початковий екран».", "st_notify_app": "Сповіщення за 5 хв до уроку"});
 const BL = (typeof navigator !== 'undefined' && navigator.language ? navigator.language : 'en').slice(0, 2);
-const DEFAULTS = { lang: I18N[BL] ? BL : 'en', theme: 'dark', accent: 'ink', sv: 2, compact: false, fullNames: true, notify: false, scale: 100, wide: false, printMode: 'color', palette: 'vivid', nav: ['day', 'week', 'live', 'bus'] };
+const DEFAULTS = { lang: I18N[BL] ? BL : 'en', theme: 'auto', accent: 'ink', sv: 2, compact: false, fullNames: true, notify: false, scale: 100, wide: false, printMode: 'color', palette: 'vivid', nav: ['day', 'week', 'live', 'bus'] };
 const S = {
   settings: { ...DEFAULTS, ...LS.get('settings', {}) },
   sel: LS.get('sel', null), view: LS.get('view', 'day'), day: 0,
@@ -1051,25 +1084,25 @@ function heroHtml(e, ls, st) {
   if (today.length && !st.off) {
     const first = lspan(today[0])[0], last = Math.max(...today.map((l) => lspan(l)[1]));
     const left = new Set(today.filter((l) => lspan(l)[0] > st.min || (st.live && l === st.live)).flatMap((l) => Array.from({ length: l.n }, (_, k) => l.p + k))).size;
-    pills.push(`<span class="pill">${esc(t('pill_span', { a: fmt(first), b: fmt(last) }))}</span>`);
-    pills.push(st.min >= last ? `<span class="pill">${esc(t('pill_day_done'))}</span>` : `<span class="pill">${esc(t('pill_left', { n: left }))}</span>`);
+    pills.push(st.min >= last ? `<span class="pill">${ic('clock')}${esc(t('pill_day_done'))}</span>` : `<span class="pill">${ic('clock')}${esc(t('pill_left', { n: left }))}</span>`);
   }
   if (e.type === 'teacher') { const off = [0, 1, 2, 3, 4].filter((d) => !ls.some((l) => l.d === d)); if (off.length && off.length < 5) pills.push(`<span class="pill">${ic('home')}${esc(t('off_days', { d: off.map((d) => t('d_short')[d]).join(', ') }))}</span>`); }
   const ne = nextEventFor(e); if (ne) pills.push(`<span class="pill">${evIcon(ne)} ${esc(ne.title)} · ${esc(evWhen(ne))}</span>`);
   { const cp = chgPill(e); if (cp) pills.unshift(cp); const wp = weekendPill(ls, st); if (wp) pills.push(wp); }
   const isFav = S.favs.some((f) => sameEnt(f, e));
   const total = weekPeriods(ls);
-  let sub = `${total} ${t('lessons_week')}`;
+  let sub = `${esc(t('type_' + e.type))} · ${total} ${t('lessons_week')}`;
   if (e.type === 'teacher' || e.type === 'room' || e.type === 'subject') { /* sub already informative */ }
   if (e.name && e.short && e.name !== e.short && e.type !== 'teacher') sub = `${esc(e.name)} · ${sub}`;
+  if (today.length && !st.off) sub += ` · ${esc(t('pill_span', { a: fmt(Math.min(...today.map((l) => lspan(l)[0]))), b: fmt(Math.max(...today.map((l) => lspan(l)[1]))) }))}`;
   else if (e.type === 'teacher' && e.short && e.short !== e.name) sub = `${esc(e.short)} · ${sub}`;
   return `<section class="hero">
-    <div class="card title"><div class="row"><span class="tag ${e.type}">${esc(t('type_' + e.type))}</span><div class="sp"></div>
+    <div class="card title"><div class="row"><h1>${esc(ename(e))}</h1><div class="sp"></div>
       <button class="ib ${isFav ? 'on' : ''}" data-act="fav" title="${esc(t('star'))}">${ic(isFav ? 'star-on' : 'star')}</button>
       <button class="ib" data-act="share" title="${esc(t('share'))}">${ic('share')}</button>
       <button class="ib" data-act="ics" title="${esc(t('ics'))}">${ic('cal')}</button>
       <button class="ib" data-act="print" title="${esc(t('print'))}">${ic('print')}</button></div>
-      <h1>${esc(ename(e))}</h1><div class="sub">${sub}</div><div class="chips">${pills.join('')}</div>${st.off ? '' : dayStrip(today, st)}</div>
+      <div class="sub">${sub}</div><div class="chips">${pills.join('')}</div>${st.off ? '' : dayStrip(today, st)}</div>
     <div class="card now">${now}</div></section>`;
 }
 function dayBtn(i, ti) {
@@ -1094,9 +1127,8 @@ function tabsHtml() {
   const ti = nowInfo().day, v = S.view;
   const TABS = ['day', 'week', 'live', 'staff', 'events', 'bus', 'menu', 'stats', 'meet'];
   let right = '';
-  if (v === 'day') right += `<div class="days">${[0, 1, 2, 3, 4].map((i) => dayBtn(i, ti)).join('')}</div>`;
-  if (v === 'bus') right += `<div class="days">${[0, 1, 2, 3, 4].map((i) => dayBtn(i, ti)).join('')}</div>`;
-  if (v === 'day' || v === 'week' || v === 'bus') right += wkNav();
+  if (v === 'day' || v === 'bus') right += `<div class="dayrow"><button class="ib wkb" data-act="wk" data-o="-1" title="${esc(t('wk_prev'))}">${ic('chev-l')}</button><div class="days">${[0, 1, 2, 3, 4].map((i) => dayBtn(i, ti)).join('')}</div><button class="ib wkb" data-act="wk" data-o="1" title="${esc(t('wk_next'))}">${ic('chev')}</button>${S.wk ? `<button class="btn wkt" data-act="wk" data-o="0">${esc(t('ev_today'))}</button>` : ''}</div>`;
+  if (v === 'week') right += wkNav();
   const ab = hasAB() ? `<div class="seg">${['all', '1', '2'].map((m) => `<button data-act="weekmode" data-m="${m}" class="${S.weekMode === m ? 'on' : ''}">${esc(m === 'all' ? t('weeks_both') : t('week_n', { n: m }))}</button>`).join('')}</div>` : '';
   return `<div class="tabs"><div class="seg">${TABS.map((k) => `<button data-act="view" data-v="${k}" class="${v === k ? 'on' : ''}">${esc(t(k))}</button>`).join('')}</div>${right}${ab}</div>${mineHtml()}`;
 }
@@ -1162,7 +1194,7 @@ function weekView(ls) {
       const here = ls.filter((l) => l.d === d && l.p === pi), cont = ls.filter((l) => l.d === d && l.p < pi && pi < l.p + l.n);
       const nowC = cur && d === ti && min >= mins(p.start) && min < mins(p.end);
       h += `<div class="cell ${cur && d === ti ? 'todaycol' : ''} ${nowC ? 'nowcell' : ''} ${offs[d] ? 'offcol' : ''}">` +
-        here.map((l) => `<div class="chip" style="--c:${lcolor(l)}"><b>${esc(subj(l).short || subj(l).name)}${l.n > 1 ? ' ×' + l.n : ''}</b><span>${metaHtml(l, S.sel, true)}</span></div>`).join('') +
+        here.map((l) => `<div class="chip" style="--c:${lcolor(l)}"><b><span>${esc(subj(l).short || subj(l).name)}${l.n > 1 ? ' ×' + l.n : ''}</span>${S.sel.type === 'room' ? '' : `<em>${l.r.map((id) => IDX.room[id] ? link('room', id, IDX.room[id].short) : '').join(' ')}</em>`}</b><span>${metaHtml(l, S.sel, false)}</span></div>`).join('') +
         cont.map((l) => `<div class="chip cont" style="--c:${lcolor(l)}">↳ ${esc(subj(l).short || subj(l).name)}</div>`).join('') + '</div>';
     }
   });
@@ -1749,7 +1781,7 @@ function evForm(e, preDate, preset) {
   const here = S.sel && ['class', 'teacher', 'room'].includes(S.sel.type) && entOf(S.sel.type, S.sel.id);
   return `<h3>${esc(e ? t('ev_edit') : t('ev_new'))}<button class="ib" data-act="close" aria-label="${esc(t('st_close'))}">${ic('close')}</button></h3>
     <div class="fld"><label>${esc(t('ev_title'))}</label><input id="ev-title" value="${esc(x.title || '')}" maxlength="200"></div>
-    <div class="two"><div class="fld"><label>${esc(t('ev_type'))}</label><select id="ev-type">${Object.keys(EV_TYPES).filter((k) => k !== 'holiday' && k !== 'break').map((k) => `<option value="${k}" ${x.type === k ? 'selected' : ''}>${EV_TYPES[k][0]} ${esc(t('ev_t_' + k))}</option>`).join('')}</select></div>
+    <div class="two"><div class="fld"><label>${esc(t('ev_type'))}</label><select id="ev-type">${Object.keys(EV_TYPES).filter((k) => k !== 'holiday' && k !== 'break').map((k) => `<option value="${k}" ${x.type === k ? 'selected' : ''}>${esc(t('ev_t_' + k))}</option>`).join('')}</select></div>
     <div class="fld"><label>${esc(t('ev_time'))}</label><input id="ev-time" type="time" value="${esc(x.time || '')}"></div></div>
     <div class="two"><div class="fld"><label>${esc(t('ev_date'))}</label><input id="ev-date" type="date" value="${esc(x.date)}"></div>
     <div class="fld"><label>${esc(t('ev_end'))}</label><input id="ev-end" type="date" value="${esc(x.end || '')}"></div></div>
@@ -1779,7 +1811,7 @@ function eventsView() {
   const list = allEvents().filter((e) => (S.evType === 'all' || e.type === S.evType) && (!S.evMine || evRelevant(e, S.sel)));
   const seg = (act, key, opts, cur) => `<div class="seg">${opts.map(([v, l]) => `<button data-act="${act}" data-v="${v}" class="${cur === v ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>`;
   let h = `<div class="controls">${seg('evview', 'v', [['list', t('ev_list')], ['month', t('ev_month')]], S.evView)}${seg('evmine', 'v', [['0', t('ev_all')], ['1', t('ev_mine') + (S.sel ? ' · ' + ename(entOf(S.sel.type, S.sel.id)) : '')]], S.evMine ? '1' : '0')}
-    <select class="sel" data-evtype="1"><option value="all">${esc(t('ev_alltypes'))}</option>${Object.keys(EV_TYPES).map((k) => `<option value="${k}" ${S.evType === k ? 'selected' : ''}>${EV_TYPES[k][0]} ${esc(t('ev_t_' + k))}</option>`).join('')}</select>
+    <select class="sel" data-evtype="1"><option value="all">${esc(t('ev_alltypes'))}</option>${Object.keys(EV_TYPES).map((k) => `<option value="${k}" ${S.evType === k ? 'selected' : ''}>${esc(t('ev_t_' + k))}</option>`).join('')}</select>
     <div class="sp"></div><button class="btn pri" data-act="evnew">${esc(t('ev_add'))}</button></div>`;
   if (S.evView === 'month') {
     const base = S.evMonth || { y: nowDate().getFullYear(), m: nowDate().getMonth() }, first = new Date(base.y, base.m, 1), start = new Date(base.y, base.m, 1 - ((first.getDay() + 6) % 7));
