@@ -90,6 +90,21 @@ final class Menu {
         return v.isEmpty() ? dish.optString(key, "") : v;
     }
 
+    /** The day the widget is about: today until 15:00 on a weekday, else the next weekday (noon). */
+    static long nextSchoolDay(long now) {
+        Calendar d = Calendar.getInstance();
+        d.setTimeInMillis(now);
+        boolean afterLunch = d.get(Calendar.HOUR_OF_DAY) >= 15;
+        for (int k = 0; k < 8; k++, d.add(Calendar.DAY_OF_MONTH, 1)) {
+            int wd = (d.get(Calendar.DAY_OF_WEEK) + 5) % 7;
+            if (wd > 4 || (k == 0 && afterLunch)) continue;
+            d.set(Calendar.HOUR_OF_DAY, 12);
+            d.set(Calendar.MINUTE, 0);
+            return d.getTimeInMillis();
+        }
+        return now;
+    }
+
     /** Today's lunch until 15:00, then the next school day's. Null if the menu doesn't have it. */
     static Day pick(JSONObject menu, String lang, long now) {
         if (menu == null) return null;

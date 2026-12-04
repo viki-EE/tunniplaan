@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -47,9 +48,16 @@ public class MenuWidget extends AppWidgetProvider {
         Menu.Day d = Menu.pick(Menu.load(c), s.lang, now);
         String lunch = s.str("lunch", c.getString(R.string.lunch));
         if (d == null) {
-            v.setTextViewText(R.id.mhead, lunch);
+            // e.g. Friday evening: next week's menu isn't out yet. Say which day it is about, quietly.
+            long day = Menu.nextSchoolDay(now);
+            String when = Schedule.sameDay(day, now) ? s.str("today", c.getString(R.string.today))
+                    : Schedule.sameDay(day, now + 86_400_000L) ? s.str("tomorrow", c.getString(R.string.tomorrow))
+                    : Schedule.dayName(day, s.locale());
+            v.setTextViewText(R.id.mhead, lunch + " · " + when);
             v.setTextViewText(R.id.mkcal, "");
             v.setTextViewText(R.id.mmain, s.str("nomenu", c.getString(R.string.no_menu)));
+            v.setTextViewTextSize(R.id.mmain, TypedValue.COMPLEX_UNIT_SP, 15);
+            v.setTextColor(R.id.mmain, 0xFF9AA3B1);
             for (int id : new int[]{R.id.minfo, R.id.mveg, R.id.msides}) v.setViewVisibility(id, View.GONE);
             return v;
         }
