@@ -114,12 +114,12 @@ a.lk:hover{color:var(--acc);text-decoration-color:var(--acc)}
 /* hero */
 .hero{display:grid;grid-template-columns:1fr 1.15fr;gap:12px;margin:14px 0}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
-.title .row{display:flex;gap:2px;align-items:center;margin:-6px -8px 0 0}
-.title h1{margin:4px 0 2px;font-size:34px;font-weight:700;letter-spacing:-.025em;line-height:1.08;word-break:break-word}
+.title .row{display:flex;flex-wrap:wrap;gap:2px;align-items:center;margin:-6px -8px 0 0;min-width:0}.title .row .ib{flex:none}.title .row>.sp{display:none}.title .row>h1{flex:1 1 0;min-width:min-content;margin-right:6px}
+.title h1{margin:4px 0 2px;font-size:34px;font-weight:700;letter-spacing:-.025em;line-height:1.08;overflow-wrap:break-word}
 .title .sub{color:var(--mute);font-size:14px}
 .now .lbl{font-size:13px;font-weight:500;color:var(--mute);display:flex;align-items:center;gap:7px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--now);flex:none}
-.now .big{font-size:27px;font-weight:700;letter-spacing:-.02em;line-height:1.2;margin:8px 0 4px}
+.now .big{font-size:27px;font-weight:700;letter-spacing:-.02em;line-height:1.2;margin:8px 0 4px;overflow-wrap:break-word;hyphens:auto}
 .now .meta{color:var(--mute);font-size:14px;line-height:1.5}
 .bar{height:6px;border-radius:99px;background:var(--surface2);box-shadow:inset 0 0 0 1px var(--line);margin-top:16px;overflow:hidden}
 .bar b{display:block;height:100%;background:var(--hl);border-radius:99px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--now) 50%,transparent);transition:width .6s}
@@ -132,6 +132,7 @@ a.lk:hover{color:var(--acc);text-decoration-color:var(--acc)}
 .then>.i{margin-top:2px;color:var(--faint)}
 .then small{display:block;font-size:12.5px;color:var(--faint);line-height:1.3}
 .then span{display:block;line-height:1.45}
+.then>div{min-width:0;overflow-wrap:break-word}
 .then b{color:var(--text);font-weight:600}
 .prows{display:grid;gap:3px;margin-top:6px}.prows b{color:var(--text);font-weight:600}
 .strip{position:relative;height:8px;border-radius:99px;background:var(--surface2);margin-top:16px;overflow:hidden}
@@ -200,7 +201,7 @@ a.lk:hover{color:var(--acc);text-decoration-color:var(--acc)}
 .gap.lunch{color:var(--text);font-weight:500}
 .lesson.multi{align-items:start}
 .chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:9px}
-.pp{white-space:nowrap;font-size:12.5px;font-weight:500;padding:2px 8px;border-radius:5px;background:color-mix(in srgb,var(--c) 14%,var(--surface));font-variant-numeric:tabular-nums}
+.pp{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;font-weight:500;padding:2px 8px;border-radius:5px;background:color-mix(in srgb,var(--c) 14%,var(--surface));font-variant-numeric:tabular-nums}
 .bk{font-size:12.5px;color:var(--mute);display:inline-flex;gap:4px;align-items:center}.bk .i{width:15px;height:15px}
 .note2{margin-top:6px;font-size:13.5px;color:var(--mute);display:flex;gap:6px;align-items:flex-start}.note2 .i{width:16px;height:16px;margin-top:2px;color:var(--warn)}
 /* parallel groups (girls / boys, language groups): one row per group */
@@ -225,7 +226,7 @@ a.lk:hover{color:var(--acc);text-decoration-color:var(--acc)}
 .card.lunch{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin-top:12px;padding:14px 18px;cursor:pointer;transition:border-color .15s}
 .card.lunch:hover{border-color:var(--line2)}
 .card.lunch .lic{width:40px;height:40px;border-radius:10px;background:var(--surface2);display:grid;place-items:center;flex:none;color:var(--mute)}
-.card.lunch .lt{flex:1;min-width:0;display:grid;gap:1px}
+.card.lunch .lt{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:1px;overflow-wrap:break-word}
 .card.lunch small{color:var(--mute);font-size:13px}
 .card.lunch b{font-size:16px;font-weight:600}
 .card.lunch .lt span{color:var(--mute);font-size:14px;display:flex;gap:5px;align-items:center}
@@ -235,7 +236,7 @@ a.lk:hover{color:var(--acc);text-decoration-color:var(--acc)}
 /* menu */
 .menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:10px}
 .menu .card{padding:16px 18px}
-.menu .card h2{margin:0;font-size:16px;font-weight:600;color:var(--text);display:flex;gap:8px;align-items:center}
+.menu .card h2{margin:0;font-size:16px;font-weight:600;color:var(--text);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
 .menu .card.today{border-color:var(--line2)}
 .menu .card.today h2>span:first-child{background:var(--hl);color:var(--hl-ink);border-radius:3px;padding:0 4px;margin-left:-4px}
 @media (max-width:700px){.menu .card.today{order:-1}}
@@ -342,7 +343,7 @@ table.ft th{color:var(--mute);font-size:13px;font-weight:500}
 /* common free time */
 .mchips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
 .mchip{display:flex;align-items:center;gap:7px;padding:5px 6px 5px 11px;border-radius:8px;background:var(--surface);border:1px solid var(--line);font-weight:500;font-size:14px}
-.mchip button{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:var(--faint)}
+.mchip button{width:28px;height:28px;margin:-3px -4px -3px 0;border-radius:6px;display:grid;place-items:center;color:var(--faint)}
 .mchip button .i{width:15px;height:15px}
 .mchip button:hover{background:var(--surface2);color:var(--bad)}
 .cell.m-all{background:color-mix(in srgb,var(--ok) 16%,var(--surface))}
@@ -478,6 +479,7 @@ input[type=range]{accent-color:var(--acc);width:150px}
 /* bag */
 .bag{margin-top:12px}.bag h2{margin:0 0 10px}
 .bag ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:6px}
+.bag li>div{min-width:0}
 .bag li{min-width:0;overflow-wrap:break-word;background:var(--surface2);border-radius:var(--r-s);padding:9px 10px;cursor:pointer;display:flex;gap:10px;align-items:flex-start;position:relative}
 .bag li>span:first-child{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--line2);background:var(--surface);flex:none;margin-top:1px;display:grid;place-items:center;color:var(--on-acc)}
 .bag li.ok>span:first-child{background:var(--c,var(--acc));border-color:var(--c,var(--acc));color:#fff}
@@ -515,7 +517,7 @@ input[type=range]{accent-color:var(--acc);width:150px}
 /* phone navigation + "more" sheet */
 .bnav{display:none}
 .slim{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px 14px;margin-bottom:12px;color:inherit;font:inherit;cursor:pointer}
-.slim b{font-size:16px;font-weight:600;flex:none}.slim .sn{margin-left:auto;color:var(--mute);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.slim b{font-size:16px;font-weight:600;flex:0 0 auto;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.slim .sn{margin-left:auto;color:var(--mute);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .slim .dot{display:inline-block;margin-right:3px;vertical-align:middle}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(76px,100%),1fr));gap:6px}
 .mbtn{min-width:0;overflow-wrap:break-word;hyphens:manual;display:flex;flex-direction:column;align-items:center;gap:6px;padding:13px 4px 11px;border-radius:var(--r-s);background:var(--surface2);font-size:13px;font-weight:500;text-align:center;color:var(--text)}
@@ -527,7 +529,7 @@ input[type=range]{accent-color:var(--acc);width:150px}
 .printhead{display:none}
 
 /* responsive */
-@media (max-width:860px){.hero{grid-template-columns:1fr}.brand small{display:none}.title h1{font-size:28px}}
+@media (max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.hero>.card{min-width:0}.brand small{display:none}.title h1{font-size:28px}}
 @media (max-width:640px){
   body{font-size:15px}
   .wrap{padding:0 14px calc(112px + env(safe-area-inset-bottom))}
@@ -537,7 +539,7 @@ input[type=range]{accent-color:var(--acc);width:150px}
   .top .sp{display:none}
   .title [data-act=print]{display:none}
   .title .row .ib{width:34px;height:34px}
-  .search{order:5;flex-basis:100%;max-width:none;margin:6px 0 0}.search kbd{display:none}
+  .search{order:5;flex-basis:100%;max-width:none;margin:6px 0 0;min-width:0}.search kbd{display:none}
   .ib{width:36px;height:36px}
   #b-bells,#b-help,#b-phone{display:none}
   .hero{gap:8px;margin:12px 0}.card{padding:15px 16px}
@@ -632,6 +634,7 @@ a.lk[data-go^="room:"]{font-weight:600;color:var(--text);font-variant-numeric:ta
   .gr .rooms,.lesson .gr .rooms{justify-content:flex-start;flex-wrap:wrap}
   .gap{padding-left:66px}
 }
+@container tt (max-width:240px){.gap{padding-left:14px}.lesson,.lesson.grp{grid-template-columns:minmax(0,1fr) auto!important}.lesson.grp{grid-template-columns:minmax(0,1fr)!important}.lesson>.t{grid-column:1/-1;display:flex;gap:8px;align-items:baseline}.lesson>.t small,.lesson>.t small span{display:inline}.lesson>.t small span{margin-left:6px}}
 .nw{white-space:nowrap}
 /* lesson details (tap a lesson) */
 .lesson[data-act]{cursor:pointer}
@@ -654,6 +657,12 @@ a.lk[data-go^="room:"]{font-weight:600;color:var(--text);font-variant-numeric:ta
 }
 /* title card: facts on top, the day strip on the bottom edge (lines up with the now card) */
 @media (min-width:861px){.hero>.title{display:flex;flex-direction:column}.hero>.title>.chips{margin-bottom:16px}.hero>.title>.strip{margin-top:auto}}
+.sheet .btn{max-width:100%;white-space:normal;text-align:center;height:auto;min-height:38px;padding-top:8px;padding-bottom:8px;line-height:1.25}
+/* With a big interface size the page is narrower than the screen: lay out by the space the content really has */
+.top{container:top/inline-size}
+#app{container:app/inline-size}
+@media (min-width:641px){@container top (max-width:780px){.top-in{flex-wrap:nowrap;gap:4px}.search{min-width:120px;margin:0 6px}[data-act=focus],#b-phone,#b-help{display:none}.brand small{display:none}}}
+@container app (max-width:840px){.hero{grid-template-columns:minmax(0,1fr)}.hero>.card{min-width:0}.hero>.now{border-left:0;border-top:1px solid var(--line)}}
 /* print */
 .pmeasure .wrap{width:var(--pw,1062px)!important;max-width:none!important;zoom:1!important;padding:0!important}
 .pmeasure .grid{min-width:0!important}.pmeasure .gridwrap{overflow:visible!important}
@@ -1004,8 +1013,8 @@ function buildIndex() {
   DATA.classes.forEach((x) => IDX.class[x.id] = x);
   DATA.teachers.forEach((x) => IDX.teacher[x.id] = x);
   DATA.rooms.forEach((x) => IDX.room[x.id] = x);
-  DATA.subjects.forEach((x) => IDX.subject[x.id] = x);
-  (DATA.groups || []).forEach((x) => IDX.group[x.id] = { ...x, short: ((IDX.class[x.classId] && IDX.class[x.classId].short + ' ') || '') + x.name });
+  DATA.subjects.forEach((x) => { if (typeof x.name === 'string') x.name = x.name.trim(); IDX.subject[x.id] = x; });
+  (DATA.groups || []).forEach((x) => { x.name = String(x.name || '').trim(); IDX.group[x.id] = { ...x, short: ((IDX.class[x.classId] && IDX.class[x.classId].short + ' ') || '') + x.name }; }); // EduPage names can end in a space
   // A double lesson that runs over the class's lunch (e.g. 6B technology 10:45–12:30, lunch 11:25–11:45) is split in two,
   // so the day shows "10:45–11:25 · lunch · 11:45–12:30" like the school day really goes.
   LUNCHC.clear();
@@ -1107,7 +1116,7 @@ function metaHtml(l, sel, withRooms) {
   const parts = [];
   if (sel.type !== 'teacher') l.t.forEach((id) => IDX.teacher[id] && parts.push(link('teacher', id, ename({ type: 'teacher', ...IDX.teacher[id] }))));
   if (sel.type !== 'class') l.c.forEach((id) => { if (!IDX.class[id]) return; const gn = [...new Set(l.g.map((g) => IDX.group[g]).filter((g) => g && !g.whole && g.name && g.classId === id).map((g) => g.name))]; parts.push(link('class', id, IDX.class[id].short) + (gn.length ? ` <span>${esc(gn.join(', '))}</span>` : '')); });
-  const gl = groupLabels(l, sel).filter((x) => sel.type === 'class' || !l.c.some((id) => IDX.class[id] && x.startsWith(IDX.class[id].short + ' '))); if (gl.length) parts.push(`<span>${esc(gl.join(', '))}</span>`);
+  const gl = groupLabels(l, sel).filter((x) => x !== subj(l).name && (sel.type === 'class' || !l.c.some((id) => IDX.class[id] && x.startsWith(IDX.class[id].short + ' ')))); if (gl.length) parts.push(`<span>${esc(gl.join(', '))}</span>`); // "B-saksa keel" group of B-saksa keel: say it once
   if (withRooms && sel.type !== 'room') l.r.forEach((id) => IDX.room[id] && parts.push(link('room', id, IDX.room[id].short)));
   return parts.join(' · ') || '—';
 }
@@ -1194,7 +1203,7 @@ function heroHtml(e, ls, st) {
   { const cp = chgPill(e); if (cp) pills.unshift(cp); const wp = weekendPill(ls, st); if (wp) pills.push(wp); }
   const isFav = S.favs.some((f) => sameEnt(f, e));
   const total = weekPeriods(ls);
-  let sub = `${esc(t('type_' + e.type))} · <span class="nw">${total} ${esc(t('lessons_week'))}</span>`;
+  let sub = `${esc(t('type_' + e.type))} · ${total} ${esc(t('lessons_week'))}`;
   if (e.type === 'teacher' || e.type === 'room' || e.type === 'subject') { /* sub already informative */ }
   if (e.name && e.short && fold(e.name) !== fold(e.short) && e.type !== 'teacher') sub = `${esc(e.name)} · ${sub}`;
   if (today.length && !st.off) sub += ` · <span class="nw">${esc(t('pill_span', { a: fmt(Math.min(...today.map((l) => lspan(l)[0]))), b: fmt(Math.max(...today.map((l) => lspan(l)[1]))) }))}</span>`;
@@ -1576,7 +1585,7 @@ function settingsHtml() {
     ${s.notify ? row(t('st_lead'), seg('remindMin', [['5', '5 min'], ['10', '10 min'], ['15', '15 min']])) : ''}
     ${IN_APP ? row(t('st_eve'), sw('evening', s.evening, t('st_eve')), t('st_eve_d')) + row(t('st_chg'), sw('chgAlerts', s.chgAlerts !== false, t('st_chg')), t('st_chg_d')) : ''}
     ${IN_APP ? '' : row(t('app_h'), `<button class="btn" data-act="getapp">${ic('app')}${esc(t('app_short'))}</button>`, t('app_row'))}
-    <div style="margin-top:16px;display:flex;gap:10px"><button class="btn" data-act="reset">${esc(t('st_reset'))}</button><div class="sp"></div><button class="btn pri" data-act="close">${esc(t('st_close'))}</button></div>`;
+    <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-act="reset">${esc(t('st_reset'))}</button><div class="sp"></div><button class="btn pri" data-act="close">${esc(t('st_close'))}</button></div>`;
 }
 function helpHtml() {
   const rows = [['/', 'k_search'], ['← →', 'k_days'], ['[ ]', 'k_weeks'], ['T', 'k_today'], ['D W L S M', 'k_views'], ['E B P', 'k_more'], ['K', 'k_focus'], ['F', 'k_fav'], ['1 – 9', 'k_favs'], ['+ −', 'k_zoom'], ['?', 'k_help'], ['Esc', 'k_esc']];
@@ -2704,6 +2713,12 @@ Object.assign(actions, {
   };
 }
 
+// In the app the WebView ignores the phone's font size (so the layout stays intact); start at a matching
+// interface size instead, once, unless it was already changed by hand.
+if (IN_APP && !S.settings.fsApplied) {
+  try { const fs = window.TunniplaanApp.fontScale && +window.TunniplaanApp.fontScale(); if (fs > 1.05 && +S.settings.scale === 100) S.settings.scale = Math.min(160, Math.round(fs * 20) * 5); } catch {}
+  S.settings.fsApplied = true; LS.set('settings', S.settings);
+}
 applySettings();
 attachSearch($('#q'), $('#results'), (e) => select(e.type, e.id), {});
 load();

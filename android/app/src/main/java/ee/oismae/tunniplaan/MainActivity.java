@@ -278,6 +278,12 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** The phone's font size setting (1.0 = default); the page uses it as the starting interface size. */
+        @JavascriptInterface
+        public float fontScale() {
+            return getResources().getConfiguration().fontScale;
+        }
+
         @JavascriptInterface
         public String version() {
             return MainActivity.this.version();
