@@ -195,6 +195,7 @@ a.lk:hover{color:var(--acc);text-decoration-color:var(--acc)}
 .list:not(.tt) .gap{background:none;padding:0 8px}
 .gap .ic{display:inline-flex}.gap .ic .i{width:16px;height:16px}
 .gap.win{color:var(--ok);font-weight:500}
+.gap.lunch{color:var(--text);font-weight:500}
 .lesson.multi{align-items:start}
 .chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:9px}
 .pp{white-space:nowrap;font-size:12.5px;font-weight:500;padding:2px 8px;border-radius:5px;background:color-mix(in srgb,var(--c) 14%,var(--surface));font-variant-numeric:tabular-nums}
@@ -1026,9 +1027,26 @@ function lessonsFor(e) {
 }
 
 const lcolor = (l) => colorOf(subj(l).name);
+// Lunch breaks 2026/27 (school site: tallinn.ee/et/oismae-gumnaasium/paevakava). The lesson before a class's
+// lunch ends early (e.g. 11:25 instead of 11:30), so lunch is 20–25 min. LUNCH_X: [weekday]{class: lunch start}.
+const LUNCH = [[1, 3, '10:20', '10:45'], [4, 6, '11:25', '11:45'], [7, 9, '12:25', '12:45'], [10, 12, '13:25', '13:45']];
+const LUNCH_X = { 0: { '4C': '12:25', '4V': '12:25', '8B': '11:25' }, 1: { '1A': '10:20', '2B': '10:20' }, 2: { '2A': '11:25' },
+  3: { '1D': '11:25', '2A': '11:25', '4B': '12:25', '7A': '11:25', '10RL': '12:25', '10KM': '12:25' }, 4: { '2V': '11:25', '5A': '12:25', '9B': '11:25' } };
+const LUNCHC = new Map();
+function lunchOf(classId, d) {
+  const k = classId + '|' + d; if (LUNCHC.has(k)) return LUNCHC.get(k);
+  const c = IDX.class && IDX.class[classId], short = c ? String(c.short || '').toUpperCase().replace(/\s/g, '') : '';
+  const g = (short.match(/^(\d{1,2})/) || [])[1], x = LUNCH_X[d] && LUNCH_X[d][short];
+  const row = x ? LUNCH.find((r) => r[2] === x) : g ? LUNCH.find((r) => +g >= r[0] && +g <= r[1]) : null;
+  const v = row ? [mins(row[2]), mins(row[3])] : null; LUNCHC.set(k, v); return v;
+}
+const lunchFor = (l) => { for (const id of l.c) { const v = lunchOf(id, l.d); if (v) return v; } return null; };
+const selClassId = () => (!S.sel ? null : S.sel.type === 'class' ? S.sel.id : S.sel.type === 'group' && IDX.group[S.sel.id] ? IDX.group[S.sel.id].classId : null);
 function lspan(l) {
-  const P = DATA.periods;
-  return [mins(P[l.p].start), mins(P[Math.min(l.p + l.n - 1, P.length - 1)].end)];
+  const P = DATA.periods, a = mins(P[l.p].start);
+  let z = mins(P[Math.min(l.p + l.n - 1, P.length - 1)].end);
+  const lu = lunchFor(l); if (lu && a < lu[0] && z > lu[0] && z <= lu[1]) z = lu[0]; // ends when the class's lunch starts
+  return [a, z];
 }
 const nowInfo = () => { const d = nowDate(); return { day: (d.getDay() + 6) % 7, min: d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60, date: d }; };
 function status(ls) {
@@ -1126,8 +1144,9 @@ function heroHtml(e, ls, st) {
       ${heroLesson(st.live, ls, e, `${esc(t('min_left', { n: Math.max(1, Math.ceil(en - st.min)) }))} · `, true)}${thenHtml(ls, st, e)}
       <div class="bar"><b style="width:${Math.min(100, Math.max(0, (st.min - s) / (en - s) * 100)).toFixed(1)}%"></b></div>`;
   } else if (st.next) {
-    const [s] = lspan(st.next);
-    now = `<div class="lbl">${esc(t('up_next', { n: durTxt(Math.ceil(s - st.min)) }))}</div>
+    const [s] = lspan(st.next), cid = e.type === 'class' || e.type === 'group' ? selClassId() : null, lu = cid && st.day < 5 ? lunchOf(cid, st.day) : null;
+    const atLunch = lu && st.min >= lu[0] && st.min < lu[1];
+    now = `<div class="lbl">${atLunch ? `${ic('food', 's')}${esc(t('lunch_now', { t: fmt(s) }))}` : esc(t('up_next', { n: durTxt(Math.ceil(s - st.min)) }))}</div>
       ${heroLesson(st.next, ls, e, `${fmt(s)} · `)}`;
   } else {
     const before = st.day < 5 && today.length && st.min < lspan(today[0])[0];
@@ -1219,7 +1238,7 @@ function dayView(ls) {
   if (off) { $('#view').innerHTML = eventChips(dIso) + wxHtml(dIso, null, null, false) + `<div class="empty offday">${ic('palm')}<b>${esc(off.title)}</b><br>${esc(t('no_school'))}</div>`; return; }
   let h = eventChips(dIso) + wxHtml(dIso, first, last, gym) + (S.home && first !== null ? `<div class="busline" id="busline"></div>` : '');
   if (!items.length) { const nl = t('no_lessons', { d: t('d_on')[day] }); $('#view').innerHTML = h + `<div class="empty">${ic('day')}<b>${esc(nl[0].toUpperCase() + nl.slice(1))}</b>${e.type === 'teacher' ? `<small>${esc(t('t_off'))}</small>` : ''}</div>`; return; }
-  const P = DATA.periods; let prevEnd = null;
+  const P = DATA.periods, cid = selClassId(), lu = cid ? lunchOf(cid, day) : null; let prevEnd = null;
   LSH.length = 0;
   h += '<div class="list tt">';
   const pnum = (a, z) => `#${esc(P[a].name)}${z > a ? '–#' + esc(P[z].name) : ''}`;
@@ -1227,7 +1246,7 @@ function dayView(ls) {
   const note = (l) => noteOf(l) ? `<div class="note2">${ic('note')}<span>${esc(noteOf(l))}</span></div>` : '';
   const isLive = (a, z) => isToday && min >= a && min < z, isPast = (z) => isToday && min >= z;
   clusters(mergeBlocks(items)).forEach((c, i) => {
-    if (prevEnd !== null && c.start - prevEnd >= 5) h += gapHtml(c.start - prevEnd, prevEnd, c.start);
+    if (prevEnd !== null && c.start - prevEnd >= 5) h += gapHtml(c.start - prevEnd, prevEnd, c.start, lu && prevEnd <= lu[0] && c.start >= lu[1]);
     const pr = periodRange(c.blocks), delay = `animation-delay:${Math.min(i, 8) * 30}ms`;
     const tcol = `<div class="t">${fmt(c.start)}<small>${fmt(c.end)}<span>${pnum(pr.a, pr.z)}</span></small></div>`;
     if (c.blocks.length === 1) {
@@ -1707,7 +1726,7 @@ function mergeBlocks(items) {
   const out = [];
   for (const l of items) {
     const [s, en] = lspan(l), k = sig(l);
-    const b = [...out].reverse().find((x) => x.k === k && s - x.end <= 20 && s - x.end >= -200);
+    const lu = lunchFor(l), b = [...out].reverse().find((x) => x.k === k && s - x.end <= 20 && s - x.end >= -200 && !(lu && x.end <= lu[0] && s >= lu[1]));
     if (b) { if (!b.parts.some((x) => x.l.p === l.p)) { b.parts.push({ l, s, en }); b.n += l.n; } b.end = Math.max(b.end, en); b.start = Math.min(b.start, s); }
     else out.push({ k, l, start: s, end: en, n: l.n, parts: [{ l, s, en }] });
   }
@@ -1738,7 +1757,8 @@ function chainHtml(b) {
   });
   return h + '</div>';
 }
-function gapHtml(n, a, b) {
+function gapHtml(n, a, b, lunch) {
+  if (lunch && n < 50) return `<div class="gap lunch"><span class="ic">${ic('food', 's')}</span><span>${esc(t('brk_lunch', { n }))} · <span class="nw">${fmt(a)}–${fmt(b)}</span></span></div>`;
   return n >= 50 ? `<div class="gap win"><span class="ic">${ic('window', 's')}</span><span>${esc(t('win', { n }))} · <span class="nw">${fmt(a)}–${fmt(b)}</span></span></div>`
     : `<div class="gap"><span class="ic">${bkIcon(n)}</span><span>${esc(t('brk', { n }))} · <span class="nw">${fmt(a)}–${fmt(b)}</span></span></div>`;
 }
@@ -2165,7 +2185,10 @@ function bellsHtml() {
     rows += `<b class="${on ? 'on' : ''}">#${esc(p.name || i + 1)}</b><span class="${on ? 'on' : ''}">${fmt(a)} – ${fmt(b)}</span><i>${b - a} min</i>`;
     prev = b;
   });
-  return `<h3>${esc(t('bell_h'))}<button class="ib" data-act="close" aria-label="${esc(t('st_close'))}">${ic('close')}</button></h3><div class="bells">${rows}</div>`;
+  const cid = selClassId(), d = nowInfo().day, mine = cid && d < 5 ? lunchOf(cid, d) : null;
+  const lunch = LUNCH.map(([a, z, x, y]) => { const on = mine && mins(x) === mine[0]; return `<b class="${on ? 'on' : ''}">${ic('food', 's')}</b><span class="${on ? 'on' : ''}">${fmt(mins(x))} – ${fmt(mins(y))}</span><i>${esc(t('lunch_g', { a, b: z }))}</i>`; }).join('');
+  return `<h3>${esc(t('bell_h'))}<button class="ib" data-act="close" aria-label="${esc(t('st_close'))}">${ic('close')}</button></h3><div class="bells">${rows}</div>
+    <h4 class="mh">${esc(t('lunch_h'))}</h4><div class="bells">${lunch}</div>`;
 }
 let focusT = 0;
 function focusRender() {
@@ -2273,6 +2296,10 @@ function searchHint(e) {
 }
 
 /* ---- canteen menu (PDFs from the school's page, turned into text by the build) ---- */
+Object.assign(I18N.en, { brk_lunch: '{n} min lunch break', lunch_now: 'Lunch break · next lesson at {t}', lunch_h: 'Lunch breaks', lunch_g: 'Grades {a}–{b}', lunch_x: 'Today for {c}: {t}' });
+Object.assign(I18N.et, { brk_lunch: '{n} min söögivahetund', lunch_now: 'Söögivahetund · järgmine tund kell {t}', lunch_h: 'Söögivahetunnid', lunch_g: '{a}.–{b}. klass', lunch_x: 'Täna {c}: {t}' });
+Object.assign(I18N.ru, { brk_lunch: 'обеденная перемена {n} мин', lunch_now: 'Обеденная перемена · следующий урок в {t}', lunch_h: 'Обеденные перемены', lunch_g: '{a}–{b} классы', lunch_x: 'Сегодня у {c}: {t}' });
+Object.assign(I18N.uk, { brk_lunch: 'обідня перерва {n} хв', lunch_now: 'Обідня перерва · наступний урок о {t}', lunch_h: 'Обідні перерви', lunch_g: '{a}–{b} класи', lunch_x: 'Сьогодні для {c}: {t}' });
 Object.assign(I18N.en, { tt_valid: 'Timetable valid {a} – {b}' });
 Object.assign(I18N.et, { tt_valid: 'Tunniplaan kehtib {a} – {b}' });
 Object.assign(I18N.ru, { tt_valid: 'Расписание действует {a} – {b}' });
@@ -2361,8 +2388,8 @@ function lunchHtml(dIso, day) {
   const w = MENU.data && (MENU.data.weeks || []).find((x) => x.kind === 'lunch' && x.from && x.from <= dIso && dIso <= x.to);
   const items = w && w.days && w.days[day];
   if (!items || !items.length || typeof items[0] !== 'object') return '';
-  const main = items.find((x) => !x.alt), veg = items.find((x) => x.alt), kc = w.kcal && w.kcal[day];
-  return `<button class="card lunch" data-act="view" data-v="menu"><span class="lic">${ic('food')}</span><span class="lt"><small>${esc(t('m_lunch'))}${kc ? ' · ' + kc + ' kcal' : ''}</small><b>${esc(mtr(main || items[0]).name)}</b>${veg ? `<span>${ic('leaf')}${esc(mtr(veg).name)}</span>` : ''}</span><span class="chev">${ic('chev')}</span></button>`;
+  const main = items.find((x) => !x.alt), veg = items.find((x) => x.alt), kc = w.kcal && w.kcal[day], cid = selClassId(), lu = cid ? lunchOf(cid, day) : null;
+  return `<button class="card lunch" data-act="view" data-v="menu"><span class="lic">${ic('food')}</span><span class="lt"><small>${esc(t('m_lunch'))}${lu ? ' · ' + fmt(lu[0]) + '\u2060–\u2060' + fmt(lu[1]) : ''}${kc ? ' · ' + kc + ' kcal' : ''}</small><b>${esc(mtr(main || items[0]).name)}</b>${veg ? `<span>${ic('leaf')}${esc(mtr(veg).name)}</span>` : ''}</span><span class="chev">${ic('chev')}</span></button>`;
 }
 views.menu = menuView;
 Object.assign(actions, {

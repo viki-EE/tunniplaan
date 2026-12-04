@@ -67,6 +67,22 @@ function breaksFromIndex(indexHtml) {
   const m = indexHtml.match(/const BREAKS = (\[[^\n]*\]);/);
   try { return m ? JSON.parse(m[1].replace(/'/g, '"')) : []; } catch (_) { return []; }
 }
+// Lunch breaks by grade + weekday exceptions (LUNCH / LUNCH_X in public/index.html): the lesson before lunch ends early.
+function lunchFromIndex(indexHtml) {
+  const js = (re) => { const m = indexHtml.match(re); if (!m) return null; try { return JSON.parse(m[1].replace(/'/g, '"').replace(/([{,]\s*)(\d+)\s*:/g, '$1"$2":')); } catch (_) { return null; } };
+  return { rows: js(/const LUNCH = (\[[^\n]*\]);/) || [], x: js(/const LUNCH_X = (\{[\s\S]*?\});/) || {} };
+}
+function lunchEnd(l, start, end, T, L) {
+  if (!L || !L.rows.length) return end;
+  for (const id of l.c) {
+    const short = String((T.cls[id] && T.cls[id].short) || '').toUpperCase().replace(/\s/g, ''), g = +((short.match(/^(\d{1,2})/) || [])[1] || 0);
+    const ex = L.x[String(l.d)] && L.x[String(l.d)][short], row = ex ? L.rows.find((r) => r[2] === ex) : L.rows.find((r) => g >= r[0] && g <= r[1]);
+    if (!row) continue;
+    const ls = hm(row[2]), le = hm(row[3]);
+    if (start < ls && end > ls && end <= le) return ls;
+  }
+  return end;
+}
 function offDays(from, to, breaks) {
   const s = new Set();
   for (let y = Number(from.slice(0, 4)); y <= Number(to.slice(0, 4)); y++) holidaysOf(y).forEach((d) => s.add(d));
@@ -91,7 +107,7 @@ function termRange(tt) {
   return { from, to };
 }
 
-function buildIcs(tt, type, ent, breaks) {
+function buildIcs(tt, type, ent, breaks, lunch) {
   const T = lookups(tt), PT = periodTimes(tt.periods), { from, to } = termRange(tt), off = offDays(from, to, breaks);
   const key = { class: 'c', teacher: 't', room: 'r' }[type];
   const ls = tt.lessons.filter((l) => l[key].includes(ent.id));
@@ -102,6 +118,7 @@ function buildIcs(tt, type, ent, breaks) {
     `X-WR-CALNAME:${tx(label + ' · Õismäe tunniplaan')}`, 'X-WR-TIMEZONE:Europe/Tallinn', 'REFRESH-INTERVAL;VALUE=DURATION:PT12H', 'X-PUBLISHED-TTL:PT12H', ...VTZ];
   for (const l of ls) {
     const x = readable(l, tt, T, PT);
+    x.end = lunchEnd(l, x.start, x.end, T, lunch);
     let first = from; while (wdOf(first) !== l.d) first = addD(first, 1);
     if (first > to) continue;
     const ex = []; for (let d = first; d <= to; d = addD(d, 7)) if (off.has(d)) ex.push(dt(d, x.start));
@@ -118,13 +135,13 @@ function buildIcs(tt, type, ent, breaks) {
 }
 
 function writeIcsFiles(tt, dir, indexHtml) {
-  const breaks = breaksFromIndex(indexHtml);
+  const breaks = breaksFromIndex(indexHtml), lunch = lunchFromIndex(indexHtml);
   fs.mkdirSync(dir, { recursive: true });
   let n = 0;
   for (const [type, rows] of [['class', tt.classes], ['teacher', tt.teachers], ['room', tt.rooms]]) {
-    for (const e of rows || []) { fs.writeFileSync(path.join(dir, icsName(type, e.id)), buildIcs(tt, type, e, breaks)); n++; }
+    for (const e of rows || []) { fs.writeFileSync(path.join(dir, icsName(type, e.id)), buildIcs(tt, type, e, breaks, lunch)); n++; }
   }
-  return { files: n, breaks: breaks.length };
+  return { files: n, breaks: breaks.length, lunch: lunch.rows.length };
 }
 
-module.exports = { diffTimetables, updateChanges, buildIcs, writeIcsFiles, icsName, termRange, offDays, breaksFromIndex, periodTimes };
+module.exports = { diffTimetables, updateChanges, buildIcs, writeIcsFiles, icsName, termRange, offDays, breaksFromIndex, lunchFromIndex, periodTimes };

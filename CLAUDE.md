@@ -27,4 +27,6 @@ Live: https://viki-ee.github.io/tunniplaan/ · Repo: github.com/viki-EE/tunnipla
 - Keep replies short; the owner prefers brief answers.
 - EduPage: periods can overlap (period 1 is listed 9:00–10:30); the code clamps them. Substitutions are not published by this school.
 - Peatus.ee OTP wants times as HH:MM:SS.
-- School breaks are hard-coded in `BREAKS` in index.html (scripts/extras.js reads them from there).
+- School breaks are hard-coded in `BREAKS` in index.html (scripts/extras.js reads them from there). 12th grade has no spring break (4th item of the tuple).
+- Lunch breaks differ by grade (+ weekday exceptions per class): `LUNCH` / `LUNCH_X` in index.html, from the school's päevakava page. `lspan()` ends the lesson before lunch early (e.g. 11:25); the .ics build reads the same tables.
+- Built-in public school dates (national exams for 9th/12th, trimester ends for 1–9) are in `SCHOOL_DATES`. Gymnasium course/half-year grade dates differ per subject, so they are left out on purpose.
