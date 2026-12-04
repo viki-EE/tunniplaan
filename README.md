@@ -33,7 +33,7 @@ The signing key (`android/release.jks`) is public on purpose, so only install th
 **iPhone:** open the site in Safari → Share → *Add to Home Screen*.
 
 ## How it works
-GitHub Actions (`.github/workflows/pages.yml`) runs `scripts/build-static.js` three times a day. The script downloads the public timetable from EduPage and the canteen menu PDFs from tallinn.ee (turned into text with `pdftotext`), and publishes `public/` plus `data/*.json` to GitHub Pages. Weather, address search and buses are fetched straight from the visitor's browser. Events and settings stay in that browser; to publish school-wide events, commit an `events.json` to the repo root.
+GitHub Actions (`.github/workflows/pages.yml`) checks every hour (05–21 Tallinn time) whether the published data is older than 3 hours or the last build couldn't reach EduPage (`scripts/needs-build.js`), and if so runs `scripts/build-static.js`. The script downloads the public timetable from EduPage and the canteen menu PDFs from tallinn.ee (turned into text with `pdftotext`), and publishes `public/` plus `data/*.json` to GitHub Pages. Weather, address search and buses are fetched straight from the visitor's browser. Events and settings stay in that browser; to publish school-wide events, commit an `events.json` to the repo root.
 
 ## Run it on your own computer
 Needs Node 18+ (no `npm install`). The menu view needs `pdftotext` (poppler) on the PATH; without it, it just links the PDFs.

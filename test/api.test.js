@@ -32,3 +32,18 @@ const { startMock, setEnv } = require('./mock');
   } catch (e) { console.error('FAIL api', e); process.exitCode = 1; }
   server.close(); m.server.close();
 })();
+
+// hourly rebuild check (scripts/needs-build.js)
+(() => {
+  const { decide } = require('../scripts/needs-build.js');
+  const now = Date.parse('2026-12-04T12:00:00Z'), ago = (h) => new Date(now - h * 36e5).toISOString();
+  try {
+    assert.equal(decide(null, now).go, true, 'no meta → build');
+    assert.equal(decide({ ttFetchedAt: ago(1), menuFetchedAt: ago(1), scraped: true }, now).go, false, 'fresh → skip');
+    assert.equal(decide({ ttFetchedAt: ago(3.2), menuFetchedAt: ago(1), scraped: true }, now).go, true, 'old timetable → build');
+    assert.equal(decide({ ttFetchedAt: ago(0.5), menuFetchedAt: ago(1), scraped: false }, now).go, true, 'failed scrape → retry');
+    assert.equal(decide({ ttFetchedAt: ago(1), menuFetchedAt: ago(13), scraped: true }, now).go, true, 'old menu → build');
+    assert.equal(decide({ builtAt: ago(1) }, now).go, true, 'old meta format → build');
+    console.log('PASS needs-build: rebuild only when stale or the last scrape failed');
+  } catch (e) { console.error('FAIL needs-build', e); process.exitCode = 1; }
+})();

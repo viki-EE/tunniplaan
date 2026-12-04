@@ -21,14 +21,16 @@ const note = (lvl, title, msg) => console.log(process.env.GITHUB_ACTIONS ? `::${
   const live = async (f) => { if (!SITE) return null; try { const r = await fetch(SITE + 'data/' + f, { signal: AbortSignal.timeout(15000) }); return r.ok ? await r.json() : null; } catch (_) { return null; } };
   const prevTT = await live('timetable.json'), prevChanges = (await live('changes.json')) || [];
 
-  let tt;
+  let tt, scraped = false;
   try {
     // EduPage occasionally drops a connection: try a few times before giving up.
     let lastErr;
-    for (let i = 1; i <= 4 && !tt; i++) {
-      try { tt = await fetchFresh(); } catch (e) { lastErr = e; console.log(`EduPage attempt ${i} failed: ${e.message}${e.cause ? ' (' + (e.cause.code || e.cause.message) + ')' : ''}`); if (i < 4) await new Promise((r) => setTimeout(r, 4000 * i)); }
+    const waits = [8, 16, 32, 48]; // seconds between tries; the hourly check retries the whole build later anyway
+    for (let i = 1; i <= waits.length + 1 && !tt; i++) {
+      try { tt = await fetchFresh(); } catch (e) { lastErr = e; console.log(`EduPage attempt ${i} failed: ${e.message}${e.cause ? ' (' + (e.cause.code || e.cause.message) + ')' : ''}`); if (i <= waits.length) await new Promise((r) => setTimeout(r, waits[i - 1] * 1000)); }
     }
     if (!tt) throw lastErr;
+    scraped = true;
     note('notice', 'EduPage', `OK: ${tt.lessons.length} lessons, ${tt.classes.length} classes, ${tt.teachers.length} teachers (${(tt.timetable && tt.timetable.name) || '?'})`);
   }
   catch (e) {
@@ -46,10 +48,10 @@ const note = (lvl, title, msg) => console.log(process.env.GITHUB_ACTIONS ? `::${
   const ics = writeIcsFiles(tt, path.join(OUT, 'data', 'ics'), fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8'));
   note('notice', 'Calendars', `${ics.files} .ics files (${ics.breaks} school breaks excluded)`);
 
-  const meta = { builtAt: new Date().toISOString(), school: { lat: 59.4108, lon: 24.6528 }, stops: [] };
+  // ttFetchedAt / scraped / menuFetchedAt let scripts/needs-build.js decide whether an hourly run should rebuild.
+  const meta = { builtAt: new Date().toISOString(), ttFetchedAt: tt.fetchedAt || null, scraped, school: { lat: 59.4108, lon: 24.6528 }, stops: [] };
   try { const s = await getSchool(); meta.school = { lat: s.lat, lon: s.lon }; } catch (e) { note('warning', 'Geocode', e.message); }
   try { meta.stops = await getNearStops(); note(meta.stops.length ? 'notice' : 'warning', 'Bus stops', meta.stops.map((s) => s.name + ' ' + s.code).join(', ') || 'none found'); } catch (e) { note('warning', 'Bus stops', e.message); }
-  fs.writeFileSync(path.join(OUT, 'data', 'meta.json'), JSON.stringify(meta));
 
   // Canteen menu (PDFs on tallinn.ee → text). Keep the live copy if the school site is down.
   let menu;
@@ -63,6 +65,8 @@ const note = (lvl, title, msg) => console.log(process.env.GITHUB_ACTIONS ? `::${
     menu = prev ? { ...prev, stale: true } : { fetchedAt: null, weeks: [], error: e.message };
   }
   fs.writeFileSync(path.join(OUT, 'data', 'menu.json'), JSON.stringify(menu));
+  meta.menuFetchedAt = menu.fetchedAt || null; // a kept copy keeps its old time
+  fs.writeFileSync(path.join(OUT, 'data', 'meta.json'), JSON.stringify(meta));
 
   const ev = path.join(ROOT, 'events.json');
   fs.writeFileSync(path.join(OUT, 'data', 'events.json'), fs.existsSync(ev) ? fs.readFileSync(ev) : '[]');

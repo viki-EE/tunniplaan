@@ -4,9 +4,14 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Insets;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -34,10 +39,15 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
+        // Start in the page's last colours (light or dark, saved by setBars) so there is no flash while it loads.
+        SharedPreferences p = Schedule.prefs(this);
+        boolean night = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        int bg = p.getInt("barColor", night ? 0xFF15181E : 0xFFF3F5F8);
+        applyBars(bg, p.getBoolean("barLight", !night));
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(0xFF090B12);
+        root.setBackgroundColor(bg);
         web = new WebView(this);
-        web.setBackgroundColor(0xFF090B12);
+        web.setBackgroundColor(bg);
         root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
 
@@ -58,11 +68,14 @@ public class MainActivity extends Activity {
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
-        s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        // Offline: show the copy the WebView already has instead of an error page.
+        s.setCacheMode(online() ? WebSettings.LOAD_DEFAULT : WebSettings.LOAD_CACHE_ELSE_NETWORK);
         s.setTextZoom(100);
         s.setUserAgentString(s.getUserAgentString() + " TunniplaanApp/" + version());
         web.addJavascriptInterface(new Bridge(), "TunniplaanApp");
         web.setWebChromeClient(new WebChromeClient());
+        // Calendar files and other downloads open in the app that handles them.
+        web.setDownloadListener((url, ua, disposition, mime, length) -> openExternal(Uri.parse(url)));
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
@@ -74,7 +87,21 @@ public class MainActivity extends Activity {
 
             @Override
             public void onReceivedError(WebView view, WebResourceRequest req, WebResourceError err) {
-                if (req.isForMainFrame()) showOffline();
+                if (!req.isForMainFrame()) return;
+                // No cached copy either: try the cache once more, then show the offline screen.
+                if (view.getSettings().getCacheMode() != WebSettings.LOAD_CACHE_ONLY) {
+                    view.getSettings().setCacheMode(WebSettings.LOAD_CACHE_ONLY);
+                    view.loadUrl(req.getUrl().toString());
+                } else {
+                    view.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT);
+                    showOffline();
+                }
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                // Back to normal loading once something is on screen (the page refreshes its data itself).
+                if (online()) view.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT);
             }
         });
 
@@ -107,13 +134,46 @@ public class MainActivity extends Activity {
         }
     }
 
+    private boolean online() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+            Network n = cm == null ? null : cm.getActiveNetwork();
+            NetworkCapabilities c = n == null ? null : cm.getNetworkCapabilities(n);
+            return c != null && c.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+        } catch (Exception e) {
+            return true;
+        }
+    }
+
+    /** Same look as the site: ink on paper, light or dark like the page was last time. */
     private void showOffline() {
+        boolean light = Schedule.prefs(this).getBoolean("barLight", false);
+        String bg = light ? "#f3f5f8" : "#15181e", fg = light ? "#1a1d23" : "#e8ebf0", mute = light ? "#5d6573" : "#9aa3b1";
         String html = "<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'>"
-                + "<body style='margin:0;background:#090b12;color:#eaedf8;font-family:sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center'>"
-                + "<div style='padding:24px'><div style='font-size:44px'>📡</div><h2>" + getString(R.string.offline_title) + "</h2><p style='color:#8f98b8'>"
-                + getString(R.string.offline_text) + "</p><button onclick=\"location.href='" + HOME + "'\" style='margin-top:12px;padding:12px 22px;border-radius:12px;border:0;"
-                + "background:linear-gradient(135deg,#7c5cff,#22d3ee);color:#fff;font-size:16px;font-weight:700'>" + getString(R.string.retry) + "</button></div></body>";
+                + "<body style='margin:0;background:" + bg + ";color:" + fg + ";font:16px/1.5 system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center'>"
+                + "<div style='padding:28px;max-width:320px'>"
+                + "<svg width='40' height='40' viewBox='0 0 24 24' fill='none' stroke='" + mute + "' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'>"
+                + "<path d='M2 8.8a15 15 0 0 1 4.2-2.7M10.6 5.1A15 15 0 0 1 22 8.8M5 12.6a10 10 0 0 1 3.4-2.1M15.6 10.6A10 10 0 0 1 19 12.6M8.5 16.1a5 5 0 0 1 7 0M12 20h.01M3 3l18 18'/></svg>"
+                + "<h2 style='margin:14px 0 6px;font-size:20px;font-weight:600'>" + getString(R.string.offline_title) + "</h2>"
+                + "<p style='margin:0;color:" + mute + "'>" + getString(R.string.offline_text) + "</p>"
+                + "<button onclick=\"location.href='" + HOME + "'\" style='margin-top:20px;height:44px;padding:0 22px;border-radius:10px;border:0;"
+                + "background:" + fg + ";color:" + bg + ";font:600 15px system-ui,sans-serif'>" + getString(R.string.retry) + "</button></div></body>";
         web.loadDataWithBaseURL(HOME, html, "text/html", "utf-8", HOME);
+    }
+
+    private void applyBars(int c, boolean lightBg) {
+        getWindow().getDecorView().setBackgroundColor(c); // edge-to-edge (Android 15): shows behind the bars
+        getWindow().setStatusBarColor(c);
+        getWindow().setNavigationBarColor(c);
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController ctl = getWindow().getInsetsController();
+            int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            if (ctl != null) ctl.setSystemBarsAppearance(lightBg ? mask : 0, mask);
+        } else {
+            View d = getWindow().getDecorView();
+            int f = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | (Build.VERSION.SDK_INT >= 26 ? View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0);
+            d.setSystemUiVisibility(lightBg ? d.getSystemUiVisibility() | f : d.getSystemUiVisibility() & ~f);
+        }
     }
 
     private String version() {
@@ -197,18 +257,9 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 try {
                     int c = Color.parseColor(color);
-                    getWindow().getDecorView().setBackgroundColor(c); // edge-to-edge (Android 15): shows behind the bars
-                    getWindow().setStatusBarColor(c);
-                    getWindow().setNavigationBarColor(c);
-                    if (Build.VERSION.SDK_INT >= 30) {
-                        WindowInsetsController ctl = getWindow().getInsetsController();
-                        int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-                        if (ctl != null) ctl.setSystemBarsAppearance(lightBg ? mask : 0, mask);
-                    } else {
-                        View d = getWindow().getDecorView();
-                        int f = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-                        d.setSystemUiVisibility(lightBg ? d.getSystemUiVisibility() | f : d.getSystemUiVisibility() & ~f);
-                    }
+                    applyBars(c, lightBg);
+                    if (web != null) web.setBackgroundColor(c);
+                    Schedule.prefs(MainActivity.this).edit().putInt("barColor", c).putBoolean("barLight", lightBg).apply();
                 } catch (Exception ignored) {
                 }
             });

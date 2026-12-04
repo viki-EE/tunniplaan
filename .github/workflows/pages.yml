@@ -3,7 +3,10 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '17 4,10,16 * * *' # re-scrape EduPage 3× a day (UTC)
+    # Every hour from 05:xx to 21:xx Tallinn time, but a run only rebuilds when the published data is
+    # older than 3 h or the last build couldn't reach EduPage (scripts/needs-build.js). GitHub often runs
+    # schedules late or skips them, so frequent cheap checks keep the timetable fresh.
+    - cron: '41 3-19 * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,7 +16,19 @@ concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.c.outputs.go }}
+    steps:
+      - uses: actions/checkout@v7
+        if: github.event_name == 'schedule'
+      - id: c
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then node scripts/needs-build.js; else echo "go=true" >> "$GITHUB_OUTPUT"; fi
   build:
+    needs: check
+    if: needs.check.outputs.go == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

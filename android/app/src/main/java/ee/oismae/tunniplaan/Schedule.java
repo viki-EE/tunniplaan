@@ -104,10 +104,11 @@ final class Schedule {
         return x.get(Calendar.YEAR) == y.get(Calendar.YEAR) && x.get(Calendar.DAY_OF_YEAR) == y.get(Calendar.DAY_OF_YEAR);
     }
 
-    /** "9:45" today, otherwise "Mon 2 Nov 9:00" in the page's language. */
+    /** "9:45" today, "Tomorrow 9:00", otherwise "Mon 7 Dec 9:00" in the page's language. */
     String when(long ms, long now) {
         if (sameDay(ms, now)) return hm(ms);
-        return new SimpleDateFormat("EEE d. MMM", locale()).format(new Date(ms)) + " " + hm(ms);
+        if (sameDay(ms, now + 86400000L)) return str("tomorrow", "Tomorrow") + " " + hm(ms);
+        return new SimpleDateFormat("en".equals(lang) ? "EEE d MMM" : "EEE d. MMM", locale()).format(new Date(ms)) + " " + hm(ms);
     }
 
     static String join(String a, String b) {
