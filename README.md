@@ -4,7 +4,7 @@
 
 A faster, friendlier way to read the [Õismäe Gümnaasium EduPage timetable](https://oismae.edupage.org/timetable/), on your phone or computer. Not an official school site.
 
-![Tunniplaan](public/og.png)
+![Tunniplaan](public/og-2.png)
 
 ## What it does
 - **Today**: what's on now, how many minutes are left, what's next. Back-to-back lessons are merged, and parallel group lessons sit side by side.

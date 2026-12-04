@@ -74,7 +74,7 @@ const note = (lvl, title, msg) => console.log(process.env.GITHUB_ACTIONS ? `::${
   const idx = path.join(OUT, 'index.html');
   let html = fs.readFileSync(idx, 'utf8').replace('<script>', '<script src="static-api.js"></script>\n<script>');
   // Absolute URLs for link previews (Discord, WhatsApp, …) when built on GitHub Actions.
-  if (SITE) html = html.replace('<meta property="og:image" content="og.png">', `<meta property="og:image" content="${SITE}og.png">\n<meta property="og:url" content="${SITE}">`);
+  if (SITE) html = html.replace('<meta property="og:image" content="og-2.png">', `<meta property="og:image" content="${SITE}og-2.png">\n<meta property="og:url" content="${SITE}">`);
   fs.writeFileSync(idx, html);
   fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
   console.log('built', OUT);
