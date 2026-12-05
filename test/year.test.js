@@ -185,6 +185,26 @@ const wdOf = (s) => (new Date(s + 'T12:00:00').getDay() + 6) % 7;
     }
   }
   stats_home = homes;
+  // break activities (kossu-/tantsuvahetund): announced on the day, marked only during their break
+  P.ev(`BREAK_FUN.push([2, 2, 'kossu', 'võimla', null])`);
+  for (const [tm, want] of [['09:20', 'later'], ['11:32', 'now'], ['12:40', 'none']]) {
+    T.at(`2026-12-02T${tm}:00`); const h = T.home();
+    const now = /class="mk">[^<]*võimla/.test(h), later = /võimla \(/.test(h);
+    R.check(want === 'now' ? now : want === 'later' ? later && !now : !now && !later, 'break-fun', `${tm}: expected ${want} (now ${now}, later ${later})`);
+  }
+  T.at('2026-12-03T11:32:00'); R.check(!/võimla/.test(T.home()), 'break-fun', 'shown on the wrong weekday');
+  P.ev(`BREAK_FUN.length = 0`);
+  // gymnasium course ends: every 10th–12th grade class has courses, and the dates come from the right table
+  for (const c of tt.classes.filter((x) => /^1[0-2]/.test(x.short))) {
+    T.sel('class', c.id); T.at('2026-12-02T10:00:00');
+    const ci = P.ev('courseInfo()');
+    R.check(ci && ci.rows.length >= 5, 'courses', `${c.short}: ${ci ? ci.rows.length : 0} subjects with course dates`);
+    if (ci) for (const r of ci.rows) R.check(r.n > 6 || r.dates.length === r.n, 'courses', `${c.short} ${r.name}: ${r.n} a week, ${r.dates.length} dates`);
+    if (ci && /^12/.test(c.short)) R.check(ci.rows.every((r) => r.dates.every((d) => d <= '2027-05-04')), 'courses', `${c.short}: 12th grade dates after 4 May`);
+    const h = P.ev(`(() => { actions.courses(); return document.querySelector('#sheet').innerHTML; })()`);
+    const b = badText(P.strip(h)); R.check(!b, 'courses', `${c.short} sheet: …${b}…`);
+  }
+  T.sel('class', tt.classes.find((x) => /^9/.test(x.short)).id); R.check(P.ev('courseInfo()') === null, 'courses', '9th grade has course dates');
 
   // the DST switches themselves: lessons on the Monday after keep their wall-clock times
   for (const [sun, mon] of [['2026-10-25', '2026-10-26'], ['2027-03-28', '2027-03-29']]) {

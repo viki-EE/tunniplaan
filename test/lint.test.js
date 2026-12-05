@@ -128,6 +128,15 @@ const tokens = (sel) => { const m = HTML.match(new RegExp(sel.replace(/[[\]]/g, 
     R.check(d >= '2026-09-01' && d <= '2027-06-30', 'school-dates', `${d} outside the school year`);
     R.check(['exam', 'deadline', 'test'].includes(type) && grades.length && grades.every((g) => g >= 1 && g <= 12), 'school-dates', `${d}: ${type} ${grades}`);
   }
+  // gymnasium course ends: n lessons a week = n courses, dates in order, inside the school year
+  const CE = P.ev('COURSE_ENDS');
+  for (const g of ['g10', 'g12']) for (let n = 1; n <= 6; n++) {
+    const ds = CE[g][n] || [];
+    R.check(ds.length === n, 'courses', `${g} ${n} a week: ${ds.length} dates`);
+    R.check(ds.every((d, i) => /^\d{4}-\d\d-\d\d$/.test(d) && d >= '2026-09-01' && d <= '2027-06-30' && (!i || d > ds[i - 1])), 'courses', `${g} ${n}: ${ds.join(' ')}`);
+  }
+  R.check(CE.half12.length === 2 && CE.half12[0] < CE.half12[1], 'courses', 'half-year course dates');
+  for (const f of P.ev('BREAK_FUN')) R.check(f[0] >= 0 && f[0] <= 4 && f[1] >= 1 && f[1] <= 5 && ['kossu', 'tants', 'liik'].includes(f[2]), 'break-fun', JSON.stringify(f));
   const CT = P.ev('typeof CLASS_TEACHERS === "undefined" ? {} : CLASS_TEACHERS');
   for (const [c, [name, room]] of Object.entries(CT)) {
     R.check(classShort.has(c.toUpperCase().replace(/\s/g, '')), 'class-teachers', `class ${c} is not in the timetable`);

@@ -727,6 +727,20 @@ b.bad{color:var(--bad)}
 .hks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .hk b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.hk small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
 .hlinks{display:flex;flex-wrap:wrap;gap:8px}
+.rl.my small{color:var(--text);font-weight:600}
+.hcard .strip{margin-top:10px;height:6px}
+.hcrs{display:block;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}.hcrs .hrow{cursor:inherit}
+.hcrs .crw{grid-template-columns:28px minmax(0,1fr);align-items:start}.hcrs .crw .hri{margin-top:1px}.crn{display:block;color:var(--mute);font-size:14px;margin-top:3px;line-height:1.45}.hcrs .hrt b{font-weight:600}
+.hcrs .hempty{display:block;padding:12px 16px}.hmore{display:flex;align-items:center;justify-content:flex-end;gap:4px;padding:8px 16px 10px;color:var(--mute);font-size:13.5px;border-top:1px solid var(--line)}
+.motto{margin:26px 0 0;text-align:center;color:var(--mute);font-size:14px;font-style:italic}.motto span{font-style:normal}
+.crs{display:grid;margin-top:8px}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:11px 0;border-top:1px solid var(--line)}.crow:first-child{border-top:0}
+.crow b{font-weight:600}.crow small{display:block;color:var(--mute);font-size:13px}
+.crow .cn{color:var(--mute);font-size:13.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cds{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.cd2{font-size:13px;padding:2px 8px;border-radius:6px;border:1px solid var(--line2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cd2.past{color:var(--faint);border-color:var(--line);text-decoration:line-through}.cd2.next{border-color:var(--text);font-weight:600}
+.cstar{color:var(--mute);font-weight:600}
 @media (max-width:640px){.hhead{padding:16px 16px 14px}.hbig{font-size:25px}.rhours i:nth-child(even){visibility:hidden}}
 /* print */
 .pmeasure .wrap{width:var(--pw,1062px)!important;max-width:none!important;zoom:1!important;padding:0!important}
@@ -1997,11 +2011,11 @@ function allEvents() {
   return [...EV.filter((e) => !e.deleted), ...HOLC[k]];
 }
 const eventsOn = (d) => allEvents().filter((e) => e.date <= d && d <= (e.end || e.date)).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
-function dayStrip(today, st) {
+function dayStrip(today, st, bare) {
   if (st.off || st.day > 4 || today.length < 2) return '';
   const sp = today.map((l) => [l, ...lspan(l)]), a = Math.min(...sp.map((x) => x[1])), b = Math.max(...sp.map((x) => x[2])), w = (m) => ((m - a) / (b - a) * 100).toFixed(2);
   const nowM = st.min >= a && st.min <= b ? `<i class="nowm" style="left:${w(st.min)}%"></i>` : '';
-  return `<div class="strip">${sp.map(([l, x, y]) => `<span title="${esc(subj(l).name)} ${fmt(x)}–${fmt(y)}" style="left:${w(x)}%;width:${(w(y) - w(x)).toFixed(2)}%;--c:${lcolor(l)}" class="${y <= st.min ? 'done' : ''}"></span>`).join('')}${nowM}</div><div class="stripl"><span>${fmt(a)}</span><span>${fmt(b)}</span></div>`;
+  return `<div class="strip">${sp.map(([l, x, y]) => `<span title="${esc(subj(l).name)} ${fmt(x)}–${fmt(y)}" style="left:${w(x)}%;width:${(w(y) - w(x)).toFixed(2)}%;--c:${lcolor(l)}" class="${y <= st.min ? 'done' : ''}"></span>`).join('')}${nowM}</div>${bare ? '' : `<div class="stripl"><span>${fmt(a)}</span><span>${fmt(b)}</span></div>`}`;
 }
 // A break with exceptions (spring break: 12th grade has school) is still a school week for a teacher or room
 // with lessons for those grades; their other lessons that week are hidden (breakSkips).
@@ -2471,6 +2485,10 @@ function searchHint(e) {
 }
 
 /* ---- canteen menu (PDFs from the school's page, turned into text by the build) ---- */
+Object.assign(I18N.en, {"home_break_n": "Break {n}", "fun_kossu": "Basketball break", "fun_tants": "Dance break", "fun_liik": "Active break", "home_day": "{n} lessons · {a}–{b}", "crs_h": "Courses", "crs_none": "Course dates are for grades 10–12. Pick a class from grade 10, 11 or 12.", "crs_n": "{n} a week", "crs_half": "2 lessons a week: if it’s a half-year course, it ends on {a} or {b}.", "crs_intro": "A course ends on the day its grade is set. Lessons a week come from the timetable.", "crs_src": "From the school website (course dates 2026/2027, updated 11.09.2026).", "crs_next": "Courses ending soon", "crs_quiet": "No courses end in the next 45 days.", "crs_all": "All courses", "si_council": "Student council", "motto": "Victory loves care"});
+Object.assign(I18N.et, {"home_break_n": "{n}. vahetund", "fun_kossu": "Kossuvahetund", "fun_tants": "Tantsuvahetund", "fun_liik": "Liikumisvahetund", "home_day": "{n} tundi · {a}–{b}", "crs_h": "Kursused", "crs_none": "Kursuste ajad on 10.–12. klassile. Vali gümnaasiumi klass.", "crs_n": "{n} t nädalas", "crs_half": "2 tundi nädalas: kui see on poolaastakursus, lõpeb see {a} või {b}.", "crs_intro": "Kursuse lõpp on päev, mil kursuse hinne pannakse välja. Tundide arv nädalas on tunniplaanist.", "crs_src": "Kooli kodulehelt (kursuste ajad 2026/2027, muudetud 11.09.2026).", "crs_next": "Kursuste lõpud", "crs_quiet": "Lähema 45 päeva jooksul kursusi ei lõpe.", "crs_all": "Kõik kursused", "si_council": "Õpilasesindus", "motto": "Võit armastab hoolt"});
+Object.assign(I18N.ru, {"home_break_n": "{n}-я перемена", "fun_kossu": "Баскетбольная перемена", "fun_tants": "Танцевальная перемена", "fun_liik": "Подвижная перемена", "home_day": "Уроков: {n} · {a}–{b}", "crs_h": "Курсы", "crs_none": "Сроки курсов — для 10–12 классов. Выберите класс гимназии.", "crs_n": "{n} в неделю", "crs_half": "2 урока в неделю: если это полугодовой курс, он заканчивается {a} или {b}.", "crs_intro": "Курс заканчивается в день, когда выставляется оценка. Число уроков в неделю — из расписания.", "crs_src": "С сайта школы (сроки курсов 2026/2027, обновлено 11.09.2026).", "crs_next": "Скоро заканчиваются курсы", "crs_quiet": "В ближайшие 45 дней курсы не заканчиваются.", "crs_all": "Все курсы", "si_council": "Ученическое представительство", "motto": "Победа любит старание"});
+Object.assign(I18N.uk, {"home_break_n": "{n}-а перерва", "fun_kossu": "Баскетбольна перерва", "fun_tants": "Танцювальна перерва", "fun_liik": "Рухлива перерва", "home_day": "Уроків: {n} · {a}–{b}", "crs_h": "Курси", "crs_none": "Терміни курсів — для 10–12 класів. Оберіть клас гімназії.", "crs_n": "{n} на тиждень", "crs_half": "2 уроки на тиждень: якщо це піврічний курс, він закінчується {a} або {b}.", "crs_intro": "Курс закінчується в день, коли виставляють оцінку. Кількість уроків на тиждень — з розкладу.", "crs_src": "З сайту школи (терміни курсів 2026/2027, оновлено 11.09.2026).", "crs_next": "Незабаром закінчуються курси", "crs_quiet": "Найближчі 45 днів курси не закінчуються.", "crs_all": "Усі курси", "si_council": "Учнівське самоврядування", "motto": "Перемога любить старанність"});
 Object.assign(I18N.en, {"home_lunch_today": "Canteen today", "home_lunch_tmrw": "Canteen tomorrow", "home": "Home", "home_go": "Home page", "home_week": "Week {n}", "home_period": "Period {n}", "home_except": "grade {g} has school", "home_bell": "bell at {t}", "home_before": "School starts at {t}", "home_break": "Break", "home_next_at": "{p} starts at {t}", "home_done": "School is over for today", "home_eating": "Lunch break for grades {g}", "home_until": "until {t}", "home_next": "Next at {t}", "home_notoday": "No more lessons today", "home_nomenu": "The menu for {d} isn’t out yet.", "home_up": "Coming up", "home_school": "The school right now", "home_busy_c": "classes in lessons", "home_free_r": "rooms free", "home_busy_t": "teachers teaching", "home_links": "Quick links", "home_mine": "My timetables", "home_add": "Add a class or teacher", "k_home": "Home page"});
 Object.assign(I18N.et, {"home_lunch_today": "Söökla täna", "home_lunch_tmrw": "Söökla homme", "home": "Avaleht", "home_go": "Avalehele", "home_week": "{n}. nädal", "home_period": "{n}. tund", "home_except": "{g}. klassil on koolipäev", "home_bell": "kell heliseb {t}", "home_before": "Koolipäev algab {t}", "home_break": "Vahetund", "home_next_at": "{p} algab {t}", "home_done": "Tänane koolipäev on läbi", "home_eating": "Söögivahetund: {g} klassid", "home_until": "kuni {t}", "home_next": "Järgmine kell {t}", "home_notoday": "Täna rohkem tunde pole", "home_nomenu": "Menüü ({d}) pole veel avaldatud.", "home_up": "Tulekul", "home_school": "Kool praegu", "home_busy_c": "klassi tunnis", "home_free_r": "vaba ruumi", "home_busy_t": "õpetajat tunnis", "home_links": "Kiirlingid", "home_mine": "Minu tunniplaanid", "home_add": "Lisa klass või õpetaja", "k_home": "Avaleht"});
 Object.assign(I18N.ru, {"home_lunch_today": "Столовая сегодня", "home_lunch_tmrw": "Столовая завтра", "home": "Главная", "home_go": "На главную", "home_week": "{n}-я неделя", "home_period": "{n}-й урок", "home_except": "у {g}-х классов занятия", "home_bell": "звонок в {t}", "home_before": "Занятия начинаются в {t}", "home_break": "Перемена", "home_next_at": "{p} начинается в {t}", "home_done": "Учебный день окончен", "home_eating": "Обед: {g} классы", "home_until": "до {t}", "home_next": "Следующий в {t}", "home_notoday": "Сегодня уроков больше нет", "home_nomenu": "Меню ({d}) ещё не опубликовано.", "home_up": "Скоро", "home_school": "Школа сейчас", "home_busy_c": "классов на уроках", "home_free_r": "свободных кабинетов", "home_busy_t": "учителей на уроках", "home_links": "Быстрые ссылки", "home_mine": "Мои расписания", "home_add": "Добавить класс или учителя", "k_home": "Главная"});
@@ -2618,9 +2636,66 @@ function renderNav() {
 // Practical info from the school's public pages (tallinn.ee/et/oismae-gumnaasium: kontakt, raamatukogu, kooliõde,
 // pikapäevarühm, toitlustamise info, päevakava). Phone numbers are the school's published office numbers.
 const SCHOOL_INFO = { addr: 'Õismäe tee 50, 13512 Tallinn', phone: '+372 651 0800', guard: '+372 651 0817', mail: 'oismae@oismae.edu.ee',
+  council: 'opilasesindus@oismae.edu.ee', councilIg: 'togopilasesindus', ig: 'oismae_gumnaasium', motto: 'Amat victoria curam',
   library: { hours: '9–15', room: '204' }, nurse: { hours: '8–16', room: '125', phone: '+372 5625 6631' }, canteen: { who: 'OÜ\u00a0Bramos', phone: '+372 651 0819' },
   after: { free: '8–14', paid: '14–16', price: '1,90 €' },
   links: [['ekool', 'https://login.ekool.eu/'], ['consult', 'https://tallinnakoolid-my.sharepoint.com/:x:/g/personal/it_oismae_edu_ee/IQBSRbGJpvr_Sp0w9uFnqbDnAUCvbTBVrFXTmoRxofCFrwY'], ['site', 'https://www.tallinn.ee/et/oismae-gumnaasium']] };
+// Gymnasium course ends 2026/27 = the dates grades are set (school site: kursuste-ajad-gumnaasiumis, updated
+// 11.09.2026). Keyed by lessons a week (n lessons a week = n courses a year). 12th grade has its own, earlier
+// table; a 12th-grade subject with 2 lessons a week can also be a half-year course (ends 16 Jan or 4 May).
+const COURSE_ENDS = {
+  g10: { 1: ['2027-06-01'], 2: ['2027-01-21', '2027-06-09'], 3: ['2026-11-25', '2027-03-05', '2027-06-09'], 4: ['2026-11-06', '2027-01-22', '2027-04-02', '2027-06-09'],
+    5: ['2026-10-23', '2026-12-18', '2027-02-19', '2027-04-23', '2027-06-09'], 6: ['2026-10-06', '2026-11-24', '2027-01-19', '2027-03-10', '2027-04-28', '2027-06-09'] },
+  g12: { 1: ['2027-05-04'], 2: ['2026-12-18', '2027-05-03'], 3: ['2026-11-13', '2027-02-05', '2027-05-03'], 4: ['2026-10-24', '2026-12-18', '2027-03-04', '2027-05-03'],
+    5: ['2026-10-09', '2026-11-27', '2027-01-22', '2027-03-12', '2027-05-03'], 6: ['2026-10-02', '2026-11-13', '2026-12-18', '2027-02-05', '2027-03-19', '2027-05-03'] },
+  half12: ['2027-01-16', '2027-05-04'],
+};
+// not courses: class teacher's lesson, after-school group, choirs, hobby groups
+const NOT_COURSE = /klassijuhat|pikapäev|koor$|tants$|\bring$|treening|konsultatsioon|\(lisa\)/i;
+// The selected class's (or group's) subjects with lessons a week and their course ends; null below 10th grade.
+function courseInfo() {
+  const g = gradeOf(S.sel); if (!g || g < 10 || g > 12) return null;
+  const e = entOf(S.sel.type, S.sel.id), cid = selClassId(); if (!e) return null;
+  const by = new Map();
+  for (const l of lessonsFor(e).filter(visW)) {
+    const name = subj(l).name; if (NOT_COURSE.test(name)) continue;
+    const own = l.g.map((id) => IDX.group[id]).filter((x) => x && !x.whole && x.name && x.classId === cid).map((x) => x.name).sort().join(', ');
+    if (!by.has(name)) by.set(name, new Map());
+    const m = by.get(name); m.set(own, (m.get(own) || 0) + l.n);
+  }
+  const T = g === 12 ? COURSE_ENDS.g12 : COURSE_ENDS.g10, out = [];
+  for (const [name, m] of by) {
+    const ns = [...new Set(m.values())];
+    // groups taking the subject at different times count separately; when they agree it's one row
+    const rows = ns.length === 1 ? [['', ns[0]]] : [...m.entries()].map(([k, n]) => [k, n]);
+    for (const [grp, n] of rows) out.push({ name, grp, n, dates: T[n] || [], half: g === 12 && n === 2 });
+  }
+  return { g, rows: out.sort((a, b) => a.name.localeCompare(b.name, LOC[S.settings.lang])) };
+}
+function coursesHtml() {
+  const C = courseInfo(), e = S.sel && entOf(S.sel.type, S.sel.id), today = iso(nowDate());
+  const head = `<h3>${esc(t('crs_h'))}${e ? ' · ' + esc(ename(e)) : ''}<button class="ib" data-act="close" aria-label="${esc(t('st_close'))}">${ic('close')}</button></h3>`;
+  if (!C) return head + `<p class="note">${esc(t('crs_none'))}</p>`;
+  const d = (x) => esc(fmtD(new Date(x + 'T12:00:00'), { day: 'numeric', month: 'short' }));
+  const rows = C.rows.map((r) => {
+    const next = r.dates.find((x) => x >= today);
+    const chips = r.dates.map((x) => `<span class="cd2 ${x < today ? 'past' : x === next ? 'next' : ''}">${d(x)}</span>`).join('');
+    return `<div class="crow"><div><b>${esc(r.name)}</b>${r.grp ? `<small>${esc(r.grp)}</small>` : ''}</div><span class="cn">${esc(t('crs_n', { n: r.n }))}</span><div class="cds">${chips || `<span class="cd2 past">—</span>`}${r.half ? '<span class="cstar">*</span>' : ''}</div></div>`;
+  }).join('');
+  const half = C.rows.some((r) => r.half) ? `<p class="note">* ${esc(t('crs_half', { a: d(COURSE_ENDS.half12[0]), b: d(COURSE_ENDS.half12[1]) }))}</p>` : '';
+  return head + `<p class="note" style="margin-top:0">${esc(t('crs_intro'))}</p><div class="crs">${rows}</div>${half}<p class="note">${esc(t('crs_src'))}</p>`;
+}
+// the next course ends for the selected class within `days`: [{ date, names }]
+function nextCourseEnds(days = 45) {
+  const C = courseInfo(); if (!C) return [];
+  const today = iso(nowDate()), until = addDays(today, days), m = new Map();
+  for (const r of C.rows) for (const x of r.dates) if (x >= today && x <= until) { if (!m.has(x)) m.set(x, new Set()); m.get(x).add(r.name); }
+  return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([date, n]) => ({ date, names: [...n] }));
+}
+// Activities in the breaks run by the student council (kossuvahetund, tantsuvahetund). There is no published
+// schedule yet; add rows as [weekday 0–4, break number (1 = 10:30–10:45 … 5 = 15:15–15:25, as on the school's
+// päevakava page), 'kossu' | 'tants' | 'liik', place, grades or null for everyone].
+const BREAK_FUN = [];
 function schoolInfoHtml() {
   const I = SCHOOL_INFO, room = (r) => { const x = DATA.rooms.find((y) => y.short === r); return x ? link('room', x.id, r) : esc(r); };
   const tel = (n) => `<a href="tel:${n.replace(/\s/g, '')}">${esc(n.replace('+372 ', ''))}</a>`;
@@ -2634,15 +2709,17 @@ function schoolInfoHtml() {
       ${row('food', t('si_food'), `${lunch}<a href="#" data-act="bells">${esc(t('lunch_h'))}</a> · ${esc(I.canteen.who)} ${tel(I.canteen.phone)}`)}
       ${row('users', t('si_after'), esc(t('si_after_d', { a: I.after.free, b: I.after.paid, p: I.after.price })))}
       ${row('phone', t('si_contact'), `${tel(I.phone)} · ${esc(t('si_guard'))} ${tel(I.guard)} · <a href="mailto:${I.mail}">${esc(I.mail)}</a>`)}
+      ${row('users', t('si_council'), `<a href="mailto:${I.council}">${esc(I.council)}</a> · <a href="https://www.instagram.com/${I.councilIg}/" target="_blank" rel="noopener">@${esc(I.councilIg)}</a>`)}
       ${row('pin', t('si_addr'), `<a href="https://www.openstreetmap.org/search?query=${encodeURIComponent(I.addr)}" target="_blank" rel="noopener">${esc(I.addr)}</a>`)}
     </div>
-    <div class="ilinks">${I.links.map(([k, u]) => `<a class="btn" href="${u}" target="_blank" rel="noopener">${ic('link')}${esc(t('si_' + k))}</a>`).join('')}</div>
+    <div class="ilinks">${courseInfo() ? `<button class="btn" data-act="courses">${ic('cap')}${esc(t('crs_h'))}</button>` : ''}${I.links.map(([k, u]) => `<a class="btn" href="${u}" target="_blank" rel="noopener">${ic('link')}${esc(t('si_' + k))}</a>`).join('')}<a class="btn" href="https://www.instagram.com/${I.ig}/" target="_blank" rel="noopener">${ic('link')}Instagram</a></div>
     <p class="note">${esc(t('si_src'))}</p>`;
 }
 /* ============ home: the school's day at a glance (tap the owl) ============ */
 // The bell schedule is the spine of the page: a ruler of the school day with the highlighter on the period
 // that is on now. Below it: my timetables (selected + favourites) right now, the canteen, what's coming up,
 // the whole school at this moment, and the links people look for.
+const capFirst = (x) => x.charAt(0).toLocaleUpperCase() + x.slice(1);
 function withSel(sel, fn) { const o = S.sel; S.sel = sel; try { return fn(); } finally { S.sel = o; } }
 function isoWeek(d) { const x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), n = x.getUTCDay() || 7; x.setUTCDate(x.getUTCDate() + 4 - n); return Math.ceil(((x - Date.UTC(x.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7); }
 // school-wide: a holiday or break today (a break with exceptions still counts here; the note says who has school)
@@ -2653,7 +2730,11 @@ function bellState() {
   const cur = off ? null : sp.find((x) => min >= x.a && min < x.b) || null;
   const next = off ? null : sp.find((x) => x.a > min) || null;
   const eat = off ? null : LUNCH.find((r) => min >= mins(r[2]) && min < mins(r[3])) || null;
-  return { sp, cur, next, eat, off, min, day, d, start: sp.length ? Math.min(...sp.map((x) => x.a)) : 480, end: sp.length ? Math.max(...sp.map((x) => x.b)) : 960 };
+  // breaks after the 1st period, numbered as on the school's päevakava page (1. vahetund 10:30–10:45 …)
+  const brk = []; for (let i = 1; i + 1 < sp.length; i++) { const a = sp[i].b, b = sp[i + 1].a; if (b - a >= 5) brk.push({ n: brk.length + 1, a, b }); }
+  const inBrk = off ? null : brk.find((x) => min >= x.a && min < x.b) || null;
+  const fun = off || day > 4 ? [] : BREAK_FUN.filter((f) => f[0] === day && brk.some((x) => x.n === f[1])).map((f) => ({ ...brk.find((x) => x.n === f[1]), kind: f[2], place: f[3], grades: f[4] }));
+  return { sp, cur, next, eat, brk, inBrk, fun, off, min, day, d, start: sp.length ? Math.min(...sp.map((x) => x.a)) : 480, end: sp.length ? Math.max(...sp.map((x) => x.b)) : 960 };
 }
 // "4.–6." is how Estonian writes grades; other languages get "4–6"
 const gradesTxt = (r, short) => { const o = S.settings.lang === 'et' && !short ? '.' : ''; return r[0] === r[1] ? `${r[0]}${o}` : `${r[0]}${o}–${r[1]}${o}`; };
@@ -2664,7 +2745,8 @@ function rulerHtml(B) {
     const a = Math.max(p.a, prev), state = B.cur && B.cur.i === p.i ? 'on' : !B.off && B.min >= p.b ? 'done' : ''; prev = p.b;
     cells += `<span class="rp ${state}" style="left:${x(a)}%;width:${(x(p.b) - x(a))}%" title="${esc(t('home_period', { n: p.name }))} · ${fmt(p.a)}–${fmt(p.b)}"><b>${esc(p.name)}</b></span>`;
   }
-  const lunch = LUNCH.map((r) => { const a = mins(r[2]), b = mins(r[3]), on = B.eat === r; return `<span class="rl ${on ? 'on' : ''}" style="left:${x(a)}%;width:${(x(b) - x(a))}%" title="${esc(t('lunch_g', { a: r[0], b: r[1] }))} · ${fmt(a)}–${fmt(b)}"><i></i><small>${esc(gradesTxt(r, true))}</small></span>`; }).join('');
+  const cid = selClassId(), my = cid && B.day < 5 ? lunchOf(cid, B.day) : null;
+  const lunch = LUNCH.map((r) => { const a = mins(r[2]), b = mins(r[3]), on = B.eat === r, mine = my && my[0] === a; return `<span class="rl ${on ? 'on' : ''}${mine ? ' my' : ''}" style="left:${x(a)}%;width:${(x(b) - x(a))}%" title="${esc(t('lunch_g', { a: r[0], b: r[1] }))} · ${fmt(a)}–${fmt(b)}"><i></i><small>${esc(gradesTxt(r, true))}</small></span>`; }).join('');
   const hours = []; for (let h = Math.ceil(B.start / 60); h * 60 <= B.end; h++) hours.push(`<i style="left:${x(h * 60)}%">${h}</i>`);
   const nowM = !B.off && B.min > B.start && B.min < B.end ? `<i class="rnow" style="left:${x(B.min)}%"></i>` : '';
   const label = B.cur ? `${t('home_period', { n: B.cur.name })}, ${fmt(B.cur.a)}–${fmt(B.cur.b)}` : t('bell_h');
@@ -2673,16 +2755,21 @@ function rulerHtml(B) {
 function homeHeadHtml() {
   const B = bellState(), now = nowDate();
   const wx = wxDay(B.d), w = wx ? ` · <span class="hw">${WCODE(wx.code)} ${Math.round(wx.tmax)}° / ${Math.round(wx.tmin)}°</span>` : '';
-  const wd = fmtD(now, { weekday: 'long', day: 'numeric', month: 'long' }), date = `${esc(wd.charAt(0).toLocaleUpperCase() + wd.slice(1))} · ${esc(t('home_week', { n: isoWeek(now) }))}${w}`;
+  const date = `${esc(capFirst(fmtD(now, { weekday: 'long', day: 'numeric', month: 'long' })))} · ${esc(t('home_week', { n: isoWeek(now) }))}${w}`;
   let big, sub = '';
   if (B.off && B.off.weekend) { big = esc(t('weekend')); const n = nextSchoolDay(), d = iso(dateOfDay(n.day, n.wk)); sub = esc(t('back_in', { d: fmtD(new Date(d + 'T12:00:00'), { weekday: 'short', day: 'numeric', month: 'short' }), n: Math.max(0, dayDiff(d)) })); }
   else if (B.off) { big = esc(B.off.title); sub = esc(backIn(B.off)) + (B.off.except ? ' · ' + esc(t('home_except', { g: B.off.except.join(', ') })) : ''); }
   else if (B.cur) { big = `<span class="mk">${esc(t('home_period', { n: B.cur.name }))}</span>`; sub = `${esc(t('min_left', { n: durTxt(Math.max(1, Math.ceil(B.cur.b - B.min))) }))} · ${esc(t('home_bell', { t: fmt(B.cur.b) }))}`; }
   else if (B.next && B.min < B.start) { big = esc(t('home_before', { t: fmt(B.next.a) })); sub = esc(t('up_next', { n: durTxt(Math.ceil(B.next.a - B.min)) })); }
-  else if (B.next) { big = esc(t('home_break')); sub = esc(t('home_next_at', { p: t('home_period', { n: B.next.name }), t: fmt(B.next.a) })); }
+  else if (B.next) { big = esc(B.inBrk ? t('home_break_n', { n: B.inBrk.n }) : t('home_break')); sub = esc(t('home_next_at', { p: t('home_period', { n: B.next.name }), t: fmt(B.next.a) })); }
   else big = esc(t('home_done'));
   const eat = B.eat ? `<div class="heat">${ic('food', 's')}<span>${esc(t('home_eating', { g: gradesTxt(B.eat) }))} · ${fmt(mins(B.eat[2]))}–${fmt(mins(B.eat[3]))}</span></div>` : '';
-  return `<section class="card hhead"><div class="hdate">${date}</div><h1 class="hbig">${big}</h1>${sub ? `<div class="hsub">${sub}</div>` : ''}${eat}${rulerHtml(B)}</section>`;
+  // kossu- / tantsuvahetund today: the one on now is marked, the rest are listed
+  const funNow = B.fun.filter((f) => B.inBrk && f.n === B.inBrk.n), funLater = B.fun.filter((f) => f.a > B.min);
+  const funTxt = (f) => `${t('fun_' + f.kind)}${f.place ? ' · ' + f.place : ''}${f.grades ? ' · ' + t('lunch_g', { a: f.grades[0], b: f.grades[f.grades.length - 1] }) : ''}`;
+  const fun = funNow.length ? `<div class="heat">${ic('live', 's')}<span><span class="mk">${esc(funNow.map(funTxt).join(' · '))}</span></span></div>`
+    : funLater.length ? `<div class="heat">${ic('live', 's')}<span>${esc(funLater.map((f) => `${funTxt(f)} (${t('home_break_n', { n: f.n })}, ${fmt(f.a)})`).join(' · '))}</span></div>` : '';
+  return `<section class="card hhead"><div class="hdate">${date}</div><h1 class="hbig">${big}</h1>${sub ? `<div class="hsub">${sub}</div>` : ''}${eat}${fun}${rulerHtml(B)}</section>`;
 }
 function homeCard(sel) {
   return withSel(sel, () => {
@@ -2698,11 +2785,19 @@ function homeCard(sel) {
     } else {
       const nd = (() => { const now = nowDate(); for (let k = 1; k < 60; k++) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + k), wd = (d.getDay() + 6) % 7; if (wd > 4 || noSchool(iso(d))) continue; const c = dayClusters(ls.filter((l) => !breakSkips(l, iso(d))), wd)[0]; if (c) return { k, d, wd, c }; } return null; })();
       const when = nd ? (nd.k === 1 ? t('h_tomorrow') : `${t('d_long')[nd.wd]}${nd.k > 6 ? ' ' + fmtD(nd.d) : ''}`) : '';
-      body = `<small>${esc(st.off ? st.off.title : st.day > 4 ? t('weekend') : t('home_notoday'))}</small>` + (nd ? `<span class="hl2">${esc(clusterName(nd.c))}</span><span class="hm">${esc(when)} ${fmt(nd.c.start)}${where(nd.c) ? ' · ' + esc(where(nd.c)) : ''}</span>` : '');
+      let more = '';
+      if (nd) {
+        const its = ls.filter((l) => l.d === nd.wd && !breakSkips(l, iso(nd.d))), cl = dayClusters(its, nd.wd);
+        const n = new Set(its.flatMap((l) => Array.from({ length: l.n }, (_, k) => l.p + k))).size;
+        const gym = e.type !== 'teacher' && its.some((l) => /kehal|liikum|sport|physical|\bpe\b/i.test(subj(l).name));
+        more = `<span class="hm">${esc(t('home_day', { n, a: fmt(cl[0].start), b: fmt(cl[cl.length - 1].end) }))}${gym ? ' · ' + esc(t('bag_gym')) : ''}</span>`;
+      }
+      body = `<small>${esc(st.off ? st.off.title : st.day > 4 ? t('weekend') : t('home_notoday'))}</small>` + (nd ? `<span class="hl2">${esc(when)} ${fmt(nd.c.start)} · ${esc(clusterName(nd.c))}</span>${where(nd.c) ? `<span class="hm">${esc(where(nd.c))}</span>` : ''}${more}` : '');
     }
     const today = !st.off && st.day < 5 ? dayClusters(ls, st.day) : [];
     const span = today.length ? `<span class="hspan">${fmt(today[0].start)}–${fmt(today[today.length - 1].end)}</span>` : '';
-    return `<button class="card hcard${st.live ? ' live' : ''}" data-act="homego" data-v="${esc(sel.type)}:${esc(sel.id)}"><span class="hct"><span class="tag ${esc(sel.type)}">${esc(t('type_' + sel.type))}</span><b>${esc(ename(e))}</b>${span}</span>${body}</button>`;
+    const strip = today.length && !st.off ? dayStrip(ls.filter((l) => l.d === st.day), st, true) : '';
+    return `<button class="card hcard${st.live ? ' live' : ''}" data-act="homego" data-v="${esc(sel.type)}:${esc(sel.id)}"><span class="hct"><span class="tag ${esc(sel.type)}">${esc(t('type_' + sel.type))}</span><b>${esc(ename(e))}</b>${span}</span>${body}${strip}</button>`;
   });
 }
 function homeLunchHtml() {
@@ -2710,7 +2805,7 @@ function homeLunchHtml() {
   for (let k = 0; k < 10; k++) {
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + k), wd = (d.getDay() + 6) % 7, di = iso(d);
     if (wd > 4 || noSchool(di) || (k === 0 && min >= 15 * 60)) continue;
-    const h = lunchHtml(di, wd), day = `${t('d_long')[wd]} ${fmtD(d)}`, head = k === 0 ? t('home_lunch_today') : k === 1 ? t('home_lunch_tmrw') : `${t('menu')} · ${day}`;
+    const h = lunchHtml(di, wd), day = fmtD(d, { weekday: 'long', day: 'numeric', month: 'short' }), head = k === 0 ? t('home_lunch_today') : k === 1 ? t('home_lunch_tmrw') : `${t('menu')} · ${day}`;
     return `<h2 class="hh">${ic('food', 's')}${esc(head)}</h2>` + (h || `<div class="card hempty">${esc(t('home_nomenu', { d: day }))} <a href="#" data-act="view" data-v="menu">${esc(t('menu'))}</a></div>`);
   }
   return '';
@@ -2722,18 +2817,24 @@ function homeUpHtml() {
   if (!list.length) return '';
   return `<h2 class="hh">${ic('flag', 's')}${esc(t('home_up'))}</h2><div class="card hlist">${list.map((e) => `<button class="hrow" data-act="view" data-v="events"><span class="hri" style="--c:${evColor(e)}">${evIcon(e)}</span><span class="hrt">${esc(e.title)}</span><span class="hrw">${esc(evWhen(e))}</span></button>`).join('')}</div>`;
 }
+function homeCoursesHtml() {
+  const C = nextCourseEnds(45); if (!courseInfo()) return '';
+  const rows = C.slice(0, 3).map((x) => { const n = dayDiff(x.date); return `<span class="hrow crw"><span class="hri" style="--c:var(--mute)">${ic('cap')}</span><span class="hrt"><b>${esc(capFirst(fmtD(new Date(x.date + 'T12:00:00'), { weekday: 'long', day: 'numeric', month: 'long' })))}</b> <span class="hrw">· ${esc(n === 0 ? t('ev_today') : n === 1 ? t('ev_tomorrow') : t('ev_in', { n }))}</span><span class="crn">${esc(x.names.join(' · '))}</span></span></span>`; }).join('');
+  return `<h2 class="hh">${ic('cap', 's')}${esc(t('crs_next'))}</h2><button class="card hlist hcrs" data-act="courses">${rows || `<span class="hempty">${esc(t('crs_quiet'))}</span>`}<span class="hmore">${esc(t('crs_all'))}${ic('chev', 's')}</span></button>`;
+}
 function homeSchoolHtml() {
   const tg = liveTarget(); if (tg.closed || !tg.auto) return '';
   const p = DATA.periods[tg.period], { min } = nowInfo(), on = min >= mins(p.start);
   const busy = (type) => occupancy(type, tg.day, tg.period).size;
   const c = busy('class'), r = DATA.rooms.length - busy('room'), te = busy('teacher');
+  if (!c) return ''; // late periods that only a few groups have
   const k = (n, l) => `<span class="hk"><b>${n}</b><small>${esc(l)}</small></span>`;
-  return `<h2 class="hh">${ic('live', 's')}${esc(t('home_school'))}</h2><button class="card hschool" data-act="view" data-v="live"><small>${on ? '' : esc(t('h_then')) + ' · '}${esc(t('home_period', { n: p.name || tg.period }))} · ${fmt(mins(p.start))}–${fmt(mins(p.end))}</small><span class="hks">${k(c + '/' + DATA.classes.length, t('home_busy_c'))}${k(r, t('home_free_r'))}${k(te, t('home_busy_t'))}</span></button>`;
+  return `<h2 class="hh">${ic('live', 's')}${esc(t('home_school'))}</h2><button class="card hschool" data-act="homelive"><small>${on ? '' : esc(t('h_then')) + ' · '}${esc(t('home_period', { n: p.name || tg.period }))} · ${fmt(mins(p.start))}–${fmt(mins(p.end))}</small><span class="hks">${k(c + '/' + DATA.classes.length, t('home_busy_c'))}${k(r, t('home_free_r'))}${k(te, t('home_busy_t'))}</span></button>`;
 }
 function homeLinksHtml() {
   const L = SCHOOL_INFO.links, a = (k, u) => `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ic('link')}${esc(t('si_' + k))}</a>`;
   const b = (act, v, icon, label) => `<button class="btn" data-act="${act}"${v ? ` data-v="${v}"` : ''}>${ic(icon)}${esc(label)}</button>`;
-  return `<h2 class="hh">${ic('link', 's')}${esc(t('home_links'))}</h2><div class="hlinks">${b('schoolinfo', '', 'info', t('si_h'))}${b('bells', '', 'bell', t('bell_h'))}${b('view', 'week', 'week', t('week'))}${b('view', 'bus', 'bus', t('bus'))}${L.map(([k, u]) => a(k, u)).join('')}</div>`;
+  return `<h2 class="hh">${ic('link', 's')}${esc(t('home_links'))}</h2><div class="hlinks">${b('schoolinfo', '', 'info', t('si_h'))}${b('bells', '', 'bell', t('bell_h'))}${courseInfo() ? b('courses', '', 'cap', t('crs_h')) : ''}${b('view', 'week', 'week', t('week'))}${b('view', 'bus', 'bus', t('bus'))}${L.map(([k, u]) => a(k, u)).join('')}</div>`;
 }
 function homeHtml() {
   const mine = []; for (const f of [S.sel, ...S.favs]) if (f && entOf(f.type, f.id) && !mine.some((m) => sameEnt(m, f))) mine.push(f);
@@ -2742,13 +2843,16 @@ function homeHtml() {
   return `<div class="home">${homeHeadHtml()}
     <div class="hcols"><div class="hcol">
       <h2 class="hh">${ic('day', 's')}${esc(t('home_mine'))}</h2>${chg ? `<div class="chips hchg">${chg}</div>` : ''}<div class="hcards">${cards}</div>
-      ${homeSchoolHtml()}
-    </div><div class="hcol">${homeLunchHtml()}${homeUpHtml()}${homeLinksHtml()}</div></div></div>`;
+      ${homeCoursesHtml()}${homeSchoolHtml()}
+    </div><div class="hcol">${homeLunchHtml()}${homeUpHtml()}${homeLinksHtml()}</div></div>
+    <p class="motto" lang="la">${esc(SCHOOL_INFO.motto)} <span lang="${esc(S.settings.lang)}">· ${esc(t('motto'))}</span></p></div>`;
 }
 views.home = function () {};
 Object.assign(actions, {
   home() { closeModal(); S.view = 'home'; LS.set('view', 'home'); window.scrollTo && window.scrollTo(0, 0); render(); },
   homego(a) { const [type, ...id] = a.dataset.v.split(':'); select(type, id.join(':'), 'day'); },
+  courses() { openModal(coursesHtml()); },
+  homelive() { S.live.type = 'room'; S.live.free = true; S.view = 'live'; LS.set('view', 'live'); render(); },
   homeadd() { const q = $('#q'); if (q) { window.scrollTo && window.scrollTo({ top: 0, behavior: 'smooth' }); q.focus(); } },
 });
 function moreHtml() {
