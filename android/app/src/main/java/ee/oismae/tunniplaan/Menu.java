@@ -27,6 +27,8 @@ final class Menu {
     static final class Day {
         long date;
         String main = "", info = "", veg = "", sides = "";
+        /** The user's allergens in the main dish, as words (e.g. "laktoos, gluteen"). */
+        String warn = "";
         int kcal;
     }
 
@@ -90,6 +92,24 @@ final class Menu {
         return v.isEmpty() ? dish.optString(key, "") : v;
     }
 
+    /** Which of the user's allergens the dish has, named from the menu's legend (translated if possible). */
+    static String warn(JSONObject week, JSONObject dish, String lang, java.util.Set<String> alg) {
+        JSONArray tags = dish.optJSONArray("tags");
+        if (tags == null || alg == null || alg.isEmpty()) return "";
+        JSONObject lg = week.optJSONObject("legend"), tr = week.optJSONObject("tr");
+        JSONObject tl = tr == null || "et".equals(lang) ? null : tr.optJSONObject(lang);
+        JSONObject lg2 = tl == null ? null : tl.optJSONObject("legend");
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < tags.length(); i++) {
+            String c = tags.optString(i, "");
+            if (!alg.contains(c)) continue;
+            String n = lg2 != null && lg2.has(c) ? lg2.optString(c) : lg != null && lg.has(c) ? lg.optString(c) : c;
+            if (b.length() > 0) b.append(", ");
+            b.append(n);
+        }
+        return b.toString();
+    }
+
     /** The day the widget is about: today until 15:00 on a weekday, else the next weekday (noon). */
     static long nextSchoolDay(long now) {
         Calendar d = Calendar.getInstance();
@@ -107,6 +127,10 @@ final class Menu {
 
     /** Today's lunch until 15:00, then the next school day's. Null if the menu doesn't have it. */
     static Day pick(JSONObject menu, String lang, long now) {
+        return pick(menu, lang, now, java.util.Collections.<String>emptySet());
+    }
+
+    static Day pick(JSONObject menu, String lang, long now, java.util.Set<String> alg) {
         if (menu == null) return null;
         JSONArray weeks = menu.optJSONArray("weeks");
         if (weeks == null) return null;
@@ -135,7 +159,7 @@ final class Menu {
                     if (x == null) continue;
                     String name = text(x, "name", lang);
                     if (x.optBoolean("alt")) { if (out.veg.isEmpty()) out.veg = name; }
-                    else if (out.main.isEmpty()) { out.main = name; out.info = text(x, "info", lang); }
+                    else if (out.main.isEmpty()) { out.main = name; out.info = text(x, "info", lang); out.warn = warn(w, x, lang, alg); }
                     else if (!BORING.matcher(x.optString("name", "")).find()) { if (sides.length() > 0) sides.append(" · "); sides.append(name); }
                 }
                 out.sides = sides.toString();

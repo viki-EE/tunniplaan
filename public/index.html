@@ -484,7 +484,7 @@ input[type=range]{accent-color:var(--acc);width:150px}
 /* bag */
 .bag{margin-top:12px}.bag h2{margin:0 0 10px}
 .bag ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:6px}
-.bag li>div{min-width:0}
+.bag li>div{min-width:0;hyphens:auto}
 .bag li{min-width:0;overflow-wrap:break-word;background:var(--surface2);border-radius:var(--r-s);padding:9px 10px;cursor:pointer;display:flex;gap:10px;align-items:flex-start;position:relative}
 .bag li>span:first-child{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--line2);background:var(--surface);flex:none;margin-top:1px;display:grid;place-items:center;color:var(--on-acc)}
 .bag li.ok>span:first-child{background:var(--c,var(--acc));border-color:var(--c,var(--acc));color:#fff}
@@ -575,7 +575,7 @@ input[type=range]{accent-color:var(--acc);width:150px}
   .evcard{grid-template-columns:44px minmax(0,1fr);gap:4px 12px}.evr{grid-column:2;justify-content:flex-start;margin-left:-8px}
   .lesson .m,.gr .gm{overflow-wrap:break-word}.tile{padding:10px 11px 10px 14px}
   .stt th:not(:first-child):not(:last-child):not(.today),.stt td:not(:first-child):not(:last-child):not(.today){display:none}
-  .bag ul{grid-template-columns:repeat(auto-fill,minmax(min(140px,100%),1fr))}
+  .bag ul{grid-template-columns:repeat(auto-fill,minmax(min(176px,100%),1fr))}
   .sheet .opt:has(.seg){flex-direction:column;align-items:stretch;gap:8px}.sheet .opt:has(.seg) .seg{max-width:100%;overflow-x:auto}.sheet .opt:has(.seg) .seg button{flex:1}
   .modal{align-items:flex-end;padding:0}
   .sheet{max-width:none;border-radius:18px 18px 0 0;border-bottom:0;max-height:90vh;padding-bottom:calc(22px + env(safe-area-inset-bottom))}
@@ -668,6 +668,18 @@ a.lk[data-go^="room:"]{font-weight:600;color:var(--text);font-variant-numeric:ta
 #app{container:app/inline-size}
 @media (min-width:641px){@container top (max-width:780px){.top-in{flex-wrap:nowrap;gap:4px}.search{min-width:120px;margin:0 6px}[data-act=focus],#b-phone,#b-help{display:none}.brand small{display:none}}}
 @container app (max-width:840px){.hero{grid-template-columns:minmax(0,1fr)}.hero>.card{min-width:0}.hero>.now{border-left:0;border-top:1px solid var(--line)}}
+/* class teacher line + school info sheet */
+.title .kj{display:flex;gap:7px;align-items:center;color:var(--mute);font-size:14.5px;margin:6px 0 2px}.title .kj .i{color:var(--faint);flex:none}
+.info{display:grid}
+.irow{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}.irow:first-child{border-top:0;padding-top:4px}
+.irow>.i{color:var(--faint);margin-top:2px}.irow b{display:block;font-weight:600}.irow span{display:block;color:var(--mute);font-size:14.5px;margin-top:2px;overflow-wrap:break-word}
+.irow a{color:inherit;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+.ilinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.ilinks .btn{flex:1 1 140px;justify-content:center}
+.menu .tg.bad{color:var(--bad)}
+.algrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px}.algrow>span{display:flex;gap:6px;align-items:center;color:var(--mute);font-size:14px;margin-right:4px}.algrow>span .i{color:var(--faint)}
+.algrow button{font:inherit;font-size:13px;color:var(--text);background:var(--surface);border:1px solid var(--line2);border-radius:8px;padding:5px 10px;cursor:pointer}.algrow button b{font-weight:600;margin-right:2px}.algrow button.on{border-color:var(--bad);color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--surface))}.algrow small{flex-basis:100%;color:var(--mute);font-size:13px}
+.algw{display:flex;gap:6px;align-items:center;color:var(--bad);font-size:13.5px;font-weight:500}.algw .i{width:15px;height:15px}
+b.bad{color:var(--bad)}
 /* print */
 .pmeasure .wrap{width:var(--pw,1062px)!important;max-width:none!important;zoom:1!important;padding:0!important}
 .pmeasure .grid{min-width:0!important}.pmeasure .gridwrap{overflow:visible!important}
@@ -1022,7 +1034,7 @@ function buildIndex() {
   (DATA.groups || []).forEach((x) => { x.name = String(x.name || '').trim(); IDX.group[x.id] = { ...x, short: ((IDX.class[x.classId] && IDX.class[x.classId].short + ' ') || '') + x.name }; }); // EduPage names can end in a space
   // A double lesson that runs over the class's lunch (e.g. 6B technology 10:45–12:30, lunch 11:25–11:45) is split in two,
   // so the day shows "10:45–11:25 · lunch · 11:45–12:30" like the school day really goes.
-  LUNCHC.clear();
+  LUNCHC.clear(); KJC.clear();
   DATA.lessons = DATA.lessons.flatMap((l) => {
     if (l.n < 2) return [l];
     const lu = lunchFor(l); if (!lu) return [l];
@@ -1058,6 +1070,27 @@ function lessonsFor(e) {
 }
 
 const lcolor = (l) => colorOf(subj(l).name);
+// Class teachers 2026/27 (school site: tallinn.ee/et/oismae-gumnaasium/klassijuhatajad, updated 11.09.2026): name and home room.
+// The teacher of the class's "Klassijuhatamine" lesson in EduPage wins if there is one (always current).
+const CLASS_TEACHERS = { '1A': ['Monika Kabral', '213'], '1B': ['Kamilla Dolgikh', '104'], '1C': ['Aive Kuningas', '111'], '1D': ['Katrin Tenner', '103'],
+  '2A': ['Katariina Männisalu', '101'], '2B': ['Triin Leidsalu', '102'], '2C': ['Kristine Davõdov', '113'], '2V': ['Margit Pärn', '203'],
+  '3A': ['Margit Pärn', '208'], '3B': ['Alina Falk', '114'], '3C': ['Rita Tõkke', '115'], '4A': ['Lee Kärner', '216'], '4B': ['Kristel Kippel', '215'], '4C': ['Annika Levit', '214'], '4V': ['Anne Aug', '210'],
+  '5A': ['Sten Kaldma', '312'], '5B': ['Jaanika Hõimra', '220'], '5C': ['Miia Sarnet', '212'], '6A': ['Airi Nurk', '235'], '6B': ['Rea Lillemets', '413'], '6V': ['Mai Unt', '305'],
+  '7A': ['Edith Merila', '222'], '7B': ['Aina Porman', '301'], '7C': ['Ly Aruväli', '306'], '8A': ['Ave Lipping', '122'], '8B': ['Lilian Kattel', '302'], '8C': ['Oskar Pärn', '414'],
+  '9A': ['Olga Baimussinova', '412'], '9B': ['Kristiane Päll', '313'], '9C': ['Kairi Salu', '304'], '9V': ['Kaja Turmen', '305'],
+  '10KM': ['Liina Antonis', '315'], '10RL': ['Kätlin Milkov', '417'], '11KM': ['Laura Pettai', '311'], '11RL': ['Piret Harro', '401'], '12KM': ['Mari Mehtälä', '308'], '12RL': ['Klaire Mitt', '307'] };
+const KJC = new Map();
+function classTeacher(classId) {
+  if (KJC.has(classId)) return KJC.get(classId);
+  const c = IDX.class[classId], key = c ? String(c.short || '').toUpperCase().replace(/[\s.]/g, '') : '', row = CLASS_TEACHERS[key];
+  const kj = DATA.lessons.filter((l) => l.c.includes(classId) && /klassijuhata/i.test(subj(l).name)).flatMap((l) => l.t);
+  const ids = [...new Set(kj)], byName = (n) => DATA.teachers.find((x) => fold(x.name) === fold(n));
+  const t = ids.length === 1 ? IDX.teacher[ids[0]] : row ? byName(row[0]) : null;
+  const room = row && (!t || fold(t.name) === fold(row[0])) ? DATA.rooms.find((r) => r.short === row[1]) : null;
+  const v = t || row ? { id: t ? t.id : null, name: t ? t.name : row[0], room } : null;
+  KJC.set(classId, v); return v;
+}
+const classesLedBy = (tid) => DATA.classes.filter((c) => { const k = classTeacher(c.id); return k && k.id === tid; });
 // Lunch breaks 2026/27 (school site: tallinn.ee/et/oismae-gumnaasium/paevakava). The lesson before a class's
 // lunch ends early (e.g. 11:25 instead of 11:30), so lunch is 20–25 min. LUNCH_X: [weekday]{class: lunch start}.
 const LUNCH = [[1, 3, '10:20', '10:45'], [4, 6, '11:25', '11:45'], [7, 9, '12:25', '12:45'], [10, 12, '13:25', '13:45']];
@@ -1179,6 +1212,15 @@ function thenHtml(ls, st, e) {
   const w = S.sel.type === 'room' ? '' : whereLine(nx, e);
   return `<div class="then">${ic('then', 's')}<div><small>${esc(t('h_then'))}</small><span><b>${fmt(nx.start)} ${esc(clusterName(nx))}</b>${w ? '\u00a0·\u00a0' + esc(w) : ''}</span></div></div>`;
 }
+// "Class teacher Olga Baimussinova · 412" on a class; "Class teacher of 9A" on a teacher
+function kjLine(e) {
+  if (e.type === 'class' || e.type === 'group') {
+    const k = classTeacher(e.type === 'class' ? e.id : (IDX.group[e.id] || {}).classId); if (!k) return '';
+    return `<div class="kj">${ic('user', 's')}<span>${esc(t('kj'))} ${k.id ? link('teacher', k.id, k.name) : esc(k.name)}${k.room ? ' · ' + link('room', k.room.id, k.room.short) : ''}</span></div>`;
+  }
+  if (e.type === 'teacher') { const cs = classesLedBy(e.id); return cs.length ? `<div class="kj">${ic('user', 's')}<span>${esc(t('kj_of'))} ${cs.map((c) => link('class', c.id, c.short)).join(', ')}</span></div>` : ''; }
+  return '';
+}
 function heroHtml(e, ls, st) {
   const P = DATA.periods, today = ls.filter((l) => l.d === st.day).sort((a, b) => a.p - b.p);
   let now;
@@ -1219,7 +1261,7 @@ function heroHtml(e, ls, st) {
       <button class="ib" data-act="share" title="${esc(t('share'))}">${ic('share')}</button>
       <button class="ib" data-act="ics" title="${esc(t('ics'))}">${ic('cal')}</button>
       <button class="ib" data-act="print" title="${esc(t('print'))}">${ic('print')}</button></div>
-      <div class="sub">${sub}</div><div class="chips">${pills.join('')}</div>${st.off ? '' : dayStrip(today, st)}</div>
+      <div class="sub">${sub}</div>${kjLine(e)}<div class="chips">${pills.join('')}</div>${st.off ? '' : dayStrip(today, st)}</div>
     <div class="card now">${now}</div></section>`;
 }
 function dayBtn(i, ti) {
@@ -1660,7 +1702,7 @@ document.addEventListener('click', (ev) => {
   const go = ev.target.closest('[data-go]');
   if (go) { const [type, ...r] = go.dataset.go.split(':'); select(type, r.join(':'), ['live', 'staff', 'events', 'menu'].includes(S.view) ? 'day' : undefined); return; }
   const a = ev.target.closest('[data-act]');
-  if (a && actions[a.dataset.act]) actions[a.dataset.act](a, ev);
+  if (a && actions[a.dataset.act]) { if (a.tagName === 'A' && a.getAttribute('href') === '#') ev.preventDefault(); actions[a.dataset.act](a, ev); }
 });
 document.addEventListener('change', (ev) => {
   const el = ev.target.closest('[data-live]'); if (!el) return;
@@ -2299,7 +2341,7 @@ Object.assign(actions, {
   lsheet(a) { if (String(getSelection && getSelection()).trim()) return; const x = LSH[+a.dataset.i]; if (x) openModal(lessonSheet(x)); },
   phone: phoneOpen,
   copy(a) { try { navigator.clipboard.writeText(a.dataset.v).then(() => toast(t('copied'))); } catch {} },
-  onblang(a) { S.settings.lang = a.dataset.v; LS.set('settings', S.settings); applySettings(); $('#sheet').innerHTML = onboardHtml(); render(); },
+  onblang(a) { S.settings.lang = a.dataset.v; LS.set('settings', S.settings); applySettings(); $('#sheet').innerHTML = onboardHtml(); render(); if (DATA) renderFootBanner(); },
   onbpick(a) { LS.set('onboarded', true); const id = a.dataset.id; if (!S.favs.some((f) => f.type === 'class' && f.id === id)) { S.favs.push({ type: 'class', id }); LS.set('favs', S.favs); } closeModal(); S.view = 'day'; { const n = nextSchoolDay(); S.day = n.day; S.wk = n.wk; } select('class', id, 'day'); },
 });
 document.addEventListener('keydown', (ev) => {
@@ -2345,6 +2387,14 @@ function searchHint(e) {
 }
 
 /* ---- canteen menu (PDFs from the school's page, turned into text by the build) ---- */
+Object.assign(I18N.en, { m_my_alg: 'Mark my allergens', m_has: 'Contains {a}', m_alg_hint: 'Dishes with these are marked in red, and today’s lunch card warns you. Saved only on this device.' });
+Object.assign(I18N.et, { m_my_alg: 'Märgi minu allergeenid', m_has: 'Sisaldab: {a}', m_alg_hint: 'Neid sisaldavad toidud on punasega märgitud ja päeva lõunakaart hoiatab. Salvestatakse ainult selles seadmes.' });
+Object.assign(I18N.ru, { m_my_alg: 'Отметить мои аллергены', m_has: 'Содержит: {a}', m_alg_hint: 'Блюда с ними отмечены красным, а карточка обеда предупредит. Сохраняется только на этом устройстве.' });
+Object.assign(I18N.uk, { m_my_alg: 'Позначити мої алергени', m_has: 'Містить: {a}', m_alg_hint: 'Страви з ними позначено червоним, а картка обіду попередить. Зберігається лише на цьому пристрої.' });
+Object.assign(I18N.en, { si_room: 'room', kj: 'Class teacher', kj_of: 'Class teacher of', si_h: 'School info', si_lib: 'Library', si_lib_d: 'School days {h}', si_nurse: 'School nurse', si_nurse_d: 'Mon–Fri {h}', si_food: 'Canteen', si_after: 'After-school group', si_after_d: 'Free {a}, paid {b} ({p} an hour)', si_contact: 'School office', si_guard: 'front desk', si_addr: 'Address', si_ekool: 'eKool', si_consult: 'Consultation times', si_site: 'School website', si_src: 'From the school’s website. Check there if something has changed.' });
+Object.assign(I18N.et, { si_room: 'ruum', kj: 'Klassijuhataja', kj_of: 'Klassijuhataja:', si_h: 'Kooli info', si_lib: 'Raamatukogu', si_lib_d: 'Koolipäevadel {h}', si_nurse: 'Kooliõde', si_nurse_d: 'E–R {h}', si_food: 'Söökla', si_after: 'Pikapäevarühm', si_after_d: 'Tasuta {a}, tasuline {b} ({p} tund)', si_contact: 'Kooli üldkontakt', si_guard: 'valvelaud', si_addr: 'Aadress', si_ekool: 'eKool', si_consult: 'Konsultatsioonid', si_site: 'Kooli koduleht', si_src: 'Kooli kodulehelt. Muudatusi vaata sealt.' });
+Object.assign(I18N.ru, { si_room: 'каб.', kj: 'Классный руководитель', kj_of: 'Классный руководитель:', si_h: 'О школе', si_lib: 'Библиотека', si_lib_d: 'По учебным дням {h}', si_nurse: 'Школьная медсестра', si_nurse_d: 'Пн–Пт {h}', si_food: 'Столовая', si_after: 'Группа продлённого дня', si_after_d: 'Бесплатно {a}, платно {b} ({p} в час)', si_contact: 'Контакты школы', si_guard: 'вахта', si_addr: 'Адрес', si_ekool: 'eKool', si_consult: 'Консультации', si_site: 'Сайт школы', si_src: 'С сайта школы. Изменения смотрите там.' });
+Object.assign(I18N.uk, { si_room: 'каб.', kj: 'Класний керівник', kj_of: 'Класний керівник:', si_h: 'Про школу', si_lib: 'Бібліотека', si_lib_d: 'У навчальні дні {h}', si_nurse: 'Шкільна медсестра', si_nurse_d: 'Пн–Пт {h}', si_food: 'Їдальня', si_after: 'Група продовженого дня', si_after_d: 'Безкоштовно {a}, платно {b} ({p} за годину)', si_contact: 'Контакти школи', si_guard: 'вахта', si_addr: 'Адреса', si_ekool: 'eKool', si_consult: 'Консультації', si_site: 'Сайт школи', si_src: 'Із сайту школи. Зміни дивіться там.' });
 Object.assign(I18N.en, { st_lead: 'How early', st_eve: 'Evening summary', st_eve_d: 'At 19:00: tomorrow’s lessons, what to bring and lunch', st_chg: 'Timetable change alerts', st_chg_d: 'A notification when your timetable changes', eve_t: 'Tomorrow: {n} lessons · {a}–{b}', eve_first: 'First: {s}', cd_h: 'Coming up' });
 Object.assign(I18N.et, { st_lead: 'Mitu minutit enne', st_eve: 'Õhtune kokkuvõte', st_eve_d: 'Kell 19: homsed tunnid, mida kaasa võtta ja lõuna', st_chg: 'Teavitus tunniplaani muudatustest', st_chg_d: 'Teade, kui sinu tunniplaan muutub', eve_t: 'Homme: {n} tundi · {a}–{b}', eve_first: 'Esimene: {s}', cd_h: 'Tulemas' });
 Object.assign(I18N.ru, { st_lead: 'За сколько минут', st_eve: 'Вечерняя сводка', st_eve_d: 'В 19:00: завтрашние уроки, что взять и обед', st_chg: 'Изменения в расписании', st_chg_d: 'Уведомление, когда ваше расписание меняется', eve_t: 'Завтра уроков: {n} · {a}–{b}', eve_first: 'Первый: {s}', cd_h: 'Скоро' });
@@ -2398,13 +2448,15 @@ function menuView() {
     ${weeks.length > 1 ? `<div class="seg">${weeks.map((x) => `<button data-act="menuweek" data-v="${esc(x.url)}" class="${x === w ? 'on' : ''}">${esc(wlabel(x))}</button>`).join('')}</div>` : `<span class="pill">${esc(wlabel(w))}</span>`}
     <div class="sp"></div><a class="btn" style="display:inline-flex;align-items:center" href="${esc(w.url)}" target="_blank" rel="noopener">${ic('file')}${esc(t('m_pdf'))}</a></div>`;
   if (MENU.data.stale) h += `<div class="note">${esc(t('m_old'))}</div>`;
+  { const lg = wtr(w).legend || w.legend || {}, codes = Object.keys(lg).filter((c) => c !== 'T');
+    if (codes.length) h += `<div class="algrow"><span>${ic('alert', 's')}${esc(t('m_my_alg'))}</span>${codes.map((c) => `<button class="${myAlg().includes(c) ? 'on' : ''}" data-act="allerg" data-v="${esc(c)}" aria-pressed="${myAlg().includes(c)}"><b>${esc(c)}</b> ${esc(lg[c])}</button>`).join('')}${myAlg().length ? `<small>${esc(t('m_alg_hint'))}</small>` : ''}</div>`; }
   if (!weeks.some((x) => x.to && x.to >= today)) h += `<div class="banner" style="margin:0 0 12px">${ic('clock')}<span>${esc(t('m_oldweek'))}</span></div>`;
   if (w.days && w.days.some((d) => d && d.length)) {
     h += '<div class="menu">' + w.days.map((lines, i) => {
       if (!lines || !lines.length) return '';
       const date = w.from ? (() => { const d = new Date(w.from + 'T12:00:00'); d.setDate(d.getDate() + ((i - (d.getDay() + 6) % 7) + 7) % 7); return d; })() : null;
       const isT = date && iso(date) === today;
-      const lg = wtr(w).legend || w.legend || {}, tags = (x) => (x.tags || []).filter((c) => lg[c] && c !== 'T').map((c) => `<span class="tg" title="${esc(lg[c])}">${esc(c)}</span>`).join('');
+      const lg = wtr(w).legend || w.legend || {}, tags = (x) => (x.tags || []).filter((c) => lg[c] && c !== 'T').map((c) => `<span class="tg${myAlg().includes(c) ? ' bad' : ''}" title="${esc(lg[c])}">${esc(c)}</span>`).join('');
       const li = (x, k) => typeof x === 'string' ? `<li>${esc(x)}</li>` : `<li class="fd" role="button" tabindex="0" data-act="menufood" data-d="${i}" data-k="${lines.indexOf(x)}">${k === 0 ? `<b>${esc(mtr(x).name)}</b>` : esc(mtr(x).name)}${tags(x)}${x.info && (k === 0 || x.alt) ? `<small>${esc(mtr(x).info || x.info)}</small>` : ''}</li>`;
       const main = lines.filter((x) => !x.alt), veg = lines.filter((x) => x.alt);
       const sub = [date ? fmtD(date) : '', w.kcal && w.kcal[i] ? w.kcal[i] + ' kcal' : ''].filter(Boolean).join(' · ');
@@ -2434,22 +2486,26 @@ function foodHtml(x, w, d) {
       <div class="macrol">${e.map(([v, k, c]) => `<span><i style="background:${c}"></i>${esc(t(k))} ${Math.round(v / sum * 100)}%</span>`).join('')}<small>${esc(t('m_energy'))}</small></div>`;
   } else h += `<div class="note">${esc(t(x.g != null ? 'm_nodata_g' : 'm_nodata', { g: n(x.g) }))}</div>`;
   if (x.info) h += `<div class="opt optcol"><div>${esc(t('m_ingr'))}<small>${esc(tx.info || x.info)}</small></div></div>`;
-  if (al.length) h += `<div class="opt optcol"><div>${esc(t('m_allerg'))}<small>${al.map((c) => `<b>${esc(c)}</b> ${esc(lg[c])}`).join(' · ')}</small></div></div>`;
+  if (al.length) h += `<div class="opt optcol"><div>${esc(t('m_allerg'))}<small>${al.map((c) => `<b${myAlg().includes(c) ? ' class="bad"' : ''}>${esc(c)}</b> ${esc(lg[c])}`).join(' · ')}</small></div></div>`;
   const tot = w.totals && w.totals[d];
   if (tot && !x.alt) h += `<div class="opt optcol"><div>${esc(t('m_daytot', { d: t('d_long')[d] }))}<small>${n(tot.kcal)} kcal · ${esc(t('m_protein'))} ${n(tot.protein, ' g')} · ${esc(t('m_fat'))} ${n(tot.fat, ' g')} · ${esc(t('m_carbs'))} ${n(tot.carbs, ' g')}${x.kcal ? ` — ${esc(t('m_share', { p: Math.round(x.kcal / tot.kcal * 100) }))}` : ''}</small></div></div>`;
   return h + `<div style="margin-top:14px;display:flex"><div class="sp"></div><button class="btn pri" data-act="close">${esc(t('st_close'))}</button></div>`;
 }
 // Day view: that day's school lunch (main dish + vegetarian option), tap → Söökla.
+const myAlg = () => (Array.isArray(S.settings.allergens) ? S.settings.allergens : []);
 function lunchHtml(dIso, day) {
   loadMenu();
   const w = MENU.data && (MENU.data.weeks || []).find((x) => x.kind === 'lunch' && x.from && x.from <= dIso && dIso <= x.to);
   const items = w && w.days && w.days[day];
   if (!items || !items.length || typeof items[0] !== 'object') return '';
   const main = items.find((x) => !x.alt), veg = items.find((x) => x.alt), kc = w.kcal && w.kcal[day], cid = selClassId(), lu = cid ? lunchOf(cid, day) : null;
-  return `<button class="card lunch" data-act="view" data-v="menu"><span class="lic">${ic('food')}</span><span class="lt"><small>${esc(t('m_lunch'))}${lu ? ' · ' + fmt(lu[0]) + '\u2060–\u2060' + fmt(lu[1]) : ''}${kc ? ' · ' + kc + ' kcal' : ''}</small><b>${esc(mtr(main || items[0]).name)}</b>${veg ? `<span>${ic('leaf')}${esc(mtr(veg).name)}</span>` : ''}</span><span class="chev">${ic('chev')}</span></button>`;
+  const lg = wtr(w).legend || w.legend || {}, has = (x) => (x && x.tags || []).filter((c) => myAlg().includes(c)).map((c) => lg[c] || c);
+  const warn = has(main || items[0]), warnHtml = warn.length ? `<span class="algw">${ic('alert')}${esc(t('m_has', { a: warn.join(', ') }))}</span>` : '';
+  return `<button class="card lunch" data-act="view" data-v="menu"><span class="lic">${ic('food')}</span><span class="lt"><small>${esc(t('m_lunch'))}${lu ? ' · ' + fmt(lu[0]) + '\u2060–\u2060' + fmt(lu[1]) : ''}${kc ? ' · ' + kc + ' kcal' : ''}</small><b>${esc(mtr(main || items[0]).name)}</b>${warnHtml}${veg ? `<span>${ic('leaf')}${esc(mtr(veg).name)}</span>` : ''}</span><span class="chev">${ic('chev')}</span></button>`;
 }
 views.menu = menuView;
 Object.assign(actions, {
+  allerg(a) { const c = a.dataset.v, cur = myAlg(); S.settings.allergens = cur.includes(c) ? cur.filter((x) => x !== c) : [...cur, c]; LS.set('settings', S.settings); render(); },
   menukind(a) { MENU.kind = a.dataset.v; MENU.w = null; LS.set('menuKind', MENU.kind); render(); },
   menuweek(a) { MENU.w = a.dataset.v; render(); },
   menufood(a) { const w = MENU.cur, d = +a.dataset.d, x = w && w.days[d] && w.days[d][+a.dataset.k]; if (x && typeof x === 'object') openModal(foodHtml(x, w, d)); },
@@ -2471,12 +2527,36 @@ function renderNav() {
   el.innerHTML = navMain().map((k) => `<button data-act="view" data-v="${k}" class="${v === k ? 'on' : ''}"><i>${ic(NAV_ICON[k])}</i><span>${esc(t(k))}</span></button>`).join('') +
     `<button data-act="more" class="${inMore ? 'on' : ''}"><i>${ic(inMore ? NAV_ICON[v] : NAV_ICON.more)}</i><span>${esc(inMore ? t(v) : t('more'))}</span></button>`;
 }
+// Practical info from the school's public pages (tallinn.ee/et/oismae-gumnaasium: kontakt, raamatukogu, kooliõde,
+// pikapäevarühm, toitlustamise info, päevakava). Phone numbers are the school's published office numbers.
+const SCHOOL_INFO = { addr: 'Õismäe tee 50, 13512 Tallinn', phone: '+372 651 0800', guard: '+372 651 0817', mail: 'oismae@oismae.edu.ee',
+  library: { hours: '9–15', room: '204' }, nurse: { hours: '8–16', room: '125', phone: '+372 5625 6631' }, canteen: { who: 'OÜ\u00a0Bramos', phone: '+372 651 0819' },
+  after: { free: '8–14', paid: '14–16', price: '1,90 €' },
+  links: [['ekool', 'https://login.ekool.eu/'], ['consult', 'https://tallinnakoolid-my.sharepoint.com/:x:/g/personal/it_oismae_edu_ee/IQBSRbGJpvr_Sp0w9uFnqbDnAUCvbTBVrFXTmoRxofCFrwY'], ['site', 'https://www.tallinn.ee/et/oismae-gumnaasium']] };
+function schoolInfoHtml() {
+  const I = SCHOOL_INFO, room = (r) => { const x = DATA.rooms.find((y) => y.short === r); return x ? link('room', x.id, r) : esc(r); };
+  const tel = (n) => `<a href="tel:${n.replace(/\s/g, '')}">${esc(n.replace('+372 ', ''))}</a>`;
+  const row = (icon, title, body) => `<div class="irow">${ic(icon)}<div><b>${esc(title)}</b><span>${body}</span></div></div>`;
+  const cid = selClassId(), d = Math.min(4, nowInfo().day), lu = cid ? lunchOf(cid, d) : null;
+  const lunch = lu && cid ? `${esc(IDX.class[cid].short)}: ${fmt(lu[0])}–${fmt(lu[1])} · ` : '';
+  return `<h3>${esc(t('si_h'))}<button class="ib" data-act="close" aria-label="${esc(t('st_close'))}">${ic('close')}</button></h3>
+    <div class="info">
+      ${row('book', t('si_lib'), `${esc(t('si_lib_d', { h: I.library.hours }))} · ${esc(t('si_room'))}\u00a0${room(I.library.room)}`)}
+      ${row('plus', t('si_nurse'), `${esc(t('si_nurse_d', { h: I.nurse.hours }))} · ${esc(t('si_room'))}\u00a0${room(I.nurse.room)} · ${tel(I.nurse.phone)}`)}
+      ${row('food', t('si_food'), `${lunch}<a href="#" data-act="bells">${esc(t('lunch_h'))}</a> · ${esc(I.canteen.who)} ${tel(I.canteen.phone)}`)}
+      ${row('users', t('si_after'), esc(t('si_after_d', { a: I.after.free, b: I.after.paid, p: I.after.price })))}
+      ${row('phone', t('si_contact'), `${tel(I.phone)} · ${esc(t('si_guard'))} ${tel(I.guard)} · <a href="mailto:${I.mail}">${esc(I.mail)}</a>`)}
+      ${row('pin', t('si_addr'), `<a href="https://www.openstreetmap.org/search?query=${encodeURIComponent(I.addr)}" target="_blank" rel="noopener">${esc(I.addr)}</a>`)}
+    </div>
+    <div class="ilinks">${I.links.map(([k, u]) => `<a class="btn" href="${u}" target="_blank" rel="noopener">${ic('link')}${esc(t('si_' + k))}</a>`).join('')}</div>
+    <p class="note">${esc(t('si_src'))}</p>`;
+}
 function moreHtml() {
   const b = (act, v, icon, label) => `<button class="mbtn ${S.view === v ? 'on' : ''}" data-act="${act}" ${v ? `data-v="${v}"` : ''}><i>${ic(icon)}</i><span>${esc(label)}</span></button>`;
   return `<h3>${esc(t('more'))}<button class="ib" data-act="close" aria-label="${esc(t('st_close'))}">${ic('close')}</button></h3>
     <div class="mgrid">${navMore().map((k) => b('view', k, NAV_ICON[k], t(k))).join('')}</div>
     <h4 class="mh">${esc(t('tools'))}</h4>
-    <div class="mgrid">${b('share', '', 'share', t('share'))}${b('focus', '', 'focus', t('focus'))}${b('bells', '', 'bell', t('bell_h'))}${b('settings', '', 'settings', t('settings'))}${IS_ANDROID && !IN_APP ? b('getapp', '', 'app', t('app_short')) : ''}</div>`;
+    <div class="mgrid">${b('share', '', 'share', t('share'))}${b('focus', '', 'focus', t('focus'))}${b('bells', '', 'bell', t('bell_h'))}${b('schoolinfo', '', 'info', t('si_h'))}${b('settings', '', 'settings', t('settings'))}${IS_ANDROID && !IN_APP ? b('getapp', '', 'app', t('app_short')) : ''}</div>`;
 }
 function slimHero(e, st) {
   let now = '';
@@ -2535,7 +2615,7 @@ function renderFootBanner() {
   // "2026_2027 (01. 09. 2026 - 22. 01. 2027)" → "Timetable valid 1 Sept 2026 – 22 Jan 2027"
   const m = String(tt.name || '').match(/(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})\s*-\s*(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})/), dO = { day: 'numeric', month: 'short', year: 'numeric' };
   const valid = m ? t('tt_valid', { a: fmtD(new Date(+m[3], m[2] - 1, +m[1]), dO), b: fmtD(new Date(+m[6], m[5] - 1, +m[4]), dO) }) : tt.name || t('timetable');
-  $('#foot').innerHTML = `Tallinna Õismäe Gümnaasium · ${esc(t('foot', { s: DATA.school }))}<br>${esc(valid)}${when ? ` · ${esc(t('updated'))} ${esc(when)}` : ''}`;
+  $('#foot').innerHTML = `Tallinna Õismäe Gümnaasium · <a href="#" data-act="schoolinfo">${esc(t('si_h'))}</a> · ${esc(t('foot', { s: DATA.school }))}<br>${esc(valid)}${when ? ` · ${esc(t('updated'))} ${esc(when)}` : ''}`;
   const old = window.STATIC && at && Date.now() - at > 36 * 3600e3;
   $('#banner').innerHTML = DEMO ? `<div class="banner">${esc(t('demo_banner'))}</div>` : (typeof navigator !== 'undefined' && navigator.onLine === false) ? `<div class="banner">${esc(t('offline_now'))}</div>` : (window.STATIC && (DATA.stale || old)) ? `<div class="banner">${esc(t('static_old', { t: when || '?' }))}</div>` : DATA.stale ? `<div class="banner">${esc(t('offline'))}</div>` : '';
 }
@@ -2555,6 +2635,7 @@ const meetView0 = views.meet;
 views.meet = function () { meetView0.apply(this, arguments); if (!isNarrow()) return; const gw = document.querySelector && document.querySelector('#view .gridwrap'); if (gw) gw.outerHTML = meetListHtml(); };
 Object.assign(actions, {
   more() { openModal(moreHtml()); },
+  schoolinfo() { openModal(schoolInfoHtml()); },
   share: shareNow,
   evshare(a) { const e = EV.find((x) => x.id === a.dataset.id); if (!e) return; const url = evLink(e); if (IN_APP) { try { window.TunniplaanApp.share(e.title, url); return; } catch {} } (async () => { try { if (navigator.share) { await navigator.share({ title: e.title, url }); return; } } catch (err) { if (err && err.name === 'AbortError') return; } try { await navigator.clipboard.writeText(url); toast(t('copied')); } catch { toast(url); } })(); },
   evimport() { if (!EV_IMPORT) return; EV = EV.concat({ ...EV_IMPORT, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), done: false, remind: false, updatedAt: Date.now() }); EV_IMPORT = null; evPersist(); closeModal(); toast(t('ev_import_ok')); S.view = 'events'; LS.set('view', 'events'); render(); if (!LS.get('onboarded', false) && !LS.get('sel', null)) { LS.set('onboarded', true); openModal(onboardHtml()); } },
@@ -2683,7 +2764,7 @@ function appPayload() {
     cd.push({ t: v.title, at: new Date(v.date + 'T00:00:00').getTime(), y: v.type });
   const ck = e.type === 'teacher' ? e.name : e.type === 'group' ? ((IDX.class[e.classId] || {}).short || '') : e.short;
   return { name: ename(e), lang: S.settings.lang, reminders: !!S.settings.notify, minutes: lead(), evening: !!S.settings.evening, eve, cd,
-    chg: { on: S.settings.chgAlerts !== false, type: e.type === 'group' ? 'class' : e.type, key: ck || '' }, days: t('d_short'), str: { chg: t('chg_h'), chg_big: t('chg_big'), cd: t('cd_h'), dleft: t('u_d'), eve: t('st_eve'), now: t('f_now'), next: t('f_next'), none: t('f_free'), min: t('u_m'), room: t('type_room'), today: t('m_today'), tomorrow: t('h_tomorrow'), lunch: t('m_lunch'), veg: t('m_veg'), nomenu: t('m_none'), more: t('w_more'), ...({ en: { until: 'until', then: 'Then' }, et: { until: 'kuni', then: 'Seejärel' }, ru: { until: 'до', then: 'Потом' }, uk: { until: 'до', then: 'Потім' } }[S.settings.lang] || {}) }, items };
+    alg: myAlg(), chg: { on: S.settings.chgAlerts !== false, type: e.type === 'group' ? 'class' : e.type, key: ck || '' }, days: t('d_short'), str: { has: t('m_has'), chg: t('chg_h'), chg_big: t('chg_big'), cd: t('cd_h'), dleft: t('u_d'), eve: t('st_eve'), now: t('f_now'), next: t('f_next'), none: t('f_free'), min: t('u_m'), room: t('type_room'), today: t('m_today'), tomorrow: t('h_tomorrow'), lunch: t('m_lunch'), veg: t('m_veg'), nomenu: t('m_none'), more: t('w_more'), ...({ en: { until: 'until', then: 'Then' }, et: { until: 'kuni', then: 'Seejärel' }, ru: { until: 'до', then: 'Потом' }, uk: { until: 'до', then: 'Потім' } }[S.settings.lang] || {}) }, items };
 }
 function syncApp() {
   if (!IN_APP || !DATA) return;

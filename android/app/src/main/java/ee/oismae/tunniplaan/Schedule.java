@@ -37,6 +37,8 @@ final class Schedule {
     String chgType = "", chgKey = "";
     final List<Note> eve = new ArrayList<>(), countdown = new ArrayList<>();
     JSONArray days = new JSONArray();
+    /** Allergen codes (L, G, …) the user marked on the Söökla page. */
+    final java.util.Set<String> alg = new java.util.HashSet<>();
     JSONObject str = new JSONObject();
     final List<Item> items = new ArrayList<>();
 
@@ -57,6 +59,8 @@ final class Schedule {
             JSONObject s = j.optJSONObject("str");
             if (s != null) d.str = s;
             d.evening = j.optBoolean("evening", false);
+            JSONArray al = j.optJSONArray("alg");
+            if (al != null) for (int i = 0; i < al.length(); i++) d.alg.add(al.optString(i));
             JSONArray dn = j.optJSONArray("days");
             if (dn != null) d.days = dn;
             JSONObject ch = j.optJSONObject("chg");

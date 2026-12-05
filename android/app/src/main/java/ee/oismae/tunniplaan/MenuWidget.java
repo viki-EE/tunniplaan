@@ -45,7 +45,7 @@ public class MenuWidget extends AppWidgetProvider {
         long now = System.currentTimeMillis();
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_menu);
         v.setOnClickPendingIntent(R.id.mroot, Schedule.openApp(c, "menu"));
-        Menu.Day d = Menu.pick(Menu.load(c), s.lang, now);
+        Menu.Day d = Menu.pick(Menu.load(c), s.lang, now, s.alg);
         String lunch = s.str("lunch", c.getString(R.string.lunch));
         if (d == null) {
             // e.g. Friday evening: next week's menu isn't out yet. Say which day it is about, quietly.
@@ -58,7 +58,7 @@ public class MenuWidget extends AppWidgetProvider {
             v.setTextViewText(R.id.mmain, s.str("nomenu", c.getString(R.string.no_menu)));
             v.setTextViewTextSize(R.id.mmain, TypedValue.COMPLEX_UNIT_SP, 15);
             v.setTextColor(R.id.mmain, 0xFF9AA3B1);
-            for (int id : new int[]{R.id.minfo, R.id.mveg, R.id.msides}) v.setViewVisibility(id, View.GONE);
+            for (int id : new int[]{R.id.malg, R.id.minfo, R.id.mveg, R.id.msides}) v.setViewVisibility(id, View.GONE);
             return v;
         }
         String when = Schedule.sameDay(d.date, now) ? s.str("today", c.getString(R.string.today))
@@ -67,6 +67,8 @@ public class MenuWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.mhead, lunch + " · " + when);
         v.setTextViewText(R.id.mkcal, d.kcal > 0 ? d.kcal + " kcal" : "");
         v.setTextViewText(R.id.mmain, d.main.isEmpty() ? d.veg : d.main);
+        // "Contains {a}" from the page, in its language; the main dish is the one this is about.
+        show(v, R.id.malg, d.warn.isEmpty() ? "" : s.str("has", "Contains {a}").replace("{a}", d.warn));
         show(v, R.id.minfo, d.info);
         show(v, R.id.mveg, d.veg.isEmpty() || d.main.isEmpty() ? "" : s.str("veg", "Vegetarian") + ": " + d.veg);
         show(v, R.id.msides, d.sides);

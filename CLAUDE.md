@@ -12,7 +12,7 @@ Live: https://viki-ee.github.io/tunniplaan/ · Repo: github.com/viki-EE/tunnipla
 - `scripts/menu.js` — canteen menu: scrapes PDF links from tallinn.ee/et/oismae-gumnaasium/sookla-menuu, `pdftotext -layout` → caterer table (dishes, allergens, kcal, 🌱 option; fixture in test/fixtures) or plain weekday split (`data/menu.json`, `/api/menu`). www.tallinn.ee shows Cloudflare's bot check to GitHub runners (403), so the build then tries likely PDF names on files.tallinn.ee (`guessLinks`) and reuses links already published. The workflow installs poppler-utils.
 - `scripts/menu-i18n.js` — menu translations et → en/ru/uk from a built-in dictionary (DISHES = whole dish names, WORDS = ingredients + compound parts). New dishes fall back to word-by-word; the build log lists them ("Menu translation" warning) so they can be added to DISHES.
 - Day/week views: `mergeBlocks` (same lesson across periods, room may change → "001 → 031") and `clusters` (overlapping blocks = parallel groups, shown as one card with a row per group).
-- `test/` — `node test/api.test.js`, `node test/ui-smoke.js` and `node test/menu.test.js` (all must pass).
+- `test/` — `node test/api.test.js`, `node test/ui-smoke.js`, `node test/menu.test.js` and `node test/school-day.test.js` (whole-school week simulation on seed data: lesson lengths, overlaps, lunch, now/next, hero text). All must pass; the Pages workflow runs them on every push and stops the deploy if one fails.
 
 ## Design ("the marked-up timetable")
 - Ink on paper; colour only where it means something: subject tabs (`SUBJ_COLORS`), the yellow highlighter `--hl` **only** for what is happening now (current lesson, now cell, today marker, active nav item), `--bad` for changes/errors. No gradients, glows or neon.
@@ -29,4 +29,6 @@ Live: https://viki-ee.github.io/tunniplaan/ · Repo: github.com/viki-EE/tunnipla
 - Peatus.ee OTP wants times as HH:MM:SS.
 - School breaks are hard-coded in `BREAKS` in index.html (scripts/extras.js reads them from there). 12th grade has no spring break (4th item of the tuple).
 - Lunch breaks differ by grade (+ weekday exceptions per class): `LUNCH` / `LUNCH_X` in index.html, from the school's päevakava page. `lspan()` ends the lesson before lunch early (e.g. 11:25); the .ics build reads the same tables.
+- Class teachers (`CLASS_TEACHERS`, from the school's Klassijuhatajad page; an EduPage "Klassijuhatamine" lesson wins) and front-desk facts (`SCHOOL_INFO`: library, nurse, canteen, after-school group, contacts) are hard-coded in index.html — update them each school year.
+- Allergens the user marks in Söökla are `S.settings.allergens` (device only); they go to the app as `alg` so the menu widget can warn.
 - Built-in public school dates (national exams for 9th/12th, trimester ends for 1–9) are in `SCHOOL_DATES`. Gymnasium course/half-year grade dates differ per subject, so they are left out on purpose.

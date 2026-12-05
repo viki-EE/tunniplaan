@@ -16,6 +16,8 @@
 
     <TextView android:id="@+id/mmain" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:ellipsize="end" android:maxLines="2"
         android:text="" android:textColor="#FFFFFFFF" android:textSize="18sp" android:textStyle="bold" />
+    <TextView android:id="@+id/malg" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1"
+        android:textColor="#FFFF8A80" android:textSize="12sp" android:textStyle="bold" android:visibility="gone" />
     <TextView android:id="@+id/minfo" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1"
         android:textColor="#FF9AA3B1" android:textSize="12sp" android:visibility="gone" />
     <TextView android:id="@+id/mveg" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:ellipsize="end" android:maxLines="1"
