@@ -732,6 +732,8 @@ b.bad{color:var(--bad)}
 .hcrs{display:block;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}.hcrs .hrow{cursor:inherit}
 .hcrs .crw{grid-template-columns:28px minmax(0,1fr);align-items:start}.hcrs .crw .hri{margin-top:1px}.crn{display:block;color:var(--mute);font-size:14px;margin-top:3px;line-height:1.45}.hcrs .hrt b{font-weight:600}
 .hcrs .hempty{display:block;padding:12px 16px}.hmore{display:flex;align-items:center;justify-content:flex-end;gap:4px;padding:8px 16px 10px;color:var(--mute);font-size:13.5px;border-top:1px solid var(--line)}
+.hnews p{margin:0 0 12px;color:var(--mute);font-size:14.5px;line-height:1.5}
+.irow i.trs{font-style:normal;color:var(--text);font-weight:500}
 .motto{margin:26px 0 0;text-align:center;color:var(--mute);font-size:14px;font-style:italic}.motto span{font-style:normal}
 .crs{display:grid;margin-top:8px}
 .crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:11px 0;border-top:1px solid var(--line)}.crow:first-child{border-top:0}
@@ -1325,7 +1327,8 @@ function heroHtml(e, ls, st) {
   { const cp = chgPill(e); if (cp) pills.unshift(cp); const wp = weekendPill(ls, st); if (wp) pills.push(wp); }
   const isFav = S.favs.some((f) => sameEnt(f, e));
   const total = weekPeriods(ls);
-  let sub = `${esc(t('type_' + e.type))} · ${total} ${esc(t('lessons_week'))}`;
+  const stream = e.type === 'class' && SCHOOL_INFO.streams[(String(e.short || '').toUpperCase().match(/^\d{1,2}([A-Z]+)$/) || [])[1]];
+  let sub = `${esc(t('type_' + e.type))}${stream ? ' · ' + esc(t(stream)) : ''} · ${total} ${esc(t('lessons_week'))}`;
   if (e.type === 'teacher' || e.type === 'room' || e.type === 'subject') { /* sub already informative */ }
   if (e.name && e.short && fold(e.name) !== fold(e.short) && e.type !== 'teacher') sub = `${esc(e.name)} · ${sub}`;
   if (today.length && !st.off) sub += ` · <span class="nw">${esc(t('pill_span', { a: fmt(Math.min(...today.map((l) => lspan(l)[0]))), b: fmt(Math.max(...today.map((l) => lspan(l)[1]))) }))}</span>`;
@@ -2485,6 +2488,10 @@ function searchHint(e) {
 }
 
 /* ---- canteen menu (PDFs from the school's page, turned into text by the build) ---- */
+Object.assign(I18N.en, {"si_support": "Support specialists", "si_psych": "School psychologist", "si_social": "Social pedagogue", "si_hev": "SEN coordinator", "si_trad": "Traditions", "tr_autumn": "Autumn", "tr_winter": "Winter", "tr_spring": "Spring", "tr_year": "During the year", "stream_km": "Culture and media", "stream_rl": "Science and nature", "home_news": "School news", "news_p": "News, achievements and events are on the school website and on Instagram.", "si_news": "News", "si_wins": "Achievements"});
+Object.assign(I18N.et, {"si_support": "Tugispetsialistid", "si_psych": "Koolipsühholoog", "si_social": "Sotsiaalpedagoog", "si_hev": "HEV õppe koordinaator", "si_trad": "Traditsioonid", "tr_autumn": "Sügis", "tr_winter": "Talv", "tr_spring": "Kevad", "tr_year": "Läbi aasta", "stream_km": "Kultuur ja meedia", "stream_rl": "Reaal ja loodus", "home_news": "Kooli uudised", "news_p": "Uudised, saavutused ja üritused on kooli kodulehel ja Instagramis.", "si_news": "Uudised", "si_wins": "Saavutused"});
+Object.assign(I18N.ru, {"si_support": "Специалисты поддержки", "si_psych": "Школьный психолог", "si_social": "Социальный педагог", "si_hev": "Координатор по ООП", "si_trad": "Традиции", "tr_autumn": "Осень", "tr_winter": "Зима", "tr_spring": "Весна", "tr_year": "В течение года", "stream_km": "Культура и медиа", "stream_rl": "Точные и естественные науки", "home_news": "Новости школы", "news_p": "Новости, достижения и события — на сайте школы и в Instagram.", "si_news": "Новости", "si_wins": "Достижения"});
+Object.assign(I18N.uk, {"si_support": "Фахівці підтримки", "si_psych": "Шкільний психолог", "si_social": "Соціальний педагог", "si_hev": "Координатор з ООП", "si_trad": "Традиції", "tr_autumn": "Осінь", "tr_winter": "Зима", "tr_spring": "Весна", "tr_year": "Протягом року", "stream_km": "Культура і медіа", "stream_rl": "Точні та природничі науки", "home_news": "Новини школи", "news_p": "Новини, досягнення та події — на сайті школи та в Instagram.", "si_news": "Новини", "si_wins": "Досягнення"});
 Object.assign(I18N.en, {"home_break_n": "Break {n}", "fun_kossu": "Basketball break", "fun_tants": "Dance break", "fun_liik": "Active break", "home_day": "{n} lessons · {a}–{b}", "crs_h": "Courses", "crs_none": "Course dates are for grades 10–12. Pick a class from grade 10, 11 or 12.", "crs_n": "{n} a week", "crs_half": "2 lessons a week: if it’s a half-year course, it ends on {a} or {b}.", "crs_intro": "A course ends on the day its grade is set. Lessons a week come from the timetable.", "crs_src": "From the school website (course dates 2026/2027, updated 11.09.2026).", "crs_next": "Courses ending soon", "crs_quiet": "No courses end in the next 45 days.", "crs_all": "All courses", "si_council": "Student council", "motto": "Victory loves care"});
 Object.assign(I18N.et, {"home_break_n": "{n}. vahetund", "fun_kossu": "Kossuvahetund", "fun_tants": "Tantsuvahetund", "fun_liik": "Liikumisvahetund", "home_day": "{n} tundi · {a}–{b}", "crs_h": "Kursused", "crs_none": "Kursuste ajad on 10.–12. klassile. Vali gümnaasiumi klass.", "crs_n": "{n} t nädalas", "crs_half": "2 tundi nädalas: kui see on poolaastakursus, lõpeb see {a} või {b}.", "crs_intro": "Kursuse lõpp on päev, mil kursuse hinne pannakse välja. Tundide arv nädalas on tunniplaanist.", "crs_src": "Kooli kodulehelt (kursuste ajad 2026/2027, muudetud 11.09.2026).", "crs_next": "Kursuste lõpud", "crs_quiet": "Lähema 45 päeva jooksul kursusi ei lõpe.", "crs_all": "Kõik kursused", "si_council": "Õpilasesindus", "motto": "Võit armastab hoolt"});
 Object.assign(I18N.ru, {"home_break_n": "{n}-я перемена", "fun_kossu": "Баскетбольная перемена", "fun_tants": "Танцевальная перемена", "fun_liik": "Подвижная перемена", "home_day": "Уроков: {n} · {a}–{b}", "crs_h": "Курсы", "crs_none": "Сроки курсов — для 10–12 классов. Выберите класс гимназии.", "crs_n": "{n} в неделю", "crs_half": "2 урока в неделю: если это полугодовой курс, он заканчивается {a} или {b}.", "crs_intro": "Курс заканчивается в день, когда выставляется оценка. Число уроков в неделю — из расписания.", "crs_src": "С сайта школы (сроки курсов 2026/2027, обновлено 11.09.2026).", "crs_next": "Скоро заканчиваются курсы", "crs_quiet": "В ближайшие 45 дней курсы не заканчиваются.", "crs_all": "Все курсы", "si_council": "Ученическое представительство", "motto": "Победа любит старание"});
@@ -2637,6 +2644,14 @@ function renderNav() {
 // pikapäevarühm, toitlustamise info, päevakava). Phone numbers are the school's published office numbers.
 const SCHOOL_INFO = { addr: 'Õismäe tee 50, 13512 Tallinn', phone: '+372 651 0800', guard: '+372 651 0817', mail: 'oismae@oismae.edu.ee',
   council: 'opilasesindus@oismae.edu.ee', councilIg: 'togopilasesindus', ig: 'oismae_gumnaasium', motto: 'Amat victoria curam',
+  // support staff (school site: spetsialistid): role key, name, phone
+  support: [['psych', 'Mai Veier', '+372 651 0808'], ['social', 'Kaja Turmen', '+372 651 0807'], ['hev', 'Margit Pärn', '']],
+  // gymnasium study streams (school site: gümnaasiumi õppesuunad) by the letters in the class name (10KM, 11RL)
+  streams: { KM: 'stream_km', RL: 'stream_rl' },
+  // school traditions (school site: traditsioonid, sünnipäevanädal and liikumispäev news) by season; names stay in Estonian
+  traditions: [['tr_autumn', ['Liikumispäev', 'Õpetajate päev', 'Sünnipäevanädal', 'Mälumäng', 'Ökulite ristimine']], ['tr_winter', ['Päkapikunädal', 'Jõulukontsert', 'Talvepidu', 'Laululaager']],
+    ['tr_spring', ['Kevadkontsert', 'Spordipäev', 'Abituriumi puu', 'Lõpukella aktus']], ['tr_year', ['Playback', 'Ainenädalad']]],
+  news: 'https://www.tallinn.ee/et/oismae-gumnaasium/uudised', wins: 'https://www.tallinn.ee/et/oismae-gumnaasium/uudised?search_tag=&news_heading=7524&period=All',
   library: { hours: '9–15', room: '204' }, nurse: { hours: '8–16', room: '125', phone: '+372 5625 6631' }, canteen: { who: 'OÜ\u00a0Bramos', phone: '+372 651 0819' },
   after: { free: '8–14', paid: '14–16', price: '1,90 €' },
   links: [['ekool', 'https://login.ekool.eu/'], ['consult', 'https://tallinnakoolid-my.sharepoint.com/:x:/g/personal/it_oismae_edu_ee/IQBSRbGJpvr_Sp0w9uFnqbDnAUCvbTBVrFXTmoRxofCFrwY'], ['site', 'https://www.tallinn.ee/et/oismae-gumnaasium']] };
@@ -2710,6 +2725,8 @@ function schoolInfoHtml() {
       ${row('users', t('si_after'), esc(t('si_after_d', { a: I.after.free, b: I.after.paid, p: I.after.price })))}
       ${row('phone', t('si_contact'), `${tel(I.phone)} · ${esc(t('si_guard'))} ${tel(I.guard)} · <a href="mailto:${I.mail}">${esc(I.mail)}</a>`)}
       ${row('users', t('si_council'), `<a href="mailto:${I.council}">${esc(I.council)}</a> · <a href="https://www.instagram.com/${I.councilIg}/" target="_blank" rel="noopener">@${esc(I.councilIg)}</a>`)}
+      ${row('help', t('si_support'), I.support.map(([k, n, ph]) => `${esc(t('si_' + k))}\u00a0${esc(n)}${ph ? ' ' + tel(ph) : ''}`).join(' · '))}
+      ${row('flag', t('si_trad'), I.traditions.map(([k, xs]) => `<i class="trs">${esc(t(k))}:</i> ${esc(xs.join(', '))}`).join('<br>'))}
       ${row('pin', t('si_addr'), `<a href="https://www.openstreetmap.org/search?query=${encodeURIComponent(I.addr)}" target="_blank" rel="noopener">${esc(I.addr)}</a>`)}
     </div>
     <div class="ilinks">${courseInfo() ? `<button class="btn" data-act="courses">${ic('cap')}${esc(t('crs_h'))}</button>` : ''}${I.links.map(([k, u]) => `<a class="btn" href="${u}" target="_blank" rel="noopener">${ic('link')}${esc(t('si_' + k))}</a>`).join('')}<a class="btn" href="https://www.instagram.com/${I.ig}/" target="_blank" rel="noopener">${ic('link')}Instagram</a></div>
@@ -2813,7 +2830,9 @@ function homeLunchHtml() {
 function homeUpHtml() {
   const today = iso(nowDate());
   const list = allEvents().filter((e) => ['break', 'holiday', 'exam', 'test', 'deadline', 'trip'].includes(e.type) && !e.done && (e.end || e.date) >= today && evRelevant(e, S.sel))
-    .sort((a, b) => a.date.localeCompare(b.date)).filter((e, i, a) => !(e.type === 'holiday' && a.some((b) => b.type === 'break' && b.date <= e.date && e.date <= (b.end || b.date)))).slice(0, 5);
+    .sort((a, b) => a.date.localeCompare(b.date))
+    // a holiday inside a break or on a weekend changes nothing for school
+    .filter((e, i, a) => !(e.type === 'holiday' && (a.some((b) => b.type === 'break' && b.date <= e.date && e.date <= (b.end || b.date)) || [0, 6].includes(new Date(e.date + 'T12:00:00').getDay())))).slice(0, 5);
   if (!list.length) return '';
   return `<h2 class="hh">${ic('flag', 's')}${esc(t('home_up'))}</h2><div class="card hlist">${list.map((e) => `<button class="hrow" data-act="view" data-v="events"><span class="hri" style="--c:${evColor(e)}">${evIcon(e)}</span><span class="hrt">${esc(e.title)}</span><span class="hrw">${esc(evWhen(e))}</span></button>`).join('')}</div>`;
 }
@@ -2831,6 +2850,10 @@ function homeSchoolHtml() {
   const k = (n, l) => `<span class="hk"><b>${n}</b><small>${esc(l)}</small></span>`;
   return `<h2 class="hh">${ic('live', 's')}${esc(t('home_school'))}</h2><button class="card hschool" data-act="homelive"><small>${on ? '' : esc(t('h_then')) + ' · '}${esc(t('home_period', { n: p.name || tg.period }))} · ${fmt(mins(p.start))}–${fmt(mins(p.end))}</small><span class="hks">${k(c + '/' + DATA.classes.length, t('home_busy_c'))}${k(r, t('home_free_r'))}${k(te, t('home_busy_t'))}</span></button>`;
 }
+function homeNewsHtml() {
+  const I = SCHOOL_INFO, a = (u, icon, label) => `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ic(icon)}${esc(label)}</a>`;
+  return `<h2 class="hh">${ic('note', 's')}${esc(t('home_news'))}</h2><div class="card hnews"><p>${esc(t('news_p'))}</p><div class="hlinks">${a(I.news, 'note', t('si_news'))}${a(I.wins, 'medal', t('si_wins'))}${a('https://www.instagram.com/' + I.ig + '/', 'link', 'Instagram')}${a('https://www.instagram.com/' + I.councilIg + '/', 'users', t('si_council'))}</div></div>`;
+}
 function homeLinksHtml() {
   const L = SCHOOL_INFO.links, a = (k, u) => `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ic('link')}${esc(t('si_' + k))}</a>`;
   const b = (act, v, icon, label) => `<button class="btn" data-act="${act}"${v ? ` data-v="${v}"` : ''}>${ic(icon)}${esc(label)}</button>`;
@@ -2844,7 +2867,7 @@ function homeHtml() {
     <div class="hcols"><div class="hcol">
       <h2 class="hh">${ic('day', 's')}${esc(t('home_mine'))}</h2>${chg ? `<div class="chips hchg">${chg}</div>` : ''}<div class="hcards">${cards}</div>
       ${homeCoursesHtml()}${homeSchoolHtml()}
-    </div><div class="hcol">${homeLunchHtml()}${homeUpHtml()}${homeLinksHtml()}</div></div>
+    </div><div class="hcol">${homeLunchHtml()}${homeUpHtml()}${homeNewsHtml()}${homeLinksHtml()}</div></div>
     <p class="motto" lang="la">${esc(SCHOOL_INFO.motto)} <span lang="${esc(S.settings.lang)}">· ${esc(t('motto'))}</span></p></div>`;
 }
 views.home = function () {};
