@@ -27,7 +27,7 @@ const LANGS = (process.env.LANGS || (FULL ? 'et,en,ru,uk' : 'et,ru')).split(',')
 const SHOTS = process.env.SHOTS || '';
 const NOW = '2026-12-01T09:20:00';
 const CLS = '-132', TEACHER = '-12'; // 9A and a teacher with a full week in the seed timetable
-const VIEWS = ['day', 'week', 'live', 'staff', 'events', 'bus', 'menu', 'stats', 'meet'];
+const VIEWS = ['home', 'day', 'week', 'live', 'staff', 'events', 'bus', 'menu', 'stats', 'meet'];
 const SHEETS = { settings: 'actions.settings()', more: 'actions.more()', bells: 'actions.bells()', schoolinfo: 'actions.schoolinfo()', lesson: "actions.lsheet({dataset:{i:'0'}})",
   event: "document.querySelector('[data-act=evnew]') && document.querySelector('[data-act=evnew]').click()", ics: 'actions.ics()', changes: 'actions.changes()', app: 'actions.getapp && actions.getapp()',
   food: "actions.menukind({dataset:{v:'lunch'}}); render(); document.querySelector('.menu li.fd') && document.querySelector('.menu li.fd').click()", help: 'actions.help && actions.help()' };
@@ -192,6 +192,13 @@ const CONTRAST = `(() => {
         // keyboard shortcuts from the help sheet
         await pg.keyboard.press('/'); R.check(await pg.evaluate(() => document.activeElement && document.activeElement.id === 'q'), 'keyboard', '"/" doesn\'t focus search');
         await pg.keyboard.press('Escape');
+        // the owl opens the home page; H too; a card on it opens that timetable
+        await go(pg, `#class:${CLS}|week`); await pg.click('a.brand'); await pg.waitForTimeout(50);
+        R.check(await pg.evaluate(() => S.view === 'home' && /\|home$/.test(location.hash) && !!document.querySelector('.home .ruler')), 'home', 'clicking the logo doesn\'t open the home page');
+        await go(pg, `#class:${CLS}|day`); await pg.evaluate(() => document.activeElement && document.activeElement.blur()); await pg.keyboard.press('h'); await pg.waitForTimeout(50);
+        R.check(await pg.evaluate(() => S.view === 'home'), 'home', '"H" doesn\'t open the home page');
+        await pg.click('.hcard[data-act=homego]'); await pg.waitForTimeout(50);
+        R.check(await pg.evaluate(() => S.view === 'day'), 'home', 'a card on the home page doesn\'t open the timetable');
       }
       flush(`a11y ${width} ${lang}`, errors);
       await ctx.close();

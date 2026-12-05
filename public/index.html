@@ -86,7 +86,8 @@ a.lk:hover{color:var(--acc);text-decoration-color:var(--acc)}
 .top{position:sticky;top:0;z-index:30;margin:0 -20px;padding:12px 20px;background:var(--bg);border-bottom:1px solid var(--line)}
 .top-in{max-width:1180px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:11px;min-width:0}
-.brand>div{min-width:0}
+.brand>.bt{min-width:0;display:block}
+a.brand{color:inherit;text-decoration:none;border-radius:10px;margin:-4px;padding:4px}a.brand:hover .logo{color:var(--acc)}
 .brand .logo{width:38px;height:38px;flex:none;color:var(--text)}
 .brand b{display:block;font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand small{display:block;color:var(--mute);font-size:13px;line-height:1.2}
@@ -680,6 +681,53 @@ a.lk[data-go^="room:"]{font-weight:600;color:var(--text);font-variant-numeric:ta
 .algrow button{font:inherit;font-size:13px;color:var(--text);background:var(--surface);border:1px solid var(--line2);border-radius:8px;padding:5px 10px;cursor:pointer}.algrow button b{font-weight:600;margin-right:2px}.algrow button.on{border-color:var(--bad);color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--surface))}.algrow small{flex-basis:100%;color:var(--mute);font-size:13px}
 .algw{display:flex;gap:6px;align-items:center;color:var(--bad);font-size:13.5px;font-weight:500}.algw .i{width:15px;height:15px}
 b.bad{color:var(--bad)}
+/* home (tap the owl) */
+.home{display:grid;gap:4px}
+.hhead{padding:20px 22px 16px}
+.hdate{color:var(--mute);font-size:14.5px}
+.hdate .hw{display:inline-flex;gap:4px;align-items:center;font-variant-numeric:tabular-nums}.hdate .hw .i{width:17px;height:17px}
+.hbig{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin:6px 0 2px}
+.hsub{color:var(--mute);font-size:15px;font-variant-numeric:tabular-nums}
+.heat{display:flex;gap:7px;align-items:center;margin-top:8px;font-size:14.5px;font-weight:500}.heat .i{color:var(--mute)}
+.ruler{margin-top:18px;font-variant-numeric:tabular-nums}
+.rtrack{position:relative;height:36px;border:1px solid var(--line2);border-radius:6px;background:var(--surface2)}
+.rp{position:absolute;top:0;bottom:0;border-left:1px solid var(--line2);display:grid;place-items:center;font-size:13px;color:var(--text);background:var(--surface)}
+.rp:first-child{border-left:0;border-radius:5px 0 0 5px}.rp b{font-weight:600;position:relative;z-index:1}
+.rp.done{color:var(--faint);background:transparent}.rp.done b{font-weight:500}
+.rp.on{background:var(--hl);color:var(--hl-ink)}
+.rnow{position:absolute;top:-5px;bottom:-5px;width:2px;margin-left:-1px;background:var(--text);border-radius:1px;z-index:0}
+.ruler.off .rp{background:transparent;color:var(--faint)}.ruler.off .rp b{font-weight:500}
+.rlunch{position:relative;height:28px;margin-top:6px}.rlunch>.i{position:absolute;left:-1px;top:-1px;color:var(--faint);width:15px;height:15px}
+.rl{position:absolute;top:2px;height:24px}.rl i{display:block;height:5px;border-radius:3px;background:var(--line2)}
+.rl small{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:11.5px;line-height:1.4;color:var(--mute);white-space:nowrap;padding:0 3px;border-radius:3px}
+.rl.on i{background:var(--hl)}.rl.on small{background:var(--hl);color:var(--hl-ink);font-weight:600}
+.rhours{position:relative;height:16px;margin-top:2px}.rhours i{position:absolute;transform:translateX(-50%);font-style:normal;font-size:11.5px;color:var(--faint)}
+.rhours i:first-child{transform:none}.rhours i:last-child{transform:translateX(-100%)}
+.hcols{display:grid;gap:0 18px;grid-template-columns:minmax(0,1fr)}
+@container app (min-width:860px){.hcols{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+.hh{margin:22px 2px 10px;font-size:15px;font-weight:600;color:var(--text)}.hh .i{color:var(--faint)}
+.hcards{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))}
+.hcard{display:flex;flex-direction:column;gap:3px;text-align:left;color:inherit;font:inherit;cursor:pointer;padding:14px 16px;min-width:0;transition:border-color .15s}
+.hcard:hover{border-color:var(--line2)}
+.hct{display:flex;align-items:baseline;gap:8px;min-width:0;margin-bottom:6px}.hct b{font-size:17px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hct .hspan{margin-left:auto;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hcard small{color:var(--mute);font-size:13px;display:flex;align-items:center;gap:6px}
+.hl2{font-size:16.5px;font-weight:600;overflow-wrap:break-word}
+.hm{color:var(--mute);font-size:14px;overflow-wrap:break-word}
+.hcard .bar{margin-top:8px;height:5px}
+.hadd{flex-direction:row;align-items:center;justify-content:center;gap:8px;color:var(--mute);border-style:dashed;background:transparent;min-height:60px}.hadd:hover{color:var(--text)}
+.hchg{margin:-2px 0 10px}
+.hempty{color:var(--mute);font-size:14.5px;padding:14px 18px}.hempty a{color:var(--text)}
+.hlist{padding:4px 0}
+.hrow{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:10px 16px;text-align:left;color:inherit;font:inherit;cursor:pointer;border-top:1px solid var(--line)}
+.hrow:first-child{border-top:0}.hrow:hover{background:var(--surface2)}
+.hri{color:var(--c);display:flex}.hrt{font-weight:500;overflow-wrap:break-word}.hrw{color:var(--mute);font-size:13.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hschool{display:flex;flex-direction:column;gap:10px;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.hschool small{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.hks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.hk b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.hk small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+.hlinks{display:flex;flex-wrap:wrap;gap:8px}
+@media (max-width:640px){.hhead{padding:16px 16px 14px}.hbig{font-size:25px}.rhours i:nth-child(even){visibility:hidden}}
 /* print */
 .pmeasure .wrap{width:var(--pw,1062px)!important;max-width:none!important;zoom:1!important;padding:0!important}
 .pmeasure .grid{min-width:0!important}.pmeasure .gridwrap{overflow:visible!important}
@@ -781,10 +829,10 @@ b.bad{color:var(--bad)}
 </defs></svg>
 <div class="wrap">
   <div class="top"><div class="top-in">
-    <div class="brand">
+    <a class="brand" href="#home" data-act="home" data-i18n-aria="home_go">
       <svg class="logo" aria-hidden="true"><use href="#i-owl"/></svg>
-      <div><b>Õismäe Gümnaasium</b><small data-i18n="brand_sub">Timetable</small></div>
-    </div>
+      <span class="bt"><b>Õismäe Gümnaasium</b><small data-i18n="brand_sub">Timetable</small></span>
+    </a>
     <div class="search">
       <svg class="i"><use href="#i-search"/></svg>
       <input id="q" autocomplete="off" spellcheck="false" data-i18n-ph="search_ph" placeholder="Search…">
@@ -1182,6 +1230,11 @@ function render() {
   const e = entOf(S.sel.type, S.sel.id);
   const ls = lessonsFor(e).filter(visible);
   const st = status(ls);
+  if (S.view === 'home') {
+    $('#app').innerHTML = homeHtml();
+    renderFavs(); renderNav(); syncHash(); document.title = `Õismäe Gümnaasium · ${t('home')}`; printHead(e); syncApp();
+    return;
+  }
   const hero = (S.view === 'staff' || S.view === 'events' || S.view === 'menu') ? '' : (isNarrow() && S.view !== 'day') ? slimHero(e, st) : heroHtml(e, ls, st);
   const akey = `${S.view}|${S.sel.type}:${S.sel.id}|${S.day}|${S.wk}`, anim = !S.tick && akey !== S.akey; S.akey = akey;
   { const cl = document.documentElement.classList; if (cl) cl.toggle('noanim', !anim); }
@@ -1554,7 +1607,7 @@ function select(type, id, view) {
   if (!entOf(type, id)) return;
   S.sel = { type, id }; LS.set('sel', S.sel);
   S.recent = [{ type, id }, ...S.recent.filter((r) => !(r.type === type && r.id === id))].slice(0, 8); LS.set('recent', S.recent);
-  if (view) S.view = view; else if (S.view === 'staff' || S.view === 'events' || S.view === 'menu') S.view = 'day';
+  if (view) S.view = view; else if (S.view === 'staff' || S.view === 'events' || S.view === 'menu' || S.view === 'home') S.view = 'day';
   if (S.view === 'meet') S.meet = [];
   LS.set('view', S.view);
   window.scrollTo && window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1569,7 +1622,7 @@ function toggleFav() {
 function renderFavs() {
   const el = $('#favs');
   el.innerHTML = S.favs.map((f, i) => { const e = entOf(f.type, f.id); return e ? `<button class="fav ${sameEnt(f, S.sel) ? 'on' : ''}" data-go="${f.type}:${esc(f.id)}">${i < 9 ? `<i>${i + 1}</i>` : ''}${esc(ename(e))}</button>` : ''; }).join('');
-  el.style.display = S.favs.length ? '' : 'none';
+  el.style.display = S.favs.length && S.view !== 'home' ? '' : 'none';
 }
 function syncHash() { try { history.replaceState(null, '', `#${S.sel.type}:${encodeURIComponent(S.sel.id)}|${S.view}`); } catch {} }
 function readHash() {
@@ -1648,7 +1701,7 @@ function settingsHtml() {
     <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-act="reset">${esc(t('st_reset'))}</button><div class="sp"></div><button class="btn pri" data-act="close">${esc(t('st_close'))}</button></div>`;
 }
 function helpHtml() {
-  const rows = [['/', 'k_search'], ['← →', 'k_days'], ['[ ]', 'k_weeks'], ['T', 'k_today'], ['D W L S M', 'k_views'], ['E B P', 'k_more'], ['K', 'k_focus'], ['F', 'k_fav'], ['1 – 9', 'k_favs'], ['+ −', 'k_zoom'], ['?', 'k_help'], ['Esc', 'k_esc']];
+  const rows = [['/', 'k_search'], ['← →', 'k_days'], ['[ ]', 'k_weeks'], ['T', 'k_today'], ['H', 'k_home'], ['D W L S M', 'k_views'], ['E B P', 'k_more'], ['K', 'k_focus'], ['F', 'k_fav'], ['1 – 9', 'k_favs'], ['+ −', 'k_zoom'], ['?', 'k_help'], ['Esc', 'k_esc']];
   return `<h3>${esc(t('help_title'))}<button class="ib" data-act="close" aria-label="${esc(t('st_close'))}">${ic('close')}</button></h3><div class="keys">${rows.map(([k, d]) => `<span>${k.split(' ').map((x) => `<kbd class="k">${esc(x)}</kbd>`).join(' ')}</span><span>${esc(t(d))}</span>`).join('')}</div>`;
 }
 function applySettings() {
@@ -1660,6 +1713,7 @@ function applySettings() {
   if (root.style && root.style.setProperty) root.style.setProperty('--z', String((s.scale || 100) / 100));
   $$('[data-i18n]').forEach((el) => el.textContent = t(el.dataset.i18n));
   $$('[data-i18n-ph]').forEach((el) => el.placeholder = t(el.dataset.i18nPh));
+  $$('[data-i18n-aria]').forEach((el) => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
   $('#b-refresh').title = t('refresh'); $('#b-focus').title = t('focus') + ' (K)'; $('#b-bells').title = t('bell_h'); $('#b-phone').title = t('phone_h'); $('#b-help').title = t('help'); $('#b-set').title = t('settings');
   const bar = s.theme === 'black' ? '#000000' : dark ? '#15181e' : '#f3f5f8';
   const mc = document.querySelector('meta[name=theme-color]'); if (mc) mc.content = bar;
@@ -1715,7 +1769,7 @@ document.addEventListener('click', (ev) => {
   const go = ev.target.closest('[data-go]');
   if (go) { const [type, ...r] = go.dataset.go.split(':'); select(type, r.join(':'), ['live', 'staff', 'events', 'menu'].includes(S.view) ? 'day' : undefined); return; }
   const a = ev.target.closest('[data-act]');
-  if (a && actions[a.dataset.act]) { if (a.tagName === 'A' && a.getAttribute('href') === '#') ev.preventDefault(); actions[a.dataset.act](a, ev); }
+  if (a && actions[a.dataset.act]) { if (a.tagName === 'A' && /^#/.test(a.getAttribute('href') || '')) ev.preventDefault(); actions[a.dataset.act](a, ev); }
 });
 document.addEventListener('change', (ev) => {
   const el = ev.target.closest('[data-live]'); if (!el) return;
@@ -1734,6 +1788,7 @@ document.addEventListener('keydown', (ev) => {
   else if (k === 'arrowleft' && S.view === 'day') { S.day = Math.max(0, S.day - 1); render(); }
   else if (k === 't') { const n = nextSchoolDay(); S.day = n.day; S.wk = n.wk; S.view = 'day'; render(); }
   else if ('dwlsmebp'.includes(k) && k.length === 1) { S.view = { d: 'day', w: 'week', l: 'live', s: 'stats', m: 'meet', e: 'events', b: 'bus', p: 'staff' }[k]; LS.set('view', S.view); if (S.view === 'meet') S.meet = []; render(); }
+  else if (k === 'h') actions.home();
   else if (k === 'f') toggleFav();
   else if (/^[1-9]$/.test(k) && S.favs[+k - 1]) select(S.favs[+k - 1].type, S.favs[+k - 1].id);
 });
@@ -2416,6 +2471,10 @@ function searchHint(e) {
 }
 
 /* ---- canteen menu (PDFs from the school's page, turned into text by the build) ---- */
+Object.assign(I18N.en, {"home_lunch_today": "Canteen today", "home_lunch_tmrw": "Canteen tomorrow", "home": "Home", "home_go": "Home page", "home_week": "Week {n}", "home_period": "Period {n}", "home_except": "grade {g} has school", "home_bell": "bell at {t}", "home_before": "School starts at {t}", "home_break": "Break", "home_next_at": "{p} starts at {t}", "home_done": "School is over for today", "home_eating": "Lunch break for grades {g}", "home_until": "until {t}", "home_next": "Next at {t}", "home_notoday": "No more lessons today", "home_nomenu": "The menu for {d} isn’t out yet.", "home_up": "Coming up", "home_school": "The school right now", "home_busy_c": "classes in lessons", "home_free_r": "rooms free", "home_busy_t": "teachers teaching", "home_links": "Quick links", "home_mine": "My timetables", "home_add": "Add a class or teacher", "k_home": "Home page"});
+Object.assign(I18N.et, {"home_lunch_today": "Söökla täna", "home_lunch_tmrw": "Söökla homme", "home": "Avaleht", "home_go": "Avalehele", "home_week": "{n}. nädal", "home_period": "{n}. tund", "home_except": "{g}. klassil on koolipäev", "home_bell": "kell heliseb {t}", "home_before": "Koolipäev algab {t}", "home_break": "Vahetund", "home_next_at": "{p} algab {t}", "home_done": "Tänane koolipäev on läbi", "home_eating": "Söögivahetund: {g} klassid", "home_until": "kuni {t}", "home_next": "Järgmine kell {t}", "home_notoday": "Täna rohkem tunde pole", "home_nomenu": "Menüü ({d}) pole veel avaldatud.", "home_up": "Tulekul", "home_school": "Kool praegu", "home_busy_c": "klassi tunnis", "home_free_r": "vaba ruumi", "home_busy_t": "õpetajat tunnis", "home_links": "Kiirlingid", "home_mine": "Minu tunniplaanid", "home_add": "Lisa klass või õpetaja", "k_home": "Avaleht"});
+Object.assign(I18N.ru, {"home_lunch_today": "Столовая сегодня", "home_lunch_tmrw": "Столовая завтра", "home": "Главная", "home_go": "На главную", "home_week": "{n}-я неделя", "home_period": "{n}-й урок", "home_except": "у {g}-х классов занятия", "home_bell": "звонок в {t}", "home_before": "Занятия начинаются в {t}", "home_break": "Перемена", "home_next_at": "{p} начинается в {t}", "home_done": "Учебный день окончен", "home_eating": "Обед: {g} классы", "home_until": "до {t}", "home_next": "Следующий в {t}", "home_notoday": "Сегодня уроков больше нет", "home_nomenu": "Меню ({d}) ещё не опубликовано.", "home_up": "Скоро", "home_school": "Школа сейчас", "home_busy_c": "классов на уроках", "home_free_r": "свободных кабинетов", "home_busy_t": "учителей на уроках", "home_links": "Быстрые ссылки", "home_mine": "Мои расписания", "home_add": "Добавить класс или учителя", "k_home": "Главная"});
+Object.assign(I18N.uk, {"home_lunch_today": "Їдальня сьогодні", "home_lunch_tmrw": "Їдальня завтра", "home": "Головна", "home_go": "На головну", "home_week": "{n}-й тиждень", "home_period": "{n}-й урок", "home_except": "у {g}-х класів заняття", "home_bell": "дзвінок о {t}", "home_before": "Заняття починаються о {t}", "home_break": "Перерва", "home_next_at": "{p} починається о {t}", "home_done": "Навчальний день закінчено", "home_eating": "Обід: {g} класи", "home_until": "до {t}", "home_next": "Наступний о {t}", "home_notoday": "Сьогодні уроків більше немає", "home_nomenu": "Меню ({d}) ще не опубліковано.", "home_up": "Незабаром", "home_school": "Школа зараз", "home_busy_c": "класів на уроках", "home_free_r": "вільних кабінетів", "home_busy_t": "вчителів на уроках", "home_links": "Швидкі посилання", "home_mine": "Мої розклади", "home_add": "Додати клас або вчителя", "k_home": "Головна"});
 Object.assign(I18N.en, { m_my_alg: 'Mark my allergens', m_has: 'Contains {a}', m_alg_hint: 'Dishes with these are marked in red, and today’s lunch card warns you. Saved only on this device.' });
 Object.assign(I18N.et, { m_my_alg: 'Märgi minu allergeenid', m_has: 'Sisaldab: {a}', m_alg_hint: 'Neid sisaldavad toidud on punasega märgitud ja päeva lõunakaart hoiatab. Salvestatakse ainult selles seadmes.' });
 Object.assign(I18N.ru, { m_my_alg: 'Отметить мои аллергены', m_has: 'Содержит: {a}', m_alg_hint: 'Блюда с ними отмечены красным, а карточка обеда предупредит. Сохраняется только на этом устройстве.' });
@@ -2580,12 +2639,124 @@ function schoolInfoHtml() {
     <div class="ilinks">${I.links.map(([k, u]) => `<a class="btn" href="${u}" target="_blank" rel="noopener">${ic('link')}${esc(t('si_' + k))}</a>`).join('')}</div>
     <p class="note">${esc(t('si_src'))}</p>`;
 }
+/* ============ home: the school's day at a glance (tap the owl) ============ */
+// The bell schedule is the spine of the page: a ruler of the school day with the highlighter on the period
+// that is on now. Below it: my timetables (selected + favourites) right now, the canteen, what's coming up,
+// the whole school at this moment, and the links people look for.
+function withSel(sel, fn) { const o = S.sel; S.sel = sel; try { return fn(); } finally { S.sel = o; } }
+function isoWeek(d) { const x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), n = x.getUTCDay() || 7; x.setUTCDate(x.getUTCDate() + 4 - n); return Math.ceil(((x - Date.UTC(x.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7); }
+// school-wide: a holiday or break today (a break with exceptions still counts here; the note says who has school)
+function schoolOff(d) { const wd = new Date(d + 'T12:00:00').getDay(); if (wd === 0 || wd === 6) return null; return allEvents().find((e) => (e.type === 'holiday' || e.type === 'break') && e.date <= d && d <= (e.end || e.date)) || null; }
+function bellState() {
+  const P = DATA.periods, { day, min } = nowInfo(), d = iso(nowDate()), off = day > 4 ? { weekend: true } : schoolOff(d);
+  const sp = P.map((p, i) => ({ i, name: p.name || String(i), a: mins(p.start), b: mins(p.end) }));
+  const cur = off ? null : sp.find((x) => min >= x.a && min < x.b) || null;
+  const next = off ? null : sp.find((x) => x.a > min) || null;
+  const eat = off ? null : LUNCH.find((r) => min >= mins(r[2]) && min < mins(r[3])) || null;
+  return { sp, cur, next, eat, off, min, day, d, start: sp.length ? Math.min(...sp.map((x) => x.a)) : 480, end: sp.length ? Math.max(...sp.map((x) => x.b)) : 960 };
+}
+// "4.–6." is how Estonian writes grades; other languages get "4–6"
+const gradesTxt = (r, short) => { const o = S.settings.lang === 'et' && !short ? '.' : ''; return r[0] === r[1] ? `${r[0]}${o}` : `${r[0]}${o}–${r[1]}${o}`; };
+function rulerHtml(B) {
+  const span = Math.max(1, B.end - B.start), x = (m) => ((Math.max(B.start, Math.min(B.end, m)) - B.start) / span * 100).toFixed(2);
+  let prev = -1, cells = '';
+  for (const p of B.sp) {
+    const a = Math.max(p.a, prev), state = B.cur && B.cur.i === p.i ? 'on' : !B.off && B.min >= p.b ? 'done' : ''; prev = p.b;
+    cells += `<span class="rp ${state}" style="left:${x(a)}%;width:${(x(p.b) - x(a))}%" title="${esc(t('home_period', { n: p.name }))} · ${fmt(p.a)}–${fmt(p.b)}"><b>${esc(p.name)}</b></span>`;
+  }
+  const lunch = LUNCH.map((r) => { const a = mins(r[2]), b = mins(r[3]), on = B.eat === r; return `<span class="rl ${on ? 'on' : ''}" style="left:${x(a)}%;width:${(x(b) - x(a))}%" title="${esc(t('lunch_g', { a: r[0], b: r[1] }))} · ${fmt(a)}–${fmt(b)}"><i></i><small>${esc(gradesTxt(r, true))}</small></span>`; }).join('');
+  const hours = []; for (let h = Math.ceil(B.start / 60); h * 60 <= B.end; h++) hours.push(`<i style="left:${x(h * 60)}%">${h}</i>`);
+  const nowM = !B.off && B.min > B.start && B.min < B.end ? `<i class="rnow" style="left:${x(B.min)}%"></i>` : '';
+  const label = B.cur ? `${t('home_period', { n: B.cur.name })}, ${fmt(B.cur.a)}–${fmt(B.cur.b)}` : t('bell_h');
+  return `<div class="ruler${B.off ? ' off' : ''}" role="img" aria-label="${esc(label)}"><div class="rtrack">${cells}${nowM}</div><div class="rlunch">${ic('food', 's')}${lunch}</div><div class="rhours">${hours.join('')}</div></div>`;
+}
+function homeHeadHtml() {
+  const B = bellState(), now = nowDate();
+  const wx = wxDay(B.d), w = wx ? ` · <span class="hw">${WCODE(wx.code)} ${Math.round(wx.tmax)}° / ${Math.round(wx.tmin)}°</span>` : '';
+  const wd = fmtD(now, { weekday: 'long', day: 'numeric', month: 'long' }), date = `${esc(wd.charAt(0).toLocaleUpperCase() + wd.slice(1))} · ${esc(t('home_week', { n: isoWeek(now) }))}${w}`;
+  let big, sub = '';
+  if (B.off && B.off.weekend) { big = esc(t('weekend')); const n = nextSchoolDay(), d = iso(dateOfDay(n.day, n.wk)); sub = esc(t('back_in', { d: fmtD(new Date(d + 'T12:00:00'), { weekday: 'short', day: 'numeric', month: 'short' }), n: Math.max(0, dayDiff(d)) })); }
+  else if (B.off) { big = esc(B.off.title); sub = esc(backIn(B.off)) + (B.off.except ? ' · ' + esc(t('home_except', { g: B.off.except.join(', ') })) : ''); }
+  else if (B.cur) { big = `<span class="mk">${esc(t('home_period', { n: B.cur.name }))}</span>`; sub = `${esc(t('min_left', { n: durTxt(Math.max(1, Math.ceil(B.cur.b - B.min))) }))} · ${esc(t('home_bell', { t: fmt(B.cur.b) }))}`; }
+  else if (B.next && B.min < B.start) { big = esc(t('home_before', { t: fmt(B.next.a) })); sub = esc(t('up_next', { n: durTxt(Math.ceil(B.next.a - B.min)) })); }
+  else if (B.next) { big = esc(t('home_break')); sub = esc(t('home_next_at', { p: t('home_period', { n: B.next.name }), t: fmt(B.next.a) })); }
+  else big = esc(t('home_done'));
+  const eat = B.eat ? `<div class="heat">${ic('food', 's')}<span>${esc(t('home_eating', { g: gradesTxt(B.eat) }))} · ${fmt(mins(B.eat[2]))}–${fmt(mins(B.eat[3]))}</span></div>` : '';
+  return `<section class="card hhead"><div class="hdate">${date}</div><h1 class="hbig">${big}</h1>${sub ? `<div class="hsub">${sub}</div>` : ''}${eat}${rulerHtml(B)}</section>`;
+}
+function homeCard(sel) {
+  return withSel(sel, () => {
+    const e = entOf(sel.type, sel.id); if (!e) return '';
+    const ls = lessonsFor(e).filter(visible), st = status(ls), where = (c) => (e.type === 'room' ? '' : whereLine(c, e));
+    let body;
+    if (st.live) {
+      const c = clusterOf(st.live, ls), [a, b] = st.span, w = c ? where(c) : '';
+      body = `<small><span class="dot"></span>${esc(t('right_now'))} · ${esc(t('home_until', { t: fmt(b) }))}</small><span class="hl2"><span class="mk">${esc(c ? clusterName(c) : subj(st.live).name)}</span></span>${w ? `<span class="hm">${esc(w)}</span>` : ''}<span class="bar"><b style="width:${Math.min(100, Math.max(0, (st.min - a) / (b - a) * 100)).toFixed(1)}%"></b></span>`;
+    } else if (st.next) {
+      const c = clusterOf(st.next, ls), w = c ? where(c) : '', cid = selClassId(), lu = cid && st.day < 5 ? lunchOf(cid, st.day) : null, atLunch = lu && st.min >= lu[0] && st.min < lu[1];
+      body = `<small>${atLunch ? ic('food', 's') + esc(t('lunch_now', { t: fmt(lspan(st.next)[0]) })) : esc(t('home_next', { t: fmt(lspan(st.next)[0]) }))}</small><span class="hl2">${esc(c ? clusterName(c) : subj(st.next).name)}</span>${w ? `<span class="hm">${esc(w)}</span>` : ''}`;
+    } else {
+      const nd = (() => { const now = nowDate(); for (let k = 1; k < 60; k++) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + k), wd = (d.getDay() + 6) % 7; if (wd > 4 || noSchool(iso(d))) continue; const c = dayClusters(ls.filter((l) => !breakSkips(l, iso(d))), wd)[0]; if (c) return { k, d, wd, c }; } return null; })();
+      const when = nd ? (nd.k === 1 ? t('h_tomorrow') : `${t('d_long')[nd.wd]}${nd.k > 6 ? ' ' + fmtD(nd.d) : ''}`) : '';
+      body = `<small>${esc(st.off ? st.off.title : st.day > 4 ? t('weekend') : t('home_notoday'))}</small>` + (nd ? `<span class="hl2">${esc(clusterName(nd.c))}</span><span class="hm">${esc(when)} ${fmt(nd.c.start)}${where(nd.c) ? ' · ' + esc(where(nd.c)) : ''}</span>` : '');
+    }
+    const today = !st.off && st.day < 5 ? dayClusters(ls, st.day) : [];
+    const span = today.length ? `<span class="hspan">${fmt(today[0].start)}–${fmt(today[today.length - 1].end)}</span>` : '';
+    return `<button class="card hcard${st.live ? ' live' : ''}" data-act="homego" data-v="${esc(sel.type)}:${esc(sel.id)}"><span class="hct"><span class="tag ${esc(sel.type)}">${esc(t('type_' + sel.type))}</span><b>${esc(ename(e))}</b>${span}</span>${body}</button>`;
+  });
+}
+function homeLunchHtml() {
+  const { day, min } = nowInfo(), now = nowDate();
+  for (let k = 0; k < 10; k++) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + k), wd = (d.getDay() + 6) % 7, di = iso(d);
+    if (wd > 4 || noSchool(di) || (k === 0 && min >= 15 * 60)) continue;
+    const h = lunchHtml(di, wd), day = `${t('d_long')[wd]} ${fmtD(d)}`, head = k === 0 ? t('home_lunch_today') : k === 1 ? t('home_lunch_tmrw') : `${t('menu')} · ${day}`;
+    return `<h2 class="hh">${ic('food', 's')}${esc(head)}</h2>` + (h || `<div class="card hempty">${esc(t('home_nomenu', { d: day }))} <a href="#" data-act="view" data-v="menu">${esc(t('menu'))}</a></div>`);
+  }
+  return '';
+}
+function homeUpHtml() {
+  const today = iso(nowDate());
+  const list = allEvents().filter((e) => ['break', 'holiday', 'exam', 'test', 'deadline', 'trip'].includes(e.type) && !e.done && (e.end || e.date) >= today && evRelevant(e, S.sel))
+    .sort((a, b) => a.date.localeCompare(b.date)).filter((e, i, a) => !(e.type === 'holiday' && a.some((b) => b.type === 'break' && b.date <= e.date && e.date <= (b.end || b.date)))).slice(0, 5);
+  if (!list.length) return '';
+  return `<h2 class="hh">${ic('flag', 's')}${esc(t('home_up'))}</h2><div class="card hlist">${list.map((e) => `<button class="hrow" data-act="view" data-v="events"><span class="hri" style="--c:${evColor(e)}">${evIcon(e)}</span><span class="hrt">${esc(e.title)}</span><span class="hrw">${esc(evWhen(e))}</span></button>`).join('')}</div>`;
+}
+function homeSchoolHtml() {
+  const tg = liveTarget(); if (tg.closed || !tg.auto) return '';
+  const p = DATA.periods[tg.period], { min } = nowInfo(), on = min >= mins(p.start);
+  const busy = (type) => occupancy(type, tg.day, tg.period).size;
+  const c = busy('class'), r = DATA.rooms.length - busy('room'), te = busy('teacher');
+  const k = (n, l) => `<span class="hk"><b>${n}</b><small>${esc(l)}</small></span>`;
+  return `<h2 class="hh">${ic('live', 's')}${esc(t('home_school'))}</h2><button class="card hschool" data-act="view" data-v="live"><small>${on ? '' : esc(t('h_then')) + ' · '}${esc(t('home_period', { n: p.name || tg.period }))} · ${fmt(mins(p.start))}–${fmt(mins(p.end))}</small><span class="hks">${k(c + '/' + DATA.classes.length, t('home_busy_c'))}${k(r, t('home_free_r'))}${k(te, t('home_busy_t'))}</span></button>`;
+}
+function homeLinksHtml() {
+  const L = SCHOOL_INFO.links, a = (k, u) => `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ic('link')}${esc(t('si_' + k))}</a>`;
+  const b = (act, v, icon, label) => `<button class="btn" data-act="${act}"${v ? ` data-v="${v}"` : ''}>${ic(icon)}${esc(label)}</button>`;
+  return `<h2 class="hh">${ic('link', 's')}${esc(t('home_links'))}</h2><div class="hlinks">${b('schoolinfo', '', 'info', t('si_h'))}${b('bells', '', 'bell', t('bell_h'))}${b('view', 'week', 'week', t('week'))}${b('view', 'bus', 'bus', t('bus'))}${L.map(([k, u]) => a(k, u)).join('')}</div>`;
+}
+function homeHtml() {
+  const mine = []; for (const f of [S.sel, ...S.favs]) if (f && entOf(f.type, f.id) && !mine.some((m) => sameEnt(m, f))) mine.push(f);
+  const cards = mine.slice(0, 6).map(homeCard).join('') + `<button class="card hcard hadd" data-act="homeadd">${ic('search', 's')}<span>${esc(t('home_add'))}</span></button>`;
+  const chg = S.sel ? chgPill(entOf(S.sel.type, S.sel.id)) : '';
+  return `<div class="home">${homeHeadHtml()}
+    <div class="hcols"><div class="hcol">
+      <h2 class="hh">${ic('day', 's')}${esc(t('home_mine'))}</h2>${chg ? `<div class="chips hchg">${chg}</div>` : ''}<div class="hcards">${cards}</div>
+      ${homeSchoolHtml()}
+    </div><div class="hcol">${homeLunchHtml()}${homeUpHtml()}${homeLinksHtml()}</div></div></div>`;
+}
+views.home = function () {};
+Object.assign(actions, {
+  home() { closeModal(); S.view = 'home'; LS.set('view', 'home'); window.scrollTo && window.scrollTo(0, 0); render(); },
+  homego(a) { const [type, ...id] = a.dataset.v.split(':'); select(type, id.join(':'), 'day'); },
+  homeadd() { const q = $('#q'); if (q) { window.scrollTo && window.scrollTo({ top: 0, behavior: 'smooth' }); q.focus(); } },
+});
 function moreHtml() {
   const b = (act, v, icon, label) => `<button class="mbtn ${S.view === v ? 'on' : ''}" data-act="${act}" ${v ? `data-v="${v}"` : ''}><i>${ic(icon)}</i><span>${esc(label)}</span></button>`;
   return `<h3>${esc(t('more'))}<button class="ib" data-act="close" aria-label="${esc(t('st_close'))}">${ic('close')}</button></h3>
     <div class="mgrid">${navMore().map((k) => b('view', k, NAV_ICON[k], t(k))).join('')}</div>
     <h4 class="mh">${esc(t('tools'))}</h4>
-    <div class="mgrid">${b('share', '', 'share', t('share'))}${b('focus', '', 'focus', t('focus'))}${b('bells', '', 'bell', t('bell_h'))}${b('schoolinfo', '', 'info', t('si_h'))}${b('settings', '', 'settings', t('settings'))}${IS_ANDROID && !IN_APP ? b('getapp', '', 'app', t('app_short')) : ''}</div>`;
+    <div class="mgrid">${b('home', '', 'home', t('home'))}${b('share', '', 'share', t('share'))}${b('focus', '', 'focus', t('focus'))}${b('bells', '', 'bell', t('bell_h'))}${b('schoolinfo', '', 'info', t('si_h'))}${b('settings', '', 'settings', t('settings'))}${IS_ANDROID && !IN_APP ? b('getapp', '', 'app', t('app_short')) : ''}</div>`;
 }
 function slimHero(e, st) {
   let now = '';

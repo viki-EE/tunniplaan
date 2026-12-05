@@ -20,6 +20,7 @@ const { holidaysOf } = require('../scripts/extras.js');
 
 const FULL = !!process.env.FULL;
 const R = reporter('school year');
+let stats_home = 0;
 const pad = (n) => String(n).padStart(2, '0');
 const isoOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const addDays = (s, n) => { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return isoOf(d); };
@@ -42,6 +43,7 @@ const wdOf = (s) => (new Date(s + 'T12:00:00').getDay() + 6) % 7;
     payload() { return appPayload(); },
     nextSchoolDay() { const n = nextSchoolDay(); return iso(dateOfDay(n.day, n.wk)); },
     render(view) { S.view = view; render(); return document.querySelector('#app').innerHTML; },
+    home() { S.view = 'home'; render(); return document.querySelector('#app').innerHTML; },
   }`);
   const T = P.ctx.__T;
 
@@ -165,6 +167,25 @@ const wdOf = (s) => (new Date(s + 'T12:00:00').getDay() + 6) % 7;
     });
   });
 
+  // the home page (the owl): the bell ruler marks the period that is on, the headline says what the school is doing
+  let homes = 0;
+  const per = tt.periods.map((p, i) => { const hm = (x) => { const [h, m] = x.split(':').map(Number); return h * 60 + m; }; return { i, name: p.name, a: hm(p.start), b: hm(p.end) }; });
+  per.forEach((p, i) => { const nx = per[i + 1]; if (nx && p.b - p.a > 60 && nx.a > p.a && nx.a < p.b) p.b = nx.a; }); // the page clamps overlapping periods
+  T.sel('class', ents.find((e) => e.type === 'class').id);
+  for (const d of days) {
+    const wd = wdOf(d), b = BREAKS.find(([a, z]) => a <= d && d <= z), off = wd > 4 || holidays.has(d) || !!b;
+    for (const m of FULL ? [7 * 60 + 30, 9 * 60 + 20, 10 * 60 + 37, 11 * 60 + 32, 13 * 60 + 5, 16 * 60 + 50] : [9 * 60 + 20, 11 * 60 + 32]) {
+      T.at(`${d}T${pad(Math.floor(m / 60))}:${pad(m % 60)}:00`);
+      const h = T.home(); homes++;
+      const b2 = badText(P.strip(h)); R.check(!b2, 'home-text', `${d} ${m}: …${b2}…`);
+      const on = [...h.matchAll(/class="rp on"[^>]*><b>([^<]*)<\/b>/g)].map((x) => x[1]);
+      const cur = off ? null : per.find((p) => m >= p.a && m < p.b);
+      R.check(JSON.stringify(on) === JSON.stringify(cur ? [cur.name] : []), 'home-ruler', `${d} ${pad(Math.floor(m / 60))}:${pad(m % 60)}: ruler marks ${JSON.stringify(on)}, the bell says ${cur ? cur.name : 'none'}`);
+      R.check(off === /class="ruler off"/.test(h), 'home-ruler', `${d}: ruler ${off ? 'not dimmed on a day off' : 'dimmed on a school day'}`);
+    }
+  }
+  stats_home = homes;
+
   // the DST switches themselves: lessons on the Monday after keep their wall-clock times
   for (const [sun, mon] of [['2026-10-25', '2026-10-26'], ['2027-03-28', '2027-03-29']]) {
     const c = ents.find((e) => e.type === 'class' && e.short === '9A');
@@ -175,5 +196,5 @@ const wdOf = (s) => (new Date(s + 'T12:00:00').getDay() + 6) % 7;
     R.check(fd.getHours() * 60 + fd.getMinutes() === T.dayMins(wdOf(isoOf(fd)), isoOf(fd))[0][0], 'dst', `${sun}: first reminder after the switch at ${fd.toTimeString()}`);
   }
   R.check(P.errors.length === 0, 'console', P.errors.slice(0, 3).join(' | '));
-  R.done(`${ents.length} classes/teachers/rooms × ${days.length} days${FULL ? '' : ' (sampled)'}: ${checks} status/hero checks, ${payloads} app payloads, ${renders} renders, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+  R.done(`${ents.length} classes/teachers/rooms × ${days.length} days${FULL ? '' : ' (sampled)'}: ${checks} status/hero checks, ${payloads} app payloads, ${renders} renders, ${stats_home} home pages, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 })().catch((e) => { console.error('FAIL school year (crashed)\n', e); process.exitCode = 1; });

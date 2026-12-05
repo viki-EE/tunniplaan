@@ -14,6 +14,7 @@ A faster, friendlier way to read the [Õismäe Gümnaasium EduPage timetable](ht
 - **Events**: tests, homework, trips. School breaks and public holidays are built in. Share an event with classmates as a link.
 - **Bus**: routes from your address to the first lesson and back, plus live departures from Kullerkupu, Meelespea and Rukkilille (via peatus.ee).
 - **Menu (Söökla)**: this week's school lunch and after-school group menu, day by day, read from the PDFs on the [school's menu page](https://www.tallinn.ee/et/oismae-gumnaasium/sookla-menuu). Tap a dish for kcal, protein, fat, carbs and allergens. Translated to English, Russian and Ukrainian. Today's lunch also shows on the Day view. Mark your allergens and dishes that have them are flagged (on the page and in the app's menu widget).
+- **Home page** (tap the owl): the school day as a ruler of bells with the current period marked, who is at lunch, your classes and teachers right now, today's lunch, what's coming up, how many classes are in lessons and rooms free, quick links.
 - **Class teacher and school info**: the class teacher and their room under a class's name; a Kooli info sheet with library and nurse hours, canteen, after-school group and contacts.
 - **Group lessons** (girls/boys PE, language groups) are shown as one card with a row per group, including room changes (001 → 031).
 - **Bottom bar** on phones: pick your 4 views in Settings.

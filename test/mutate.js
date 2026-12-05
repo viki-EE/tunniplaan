@@ -24,6 +24,7 @@ const M = [
   ['reminders an hour off', 'items.push({ s: base + c.start * 6e4,', 'items.push({ s: base + c.start * 6e4 + 36e5,', ['year', 'android']],
   ['a "|" in an id breaks links', "let m = (location.hash || '').slice(1).split('|').map(dec);", "let m = dec((location.hash || '').slice(1)).split('|');", ['fuzz']],
   ['missing Estonian string', "Object.assign(I18N.et, { si_room: 'ruum', ", 'Object.assign(I18N.et, { ', ['lint']],
+  ['home ruler marks the wrong period', "state = B.cur && B.cur.i === p.i ? 'on'", "state = B.cur && B.cur.i === p.i + 1 ? 'on'", ['year']],
   ['next school day lands on a holiday', 'if (wd > 4 || noSchool(iso(d))) continue;\n    return { day: wd,', 'if (wd > 4) continue;\n    return { day: wd,', ['year']],
 ];
 

@@ -88,7 +88,7 @@ function rawSchool(r) {
       P.ctx.__sel = [type, id];
       try { P.ev(`S.sel = { type: __sel[0], id: __sel[1] }; S.day = ${day > 4 ? 0 : day}; S.wk = 0;`); }
       catch (e) { R.add('select', `${tag} ${type}:${id}: ${e.message}`); continue; }
-      for (const v of ['day', 'week', 'live', 'staff', 'events', 'bus', 'menu', 'stats', 'meet']) {
+      for (const v of ['home', 'day', 'week', 'live', 'staff', 'events', 'bus', 'menu', 'stats', 'meet']) {
         if (!r.chance(0.6) && v !== 'day') continue;
         let html;
         try { P.ev(`S.view = '${v}'; render();`); html = P.html('app') + P.html('view') + P.html('favs'); renders++; }
