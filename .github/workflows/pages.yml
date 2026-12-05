@@ -38,9 +38,18 @@ jobs:
           package-manager-cache: false
       - name: pdftotext (for the canteen menu PDFs)
         run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends poppler-utils)
-      - name: Tests (only when code changed; a failing test stops the deploy)
+      - name: Tests (only when code changed; a failing test stops the deploy — the long ones are in tests.yml)
         if: github.event_name != 'schedule'
-        run: node test/api.test.js && node test/menu.test.js && node test/ui-smoke.js && node test/school-day.test.js
+        run: |
+          node test/api.test.js
+          node test/menu.test.js
+          node test/ui-smoke.js
+          node test/lint.test.js
+          node test/school-day.test.js
+          node test/year.test.js
+          node test/ics.test.js
+          node test/fuzz.test.js
+          node test/android.test.js
       - run: node scripts/build-static.js
       - uses: actions/upload-pages-artifact@v5
         with:

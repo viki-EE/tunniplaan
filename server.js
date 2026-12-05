@@ -123,12 +123,13 @@ function normalize(tables, meta) {
     if (!l) continue;
     const p = periodIdx[String(card.period)];
     if (p === undefined) continue;
-    const n = Math.max(1, Number(l.durationperiods || 1));
+    const n = Math.max(1, Math.min(Number(l.durationperiods || 1) || 1, periods.length - p)); // never past the last period
     const t = arr(l.teacherids).map(String).sort();
     const c = arr(l.classids).map(String).sort();
     const g = arr(l.groupids).map(String).sort();
     const r = arr(card.classroomids).map(String).sort();
     for (const d of dayIdxs(card.days)) {
+      if (d > 4) continue; // school days only (a 7-day bit string would put lessons on the weekend)
       const key = [d, p, n, l.subjectid, t, c, g, r, card.weeks].join('|');
       if (seen.has(key)) continue; // identical duplicate cards
       seen.add(key);

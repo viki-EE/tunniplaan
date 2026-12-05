@@ -1,0 +1,15 @@
+package android.widget;
+// Test stand-in: remembers what the widget code put on screen, so the tests can read it back.
+public class RemoteViews {
+  public final java.util.Map<Integer, String> text = new java.util.HashMap<>();
+  public final java.util.Map<Integer, Integer> vis = new java.util.HashMap<>();
+  public final int layout;
+  public RemoteViews(String p, int l) { layout = l; }
+  public void setTextViewText(int id, CharSequence t) { text.put(id, t == null ? null : t.toString()); }
+  public void setViewVisibility(int id, int v) { vis.put(id, v); }
+  public void setOnClickPendingIntent(int id, android.app.PendingIntent p) {}
+  public void setInt(int id, String m, int v) {}
+  public void setTextColor(int id, int c) {}
+  public void setTextViewTextSize(int id, int u, float s) {}
+  public String get(int id) { return vis.getOrDefault(id, 0) == 8 ? null : text.get(id); }
+}

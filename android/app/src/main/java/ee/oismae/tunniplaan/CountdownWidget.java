@@ -41,7 +41,7 @@ public class CountdownWidget extends AppWidgetProvider {
 
     static RemoteViews build(Context c) {
         Schedule s = Schedule.load(c);
-        long now = System.currentTimeMillis();
+        long now = Schedule.now();
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_count);
         v.setOnClickPendingIntent(R.id.croot, Schedule.openApp(c, "events"));
         v.setTextViewText(R.id.chead, s.str("cd", c.getString(R.string.widget_cd_name)) + (s.name.isEmpty() ? "" : " · " + s.name));

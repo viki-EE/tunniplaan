@@ -1,0 +1,45 @@
+'use strict';
+// Tests for the tests: breaks the page on purpose in ways that once were (or could be) real bugs, and checks
+// that the test suite notices every one. A mutation nobody notices means a blind spot in the tests.
+//   node test/mutate.js            all mutations
+//   node test/mutate.js lunch      only those whose name contains "lunch"
+const { spawnSync } = require('child_process'), path = require('path');
+const { SCRIPT } = require('./lib/page');
+
+const M = [
+  // [name, find, replace, tests that must fail]
+  ['double lesson over lunch not split', 'if (z > lu[0] && z <= lu[1]) return [{ ...l, n: j - l.p + 1 }', 'if (false) return [{ ...l, n: j - l.p + 1 }', ['school-day', 'ics']],
+  ['lesson before lunch not shortened', 'if (lu && a < lu[0] && z > lu[0] && z <= lu[1]) z = lu[0];', '', ['school-day']],
+  ['"now" one minute too long', 'if (min >= x.s && min < x.en) {', 'if (min >= x.s && min <= x.en) {', ['school-day']],
+  ['"next" may start during the running lesson', 'for (const x of cand) if (x.s >= after &&', 'for (const x of cand) if (x.s >= min &&', ['school-day']],
+  ['HTML not escaped', `/[&<>"']/g, (c) =>`, `/[&>"']/g, (c) =>`, ['fuzz']],
+  ['placeholders not filled', "s = s.replaceAll('{' + x + '}', v[x]);", '', ['school-day', 'year']],
+  ['12th grade gets the spring break', '(e.except.includes(gradeOf(S.sel)) || teachesExcept(e.except))', '(teachesExcept(e.except))', ['year', 'ics']],
+  ['teachers lose 12th-grade lessons in the spring break', '(e.except.includes(gradeOf(S.sel)) || teachesExcept(e.except))', '(e.except.includes(gradeOf(S.sel)))', ['year']],
+  ['teachers keep all lessons in the spring break', 'return !!b && !l.c.some((id) => b[3].includes(gradeOfClass(id)));', 'return false;', ['year']],
+  ['Good Friday on the wrong day', 'new Date(y, 1, 24), add(-2), E,', 'new Date(y, 1, 24), add(-3), E,', ['year']],
+  ['exam countdown for every grade', 'if (e.target && e.target.grades) return e.target.grades.includes(gradeOf(sel));', 'if (e.target && e.target.grades) return true;', ['year']],
+  ['app widget says "now" during lunch', 'if (a > end) g.push([base + end * 6e4, base + a * 6e4]);', '', ['android']],
+  ['allergens not sent to the app', 'alg: myAlg(), chg:', 'alg: [], chg:', ['android']],
+  ['reminders an hour off', 'items.push({ s: base + c.start * 6e4,', 'items.push({ s: base + c.start * 6e4 + 36e5,', ['year', 'android']],
+  ['a "|" in an id breaks links', "let m = (location.hash || '').slice(1).split('|').map(dec);", "let m = dec((location.hash || '').slice(1)).split('|');", ['fuzz']],
+  ['missing Estonian string', "Object.assign(I18N.et, { si_room: 'ruum', ", 'Object.assign(I18N.et, { ', ['lint']],
+  ['next school day lands on a holiday', 'if (wd > 4 || noSchool(iso(d))) continue;\n    return { day: wd,', 'if (wd > 4) continue;\n    return { day: wd,', ['year']],
+];
+
+const only = process.argv[2];
+const file = { 'school-day': 'school-day.test.js', ics: 'ics.test.js', fuzz: 'fuzz.test.js', year: 'year.test.js', android: 'android.test.js', lint: 'lint.test.js' };
+let caught = 0, total = 0;
+const missed = [];
+for (const [name, from, to, tests] of M) {
+  if (only && !name.includes(only)) continue;
+  total++;
+  if (!SCRIPT.includes(from)) { missed.push(`${name}: the code it mutates is gone (update test/mutate.js)`); continue; }
+  const env = { ...process.env, PAGE_MUTATION: JSON.stringify([from, to]), FUZZ_N: '25', FULL: '' };
+  const res = tests.map((t) => { const r = spawnSync(process.execPath, [path.join(__dirname, file[t])], { env, encoding: 'utf8', timeout: 600000 }); return { t, failed: r.status !== 0 || /^FAIL/m.test(r.stdout + r.stderr), skipped: /^SKIP/m.test(r.stdout) }; });
+  const ok = res.every((r) => r.failed || r.skipped) && res.some((r) => r.failed);
+  if (ok) caught++; else missed.push(`${name}: not noticed by ${res.filter((r) => !r.failed).map((r) => r.t).join(', ')}`);
+  console.log(`${ok ? 'caught' : 'MISSED'}  ${name}  (${res.map((r) => r.t + (r.failed ? ' ✓' : r.skipped ? ' skipped' : ' ✗')).join(', ')})`);
+}
+if (missed.length) { console.error(`FAIL mutations: ${caught}/${total} caught\n  ` + missed.join('\n  ')); process.exitCode = 1; }
+else console.log(`PASS mutations: ${caught}/${total} deliberate bugs caught by the tests`);

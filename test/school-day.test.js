@@ -6,36 +6,14 @@ process.env.TZ = 'Europe/Tallinn'; // the school's clock: fixtures and the page'
 //   lessons have a positive length · parallel lessons are clusters, never overlaps · no class lesson runs into
 //   its lunch break · "now" really contains the time · "next" starts later (and after the running lesson) ·
 //   the hero and day view never print undefined/NaN/null · the app payload is ordered.
-const vm = require('vm'), fs = require('fs'), path = require('path'), assert = require('assert');
-const html = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8');
-const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
-const seed = fs.readFileSync(path.join(__dirname, '../seed/timetable.json'), 'utf8');
-
-function env(now) {
-  const els = {}, store = new Map();
-  const mkEl = (id) => ({ id, innerHTML: '', textContent: '', value: '', style: {}, dataset: {}, isConnected: true,
-    classList: { add() {}, remove() {}, toggle() {}, contains: () => false }, addEventListener() {}, focus() {}, blur() {}, appendChild() {}, remove() {},
-    querySelectorAll: () => [], querySelector: () => null, parentElement: { contains: () => true } });
-  const get = (id) => (els[id] = els[id] || mkEl(id));
-  const document = { hidden: false, title: '', body: mkEl('body'), documentElement: { dataset: {}, lang: '' },
-    querySelector: (s) => (s[0] === '#' ? get(s.slice(1)) : s.startsWith('meta') ? get('meta') : null), querySelectorAll: () => [], createElement: () => mkEl('x'), addEventListener() {} };
-  const res = (body, status = 200) => ({ ok: status < 400, status, json: async () => JSON.parse(body) });
-  const ctx = vm.createContext({ document, console: { log() {}, error() {} }, URL, URLSearchParams, Date, Math, JSON, Set, Map, Promise, Intl,
-    setTimeout, clearTimeout, setInterval: () => 0, encodeURIComponent, decodeURIComponent,
-    fetch: async (u) => (String(u).startsWith('/api/timetable') ? res(seed) : String(u).startsWith('/api/changes') || String(u).startsWith('/api/events') ? res('[]') : res('{"error":"n/a"}', 404)),
-    localStorage: { getItem: (k) => (store.has(k) ? store.get(k) : k === 'settings' ? JSON.stringify({ lang: 'et' }) : null), setItem: (k, v) => store.set(k, String(v)) },
-    location: { search: '', hash: '' }, history: { replaceState() {} } });
-  ctx.window = ctx; ctx.window.__NOW = now; ctx.window.scrollTo = () => {}; ctx.window.addEventListener = () => {};
-  return { ctx, get, ev: (e) => vm.runInContext(e, ctx) };
-}
+const assert = require('assert');
+const { loadPage } = require('./lib/page');
 
 (async () => {
-  const E = env('2026-12-01T09:20:00');
-  vm.runInContext(script, E.ctx);
-  const t0 = Date.now(); while (E.ev('DATA') === null) { if (Date.now() - t0 > 5000) throw new Error('data did not load'); await new Promise((r) => setTimeout(r, 20)); }
+  const E = await loadPage({ now: '2026-12-01T09:20:00', settings: { lang: 'et' } });
   const r = E.ev(`(() => {
     const issues = [], add = (k, m) => { if (issues.length < 50) issues.push(k + ': ' + m); };
-    const bad = /undefined|NaN|\\bnull\\b|\\[object|Infinity/;
+    const bad = /undefined|NaN|\\bnull\\b|\\[object|Infinity|\\{[a-z_]+\\}/;
     const days = ['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04'];
     const ents = [...DATA.classes.map((c) => ({ type: 'class', ...c })), ...DATA.teachers.map((c) => ({ type: 'teacher', ...c })), ...DATA.rooms.map((c) => ({ type: 'room', ...c }))];
     let checks = 0;

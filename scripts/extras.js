@@ -72,23 +72,42 @@ function lunchFromIndex(indexHtml) {
   const js = (re) => { const m = indexHtml.match(re); if (!m) return null; try { return JSON.parse(m[1].replace(/'/g, '"').replace(/([{,]\s*)(\d+)\s*:/g, '$1"$2":')); } catch (_) { return null; } };
   return { rows: js(/const LUNCH = (\[[^\n]*\]);/) || [], x: js(/const LUNCH_X = (\{[\s\S]*?\});/) || {} };
 }
-function lunchEnd(l, start, end, T, L) {
-  if (!L || !L.rows.length) return end;
+// The lunch break of the lesson's (first) class on that weekday, [start, end] in minutes — same rule as lunchFor() in the page.
+function lunchOf(l, T, L) {
+  if (!L || !L.rows.length) return null;
   for (const id of l.c) {
     const short = String((T.cls[id] && T.cls[id].short) || '').toUpperCase().replace(/\s/g, ''), g = +((short.match(/^(\d{1,2})/) || [])[1] || 0);
-    const ex = L.x[String(l.d)] && L.x[String(l.d)][short], row = ex ? L.rows.find((r) => r[2] === ex) : L.rows.find((r) => g >= r[0] && g <= r[1]);
-    if (!row) continue;
-    const ls = hm(row[2]), le = hm(row[3]);
-    if (start < ls && end > ls && end <= le) return ls;
+    const ex = L.x[String(l.d)] && L.x[String(l.d)][short], row = ex ? L.rows.find((r) => r[2] === ex) : g ? L.rows.find((r) => g >= r[0] && g <= r[1]) : null;
+    if (row) return [hm(row[2]), hm(row[3])];
   }
-  return end;
+  return null;
 }
-function offDays(from, to, breaks) {
+function lunchEnd(l, start, end, T, L) {
+  const lu = lunchOf(l, T, L);
+  return lu && start < lu[0] && end > lu[0] && end <= lu[1] ? lu[0] : end;
+}
+// A double lesson that runs over the class's lunch is two lessons (like buildIndex() in the page):
+// 6B technology 10:45–12:30 with lunch 11:25–11:45 → 10:45–11:25 and 11:45–12:30.
+function splitAtLunch(lessons, PT, T, L) {
+  return lessons.flatMap((l) => {
+    if (l.n < 2) return [l];
+    const lu = lunchOf(l, T, L); if (!lu) return [l];
+    for (let j = l.p; j < l.p + l.n - 1 && j < PT.length - 1; j++) {
+      const z = PT[j][1];
+      if (z > lu[0] && z <= lu[1]) return [{ ...l, n: j - l.p + 1 }, { ...l, p: j + 1, n: l.p + l.n - 1 - j }];
+    }
+    return [l];
+  });
+}
+// grades: the grades of the lesson's classes. A break with exceptions (4th item, e.g. [12]: no spring break
+// for 12th grade) doesn't apply to a lesson that has one of those grades.
+function offDays(from, to, breaks, grades = []) {
   const s = new Set();
   for (let y = Number(from.slice(0, 4)); y <= Number(to.slice(0, 4)); y++) holidaysOf(y).forEach((d) => s.add(d));
-  for (const [a, b] of breaks) for (let d = a; d <= b; d = addD(d, 1)) s.add(d);
+  for (const [a, b, , ex] of breaks) { if (ex && grades.some((g) => ex.includes(g))) continue; for (let d = a; d <= b; d = addD(d, 1)) s.add(d); }
   return s;
 }
+const gradeOfShort = (short) => +((String(short || '').match(/^\s*(\d{1,2})/) || [])[1] || 0);
 
 // ---------- calendar subscriptions ----------
 const icsName = (type, id) => `${type}-${String(id).replace(/-/g, 'm').replace(/\*/g, 's').replace(/[^A-Za-z0-9_]/g, '_')}.ics`;
@@ -108,9 +127,11 @@ function termRange(tt) {
 }
 
 function buildIcs(tt, type, ent, breaks, lunch) {
-  const T = lookups(tt), PT = periodTimes(tt.periods), { from, to } = termRange(tt), off = offDays(from, to, breaks);
+  const T = lookups(tt), PT = periodTimes(tt.periods), { from, to } = termRange(tt), offC = new Map();
+  // a class calendar follows that class's grade; a teacher's or room's follows the grades in the lesson
+  const offFor = (l) => { const g = [...new Set((type === 'class' ? [ent.id] : l.c).map((id) => gradeOfShort(T.cls[id] && T.cls[id].short)).filter(Boolean))].sort(); const k = g.join(','); if (!offC.has(k)) offC.set(k, offDays(from, to, breaks, g)); return offC.get(k); };
   const key = { class: 'c', teacher: 't', room: 'r' }[type];
-  const ls = tt.lessons.filter((l) => l[key].includes(ent.id));
+  const ls = splitAtLunch(tt.lessons.filter((l) => l[key].includes(ent.id)), PT, T, lunch);
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
   const dt = (d, m) => `${d.replace(/-/g, '')}T${pad2(Math.floor(m / 60))}${pad2(m % 60)}00`;
   const label = type === 'teacher' ? ent.name : ent.short || ent.name;
@@ -118,16 +139,18 @@ function buildIcs(tt, type, ent, breaks, lunch) {
     `X-WR-CALNAME:${tx(label + ' · Õismäe tunniplaan')}`, 'X-WR-TIMEZONE:Europe/Tallinn', 'REFRESH-INTERVAL;VALUE=DURATION:PT12H', 'X-PUBLISHED-TTL:PT12H', ...VTZ];
   for (const l of ls) {
     const x = readable(l, tt, T, PT);
+    // group names for the title: no repeats ("Segakoor 1" in five classes), only this class's groups in a class calendar
+    const grp = [...new Set(l.g.map((id) => T.group[id]).filter((g) => g && !g.whole && g.name && !/^klass\s*\d*$/i.test(g.name) && (type !== 'class' || g.classid === ent.id || g.classId === ent.id)).map((g) => g.name.trim()))].sort().filter((n) => n !== x.subj);
     x.end = lunchEnd(l, x.start, x.end, T, lunch);
     let first = from; while (wdOf(first) !== l.d) first = addD(first, 1);
     if (first > to) continue;
-    const ex = []; for (let d = first; d <= to; d = addD(d, 7)) if (off.has(d)) ex.push(dt(d, x.start));
+    const off = offFor(l), ex = []; for (let d = first; d <= to; d = addD(d, 7)) if (off.has(d)) ex.push(dt(d, x.start));
     const who = type === 'teacher' ? x.classes.join(', ') : type === 'room' ? [x.classes.join(', '), x.teachers.join(', ')].filter(Boolean).join(' · ') : x.teachers.join(', ');
     const desc = who;
     const uid = `${type}-${ent.id}-${l.d}-${l.p}-${l.s}-${l.c.join('.')}-${l.g.join('.')}`.replace(/[^A-Za-z0-9.*_-]/g, '');
     out.push('BEGIN:VEVENT', `UID:${uid}@tunniplaan`, `DTSTAMP:${stamp}`, `DTSTART;TZID=Europe/Tallinn:${dt(first, x.start)}`, `DTEND;TZID=Europe/Tallinn:${dt(first, x.end)}`,
       `RRULE:FREQ=WEEKLY;UNTIL=${to.replace(/-/g, '')}T215959Z`, ...(ex.length ? [`EXDATE;TZID=Europe/Tallinn:${ex.join(',')}`] : []),
-      `SUMMARY:${tx(x.subj + (x.groups.length && x.groups.join(', ') !== x.subj ? ` (${x.groups.join(', ')})` : ''))}`, ...(x.rooms.length && type !== 'room' ? [`LOCATION:${tx(x.rooms.join(', '))}`] : []),
+      `SUMMARY:${tx(x.subj + (grp.length ? ` (${grp.join(', ')})` : ''))}`, ...(x.rooms.length && type !== 'room' ? [`LOCATION:${tx(x.rooms.join(', '))}`] : []),
       ...(desc ? [`DESCRIPTION:${tx(desc)}`] : []), 'TRANSP:OPAQUE', 'END:VEVENT');
   }
   out.push('END:VCALENDAR');
@@ -144,4 +167,4 @@ function writeIcsFiles(tt, dir, indexHtml) {
   return { files: n, breaks: breaks.length, lunch: lunch.rows.length };
 }
 
-module.exports = { diffTimetables, updateChanges, buildIcs, writeIcsFiles, icsName, termRange, offDays, breaksFromIndex, lunchFromIndex, periodTimes };
+module.exports = { diffTimetables, updateChanges, buildIcs, writeIcsFiles, icsName, termRange, offDays, breaksFromIndex, lunchFromIndex, periodTimes, holidaysOf, gradeOfShort };

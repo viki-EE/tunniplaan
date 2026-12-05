@@ -35,7 +35,7 @@ public class DayWidget extends AppWidgetProvider {
 
     static RemoteViews build(Context c) {
         Schedule s = Schedule.load(c);
-        long now = System.currentTimeMillis();
+        long now = Schedule.now();
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_day);
         v.setOnClickPendingIntent(R.id.droot, Schedule.openApp(c, "day"));
 
@@ -64,7 +64,7 @@ public class DayWidget extends AppWidgetProvider {
         for (int i = 0; i < ROW.length; i++) {
             if (i >= day.size()) { v.setViewVisibility(ROW[i], View.GONE); continue; }
             Schedule.Item it = day.get(i);
-            boolean live = it.s <= now && now < it.e, past = it.e <= now;
+            boolean live = s.liveAt(it, now), past = it.e <= now;
             v.setViewVisibility(ROW[i], View.VISIBLE);
             v.setTextViewText(TIME[i], Schedule.hm(it.s));
             v.setTextViewText(NAME[i], it.t);

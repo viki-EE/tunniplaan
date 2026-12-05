@@ -1,0 +1,3 @@
+package android.view;
+public class View { public static final int VISIBLE=0, GONE=8, SYSTEM_UI_FLAG_LIGHT_STATUS_BAR=8192, SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR=16; public void setSystemUiVisibility(int v){} public int getSystemUiVisibility(){return 0;} public void setPadding(int l,int t,int r,int b){} public void setBackgroundColor(int c){}
+ public void setOnApplyWindowInsetsListener(OnApplyWindowInsetsListener l){} public interface OnApplyWindowInsetsListener { WindowInsets onApplyWindowInsets(View v, WindowInsets i); } }

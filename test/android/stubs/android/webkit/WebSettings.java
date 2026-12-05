@@ -1,0 +1,3 @@
+package android.webkit;
+public abstract class WebSettings { public static final int LOAD_DEFAULT=-1, LOAD_CACHE_ELSE_NETWORK=1, LOAD_CACHE_ONLY=3; public abstract int getCacheMode(); public abstract void setJavaScriptEnabled(boolean b); public abstract void setDomStorageEnabled(boolean b);
+ public abstract void setCacheMode(int m); public abstract void setTextZoom(int z); public abstract void setUserAgentString(String s); public abstract String getUserAgentString(); }

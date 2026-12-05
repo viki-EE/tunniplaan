@@ -42,7 +42,7 @@ public class MenuWidget extends AppWidgetProvider {
 
     static RemoteViews build(Context c) {
         Schedule s = Schedule.load(c);
-        long now = System.currentTimeMillis();
+        long now = Schedule.now();
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_menu);
         v.setOnClickPendingIntent(R.id.mroot, Schedule.openApp(c, "menu"));
         Menu.Day d = Menu.pick(Menu.load(c), s.lang, now, s.alg);

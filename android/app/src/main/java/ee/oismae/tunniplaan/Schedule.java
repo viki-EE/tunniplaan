@@ -20,9 +20,26 @@ import java.util.Locale;
 final class Schedule {
     static final String PREFS = "tunniplaan";
 
+    /** The clock the widgets read. Tests (test/android) set fakeNow to replay a school week; the app never does. */
+    static long fakeNow;
+
+    static long now() {
+        return fakeNow != 0 ? fakeNow : System.currentTimeMillis();
+    }
+
     static final class Item {
         long s, e;
         String t = "", r = "", x = "";
+        /** Breaks inside the item ([start, end] pairs): a double lesson around lunch, breaks between periods. */
+        long[] gaps = new long[0];
+        /** For a piece of an item (current()/nextAfter()): the whole item. */
+        Item whole = this;
+
+        Item piece(long a, long b) {
+            Item p = new Item();
+            p.s = a; p.e = b; p.t = t; p.r = r; p.x = x; p.whole = this;
+            return p;
+        }
     }
 
     /** Evening summary (19:00 the day before) or an upcoming date for the countdown widget. */
@@ -82,6 +99,16 @@ final class Schedule {
                     it.t = o.optString("t", "");
                     it.r = o.optString("r", "");
                     it.x = o.optString("x", "");
+                    JSONArray g = o.optJSONArray("g");
+                    if (g != null) {
+                        List<Long> gs = new ArrayList<>();
+                        for (int k = 0; k < g.length(); k++) {
+                            JSONArray q = g.optJSONArray(k);
+                            if (q != null && q.length() == 2 && q.optLong(0) > it.s && q.optLong(1) < it.e && q.optLong(1) > q.optLong(0)) { gs.add(q.optLong(0)); gs.add(q.optLong(1)); }
+                        }
+                        it.gaps = new long[gs.size()];
+                        for (int k = 0; k < gs.size(); k++) it.gaps[k] = gs.get(k);
+                    }
                     if (it.s > 0 && it.e > it.s) d.items.add(it);
                 }
             }
@@ -118,14 +145,46 @@ final class Schedule {
         }
     }
 
+    /** The part of a lesson that is on right now (not during a break inside it), as a piece with its own start/end. */
     Item current(long now) {
-        for (Item it : items) if (it.s <= now && now < it.e) return it;
+        for (Item it : items) {
+            if (now < it.s || now >= it.e) continue;
+            long a = it.s, b = it.e;
+            for (int k = 0; k + 1 < it.gaps.length; k += 2) {
+                if (now >= it.gaps[k] && now < it.gaps[k + 1]) { a = -1; break; }   // in a break
+                if (it.gaps[k + 1] <= now) a = it.gaps[k + 1];                    // a later part
+                else if (it.gaps[k] > now) { b = Math.min(b, it.gaps[k]); break; } // ends at the next break
+            }
+            if (a >= 0) return it.piece(a, b);
+        }
         return null;
     }
 
+    /** The next lesson or part of one (after a break inside it) that starts after t. */
     Item nextAfter(long t) {
-        for (Item it : items) if (it.s > t) return it;
+        Item best = null;
+        for (Item it : items) {
+            long[] starts = new long[1 + it.gaps.length / 2];
+            starts[0] = it.s;
+            for (int k = 1; k < starts.length; k++) starts[k] = it.gaps[2 * k - 1];
+            for (int k = 0; k < starts.length; k++) {
+                if (starts[k] <= t || (best != null && starts[k] >= best.s)) continue;
+                long end = k < starts.length - 1 ? it.gaps[2 * k] : it.e;
+                best = it.piece(starts[k], end);
+            }
+        }
+        return best;
+    }
+
+    /** The first lesson after the whole of this one (for the widget's "then" row). */
+    Item after(Item cur) {
+        for (Item it : items) if (it.s >= cur.whole.e) return it;
         return null;
+    }
+
+    boolean liveAt(Item it, long now) {
+        Item c = current(now);
+        return c != null && c.whole == it;
     }
 
     static String hm(long ms) {

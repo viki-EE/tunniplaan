@@ -1,0 +1,5 @@
+package android.webkit;
+public class WebView extends android.view.View { public WebView(android.content.Context c){} public WebSettings getSettings(){return null;} public void addJavascriptInterface(Object o, String n){}
+ public void setWebChromeClient(WebChromeClient c){} public void setWebViewClient(WebViewClient c){} public Object restoreState(android.os.Bundle b){return null;} public Object saveState(android.os.Bundle b){return null;}
+ public void loadUrl(String u){} public void loadDataWithBaseURL(String b,String d,String m,String e,String h){} public void evaluateJavascript(String s, ValueCallback<String> c){}
+ public boolean canGoBack(){return false;} public void goBack(){} public void setDownloadListener(DownloadListener l){} public void onResume(){} public void onPause(){} public void destroy(){} }

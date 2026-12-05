@@ -1,5 +1,5 @@
 // Network-first; falls back to the last good copy when offline.
-const C = 'tt-v17';
+const C = 'tt-v18';
 self.addEventListener('install', (e) => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', (e) => {

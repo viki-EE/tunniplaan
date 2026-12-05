@@ -57,7 +57,18 @@ Optional env vars: `SCHOOL=oismae`, `PORT=3000`, `YEAR=2026`, `HOST=0.0.0.0`, `S
     scripts/menu-i18n.js      menu translations (built-in dictionary, et → en/ru/uk)
     seed/timetable.json       fallback copy if EduPage can't be reached
     android/                  Android app (WebView + widget + reminders), plain Java
-    test/                     node test/api.test.js · node test/ui-smoke.js · node test/menu.test.js · node test/school-day.test.js
+    test/                     tests (see below)
+
+## Tests
+Quick (run before every deploy): `node test/<name>.test.js` for api, menu, lint, school-day, year, ics, fuzz, android, and `node test/ui-smoke.js`.
+Long (GitHub Actions "Tests", in parallel and every night with the live timetable): `FULL=1` year and fuzz, `test/browser.test.js` (Playwright, every screen in 4 languages; `npm i --no-save playwright` first) and `test/mutate.js` (deliberate bugs the tests must catch).
+
+- **lint** – translations complete in 4 languages, every button wired, design rules, colour contrast, school data vs the timetable, Android resources
+- **school-day / year** – the whole school (every class, teacher, room) through a day, and through every day of the school year: breaks, holidays, the 12th-grade spring break, daylight saving, app reminders
+- **ics** – calendar files checked against the calendar standard and, date by date, against what the page shows
+- **fuzz** – hundreds of random (and hostile) schools and damaged menu PDFs: nothing breaks, nothing unescaped
+- **android** – the app's widgets on a plain JVM, fed with the page's real data, must show what the page shows
+- **browser** – every view and sheet at 280–1920 px, 100–160 %, light/dark, website/app; accessibility, contrast, offline, print, speed
 
 ## Keyboard
 `/` search · `← →` day · `[ ]` week · `T` today · `D W L S M E B P` views · `K` focus · `+ −` size · `F` favourite · `1–9` favourites · `?` help

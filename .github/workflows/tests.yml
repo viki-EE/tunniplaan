@@ -1,0 +1,196 @@
+name: Tests
+# The long tests. The deploy (pages.yml) runs the quick ones itself; this workflow runs everything, in parallel:
+# whole-year replays, hundreds of random schools, every screen in a real browser in 4 languages, the Android
+# widgets against the page, and mutation testing (deliberate bugs the tests must catch). Every night it also
+# replays today's live timetable from the site, so a surprise in EduPage's data shows up before anyone notices.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '23 1 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  TZ: Europe/Tallinn
+
+jobs:
+  logic:
+    name: Logic (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends poppler-utils)
+      - name: API, menu, UI smoke, lint
+        run: node test/api.test.js && node test/menu.test.js && node test/ui-smoke.js && node test/lint.test.js
+      - name: School day + calendars
+        run: node test/school-day.test.js && node test/ics.test.js
+
+  year:
+    name: Whole school year (every day, every class/teacher/room)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: FULL=1 node test/year.test.js
+
+  fuzz:
+    name: Fuzzing (random schools, seed ${{ github.run_id }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: The fixed seeds (same every run)
+        run: FULL=1 node test/fuzz.test.js
+      - name: New random seeds (different every run; a failure prints the seed to replay)
+        run: FULL=1 FUZZ_SEED=${{ github.run_id }} node test/fuzz.test.js
+
+  android:
+    name: Android widgets vs the page (JVM)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends poppler-utils)
+      - run: node test/android.test.js
+
+  browser:
+    name: Browser (${{ matrix.lang }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [et, en, ru, uk]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends poppler-utils)
+      - name: Playwright + Chromium
+        run: npm install --no-save --no-package-lock --no-audit --no-fund playwright@1 && npx playwright install --with-deps chromium
+      - name: Every view and sheet × widths × scales × themes, accessibility, contrast
+        run: FULL=1 LANGS=${{ matrix.lang }} PARTS=matrix,a11y,contrast node test/browser.test.js
+
+  browser-misc:
+    name: Browser (whole school, offline, faults, print, speed, screenshots)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends poppler-utils)
+      - name: Playwright + Chromium
+        run: npm install --no-save --no-package-lock --no-audit --no-fund playwright@1 && npx playwright install --with-deps chromium
+      - name: Run
+        # CI machines are slower and noisier than a phone's CPU budget assumes: give the speed check more room
+        run: FULL=1 PERF_MS=6000 SHOTS=screenshots PARTS=school,offline,faults,print,perf,shots node test/browser.test.js
+      - name: Screenshots (open index.html)
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: screenshots
+          path: screenshots
+          if-no-files-found: ignore
+          retention-days: 14
+
+  mutations:
+    name: Mutation testing (do the tests catch deliberate bugs?)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends poppler-utils)
+      - run: node test/mutate.js
+
+  live:
+    name: Today's live timetable
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends poppler-utils)
+      - name: Download the published timetable
+        run: curl -fsSL --retry 3 https://viki-ee.github.io/tunniplaan/data/timetable.json -o live-timetable.json && node -e "const t=require('./live-timetable.json');console.log(t.timetable&&t.timetable.name, t.lessons.length+' lessons', t.fetchedAt)"
+      - name: Replay it (school day, whole year, calendars, app widgets, class teachers still match)
+        run: |
+          export TIMETABLE=live-timetable.json
+          node test/lint.test.js
+          node test/school-day.test.js
+          FULL=1 node test/year.test.js
+          node test/ics.test.js
+          node test/android.test.js
+
+  android-lint:
+    name: Android lint (report only)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: '8.14.3'
+      - run: gradle -p android lintDebug --no-daemon -Pandroid.lint.abortOnError=false || true
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: android-lint
+          path: android/app/build/reports/lint-results-debug.*
+          if-no-files-found: ignore
+          retention-days: 14

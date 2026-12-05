@@ -28,7 +28,7 @@ public class LessonWidget extends AppWidgetProvider {
 
     static RemoteViews build(Context c) {
         Schedule d = Schedule.load(c);
-        long now = System.currentTimeMillis();
+        long now = Schedule.now();
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
         v.setOnClickPendingIntent(R.id.root, Schedule.openApp(c));
         v.setTextViewText(R.id.head, d.name.isEmpty() ? c.getString(R.string.app_name) : d.name);
@@ -63,7 +63,7 @@ public class LessonWidget extends AppWidgetProvider {
         v.setTextColor(R.id.nowtitle, live ? 0xFF1A1D23 : 0xFFFFFFFF);
         v.setTextColor(R.id.nowsub, live ? 0xCC1A1D23 : 0xCCE8EBF0);
 
-        Schedule.Item after = d.nextAfter(first.s);
+        Schedule.Item after = d.after(first);
         if (after == null || !Schedule.sameDay(after.s, first.s)) {
             hideNext(v);
         } else {

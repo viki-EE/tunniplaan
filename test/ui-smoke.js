@@ -24,7 +24,7 @@ function makeEnv({ base, search = '', now = '2026-10-21T09:00:00' }) {
   };
   const errors = [];
   const ctx = vm.createContext({
-    document, console: { log() {}, error: (...a) => errors.push(a.join(' ')) }, URL, URLSearchParams, Blob, Date, Math, JSON, Set, Map, Promise, Intl,
+    document, console: { log() {}, error: (...a) => errors.push(a.join(' ')) }, URL, URLSearchParams, Blob, TextEncoder, Date, Math, JSON, Set, Map, Promise, Intl,
     setTimeout, clearTimeout, setInterval: () => 0, encodeURIComponent, decodeURIComponent,
     fetch: (u, o) => fetch(new URL(u, base), o),
     localStorage: { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) },
