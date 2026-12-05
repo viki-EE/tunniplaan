@@ -1,4 +1,5 @@
 'use strict';
+process.env.TZ = 'Europe/Tallinn'; // the school's clock: fixtures and the page's times are Tallinn time, CI runs in UTC
 const assert = require('assert');
 const { startMock, setEnv } = require('./mock');
 (async () => {

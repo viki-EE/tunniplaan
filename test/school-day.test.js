@@ -1,4 +1,5 @@
 'use strict';
+process.env.TZ = 'Europe/Tallinn'; // the school's clock: fixtures and the page's times are Tallinn time, CI runs in UTC
 // Simulates a whole school week for the whole school on the bundled real timetable (seed/timetable.json):
 // every class, teacher and room, Monday–Friday, every 10 minutes 07:30–17:30. Runs the page's own logic
 // in a Node vm (no browser) and checks that what it would show is consistent:

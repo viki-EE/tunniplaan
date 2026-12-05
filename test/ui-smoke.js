@@ -1,4 +1,5 @@
 'use strict';
+process.env.TZ = 'Europe/Tallinn'; // the school's clock: fixtures and the page's times are Tallinn time, CI runs in UTC
 // Runs the page's real JS in a Node vm with a tiny fake DOM, against the real server + mock EduPage.
 // Checks that every view renders, clicks work, and the two reported bugs are gone. (No CSS/layout checks.)
 const vm = require('vm'), fs = require('fs'), path = require('path'), assert = require('assert');

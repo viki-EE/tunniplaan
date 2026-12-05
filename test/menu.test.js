@@ -1,4 +1,5 @@
 'use strict';
+process.env.TZ = 'Europe/Tallinn'; // the school's clock: fixtures and the page's times are Tallinn time, CI runs in UTC
 // Canteen menu: link discovery, date ranges, day splitting, and the /api/menu endpoint (real pdftotext if installed).
 const assert = require('assert');
 const { startMock, setEnv } = require('./mock');
