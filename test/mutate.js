@@ -25,11 +25,13 @@ const M = [
   ['a "|" in an id breaks links', "let m = (location.hash || '').slice(1).split('|').map(dec);", "let m = dec((location.hash || '').slice(1)).split('|');", ['fuzz']],
   ['missing Estonian string', "Object.assign(I18N.et, { si_room: 'ruum', ", 'Object.assign(I18N.et, { ', ['lint']],
   ['home ruler marks the wrong period', "state = B.cur && B.cur.i === p.i ? 'on'", "state = B.cur && B.cur.i === p.i + 1 ? 'on'", ['year']],
+  ['news title not escaped', '<span class="hrt" lang="et">${esc(x[1])}</span>', '<span class="hrt" lang="et">${x[1]}</span>', ['news']],
+  ['news search does not ignore diacritics', 'filter((x) => !q || fold(x[1]).includes(q))', 'filter((x) => !q || x[1].toLowerCase().includes(q))', ['news']],
   ['next school day lands on a holiday', 'if (wd > 4 || noSchool(iso(d))) continue;\n    return { day: wd,', 'if (wd > 4) continue;\n    return { day: wd,', ['year']],
 ];
 
 const only = process.argv[2];
-const file = { 'school-day': 'school-day.test.js', ics: 'ics.test.js', fuzz: 'fuzz.test.js', year: 'year.test.js', android: 'android.test.js', lint: 'lint.test.js' };
+const file = { 'school-day': 'school-day.test.js', ics: 'ics.test.js', fuzz: 'fuzz.test.js', year: 'year.test.js', android: 'android.test.js', lint: 'lint.test.js', news: 'news.test.js' };
 let caught = 0, total = 0;
 const missed = [];
 for (const [name, from, to, tests] of M) {

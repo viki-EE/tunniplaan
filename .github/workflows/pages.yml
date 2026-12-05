@@ -44,6 +44,7 @@ jobs:
           node test/api.test.js
           node test/menu.test.js
           node test/ui-smoke.js
+          node test/news.test.js
           node test/lint.test.js
           node test/school-day.test.js
           node test/year.test.js

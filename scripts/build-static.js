@@ -70,6 +70,8 @@ const note = (lvl, title, msg) => console.log(process.env.GITHUB_ACTIONS ? `::${
 
   const ev = path.join(ROOT, 'events.json');
   fs.writeFileSync(path.join(OUT, 'data', 'events.json'), fs.existsSync(ev) ? fs.readFileSync(ev) : '[]');
+  // School news: www.tallinn.ee blocks the runners (Cloudflare 403), so this is a committed copy (seed/news.json).
+  fs.copyFileSync(path.join(ROOT, 'seed', 'news.json'), path.join(OUT, 'data', 'news.json'));
 
   const idx = path.join(OUT, 'index.html');
   let html = fs.readFileSync(idx, 'utf8').replace('<script>', '<script src="static-api.js"></script>\n<script>');

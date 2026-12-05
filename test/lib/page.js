@@ -5,7 +5,8 @@
 //   const P = await loadPage({ data, now: '2026-12-01T09:20:00', settings: { lang: 'et' } });
 //   P.ev('render()'); P.html('view'); P.text('app');
 //
-// data/menu/events/changes are served from memory at /api/timetable, /api/menu, /api/events, /api/changes.
+// data/menu/events/changes/news are served from memory at /api/timetable, /api/menu, /api/events, /api/changes, /api/news
+// (news: seed/news.json unless o.news is given; o.news = null answers 404).
 const vm = require('vm'), fs = require('fs'), path = require('path');
 
 const ROOT = path.join(__dirname, '../..');
@@ -52,6 +53,7 @@ async function loadPage(o = {}) {
   const routes = {
     '/api/timetable': o.data === undefined ? fs.readFileSync(SEED, 'utf8') : body(o.data),
     '/api/menu': o.menu ? body(o.menu) : null, '/api/events': body(o.events || []), '/api/changes': body(o.changes || []),
+    '/api/news': o.news === undefined ? fs.readFileSync(path.join(ROOT, 'seed/news.json'), 'utf8') : o.news && body(o.news),
   };
   const res = (b, status = 200) => ({ ok: status < 400, status, json: async () => JSON.parse(b), text: async () => b });
   const ctx = vm.createContext({

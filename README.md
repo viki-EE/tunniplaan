@@ -14,7 +14,7 @@ A faster, friendlier way to read the [Õismäe Gümnaasium EduPage timetable](ht
 - **Events**: tests, homework, trips. School breaks and public holidays are built in. Share an event with classmates as a link.
 - **Bus**: routes from your address to the first lesson and back, plus live departures from Kullerkupu, Meelespea and Rukkilille (via peatus.ee).
 - **Menu (Söökla)**: this week's school lunch and after-school group menu, day by day, read from the PDFs on the [school's menu page](https://www.tallinn.ee/et/oismae-gumnaasium/sookla-menuu). Tap a dish for kcal, protein, fat, carbs and allergens. Translated to English, Russian and Ukrainian. Today's lunch also shows on the Day view. Mark your allergens and dishes that have them are flagged (on the page and in the app's menu widget).
-- **Home page** (tap the owl): the school day as a ruler of bells with the current period marked, who is at lunch, your classes and teachers right now, today's lunch, what's coming up, how many classes are in lessons and rooms free, quick links.
+- **Home page** (tap the owl): the school day as a ruler of bells with the current period marked, who is at lunch, your classes and teachers right now, today's lunch, what's coming up, how many classes are in lessons and rooms free, the latest school news (all ~580 items since 2020, searchable, linked to the school website), quick links.
 - **Courses (grades 10–12)**: when each subject's course ends and its grade is set, from the school's 2026/27 table and the class's lessons a week.
 - **Class teacher and school info**: the class teacher and their room under a class's name; a Kooli info sheet with library and nurse hours, canteen, after-school group and contacts.
 - **Group lessons** (girls/boys PE, language groups) are shown as one card with a row per group, including room changes (001 → 031).
@@ -62,7 +62,7 @@ Optional env vars: `SCHOOL=oismae`, `PORT=3000`, `YEAR=2026`, `HOST=0.0.0.0`, `S
     test/                     tests (see below)
 
 ## Tests
-Quick (run before every deploy): `node test/<name>.test.js` for api, menu, lint, school-day, year, ics, fuzz, android, and `node test/ui-smoke.js`.
+Quick (run before every deploy): `node test/<name>.test.js` for api, menu, news, lint, school-day, year, ics, fuzz, android, and `node test/ui-smoke.js`.
 Long (GitHub Actions "Tests", in parallel and every night with the live timetable): `FULL=1` year and fuzz, `test/browser.test.js` (Playwright, every screen in 4 languages; `npm i --no-save playwright` first) and `test/mutate.js` (deliberate bugs the tests must catch).
 
 - **lint** – translations complete in 4 languages, every button wired, design rules, colour contrast, school data vs the timetable, Android resources

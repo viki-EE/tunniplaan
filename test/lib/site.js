@@ -1,6 +1,6 @@
 'use strict';
 // Builds the GitHub Pages version of the site into a temp folder (public/ + static-api.js + data/*.json from the
-// bundled seed timetable and the menu fixtures) and serves it on localhost, like the real Pages deploy.
+// bundled seed timetable, the menu fixtures and seed/news.json) and serves it on localhost, like the real Pages deploy.
 const fs = require('fs'), path = require('path'), os = require('os'), http = require('http');
 const ROOT = path.join(__dirname, '../..');
 
@@ -19,6 +19,7 @@ function build(dir) {
   const tt = JSON.parse(fs.readFileSync(process.env.TIMETABLE ? path.resolve(process.env.TIMETABLE) : path.join(ROOT, 'seed/timetable.json'), 'utf8')); tt.fetchedAt = new Date().toISOString();
   const w = (f, x) => fs.writeFileSync(path.join(dir, 'data', f), JSON.stringify(x));
   w('timetable.json', tt); w('menu.json', menuData()); w('events.json', []); w('changes.json', []);
+  fs.copyFileSync(path.join(ROOT, 'seed/news.json'), path.join(dir, 'data/news.json'));
   w('meta.json', { school: { lat: 59.41, lon: 24.65 }, stops: [], ttFetchedAt: tt.fetchedAt, scraped: true });
   const ix = path.join(dir, 'index.html');
   fs.writeFileSync(ix, fs.readFileSync(ix, 'utf8').replace('<script>', '<script src="static-api.js"></script>\n<script>'));

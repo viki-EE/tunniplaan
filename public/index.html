@@ -733,6 +733,11 @@ b.bad{color:var(--bad)}
 .hcrs .crw{grid-template-columns:28px minmax(0,1fr);align-items:start}.hcrs .crw .hri{margin-top:1px}.crn{display:block;color:var(--mute);font-size:14px;margin-top:3px;line-height:1.45}.hcrs .hrt b{font-weight:600}
 .hcrs .hempty{display:block;padding:12px 16px}.hmore{display:flex;align-items:center;justify-content:flex-end;gap:4px;padding:8px 16px 10px;color:var(--mute);font-size:13.5px;border-top:1px solid var(--line)}
 .hnews p{margin:0 0 12px;color:var(--mute);font-size:14.5px;line-height:1.5}
+.nrow{grid-template-columns:minmax(0,1fr) auto;align-items:baseline;text-decoration:none}.nrow:hover .hrt{text-decoration:underline}.nrow .hrt{font-weight:400;line-height:1.4}
+button.hmore{width:100%;font-family:inherit;cursor:pointer}button.hmore:hover{color:var(--text)}.hnl{margin-top:10px}
+.nq{width:100%;margin-bottom:4px}.nlist{border-top:1px solid var(--line)}
+.nr{display:grid;grid-template-columns:1.4em minmax(0,1fr);gap:8px;padding:9px 2px;border-bottom:1px solid var(--line);color:var(--text);text-decoration:none;line-height:1.4}.nr:hover span:last-child{text-decoration:underline}
+.nd{color:var(--mute);font-variant-numeric:tabular-nums;text-align:right}
 .irow i.trs{font-style:normal;color:var(--text);font-weight:500}
 .motto{margin:26px 0 0;text-align:center;color:var(--mute);font-size:14px;font-style:italic}.motto span{font-style:normal}
 .crs{display:grid;margin-top:8px}
@@ -2488,10 +2493,10 @@ function searchHint(e) {
 }
 
 /* ---- canteen menu (PDFs from the school's page, turned into text by the build) ---- */
-Object.assign(I18N.en, {"si_support": "Support specialists", "si_psych": "School psychologist", "si_social": "Social pedagogue", "si_hev": "SEN coordinator", "si_trad": "Traditions", "tr_autumn": "Autumn", "tr_winter": "Winter", "tr_spring": "Spring", "tr_year": "During the year", "stream_km": "Culture and media", "stream_rl": "Science and nature", "home_news": "School news", "news_p": "News, achievements and events are on the school website and on Instagram.", "si_news": "News", "si_wins": "Achievements"});
-Object.assign(I18N.et, {"si_support": "Tugispetsialistid", "si_psych": "Koolipsühholoog", "si_social": "Sotsiaalpedagoog", "si_hev": "HEV õppe koordinaator", "si_trad": "Traditsioonid", "tr_autumn": "Sügis", "tr_winter": "Talv", "tr_spring": "Kevad", "tr_year": "Läbi aasta", "stream_km": "Kultuur ja meedia", "stream_rl": "Reaal ja loodus", "home_news": "Kooli uudised", "news_p": "Uudised, saavutused ja üritused on kooli kodulehel ja Instagramis.", "si_news": "Uudised", "si_wins": "Saavutused"});
-Object.assign(I18N.ru, {"si_support": "Специалисты поддержки", "si_psych": "Школьный психолог", "si_social": "Социальный педагог", "si_hev": "Координатор по ООП", "si_trad": "Традиции", "tr_autumn": "Осень", "tr_winter": "Зима", "tr_spring": "Весна", "tr_year": "В течение года", "stream_km": "Культура и медиа", "stream_rl": "Точные и естественные науки", "home_news": "Новости школы", "news_p": "Новости, достижения и события — на сайте школы и в Instagram.", "si_news": "Новости", "si_wins": "Достижения"});
-Object.assign(I18N.uk, {"si_support": "Фахівці підтримки", "si_psych": "Шкільний психолог", "si_social": "Соціальний педагог", "si_hev": "Координатор з ООП", "si_trad": "Традиції", "tr_autumn": "Осінь", "tr_winter": "Зима", "tr_spring": "Весна", "tr_year": "Протягом року", "stream_km": "Культура і медіа", "stream_rl": "Точні та природничі науки", "home_news": "Новини школи", "news_p": "Новини, досягнення та події — на сайті школи та в Instagram.", "si_news": "Новини", "si_wins": "Досягнення"});
+Object.assign(I18N.en, {"si_support": "Support specialists", "si_psych": "School psychologist", "si_social": "Social pedagogue", "si_hev": "SEN coordinator", "si_trad": "Traditions", "tr_autumn": "Autumn", "tr_winter": "Winter", "tr_spring": "Spring", "tr_year": "During the year", "stream_km": "Culture and media", "stream_rl": "Science and nature", "home_news": "School news", "news_p": "News, achievements and events are on the school website and on Instagram.", "si_news": "News", "si_wins": "Achievements", "news_all": "All news ({n})", "news_q": "Search news", "news_et": "The news is in Estonian, as on the school website.", "news_asof": "List as of {d}", "news_src": "School website", "news_none": "No news matches.", "news_load": "Loading news…"});
+Object.assign(I18N.et, {"si_support": "Tugispetsialistid", "si_psych": "Koolipsühholoog", "si_social": "Sotsiaalpedagoog", "si_hev": "HEV õppe koordinaator", "si_trad": "Traditsioonid", "tr_autumn": "Sügis", "tr_winter": "Talv", "tr_spring": "Kevad", "tr_year": "Läbi aasta", "stream_km": "Kultuur ja meedia", "stream_rl": "Reaal ja loodus", "home_news": "Kooli uudised", "news_p": "Uudised, saavutused ja üritused on kooli kodulehel ja Instagramis.", "si_news": "Uudised", "si_wins": "Saavutused", "news_all": "Kõik uudised ({n})", "news_q": "Otsi uudistest", "news_et": "Uudised on eesti keeles, nagu kooli kodulehel.", "news_asof": "Seisuga {d}", "news_src": "Kooli koduleht", "news_none": "Selliseid uudiseid ei leitud.", "news_load": "Laadin uudiseid…"});
+Object.assign(I18N.ru, {"si_support": "Специалисты поддержки", "si_psych": "Школьный психолог", "si_social": "Социальный педагог", "si_hev": "Координатор по ООП", "si_trad": "Традиции", "tr_autumn": "Осень", "tr_winter": "Зима", "tr_spring": "Весна", "tr_year": "В течение года", "stream_km": "Культура и медиа", "stream_rl": "Точные и естественные науки", "home_news": "Новости школы", "news_p": "Новости, достижения и события — на сайте школы и в Instagram.", "si_news": "Новости", "si_wins": "Достижения", "news_all": "Все новости ({n})", "news_q": "Поиск по новостям", "news_et": "Новости на эстонском, как на сайте школы.", "news_asof": "По состоянию на {d}", "news_src": "Сайт школы", "news_none": "Таких новостей нет.", "news_load": "Загружаю новости…"});
+Object.assign(I18N.uk, {"si_support": "Фахівці підтримки", "si_psych": "Шкільний психолог", "si_social": "Соціальний педагог", "si_hev": "Координатор з ООП", "si_trad": "Традиції", "tr_autumn": "Осінь", "tr_winter": "Зима", "tr_spring": "Весна", "tr_year": "Протягом року", "stream_km": "Культура і медіа", "stream_rl": "Точні та природничі науки", "home_news": "Новини школи", "news_p": "Новини, досягнення та події — на сайті школи та в Instagram.", "si_news": "Новини", "si_wins": "Досягнення", "news_all": "Усі новини ({n})", "news_q": "Пошук у новинах", "news_et": "Новини естонською, як на сайті школи.", "news_asof": "Станом на {d}", "news_src": "Сайт школи", "news_none": "Таких новин немає.", "news_load": "Завантажую новини…"});
 Object.assign(I18N.en, {"home_break_n": "Break {n}", "fun_kossu": "Basketball break", "fun_tants": "Dance break", "fun_liik": "Active break", "home_day": "{n} lessons · {a}–{b}", "crs_h": "Courses", "crs_none": "Course dates are for grades 10–12. Pick a class from grade 10, 11 or 12.", "crs_n": "{n} a week", "crs_half": "2 lessons a week: if it’s a half-year course, it ends on {a} or {b}.", "crs_intro": "A course ends on the day its grade is set. Lessons a week come from the timetable.", "crs_src": "From the school website (course dates 2026/2027, updated 11.09.2026).", "crs_next": "Courses ending soon", "crs_quiet": "No courses end in the next 45 days.", "crs_all": "All courses", "si_council": "Student council", "motto": "Victory loves care"});
 Object.assign(I18N.et, {"home_break_n": "{n}. vahetund", "fun_kossu": "Kossuvahetund", "fun_tants": "Tantsuvahetund", "fun_liik": "Liikumisvahetund", "home_day": "{n} tundi · {a}–{b}", "crs_h": "Kursused", "crs_none": "Kursuste ajad on 10.–12. klassile. Vali gümnaasiumi klass.", "crs_n": "{n} t nädalas", "crs_half": "2 tundi nädalas: kui see on poolaastakursus, lõpeb see {a} või {b}.", "crs_intro": "Kursuse lõpp on päev, mil kursuse hinne pannakse välja. Tundide arv nädalas on tunniplaanist.", "crs_src": "Kooli kodulehelt (kursuste ajad 2026/2027, muudetud 11.09.2026).", "crs_next": "Kursuste lõpud", "crs_quiet": "Lähema 45 päeva jooksul kursusi ei lõpe.", "crs_all": "Kõik kursused", "si_council": "Õpilasesindus", "motto": "Võit armastab hoolt"});
 Object.assign(I18N.ru, {"home_break_n": "{n}-я перемена", "fun_kossu": "Баскетбольная перемена", "fun_tants": "Танцевальная перемена", "fun_liik": "Подвижная перемена", "home_day": "Уроков: {n} · {a}–{b}", "crs_h": "Курсы", "crs_none": "Сроки курсов — для 10–12 классов. Выберите класс гимназии.", "crs_n": "{n} в неделю", "crs_half": "2 урока в неделю: если это полугодовой курс, он заканчивается {a} или {b}.", "crs_intro": "Курс заканчивается в день, когда выставляется оценка. Число уроков в неделю — из расписания.", "crs_src": "С сайта школы (сроки курсов 2026/2027, обновлено 11.09.2026).", "crs_next": "Скоро заканчиваются курсы", "crs_quiet": "В ближайшие 45 дней курсы не заканчиваются.", "crs_all": "Все курсы", "si_council": "Ученическое представительство", "motto": "Победа любит старание"});
@@ -2850,10 +2855,46 @@ function homeSchoolHtml() {
   const k = (n, l) => `<span class="hk"><b>${n}</b><small>${esc(l)}</small></span>`;
   return `<h2 class="hh">${ic('live', 's')}${esc(t('home_school'))}</h2><button class="card hschool" data-act="homelive"><small>${on ? '' : esc(t('h_then')) + ' · '}${esc(t('home_period', { n: p.name || tg.period }))} · ${fmt(mins(p.start))}–${fmt(mins(p.end))}</small><span class="hks">${k(c + '/' + DATA.classes.length, t('home_busy_c'))}${k(r, t('home_free_r'))}${k(te, t('home_busy_t'))}</span></button>`;
 }
-function homeNewsHtml() {
-  const I = SCHOOL_INFO, a = (u, icon, label) => `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ic(icon)}${esc(label)}</a>`;
-  return `<h2 class="hh">${ic('note', 's')}${esc(t('home_news'))}</h2><div class="card hnews"><p>${esc(t('news_p'))}</p><div class="hlinks">${a(I.news, 'note', t('si_news'))}${a(I.wins, 'medal', t('si_wins'))}${a('https://www.instagram.com/' + I.ig + '/', 'link', 'Instagram')}${a('https://www.instagram.com/' + I.councilIg + '/', 'users', t('si_council'))}</div></div>`;
+// School news: a copy of the list on the school website (seed/news.json; www.tallinn.ee blocks the build, so it is refreshed by hand).
+const NEWS = { data: null, err: null, busy: false, q: '' };
+function loadNews() {
+  if (NEWS.busy || NEWS.data || NEWS.err) return; NEWS.busy = true;
+  fetch('/api/news').then(async (r) => { const j = await r.json(); if (!r.ok || !j || !Array.isArray(j.items)) throw new Error((j && j.error) || 'HTTP ' + r.status); NEWS.data = j; })
+    .catch((e) => { NEWS.err = String(e.message || e); })
+    .finally(() => { NEWS.busy = false; if ($('#sheet [data-news]')) $('#sheet').innerHTML = newsHtml(); if (S.view === 'home') render(); });
 }
+const newsUrl = (x) => { const u = String(NEWS.data.base) + x[2]; return /^https:\/\/[^/]+\.ee\//.test(u) ? u : SCHOOL_INFO.news; };
+const newsDay = (d, o) => fmtD(new Date(d + 'T12:00:00'), o);
+function homeNewsHtml() {
+  const I = SCHOOL_INFO, N = NEWS.data, a = (u, icon, label) => `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ic(icon)}${esc(label)}</a>`;
+  const more = `${a(I.wins, 'medal', t('si_wins'))}${a('https://www.instagram.com/' + I.ig + '/', 'link', 'Instagram')}${a('https://www.instagram.com/' + I.councilIg + '/', 'users', t('si_council'))}`;
+  const h = `<h2 class="hh">${ic('note', 's')}${esc(t('home_news'))}</h2>`;
+  if (!N) {
+    loadNews();
+    if (!NEWS.err) return h + `<div class="card hlist" aria-busy="true" aria-label="${esc(t('news_load'))}"><span class="hempty">${esc(t('news_load'))}</span></div>`;
+    return h + `<div class="card hnews"><p>${esc(t('news_p'))}</p><div class="hlinks">${a(I.news, 'note', t('si_news'))}${more}</div></div>`;
+  }
+  const rows = N.items.slice(0, 4).map((x) => `<a class="hrow nrow" href="${esc(newsUrl(x))}" target="_blank" rel="noopener"><span class="hrt" lang="et">${esc(x[1])}</span><span class="hrw">${esc(newsDay(x[0], { day: 'numeric', month: 'short' }))}</span></a>`).join('');
+  return h + `<div class="card hlist">${rows}<button class="hmore" data-act="news">${esc(t('news_all', { n: N.items.length }))}${ic('chev', 's')}</button></div><div class="hlinks hnl">${more}</div>`;
+}
+function newsListHtml() {
+  const q = fold(NEWS.q.trim()), its = NEWS.data.items.filter((x) => !q || fold(x[1]).includes(q));
+  if (!its.length) return `<p class="note">${esc(t('news_none'))}</p>`;
+  const out = []; let ym = '';
+  for (const x of its) {
+    if (x[0].slice(0, 7) !== ym) { if (ym) out.push('</div>'); ym = x[0].slice(0, 7); out.push(`<h4 class="mh">${esc(capFirst(newsDay(ym + '-15', { month: 'long', year: 'numeric' })))}</h4><div class="nlist">`); }
+    out.push(`<a class="nr" href="${esc(newsUrl(x))}" target="_blank" rel="noopener"><span class="nd">${esc(newsDay(x[0], { day: 'numeric' }))}</span><span lang="et">${esc(x[1])}</span></a>`);
+  }
+  return out.join('') + '</div>';
+}
+function newsHtml() {
+  const N = NEWS.data, head = `<h3 data-news>${esc(t('home_news'))}<button class="ib" data-act="close" aria-label="${esc(t('st_close'))}">${ic('close')}</button></h3>`;
+  if (!N) return head + `<p class="note">${esc(NEWS.err ? t('news_p') : t('news_load'))}</p>`;
+  return head + `<input class="txt nq" id="newsq" type="search" placeholder="${esc(t('news_q'))}" aria-label="${esc(t('news_q'))}" value="${esc(NEWS.q)}">${S.settings.lang !== 'et' ? `<p class="note">${esc(t('news_et'))}</p>` : ''}
+    <div id="newslist">${newsListHtml()}</div>
+    <p class="note">${esc(t('news_asof', { d: newsDay(N.asOf, { day: 'numeric', month: 'long', year: 'numeric' }) }))} · <a href="${esc(N.source)}" target="_blank" rel="noopener">${esc(t('news_src'))}</a></p>`;
+}
+document.addEventListener('input', (ev) => { if (ev.target.id === 'newsq') { NEWS.q = ev.target.value; const l = $('#newslist'); if (l) l.innerHTML = newsListHtml(); } });
 function homeLinksHtml() {
   const L = SCHOOL_INFO.links, a = (k, u) => `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ic('link')}${esc(t('si_' + k))}</a>`;
   const b = (act, v, icon, label) => `<button class="btn" data-act="${act}"${v ? ` data-v="${v}"` : ''}>${ic(icon)}${esc(label)}</button>`;
@@ -2875,6 +2916,7 @@ Object.assign(actions, {
   home() { closeModal(); S.view = 'home'; LS.set('view', 'home'); window.scrollTo && window.scrollTo(0, 0); render(); },
   homego(a) { const [type, ...id] = a.dataset.v.split(':'); select(type, id.join(':'), 'day'); },
   courses() { openModal(coursesHtml()); },
+  news() { openModal(newsHtml()); loadNews(); },
   homelive() { S.live.type = 'room'; S.live.free = true; S.view = 'live'; LS.set('view', 'live'); render(); },
   homeadd() { const q = $('#q'); if (q) { window.scrollTo && window.scrollTo({ top: 0, behavior: 'smooth' }); q.focus(); } },
 });

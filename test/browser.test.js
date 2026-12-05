@@ -30,7 +30,7 @@ const CLS = '-132', TEACHER = '-12'; // 9A and a teacher with a full week in the
 const VIEWS = ['home', 'day', 'week', 'live', 'staff', 'events', 'bus', 'menu', 'stats', 'meet'];
 const SHEETS = { settings: 'actions.settings()', more: 'actions.more()', bells: 'actions.bells()', schoolinfo: 'actions.schoolinfo()', lesson: "actions.lsheet({dataset:{i:'0'}})",
   event: "document.querySelector('[data-act=evnew]') && document.querySelector('[data-act=evnew]').click()", ics: 'actions.ics()', changes: 'actions.changes()', app: 'actions.getapp && actions.getapp()',
-  food: "actions.menukind({dataset:{v:'lunch'}}); render(); document.querySelector('.menu li.fd') && document.querySelector('.menu li.fd').click()", help: 'actions.help && actions.help()', courses: "S.sel = { type: 'class', id: '-141' }; actions.courses()" };
+  food: "actions.menukind({dataset:{v:'lunch'}}); render(); document.querySelector('.menu li.fd') && document.querySelector('.menu li.fd').click()", help: 'actions.help && actions.help()', courses: "S.sel = { type: 'class', id: '-141' }; actions.courses()", news: 'actions.news()' };
 const APP_INIT = "window.TunniplaanApp={setSchedule(){},setMenu(){},setReminders(){},setBars(){},share(){},version:()=>'1.9',fontScale:()=>1};";
 const APP_UA = 'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36 TunniplaanApp/1.9';
 
