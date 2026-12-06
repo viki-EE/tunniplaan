@@ -186,7 +186,8 @@ const CANVAS = `(() => {
         const r = draw(ent, 'year', '', `const y0 = schoolYear(), rel = allEvents().filter((e) => evRelevant(e, S.sel));
           const want = Array.from({ length: 10 }, (_, k) => capFirst(fmtD(new Date(y0 + (k >= 4 ? 1 : 0), (8 + k) % 12, 1), { month: 'long' })));
           want.breaks = BREAKS.filter(([a]) => rel.some((e) => e.id === 'b' + a)).map(([, , i]) => (BREAK_N[S.settings.lang] || BREAK_N.en)[i]);
-          want.dates = rel.filter((e) => (e.id || '').startsWith('sd') || (['exam', 'test'].includes(e.type) && !e.ro)).filter((e) => e.date >= y0 + '-08-01' && e.date < (y0 + 1) + '-08-01').map((e) => e.title);
+          want.dates = rel.filter((e) => (e.id || '').startsWith('sd')).filter((e) => e.date >= y0 + '-08-01' && e.date < (y0 + 1) + '-08-01').map((e) => e.title);
+          want.own = EV.filter((e) => !e.deleted).map((e) => e.title);
           want.head = t('out_year_t', { a: y0, b: y0 + 1 });`);
         const tag = `${lang} ${ent.type}:${ent.id} year`, all = r.texts.map((x) => sp(x.s)); draws++;
         common(tag, r, all);
@@ -196,17 +197,7 @@ const CANVAS = `(() => {
         const more = r.want.dates.length > 10;
         for (const d of r.want.dates.slice(0, more ? 9 : 10)) { checks++; R.check(all.some((x) => x === sp(d) || cut(x, sp(d))), 'year', `${tag}: date "${d}" not listed`); }
         if (more) R.check(all.some((x) => x.includes(P.ev(`t('w_more', { n: ${r.want.dates.length - 9} })`))), 'year', `${tag}: no "+n more" for the dates left out`);
-      }
-      // ---- coming up: four weeks (now and over Christmas): every event of this class/teacher/room, course ends ----
-      if (n) for (const wk of [0, 2]) {
-        const r = draw(ent, 'todo', `S.wk = ${wk};`, `const a = iso(dateOfDay(0)), z = addDays(a, 27);
-          const want = allEvents().filter((e) => evRelevant(e, S.sel) && e.date <= z && (e.end || e.date) >= a).map((e) => e.title);
-          const C = courseInfo(); want.crs = C ? C.rows.some((x) => x.dates.some((d) => d >= a && d <= z)) : false; want.none = t('out_todo_none');`);
-        const tag = `${lang} ${ent.type}:${ent.id} wk${wk} coming up`, all = r.texts.map((x) => sp(x.s)); draws++;
-        common(tag, r, all);
-        for (const e of r.want) { checks++; R.check(all.some((x) => x === sp(e) || cut(x, sp(e)) || x.startsWith(sp(e).slice(0, 20))), 'todo', `${tag}: "${e}" missing`); }
-        if (r.want.crs) R.check(all.some((x) => x.startsWith(P.ev(`t('out_crs', { s: '' })`).trim())), 'todo', `${tag}: course ends missing`);
-        if (!r.want.length && !r.want.crs) R.check(all.includes(r.want.none), 'todo', `${tag}: nothing coming up, and no word about it`);
+        for (const e of r.want.own) R.check(!all.includes(sp(e)), 'year', `${tag}: "${e}" is someone's own event, not a public date`);
       }
       // ---- gymnasium courses: every subject with its lessons a week ----
       if (n && P.ev(`(() => { S.sel = ${JSON.stringify(ent)}; return !!courseInfo(); })()`)) {
@@ -296,7 +287,7 @@ const CANVAS = `(() => {
     const wait = () => new Promise((r) => setTimeout(r, 30)); // the preview is drawn asynchronously
     await wait();
     let sh = P.html('sheet');
-    const kinds = ['day', 'week', 'plan', 'mini', 'wall', 'month', 'year', 'todo', 'menu', 'bells'];
+    const kinds = ['day', 'week', 'plan', 'mini', 'wall', 'month', 'year', 'menu', 'bells'];
     R.check(!sh.includes('data-v="courses"'), 'sheet', `${lang}: courses offered to a 9th grade class`);
     R.check(kinds.every((k) => sh.includes(`data-act="outwhat" data-v="${k}"`)), 'sheet', `${lang}: kinds ${kinds.filter((k) => !sh.includes(`data-v="${k}"`))} missing`);
     R.check(/data-act="outmode"/.test(sh) && /data-act="outprint"/.test(sh) && /data-act="outimg"/.test(sh) && /data-act="outstep"/.test(sh), 'sheet', `${lang}: sheet controls`);
@@ -386,5 +377,5 @@ const CANVAS = `(() => {
     }
     R.check(P.errors.length === 0, 'console', `no canvas: ${P.errors.slice(0, 2).join(' | ')}`);
   }
-  R.done(`${draws} drawings (day, week, planner, mini, wallpaper, month, year, coming up, courses, menu by week and day, bells; 4 languages, classes/teachers/rooms, breaks and holidays), ${checks} lessons/events/dishes found on them, QR codes, the sheet, print and the app bridge`);
+  R.done(`${draws} drawings (day, week, planner, mini, wallpaper, month, year, courses, menu by week and day, bells; 4 languages, classes/teachers/rooms, breaks and holidays), ${checks} lessons/events/dishes found on them, QR codes, the sheet, print and the app bridge`);
 })().catch((e) => { console.error('FAIL print + image:', e.stack || e); process.exitCode = 1; });

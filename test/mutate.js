@@ -37,6 +37,7 @@ const M = [
   ['the QR switch does nothing', "if (!shown(o, 'qr')) {", 'if (false) {', ['out']],
   ['the rooms switch does nothing', "(S.sel.type === 'room' || (o && !shown(o, 'rooms')) ? '' : roomText(b))", "(S.sel.type === 'room' ? '' : roomText(b))", ['out']],
   ['year print without the school breaks', "  for (const b of brk) { txt(ctx, span(b.a, b.b)", "  for (const b of brk.slice(1)) { txt(ctx, span(b.a, b.b)", ['out']],
+  ['year print lists own tests and homework as school dates', "  const sd = rel.filter((e) => (e.id || '').startsWith('sd')).filter(", "  const sd = allEvents().filter((e) => evRelevant(e, S.sel)).filter(", ['out']],
   ['menu by day drops the vegetarian option', "  if (veg.length) { y += 24; txt(ctx, t('m_veg'), pad, y,", "  if (false) { y += 24; txt(ctx, t('m_veg'), pad, y,", ['out']],
   ['menu by day: the arrows go nowhere', 'const all = outMenuDays(), i = all.indexOf(outMenuDay(all)), p = all[i + o];', 'const all = outMenuDays(), i = all.indexOf(outMenuDay()), p = all[i + o];', ['out']],
   ['bells print skips the last period', "  for (const p of P) {\n    const a = mins(p.start), b = mins(p.end);", "  for (const p of P.slice(0, -1)) {\n    const a = mins(p.start), b = mins(p.end);", ['out']],

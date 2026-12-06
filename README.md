@@ -15,8 +15,7 @@ A faster, friendlier way to read the [Õismäe Gümnaasium EduPage timetable](ht
   - **Mini**: the usual week small, four on one A4 page with cut lines, to glue into a notebook
   - **Wallpaper**: the usual week sized for the phone's screen with room for the lock screen clock, light or dark; in the app it can be set as the lock screen straight away
   - **Month**: tests, homework, trips, holidays, school breaks, exams and (grades 10–12) course ends
-  - **Year**: the whole school year on one page: ten small months with breaks, holidays, exams and school dates, and the lists beside them
-  - **Coming up**: the next four weeks of tests, homework and school dates as a checklist with boxes to tick
+  - **Year**: the whole school year on one page: ten small months with school breaks, public holidays, national exams, trimester ends and (grades 10–12) course ends, and lists of them
   - **Menu** by week (ingredients and allergens; the ones you marked stand out) or by day (every dish with portion, kcal, protein, fat, carbs, the day's total and how its energy splits), with your class's lunch break
   - **Bells**: every lesson's times and breaks, and the lunch breaks by grade with your class's marked (also from the Bells sheet)
   - **Courses** (grades 10–12): each subject's lessons a week and the dates its courses end (also from the Courses sheet)
