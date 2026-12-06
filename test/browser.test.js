@@ -317,7 +317,7 @@ const { LAYOUT, A11Y, CONTRAST } = require('./lib/checks');
     await pg.waitForTimeout(800);
     R.check(bytes / 1024 < BUDGET_KB, 'perf', `first visit downloads ${(bytes / 1024).toFixed(0)} KB (budget ${BUDGET_KB} KB)`);
     const html = fs.statSync(path.join(dir, 'index.html')).size / 1024;
-    R.check(html < 450, 'perf', `index.html is ${html.toFixed(0)} KB (budget 450 KB)`); // 420 until the print sheet's seven kinds and the built-in QR code (it replaced a script from a CDN)
+    R.check(html < 480, 'perf', `index.html is ${html.toFixed(0)} KB (budget 480 KB)`); // 420 until the print sheet's kinds and the built-in QR code (it replaced a script from a CDN), 450 until year/bells/courses/menu-by-day; ~140 KB gzipped
     // switching views is instant even on the slow CPU
     const sw = await pg.evaluate(() => { const t = performance.now(); for (const v of ['week', 'day', 'stats', 'meet', 'day']) { S.view = v; render(); } return performance.now() - t; });
     R.check(sw < 1500, 'perf', `5 view switches take ${sw.toFixed(0)} ms on a 4× slower CPU`);
