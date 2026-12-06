@@ -3,6 +3,8 @@ package ee.oismae.tunniplaan;
 import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -15,6 +17,9 @@ import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.print.PrintAttributes;
+import android.print.PrintManager;
+import android.util.Base64;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
@@ -28,6 +33,9 @@ import android.webkit.WebViewClient;
 import android.webkit.WebChromeClient;
 import android.widget.FrameLayout;
 import android.widget.Toast;
+
+import java.io.File;
+import java.io.FileOutputStream;
 
 /** A full-screen WebView around the live site, plus a small bridge for the widget, reminders and sharing. */
 public class MainActivity extends Activity {
@@ -275,6 +283,45 @@ public class MainActivity extends Activity {
                     startActivity(Intent.createChooser(send, title));
                 } catch (ActivityNotFoundException ignored) {
                 }
+            });
+        }
+
+        /** A PNG of the day or week (base64 from the page's canvas): kept in the cache, handed to the share sheet. */
+        @JavascriptInterface
+        public void shareImage(String base64, String name, String title) {
+            try {
+                byte[] png = Base64.decode(base64, Base64.DEFAULT);
+                File dir = ShareProvider.dir(MainActivity.this);
+                if (!dir.isDirectory() && !dir.mkdirs()) return;
+                File[] old = dir.listFiles();
+                if (old != null) for (File f : old) f.delete(); // only the latest image is kept
+                String safe = String.valueOf(name).replaceAll("[^A-Za-z0-9._-]", "-");
+                if (!safe.endsWith(".png")) safe += ".png";
+                try (FileOutputStream out = new FileOutputStream(new File(dir, safe))) {
+                    out.write(png);
+                }
+                Uri uri = ShareProvider.uriFor(MainActivity.this, safe);
+                runOnUiThread(() -> {
+                    Intent send = new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri)
+                            .putExtra(Intent.EXTRA_SUBJECT, title).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    send.setClipData(ClipData.newRawUri(title, uri)); // carries the read grant through the chooser
+                    try {
+                        startActivity(Intent.createChooser(send, title));
+                    } catch (ActivityNotFoundException ignored) {
+                    }
+                });
+            } catch (Exception ignored) {
+            }
+        }
+
+        /** Android's print dialog for the page as laid out for print (the page has switched to the day or week first). */
+        @JavascriptInterface
+        public void print(String title, boolean landscape) {
+            runOnUiThread(() -> {
+                PrintManager pm = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                if (pm == null || web == null) return;
+                PrintAttributes.MediaSize a4 = landscape ? PrintAttributes.MediaSize.ISO_A4.asLandscape() : PrintAttributes.MediaSize.ISO_A4.asPortrait();
+                pm.print(title, web.createPrintDocumentAdapter(title), new PrintAttributes.Builder().setMediaSize(a4).build());
             });
         }
 

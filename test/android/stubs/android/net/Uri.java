@@ -1,2 +1,2 @@
 package android.net;
-public abstract class Uri { public static Uri parse(String s){return null;} public abstract String getScheme(); public abstract String getHost(); public abstract String getPath(); }
+public abstract class Uri { public static Uri parse(String s){return null;} public abstract String getScheme(); public abstract String getHost(); public abstract String getPath(); public String getLastPathSegment(){return null;} public static String encode(String s){return s;} }

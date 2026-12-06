@@ -9,6 +9,7 @@ A faster, friendlier way to read the [Õismäe Gümnaasium EduPage timetable](ht
 ## What it does
 - **Today**: what's on now, how many minutes are left, what's next. Back-to-back lessons are merged, and parallel group lessons sit side by side.
 - **Week**: a grid on a computer, a day-by-day list on a phone. Prints on one A4 page.
+- **Print or share as an image**: the day (A4 upright) or the week (A4 sideways), in colour or black & white; or a PNG of it to share or save (also in the app).
 - **Live**: every class, teacher or room right now (or at any period). Find free rooms.
 - **Teachers**: who's at school today, who's teaching right now, who has a day off.
 - **Events**: tests, homework, trips. School breaks and public holidays are built in. Share an event with classmates as a link.
@@ -62,7 +63,7 @@ Optional env vars: `SCHOOL=oismae`, `PORT=3000`, `YEAR=2026`, `HOST=0.0.0.0`, `S
     test/                     tests (see below)
 
 ## Tests
-Quick (run before every deploy): `node test/<name>.test.js` for api, menu, news, lint, school-day, year, ics, fuzz, android, and `node test/ui-smoke.js`.
+Quick (run before every deploy): `node test/<name>.test.js` for api, menu, news, out, lint, school-day, year, ics, fuzz, android, and `node test/ui-smoke.js`.
 Long (GitHub Actions "Tests", in parallel and every night with the live timetable): `FULL=1` year and fuzz, `test/browser.test.js` (Playwright, every screen in 4 languages; `npm i --no-save playwright` first), `test/clicks.test.js` (a simulated visitor presses every button on every screen, then presses at random) and `test/mutate.js` (deliberate bugs the tests must catch).
 
 - **lint** – translations complete in 4 languages, every button wired, design rules, colour contrast, school data vs the timetable, Android resources

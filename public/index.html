@@ -534,6 +534,10 @@ input[type=range]{accent-color:var(--acc);width:150px;height:28px}
 .nowdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--now);margin-right:5px;vertical-align:middle}
 .hdr-sp{display:contents}
 .printhead{display:none}
+.outopts{display:grid;gap:8px;margin:4px 0 12px}.outopts .seg button{flex:1}
+.outprev{background:var(--surface2);border-radius:var(--r-s);padding:10px;display:flex;justify-content:center;min-height:160px;max-height:46vh;overflow:auto}
+.outprev canvas{width:100%;height:auto;max-width:540px;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.18);align-self:flex-start}
+.outbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.outbtns .btn{flex:1 1 auto;justify-content:center}
 
 /* responsive */
 @media (max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.hero>.card{min-width:0}.brand small{display:none}.title h1{font-size:28px}}
@@ -544,7 +548,6 @@ input[type=range]{accent-color:var(--acc);width:150px;height:28px}
   .top-in{gap:2px;flex-wrap:wrap}.brand{flex:1 1 0;gap:9px}.brand b{font-size:16px}.brand .logo{width:32px;height:32px}
   .top [data-act=focus]{display:none}
   .top .sp{display:none}
-  .title [data-act=print]{display:none}
   .title .row .ib{width:34px;height:34px}
   .search{order:5;flex-basis:100%;max-width:none;margin:6px 0 0;min-width:0}.search kbd{display:none}
   .ib{width:36px;height:36px}
@@ -596,7 +599,7 @@ input[type=range]{accent-color:var(--acc);width:150px;height:28px}
 @media (hover:none){.lesson,.tile{transition:none}}
 @media (hover:none),(pointer:coarse),(max-width:640px){.fav i{display:none}}
 .noanim *{animation:none!important}
-.inapp [data-act=print],.inapp #b-phone,.inapp [data-act=getapp]{display:none!important}
+.inapp:not(.appout) [data-act=print],.inapp #b-phone,.inapp [data-act=getapp]{display:none!important}
 
 
 /* round 2 */
@@ -760,7 +763,12 @@ button.hmore{width:100%;font-family:inherit;cursor:pointer}button.hmore:hover{co
 .pmeasure .grid{min-width:0!important}.pmeasure .gridwrap{overflow:visible!important}
 @page{size:A4 landscape;margin:8mm}
 @media print{
-  :root,:root[data-theme=dark]{--bg:#fff;--surface:#fff;--surface2:#f2f2f2;--line:#bbb;--line2:#999;--text:#000;--mute:#444;--faint:#666;--hl:#fff0a0;--hl-wash:#fff8d0}
+  :root,:root[data-theme=dark]{--bg:#fff;--surface:#fff;--surface2:#f2f2f2;--line:#bbb;--line2:#999;--text:#000;--mute:#444;--faint:#666;--hl:#fff0a0;--hl-wash:#fff8d0;color-scheme:light}
+  /* paper has no "now": no highlighter on the current lesson, nothing greyed out as past */
+  .lesson.live{background:none!important}.lesson.live::before{background:var(--c)!important;width:4px!important}.lesson.live .t{color:inherit!important}
+  .grid .h.today::after{display:none}.cell.todaycol,.cell.nowcell{background:none!important;box-shadow:none!important}
+  .lesson.past,.lesson.past .m,.lesson.past .t small,.lesson.past .room{color:inherit!important}.lesson.past::before{opacity:1!important}
+  button.card.lunch{display:none!important}
   body{background:#fff;color:#000}
   .top,.favs,.tabs,.foot,.ib,.banner,.hero,.bnav,.slim,.bag,.mine,.days,#focus,.toast,.modal,.wx,.busline,.wknav,.evb,.note2 .addhw,.addhw{display:none!important}
   .printhead{display:block!important;font-size:16px;margin:0 0 10px;color:#000}
@@ -872,7 +880,7 @@ button.hmore{width:100%;font-family:inherit;cursor:pointer}button.hmore:hover{co
     <button class="ib" data-act="settings" id="b-set" title="Settings"><svg class="i"><use href="#i-settings"/></svg></button>
   </div></div>
 
-  <div id="printhead" class="printhead"></div>
+  <div id="printhead" class="printhead"></div><style id="pagesize"></style>
   <div id="favs" class="favs"></div>
   <div id="banner"></div>
   <main id="app"><div class="skel"></div><div class="skel"></div></main>
@@ -1346,7 +1354,7 @@ function heroHtml(e, ls, st) {
       <button class="ib ${isFav ? 'on' : ''}" data-act="fav" title="${esc(t('star'))}">${ic(isFav ? 'star-on' : 'star')}</button>
       <button class="ib" data-act="share" title="${esc(t('share'))}">${ic('share')}</button>
       <button class="ib" data-act="ics" title="${esc(t('ics'))}">${ic('cal')}</button>
-      <button class="ib" data-act="print" title="${esc(t('print'))}">${ic('print')}</button></div>
+      <button class="ib" data-act="print" title="${esc(t('out_h'))}" aria-label="${esc(t('out_h'))}">${ic('print')}</button></div>
       <div class="sub">${sub}</div>${kjLine(e)}<div class="chips">${pills.join('')}</div>${st.off ? '' : dayStrip(today, st)}</div>
     <div class="card now">${now}</div></section>`;
 }
@@ -1355,7 +1363,7 @@ function dayBtn(i, ti) {
   return `<button data-act="day" data-d="${i}" class="${S.day === i ? 'on' : ''} ${S.wk === 0 && ti === i ? 'today' : ''} ${hol ? 'hol' : ''}">${esc(t('d_short')[i])} <small>${d.getDate()}</small>${w ? `<small>${WCODE(w.code)}${Math.round(w.tmax)}°</small>` : ''}</button>`;
 }
 function wkNav() {
-  return `<div class="wknav"><button class="btn" data-act="wk" data-o="-1" title="${esc(t('wk_prev'))}">${ic('chev-l')}</button><b>${esc(fmtD(dateOfDay(0)))} – ${esc(fmtD(dateOfDay(4)))}</b><button class="btn" data-act="wk" data-o="1" title="${esc(t('wk_next'))}">${ic('chev')}</button>${S.wk ? `<button class="btn" data-act="wk" data-o="0">${esc(t('ev_today'))}</button>` : ''}</div>`;
+  return `<div class="wknav">${isNarrow() ? `<button class="btn" data-act="print" title="${esc(t('out_h'))}" aria-label="${esc(t('out_h'))}">${ic('print')}</button>` : ''}<button class="btn" data-act="wk" data-o="-1" title="${esc(t('wk_prev'))}">${ic('chev-l')}</button><b>${esc(fmtD(dateOfDay(0)))} – ${esc(fmtD(dateOfDay(4)))}</b><button class="btn" data-act="wk" data-o="1" title="${esc(t('wk_next'))}">${ic('chev')}</button>${S.wk ? `<button class="btn" data-act="wk" data-o="0">${esc(t('ev_today'))}</button>` : ''}</div>`;
 }
 function groupOptions(classId) {
   const m = new Map();
@@ -1700,6 +1708,231 @@ function exportICS() {
   } catch { /* unsupported */ }
 }
 
+/* ============ print / image of the day or week ============ */
+// One sheet for both: what (this day / this week), colours (the print setting), a preview of the image, and
+// Print / Share image / Save image. The image is drawn on a canvas: paper, ink, subject tabs, Fira Sans.
+const OUT = { what: 'day', canvas: null, busy: false };
+const SITE_URL = 'viki-ee.github.io/tunniplaan';
+const appHas = (m) => IN_APP && typeof window.TunniplaanApp[m] === 'function';
+const canDraw = () => { try { return !!document.createElement('canvas').getContext('2d'); } catch { return false; } };
+function outSheetHtml() {
+  const d = dateOfDay(S.day), wk = `${fmtD(dateOfDay(0), { day: 'numeric', month: 'numeric' })}–${fmtD(dateOfDay(4), { day: 'numeric', month: 'numeric' })}`;
+  const seg = (act, cur, opts) => `<div class="seg">${opts.map(([v, l]) => `<button data-act="${act}" data-v="${v}" class="${cur === v ? 'on' : ''}"${cur === v ? ' aria-pressed="true"' : ''}>${esc(l)}</button>`).join('')}</div>`;
+  const img = canDraw() && (!IN_APP || appHas('shareImage')), print = !IN_APP || appHas('print');
+  const fileShare = !IN_APP && typeof navigator !== 'undefined' && !!navigator.canShare;
+  return `<h3 data-out>${esc(t('out_h'))}<button class="ib" data-act="close" aria-label="${esc(t('st_close'))}">${ic('close')}</button></h3>
+    <div class="outopts">${seg('outwhat', OUT.what, [['day', `${t('day')} · ${t('d_short')[S.day]} ${d.getDate()}.${d.getMonth() + 1}`], ['week', `${t('week')} · ${wk}`]])}
+    ${seg('outmode', S.settings.printMode, [['color', t('st_print_c')], ['bw', t('st_print_bw')]])}</div>
+    ${img ? `<div class="outprev" id="outprev" aria-busy="true"></div>` : ''}
+    <div class="outbtns">${print ? `<button class="btn" data-act="outprint">${ic('print')}${esc(t('print'))}</button>` : ''}
+      ${img && (IN_APP || fileShare) ? `<button class="btn" data-act="outimg" data-how="share">${ic('share')}${esc(t('out_share'))}</button>` : ''}
+      ${img && !IN_APP ? `<button class="btn" data-act="outimg" data-how="save">${ic('download')}${esc(t('out_save'))}</button>` : ''}</div>`;
+}
+function openOut() {
+  OUT.what = S.view === 'week' ? 'week' : 'day';
+  openModal(outSheetHtml()); outPreview();
+}
+async function outPreview() {
+  const box = $('#outprev'); if (!box || !canDraw()) return;
+  OUT.canvas = null;
+  try { OUT.canvas = await outCanvas(OUT.what); } catch (e) { box.removeAttribute('aria-busy'); box.innerHTML = `<p class="note">${esc(t('out_err'))}</p>`; return; }
+  const b = $('#outprev'); if (!b || !$('#sheet [data-out]')) return;
+  OUT.canvas.setAttribute('role', 'img'); OUT.canvas.setAttribute('aria-label', t('out_prev'));
+  b.removeAttribute('aria-busy'); b.innerHTML = ''; b.appendChild(OUT.canvas);
+}
+const outName = (what) => { const e = entOf(S.sel.type, S.sel.id), d = dateOfDay(what === 'week' ? 0 : S.day); return `tunniplaan-${fold(e.short || e.name).replace(/[^a-z0-9]+/g, '-')}-${what === 'week' ? fold(t('week')) + '-' : ''}${iso(d)}.png`; };
+async function outImage(how) {
+  if (OUT.busy) return; OUT.busy = true;
+  try {
+    const c = OUT.canvas || (await outCanvas(OUT.what)), name = outName(OUT.what), title = `${ename(entOf(S.sel.type, S.sel.id))} · Õismäe`;
+    if (IN_APP) { window.TunniplaanApp.shareImage(c.toDataURL('image/png').split(',')[1], name, title); return; }
+    const blob = await new Promise((r) => c.toBlob(r, 'image/png')); if (!blob) throw new Error('no image');
+    const file = typeof File === 'function' ? new File([blob], name, { type: 'image/png' }) : null;
+    if (how === 'share' && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title }); } catch (err) { if (!err || err.name !== 'AbortError') toast(t('out_err')); }
+      return;
+    }
+    const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast(t('out_saved'));
+  } catch { toast(t('out_err')); } finally { OUT.busy = false; }
+}
+// Print the day (portrait) or the week (landscape) as the page shows it, then go back to where we were.
+function outPrint(what) {
+  closeModal();
+  OUT.back = OUT.back || { view: S.view };
+  S.view = what; if (what === 'week') S.printing = true;
+  render(); pageSize();
+  setTimeout(() => { fitPrint(); if (IN_APP && appHas('print')) window.TunniplaanApp.print(`${ename(entOf(S.sel.type, S.sel.id))} · Õismäe`, what !== 'day'); else if (window.print) window.print(); }, 150);
+}
+function outBack() { if (!OUT.back) return; const b = OUT.back; OUT.back = null; if (S.view !== b.view) { S.view = b.view; render(); } }
+
+// ---- the drawing ----
+const PAPER = { bg: '#ffffff', ink: '#1a1d23', mute: '#5d6573', faint: '#7a8190', line: '#dfe3ea', line2: '#c9d0db', wash: '#f3f5f8', off: '#f6f7f9' };
+const unesc = (s) => String(s).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+const font = (w, px) => `${w} ${px}px "Fira Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`;
+async function outCanvas(what) {
+  try { if (document.fonts && document.fonts.load) await Promise.all([400, 500, 600, 700].map((w) => document.fonts.load(font(w, 16)))); } catch { /* system font then */ }
+  const e = entOf(S.sel.type, S.sel.id), ls = lessonsFor(e).filter(visible), bw = S.settings.printMode === 'bw';
+  const W = what === 'week' ? 1000 : 540, scale = 2;
+  const draw = what === 'week' ? drawWeek : drawDay;
+  const probe = document.createElement('canvas').getContext('2d');
+  const H = Math.ceil(draw(probe, { e, ls, W, bw, dry: true }));
+  const c = document.createElement('canvas'); c.width = W * scale; c.height = H * scale;
+  const ctx = c.getContext('2d'); ctx.scale(scale, scale);
+  draw(ctx, { e, ls, W, bw, dry: false });
+  return c;
+}
+function inkOf(l, bw) { if (bw) return PAPER.ink; const c = lcolor(l); return /^var\(/.test(c) ? PAPER.ink : c; }
+function fitText(ctx, s, w) {
+  s = String(s); if (ctx.measureText(s).width <= w) return s;
+  let lo = 0, hi = s.length; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (ctx.measureText(s.slice(0, m) + '…').width <= w) lo = m; else hi = m - 1; }
+  return s.slice(0, lo).trimEnd() + '…';
+}
+function wrapText(ctx, s, w, max) {
+  const words = String(s).split(/\s+/), lines = []; let cur = '';
+  for (const wd of words) { const t2 = cur ? cur + ' ' + wd : wd; if (ctx.measureText(t2).width <= w || !cur) cur = t2; else { lines.push(cur); cur = wd; } }
+  if (cur) lines.push(cur);
+  if (lines.length > max) { lines.length = max; lines[max - 1] = fitText(ctx, lines[max - 1] + ' …', w); }
+  return lines.map((x) => fitText(ctx, x, w));
+}
+function txt(ctx, s, x, y, o = {}) {
+  ctx.font = font(o.w || 400, o.px || 14); ctx.fillStyle = o.c || PAPER.ink; ctx.textAlign = o.align || 'left'; ctx.textBaseline = 'alphabetic';
+  const v = o.max ? fitText(ctx, s, o.max) : String(s); ctx.fillText(v, x, y); return ctx.measureText(v).width;
+}
+const rule = (ctx, x1, y, x2, c = PAPER.line) => { ctx.fillStyle = c; ctx.fillRect(x1, y, x2 - x1, 1); };
+function rrect(ctx, x, y, w, h, r, fill) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); ctx.fillStyle = fill; ctx.fill(); }
+function outHead(ctx, o, sub, sub2) {
+  const pad = 28; ctx.fillStyle = PAPER.bg; if (!o.dry) ctx.fillRect(0, 0, o.W, 4000);
+  const owl = document.querySelector('#i-owl path');
+  if (owl && typeof Path2D === 'function') { ctx.save(); ctx.translate(pad, 24); ctx.scale(0.26, 0.26); ctx.fillStyle = PAPER.ink; ctx.fill(new Path2D(owl.getAttribute('d')), 'evenodd'); ctx.restore(); }
+  txt(ctx, 'Tallinna Õismäe Gümnaasium', pad + 34, 42, { w: 500, px: 13, c: PAPER.mute, max: o.W - pad * 2 - 34 });
+  let y = 88;
+  for (const line of wrapText((ctx.font = font(700, 30), ctx), ename(o.e), o.W - pad * 2, 2)) { txt(ctx, line, pad, y, { w: 700, px: 30 }); y += 36; }
+  txt(ctx, sub, pad, y, { w: 500, px: 16, max: o.W - pad * 2 }); y += 22;
+  if (sub2) { txt(ctx, sub2, pad, y, { px: 14, c: PAPER.mute, max: o.W - pad * 2 }); y += 20; }
+  return y + 10;
+}
+function outFoot(ctx, o, y) {
+  const pad = 28; y += 14; rule(ctx, pad, y, o.W - pad); y += 22;
+  txt(ctx, SITE_URL, pad, y, { px: 12, c: PAPER.faint });
+  txt(ctx, t('out_made', { d: fmtD(nowDate(), { day: 'numeric', month: 'numeric', year: 'numeric' }) }), o.W - pad, y, { px: 12, c: PAPER.faint, align: 'right' });
+  return y + 20;
+}
+function outEvents(ctx, o, y, dIsos) {
+  // the reason a day is off (a holiday, the break) is drawn on the day itself, not listed again
+  const offs = new Set(dIsos.map(noSchool).filter(Boolean));
+  const pad = 28, evs = dIsos.flatMap((d) => eventsOn(d).filter((x) => evRelevant(x, S.sel) && x.type !== 'holiday' && !offs.has(x))).filter((x, i, a) => a.indexOf(x) === i).slice(0, 5);
+  for (const ev of evs) {
+    ctx.beginPath(); ctx.arc(pad + 5, y - 5, 4, 0, 7); ctx.fillStyle = o.bw ? PAPER.ink : evColor(ev); ctx.fill();
+    const w = txt(ctx, ev.title, pad + 16, y, { w: 600, px: 14, max: o.W - pad * 2 - 120 });
+    const when = [o.what === 'week' ? t('d_short')[(new Date(ev.date + 'T12:00:00').getDay() + 6) % 7] : '', ev.time || ''].filter(Boolean).join(' ');
+    if (when) txt(ctx, when, pad + 24 + w, y, { px: 13, c: PAPER.mute });
+    y += 22;
+  }
+  return evs.length ? y + 6 : y;
+}
+function drawDay(ctx, o) {
+  const pad = 28, W = o.W, day = S.day, date = dateOfDay(day), dIso = iso(date);
+  const items = o.ls.filter((l) => l.d === day).sort((a, b) => a.p - b.p), cl = clusters(mergeBlocks(items)), off = noSchool(dIso);
+  const span = cl.length ? t('pill_span', { a: fmt(cl[0].start), b: fmt(Math.max(...cl.map((c) => c.end))) }) : '';
+  let y = outHead(ctx, o, capFirst(fmtD(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })), off ? '' : span);
+  y = outEvents(ctx, { ...o, what: 'day' }, y, [dIso]);
+  rule(ctx, pad, y, W - pad, PAPER.ink); y += 1;
+  if (off || !cl.length) {
+    y += 46; txt(ctx, off ? off.title : capFirst(t('no_lessons', { d: t('d_on')[day] })), W / 2, y, { w: 600, px: 18, align: 'center', max: W - pad * 2 });
+    if (off) { y += 24; txt(ctx, t('no_school'), W / 2, y, { px: 14, c: PAPER.mute, align: 'center' }); }
+    return outFoot(ctx, o, y + 30);
+  }
+  const P = DATA.periods, cid = selClassId(), lu = cid ? lunchOf(cid, day) : null, tx = pad, cx = pad + 84, cw = W - pad - cx;
+  let prevEnd = null;
+  for (const c of cl) {
+    if (prevEnd !== null && c.start - prevEnd >= 5) {
+      const n = c.start - prevEnd, lunch = lu && prevEnd <= lu[0] && c.start >= lu[1];
+      const label = (lunch && n < 50 ? t('brk_lunch', { n }) : n >= 50 ? t('win', { n }) : t('brk', { n })) + ` · ${fmt(prevEnd)}–${fmt(c.start)}`;
+      y += 20; txt(ctx, label, cx, y, { px: 13, c: PAPER.faint, max: cw }); y += 9; rule(ctx, pad, y, W - pad);
+    }
+    const top = y, pr = periodRange(c.blocks), pn = `${P[pr.a].name}.${pr.z > pr.a ? '–' + P[pr.z].name + '.' : ''}`;
+    txt(ctx, fmt(c.start), tx, top + 26, { w: 600, px: 17 }); txt(ctx, fmt(c.end), tx, top + 46, { px: 14, c: PAPER.mute }); txt(ctx, pn, tx, top + 64, { px: 12, c: PAPER.faint });
+    let yy = top + 26;
+    if (c.blocks.length === 1) {
+      const b = c.blocks[0], l = b.l, rooms = S.sel.type === 'room' ? '' : roomText(b);
+      ctx.font = font(700, 15); const rw = rooms ? ctx.measureText(rooms).width + 12 : 0;
+      for (const line of wrapText((ctx.font = font(600, 17), ctx), subj(l).name + (b.n > 1 ? ` · ${t('x_periods', { n: b.n })}` : ''), cw - rw - 16, 2)) { txt(ctx, line, cx + 14, yy, { w: 600, px: 17 }); yy += 22; }
+      if (rooms) txt(ctx, rooms, W - pad, top + 26, { w: 700, px: 15, align: 'right' });
+      const meta = unesc(metaHtml(l, S.sel, false)); if (meta && meta !== '—') { for (const line of wrapText((ctx.font = font(400, 14), ctx), meta, cw - 16, 2)) { txt(ctx, line, cx + 14, yy - 2, { px: 14, c: PAPER.mute }); yy += 19; } }
+      yy = Math.max(yy, top + 70);
+      if (!o.dry) rrect(ctx, cx, top + 12, 4, yy - top - 22, 2, inkOf(l, o.bw));
+    } else {
+      const names = [...new Set(c.blocks.map((b) => subj(b.l).name))], one = names.length === 1;
+      for (const line of wrapText((ctx.font = font(600, 17), ctx), names.join(' / '), cw - 16, 2)) { txt(ctx, line, cx + 14, yy, { w: 600, px: 17 }); yy += 22; }
+      for (const b of c.blocks) {
+        const l = b.l, gl = groupLabels(l, S.sel).filter((g) => g !== subj(l).name), who = [];
+        if (S.sel.type !== 'teacher') l.t.forEach((id) => IDX.teacher[id] && who.push(ename({ type: 'teacher', ...IDX.teacher[id] })));
+        if (S.sel.type !== 'class') l.c.forEach((id) => IDX.class[id] && who.push(IDX.class[id].short));
+        const main = one ? gl.join(', ') : subj(l).name, sub = [...(one ? [] : gl), ...who].join(' · ');
+        const own = b.start !== c.start || b.end !== c.end ? ` ${fmt(b.start)}–${fmt(b.end)}` : '', rooms = S.sel.type === 'room' ? '' : roomText(b);
+        ctx.font = font(700, 14); const rw = rooms ? ctx.measureText(rooms).width + 12 : 0;
+        if (!o.dry) rrect(ctx, cx + 14, yy - 9, 8, 8, 2, inkOf(l, o.bw));
+        const w1 = txt(ctx, (main || sub) + own, cx + 28, yy, { w: 600, px: 14, max: cw - 28 - rw });
+        if (main && sub) txt(ctx, sub, cx + 34 + w1, yy, { px: 13, c: PAPER.mute, max: Math.max(0, cw - 34 - w1 - rw) });
+        if (rooms) txt(ctx, rooms, W - pad, yy, { w: 700, px: 14, align: 'right' });
+        yy += 21;
+      }
+      yy = Math.max(yy + 4, top + 70);
+      if (!o.dry) rrect(ctx, cx, top + 12, 4, yy - top - 22, 2, o.bw ? PAPER.ink : inkOf(c.blocks[0].l, false));
+    }
+    y = yy; rule(ctx, pad, y, W - pad); prevEnd = Math.max(prevEnd ?? 0, c.end);
+  }
+  return outFoot(ctx, o, y);
+}
+function drawWeek(ctx, o) {
+  const pad = 28, W = o.W, P = DATA.periods, days = [0, 1, 2, 3, 4], dIsos = days.map((d) => iso(dateOfDay(d))), offs = dIsos.map(noSchool);
+  const sub = `${capFirst(fmtD(dateOfDay(0), { day: 'numeric', month: 'long' }))} – ${fmtD(dateOfDay(4), { day: 'numeric', month: 'long', year: 'numeric' })}`;
+  let y = outHead(ctx, o, sub, '');
+  y = outEvents(ctx, { ...o, what: 'week' }, y, dIsos);
+  const used = o.ls.flatMap((l) => Array.from({ length: l.n }, (_, k) => l.p + k)), lo = used.length ? Math.min(...used) : 0, hi = used.length ? Math.max(...used) : P.length - 1;
+  const pw = 58, gx = pad + pw, cw = (W - pad - gx) / 5, top = y;
+  // day heads
+  y += 8;
+  days.forEach((d, i) => { const x = gx + i * cw + 8, dt = dateOfDay(d); txt(ctx, t('d_long')[d], x, y + 16, { w: 600, px: 14, max: cw - 16 }); txt(ctx, `${dt.getDate()}.${dt.getMonth() + 1}.`, x, y + 34, { px: 13, c: PAPER.mute }); });
+  y += 46; rule(ctx, pad, y, W - pad, PAPER.ink); y += 1;
+  const chipH = (l) => (S.sel.type === 'room' ? 0 : 1) + 1;
+  const whoOf = (l) => S.sel.type === 'teacher' ? l.c.map((id) => IDX.class[id] && IDX.class[id].short).filter(Boolean).join(', ')
+    : S.sel.type === 'room' ? [...l.c.map((id) => IDX.class[id] && IDX.class[id].short), ...l.t.map((id) => IDX.teacher[id] && IDX.teacher[id].short)].filter(Boolean).join(' · ')
+      : l.t.map((id) => IDX.teacher[id] && (IDX.teacher[id].short || IDX.teacher[id].name)).filter(Boolean).join(', ');
+  const rowsTop = y;
+  for (let p = lo; p <= hi; p++) {
+    const cells = days.map((d) => ({ here: o.ls.filter((l) => l.d === d && l.p === p).sort((a, b) => subj(a).name.localeCompare(subj(b).name)), cont: o.ls.filter((l) => l.d === d && l.p < p && p < l.p + l.n) }));
+    const h = Math.max(44, ...cells.map((c, i) => offs[i] ? 0 : 10 + c.here.length * 38 + c.cont.length * 20));
+    txt(ctx, `${P[p].name}.`, pad + 2, y + 21, { w: 700, px: 15 }); txt(ctx, fmt(mins(P[p].start)), pad + 2, y + 38, { px: 12, c: PAPER.mute });
+    cells.forEach((c, i) => {
+      const x = gx + i * cw; let cy = y + 6;
+      if (offs[i]) return;
+      for (const l of c.here) {
+        if (!o.dry) { rrect(ctx, x + 6, cy, cw - 12, 34, 5, o.bw ? PAPER.bg : PAPER.wash); rrect(ctx, x + 6, cy, 4, 34, 2, inkOf(l, o.bw)); }
+        const room = S.sel.type === 'room' ? '' : l.r.map((id) => IDX.room[id] && IDX.room[id].short).filter(Boolean).join(', ');
+        ctx.font = font(700, 12.5); const rw = room ? ctx.measureText(room).width + 8 : 0;
+        const nx = l.n > 1 ? ' ×' + l.n : '', room0 = cw - 27 - rw; ctx.font = font(600, 13); // the full subject name when it fits
+        txt(ctx, (ctx.measureText(subj(l).name + nx).width <= room0 ? subj(l).name : (subj(l).short || subj(l).name)) + nx, x + 15, cy + 14, { w: 600, px: 13, max: room0 });
+        if (room) txt(ctx, room, x + cw - 10, cy + 14, { w: 700, px: 12.5, align: 'right' });
+        const who = whoOf(l); if (who) txt(ctx, who, x + 15, cy + 29, { px: 11.5, c: PAPER.mute, max: cw - 25 });
+        cy += 38;
+      }
+      for (const l of c.cont) { ctx.font = font(400, 12); txt(ctx, '↳ ' + (ctx.measureText('↳ ' + subj(l).name).width <= cw - 25 ? subj(l).name : (subj(l).short || subj(l).name)), x + 15, cy + 13, { px: 12, c: PAPER.faint, max: cw - 25 }); cy += 20; }
+    });
+    y += h; rule(ctx, pad, y, W - pad);
+  }
+  // days off: one band down the column with the reason
+  offs.forEach((off, i) => {
+    if (!off) return; const x = gx + i * cw;
+    if (!o.dry) { ctx.fillStyle = PAPER.off; ctx.fillRect(x + 1, rowsTop, cw - 1, y - rowsTop); }
+    const lines = wrapText((ctx.font = font(600, 13), ctx), off.title, cw - 20, 3); lines.forEach((ln, k) => txt(ctx, ln, x + cw / 2, rowsTop + 24 + k * 17, { w: 600, px: 13, c: PAPER.mute, align: 'center' }));
+  });
+  for (let i = 0; i <= 5; i++) if (!o.dry) { ctx.fillStyle = PAPER.line; ctx.fillRect(gx + i * cw - (i === 5 ? 0 : 0), top, 1, y - top); }
+  return outFoot(ctx, o, y);
+}
+
 /* ============ settings / help / toast ============ */
 let toastTimer;
 function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 1800); }
@@ -1777,7 +2010,10 @@ function maybeNotify() {
 const actions = {
   view(a) { S.view = a.dataset.v; LS.set('view', S.view); if (S.view === 'meet') S.meet = []; render(); },
   day(a) { S.day = +a.dataset.d; if (a.dataset.agenda) { S.view = 'day'; LS.set('view', 'day'); window.scrollTo && window.scrollTo(0, 0); } render(); },
-  fav: toggleFav, ics: exportICS, print() { if (S.view === 'day' || S.view === 'live' || S.view === 'stats') { S.view = 'week'; render(); } S.printing = true; render(); setTimeout(() => { fitPrint(); window.print && window.print(); }, 150); },
+  fav: toggleFav, ics: exportICS, print: openOut,
+  outwhat(a) { OUT.what = a.dataset.v === 'week' ? 'week' : 'day'; openModal(outSheetHtml()); outPreview(); },
+  outmode(a) { setSetting('printMode', a.dataset.v === 'bw' ? 'bw' : 'color'); openModal(outSheetHtml()); outPreview(); },
+  outprint() { outPrint(OUT.what); }, outimg(a) { outImage(a.dataset.how); },
   refresh() { load(true); },
   settings() { openModal(settingsHtml()); }, help() { openModal(helpHtml()); }, close: closeModal,
   reset() { S.settings = { ...DEFAULTS }; LS.set('settings', S.settings); applySettings(); $('#sheet').innerHTML = settingsHtml(); render(); },
@@ -2250,7 +2486,11 @@ async function busGeo() {
 }
 
 /* ---- header bits ---- */
-function printHead(e) { const el = $('#printhead'); if (el) el.innerHTML = `<b>Tallinna Õismäe Gümnaasium</b> · ${esc(ename(e))} · ${esc(fmtD(dateOfDay(0)))} – ${esc(fmtD(dateOfDay(4), { day: 'numeric', month: 'short', year: 'numeric' }))}`; }
+function printHead(e) {
+  const el = $('#printhead'); if (!el) return;
+  const when = S.view === 'day' ? capFirst(fmtD(dateOfDay(S.day), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })) : `${fmtD(dateOfDay(0))} – ${fmtD(dateOfDay(4), { day: 'numeric', month: 'short', year: 'numeric' })}`;
+  el.innerHTML = `<b>Tallinna Õismäe Gümnaasium</b> · ${esc(ename(e))} · ${esc(when)}`;
+}
 function setScale(v) { S.settings.scale = Math.max(70, Math.min(160, v)); LS.set('settings', S.settings); applySettings(); const el = $('#scalev'); if (el) el.textContent = S.settings.scale + '%'; }
 function toggleMine(g) {
   const id = S.sel.id, cur = S.mine[id] || [];
@@ -2338,9 +2578,14 @@ function weekAgenda(ls) {
   }
   $('#view').innerHTML = h + '</div>';
 }
+// A4 minus 8 mm margins in CSS px: the day prints upright, everything else (the week grid) sideways
+function pageSize() {
+  const up = S.view === 'day', st = $('#pagesize'); if (st) st.textContent = `@page{size:A4 ${up ? 'portrait' : 'landscape'};margin:8mm}`;
+  return up ? { W: 733, avail: 1062 } : { W: 1062, avail: 715 };
+}
 function fitPrint() {
   const root = document.documentElement, v = $('#view'); if (!v || !root.classList || !root.style) return;
-  const avail = 715, W = 1062; // A4 landscape minus 8 mm margins, in CSS px
+  const { W, avail } = pageSize();
   let z = 1;
   root.classList.add('pmeasure');
   for (let i = 0; i < 4; i++) { // zooming out makes the page wider in CSS px, so rows get shorter: converge
@@ -2352,7 +2597,7 @@ function fitPrint() {
   root.style.setProperty('--pz', String(Math.max(0.35, z * 0.98).toFixed(3)));
 }
 window.addEventListener('beforeprint', () => { if (!S.printing && S.view === 'week' && isNarrow()) { S.printing = true; render(); } fitPrint(); });
-window.addEventListener('afterprint', () => { try { document.documentElement.style.setProperty('--pz', '1'); } catch {} if (isNarrow() && S.view === 'week') render(); });
+window.addEventListener('afterprint', () => { try { document.documentElement.style.setProperty('--pz', '1'); } catch {} if (isNarrow() && S.view === 'week') render(); outBack(); });
 
 /* ============ v4: notes, bag, focus, bells, phone, onboarding, swipe, PWA ============ */
 const HASH0 = String((typeof location !== 'undefined' && location.hash) || '');
@@ -2497,10 +2742,10 @@ function searchHint(e) {
 }
 
 /* ---- canteen menu (PDFs from the school's page, turned into text by the build) ---- */
-Object.assign(I18N.en, {"si_support": "Support specialists", "si_psych": "School psychologist", "si_social": "Social pedagogue", "si_hev": "SEN coordinator", "si_trad": "Traditions", "tr_autumn": "Autumn", "tr_winter": "Winter", "tr_spring": "Spring", "tr_year": "During the year", "stream_km": "Culture and media", "stream_rl": "Science and nature", "home_news": "School news", "news_p": "News, achievements and events are on the school website and on Instagram.", "si_news": "News", "si_wins": "Achievements", "news_all": "All news ({n})", "news_q": "Search news", "news_et": "The news is in Estonian, as on the school website.", "news_asof": "List as of {d}", "news_src": "School website", "news_none": "No news matches.", "news_load": "Loading news…", "bus_short": "Type at least 3 letters of your address."});
-Object.assign(I18N.et, {"si_support": "Tugispetsialistid", "si_psych": "Koolipsühholoog", "si_social": "Sotsiaalpedagoog", "si_hev": "HEV õppe koordinaator", "si_trad": "Traditsioonid", "tr_autumn": "Sügis", "tr_winter": "Talv", "tr_spring": "Kevad", "tr_year": "Läbi aasta", "stream_km": "Kultuur ja meedia", "stream_rl": "Reaal ja loodus", "home_news": "Kooli uudised", "news_p": "Uudised, saavutused ja üritused on kooli kodulehel ja Instagramis.", "si_news": "Uudised", "si_wins": "Saavutused", "news_all": "Kõik uudised ({n})", "news_q": "Otsi uudistest", "news_et": "Uudised on eesti keeles, nagu kooli kodulehel.", "news_asof": "Seisuga {d}", "news_src": "Kooli koduleht", "news_none": "Selliseid uudiseid ei leitud.", "news_load": "Laadin uudiseid…", "bus_short": "Kirjuta vähemalt 3 tähte oma aadressist."});
-Object.assign(I18N.ru, {"si_support": "Специалисты поддержки", "si_psych": "Школьный психолог", "si_social": "Социальный педагог", "si_hev": "Координатор по ООП", "si_trad": "Традиции", "tr_autumn": "Осень", "tr_winter": "Зима", "tr_spring": "Весна", "tr_year": "В течение года", "stream_km": "Культура и медиа", "stream_rl": "Точные и естественные науки", "home_news": "Новости школы", "news_p": "Новости, достижения и события — на сайте школы и в Instagram.", "si_news": "Новости", "si_wins": "Достижения", "news_all": "Все новости ({n})", "news_q": "Поиск по новостям", "news_et": "Новости на эстонском, как на сайте школы.", "news_asof": "По состоянию на {d}", "news_src": "Сайт школы", "news_none": "Таких новостей нет.", "news_load": "Загружаю новости…", "bus_short": "Введите хотя бы 3 буквы адреса."});
-Object.assign(I18N.uk, {"si_support": "Фахівці підтримки", "si_psych": "Шкільний психолог", "si_social": "Соціальний педагог", "si_hev": "Координатор з ООП", "si_trad": "Традиції", "tr_autumn": "Осінь", "tr_winter": "Зима", "tr_spring": "Весна", "tr_year": "Протягом року", "stream_km": "Культура і медіа", "stream_rl": "Точні та природничі науки", "home_news": "Новини школи", "news_p": "Новини, досягнення та події — на сайті школи та в Instagram.", "si_news": "Новини", "si_wins": "Досягнення", "news_all": "Усі новини ({n})", "news_q": "Пошук у новинах", "news_et": "Новини естонською, як на сайті школи.", "news_asof": "Станом на {d}", "news_src": "Сайт школи", "news_none": "Таких новин немає.", "news_load": "Завантажую новини…", "bus_short": "Введіть принаймні 3 літери адреси."});
+Object.assign(I18N.en, {"si_support": "Support specialists", "si_psych": "School psychologist", "si_social": "Social pedagogue", "si_hev": "SEN coordinator", "si_trad": "Traditions", "tr_autumn": "Autumn", "tr_winter": "Winter", "tr_spring": "Spring", "tr_year": "During the year", "stream_km": "Culture and media", "stream_rl": "Science and nature", "home_news": "School news", "news_p": "News, achievements and events are on the school website and on Instagram.", "si_news": "News", "si_wins": "Achievements", "news_all": "All news ({n})", "news_q": "Search news", "news_et": "The news is in Estonian, as on the school website.", "news_asof": "List as of {d}", "news_src": "School website", "news_none": "No news matches.", "news_load": "Loading news…", "bus_short": "Type at least 3 letters of your address.", "out_h": "Print or share as an image", "out_share": "Share image", "out_save": "Save image", "out_saved": "Image saved", "out_made": "Made {d}", "out_prev": "Preview of the image", "out_err": "Couldn't make the image"});
+Object.assign(I18N.et, {"si_support": "Tugispetsialistid", "si_psych": "Koolipsühholoog", "si_social": "Sotsiaalpedagoog", "si_hev": "HEV õppe koordinaator", "si_trad": "Traditsioonid", "tr_autumn": "Sügis", "tr_winter": "Talv", "tr_spring": "Kevad", "tr_year": "Läbi aasta", "stream_km": "Kultuur ja meedia", "stream_rl": "Reaal ja loodus", "home_news": "Kooli uudised", "news_p": "Uudised, saavutused ja üritused on kooli kodulehel ja Instagramis.", "si_news": "Uudised", "si_wins": "Saavutused", "news_all": "Kõik uudised ({n})", "news_q": "Otsi uudistest", "news_et": "Uudised on eesti keeles, nagu kooli kodulehel.", "news_asof": "Seisuga {d}", "news_src": "Kooli koduleht", "news_none": "Selliseid uudiseid ei leitud.", "news_load": "Laadin uudiseid…", "bus_short": "Kirjuta vähemalt 3 tähte oma aadressist.", "out_h": "Prindi või jaga pildina", "out_share": "Jaga pilti", "out_save": "Salvesta pilt", "out_saved": "Pilt salvestatud", "out_made": "Tehtud {d}", "out_prev": "Pildi eelvaade", "out_err": "Pildi tegemine ebaõnnestus"});
+Object.assign(I18N.ru, {"si_support": "Специалисты поддержки", "si_psych": "Школьный психолог", "si_social": "Социальный педагог", "si_hev": "Координатор по ООП", "si_trad": "Традиции", "tr_autumn": "Осень", "tr_winter": "Зима", "tr_spring": "Весна", "tr_year": "В течение года", "stream_km": "Культура и медиа", "stream_rl": "Точные и естественные науки", "home_news": "Новости школы", "news_p": "Новости, достижения и события — на сайте школы и в Instagram.", "si_news": "Новости", "si_wins": "Достижения", "news_all": "Все новости ({n})", "news_q": "Поиск по новостям", "news_et": "Новости на эстонском, как на сайте школы.", "news_asof": "По состоянию на {d}", "news_src": "Сайт школы", "news_none": "Таких новостей нет.", "news_load": "Загружаю новости…", "bus_short": "Введите хотя бы 3 буквы адреса.", "out_h": "Печать или картинка", "out_share": "Поделиться картинкой", "out_save": "Сохранить картинку", "out_saved": "Картинка сохранена", "out_made": "Создано {d}", "out_prev": "Предпросмотр картинки", "out_err": "Не удалось создать картинку"});
+Object.assign(I18N.uk, {"si_support": "Фахівці підтримки", "si_psych": "Шкільний психолог", "si_social": "Соціальний педагог", "si_hev": "Координатор з ООП", "si_trad": "Традиції", "tr_autumn": "Осінь", "tr_winter": "Зима", "tr_spring": "Весна", "tr_year": "Протягом року", "stream_km": "Культура і медіа", "stream_rl": "Точні та природничі науки", "home_news": "Новини школи", "news_p": "Новини, досягнення та події — на сайті школи та в Instagram.", "si_news": "Новини", "si_wins": "Досягнення", "news_all": "Усі новини ({n})", "news_q": "Пошук у новинах", "news_et": "Новини естонською, як на сайті школи.", "news_asof": "Станом на {d}", "news_src": "Сайт школи", "news_none": "Таких новин немає.", "news_load": "Завантажую новини…", "bus_short": "Введіть принаймні 3 літери адреси.", "out_h": "Друк або зображення", "out_share": "Поділитися зображенням", "out_save": "Зберегти зображення", "out_saved": "Зображення збережено", "out_made": "Створено {d}", "out_prev": "Попередній перегляд зображення", "out_err": "Не вдалося створити зображення"});
 Object.assign(I18N.en, {"home_break_n": "Break {n}", "fun_kossu": "Basketball break", "fun_tants": "Dance break", "fun_liik": "Active break", "home_day": "{n} lessons · {a}–{b}", "crs_h": "Courses", "crs_none": "Course dates are for grades 10–12. Pick a class from grade 10, 11 or 12.", "crs_n": "{n} a week", "crs_half": "2 lessons a week: if it’s a half-year course, it ends on {a} or {b}.", "crs_intro": "A course ends on the day its grade is set. Lessons a week come from the timetable.", "crs_src": "From the school website (course dates 2026/2027, updated 11.09.2026).", "crs_next": "Courses ending soon", "crs_quiet": "No courses end in the next 45 days.", "crs_all": "All courses", "si_council": "Student council", "motto": "Victory loves care"});
 Object.assign(I18N.et, {"home_break_n": "{n}. vahetund", "fun_kossu": "Kossuvahetund", "fun_tants": "Tantsuvahetund", "fun_liik": "Liikumisvahetund", "home_day": "{n} tundi · {a}–{b}", "crs_h": "Kursused", "crs_none": "Kursuste ajad on 10.–12. klassile. Vali gümnaasiumi klass.", "crs_n": "{n} t nädalas", "crs_half": "2 tundi nädalas: kui see on poolaastakursus, lõpeb see {a} või {b}.", "crs_intro": "Kursuse lõpp on päev, mil kursuse hinne pannakse välja. Tundide arv nädalas on tunniplaanist.", "crs_src": "Kooli kodulehelt (kursuste ajad 2026/2027, muudetud 11.09.2026).", "crs_next": "Kursuste lõpud", "crs_quiet": "Lähema 45 päeva jooksul kursusi ei lõpe.", "crs_all": "Kõik kursused", "si_council": "Õpilasesindus", "motto": "Võit armastab hoolt"});
 Object.assign(I18N.ru, {"home_break_n": "{n}-я перемена", "fun_kossu": "Баскетбольная перемена", "fun_tants": "Танцевальная перемена", "fun_liik": "Подвижная перемена", "home_day": "Уроков: {n} · {a}–{b}", "crs_h": "Курсы", "crs_none": "Сроки курсов — для 10–12 классов. Выберите класс гимназии.", "crs_n": "{n} в неделю", "crs_half": "2 урока в неделю: если это полугодовой курс, он заканчивается {a} или {b}.", "crs_intro": "Курс заканчивается в день, когда выставляется оценка. Число уроков в неделю — из расписания.", "crs_src": "С сайта школы (сроки курсов 2026/2027, обновлено 11.09.2026).", "crs_next": "Скоро заканчиваются курсы", "crs_quiet": "В ближайшие 45 дней курсы не заканчиваются.", "crs_all": "Все курсы", "si_council": "Ученическое представительство", "motto": "Победа любит старание"});
@@ -3159,7 +3404,7 @@ window.appBack = function () {
   } catch {}
   return false;
 };
-if (IN_APP) { try { document.documentElement.classList.add('inapp'); } catch {} }
+if (IN_APP) { try { document.documentElement.classList.add('inapp'); if (appHas('shareImage')) document.documentElement.classList.add('appout'); } catch {} }
 window.appResume = function () { try { if (DATA) render(); } catch {} };
 
 Object.assign(actions, {

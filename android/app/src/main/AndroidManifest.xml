@@ -17,6 +17,13 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
 
+        <!-- shared timetable images (cache/share), read-only, reachable only through a share intent's grant -->
+        <provider
+            android:name=".ShareProvider"
+            android:authorities="${applicationId}.share"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

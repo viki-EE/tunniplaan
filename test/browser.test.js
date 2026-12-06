@@ -12,6 +12,7 @@ process.env.TZ = 'Europe/Tallinn';
 //   offline   the service worker: after one visit the site opens with the network off and says it's offline
 //   faults    timetable/menu/weather requests failing or slow: a clear message, never a blank or broken page
 //   print     the day and week views print on A4 without anything cut off
+//   output    the print/image sheet: a drawn (non-blank) day and week image, print flow, A4 portrait / landscape PDF
 //   perf      on a 4× slower CPU the first lesson is on screen within the budget; page weight budget
 //   shots     screenshots of the main screens (light + dark, phone + desktop) for a look in the CI artifacts
 //
@@ -22,7 +23,7 @@ const { reporter, badText } = require('./lib/page');
 let chromium; try { ({ chromium } = require('playwright')); } catch (_) { console.log('SKIP browser: playwright is not installed (npm i --no-save playwright && npx playwright install chromium)'); process.exit(0); }
 
 const FULL = !!process.env.FULL;
-const PARTS = (process.env.PARTS || 'matrix,a11y,contrast,school,offline,faults,print,perf,shots').split(',');
+const PARTS = (process.env.PARTS || 'matrix,a11y,contrast,school,offline,faults,print,output,perf,shots').split(',');
 const LANGS = (process.env.LANGS || (FULL ? 'et,en,ru,uk' : 'et,ru')).split(',');
 const SHOTS = process.env.SHOTS || '';
 const NOW = '2026-12-01T09:20:00';
@@ -30,7 +31,7 @@ const CLS = '-132', TEACHER = '-12'; // 9A and a teacher with a full week in the
 const VIEWS = ['home', 'day', 'week', 'live', 'staff', 'events', 'bus', 'menu', 'stats', 'meet'];
 const SHEETS = { settings: 'actions.settings()', more: 'actions.more()', bells: 'actions.bells()', schoolinfo: 'actions.schoolinfo()', lesson: "actions.lsheet({dataset:{i:'0'}})",
   event: "document.querySelector('[data-act=evnew]') && document.querySelector('[data-act=evnew]').click()", ics: 'actions.ics()', changes: 'actions.changes()', app: 'actions.getapp && actions.getapp()',
-  food: "actions.menukind({dataset:{v:'lunch'}}); render(); document.querySelector('.menu li.fd') && document.querySelector('.menu li.fd').click()", help: 'actions.help && actions.help()', courses: "S.sel = { type: 'class', id: '-141' }; actions.courses()", news: 'actions.news()' };
+  food: "actions.menukind({dataset:{v:'lunch'}}); render(); document.querySelector('.menu li.fd') && document.querySelector('.menu li.fd').click()", help: 'actions.help && actions.help()', courses: "S.sel = { type: 'class', id: '-141' }; actions.courses()", news: 'actions.news()', out: 'actions.print()' };
 const APP_INIT = "window.TunniplaanApp={setSchedule(){},setMenu(){},setReminders(){},setBars(){},share(){},version:()=>'1.9',fontScale:()=>1};";
 const APP_UA = 'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36 TunniplaanApp/1.9';
 
@@ -235,6 +236,43 @@ const { LAYOUT, A11Y, CONTRAST } = require('./lib/checks');
     }
     flush('print', errors);
     await ctx.close();
+  }
+
+  // ---------- print sheet + images ----------
+  if (PARTS.includes('output')) {
+    for (const [width, theme, lang] of [[390, 'dark', 'et'], [1280, 'light', 'ru']]) {
+      const { ctx, pg, errors } = await open({ width, theme, lang });
+      for (const sel of [`class:${CLS}`, `teacher:${TEACHER}`]) for (const what of ['day', 'week']) {
+        await go(pg, `#${sel}|${what}`);
+        const vis = await pg.locator('[data-act=print]:visible').count();
+        R.check(vis >= 1, 'output', `${width} ${sel} ${what}: no visible print/image button`);
+        await pg.locator('[data-act=print]:visible').first().click(); await pg.waitForTimeout(400);
+        const shot = await pg.evaluate(async () => {
+          const c = document.querySelector('#outprev canvas'); if (!c) return null;
+          const x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height).data; let ink = 0;
+          for (let i = 0; i < d.length; i += 4 * 97) if (d[i] < 200) ink++;
+          return { w: c.width, h: c.height, ink, buttons: [...document.querySelectorAll('#sheet [data-act]')].map((e) => e.dataset.act) };
+        });
+        R.check(!!shot, 'output', `${width} ${sel} ${what}: no preview`);
+        if (shot) {
+          R.check(shot.w === (what === 'week' ? 2000 : 1080) && shot.h > 600, 'output', `${width} ${sel} ${what}: image ${shot.w}×${shot.h}`);
+          R.check(shot.ink > 200, 'output', `${width} ${sel} ${what}: image looks blank (${shot.ink} inked samples)`);
+          R.check(['outprint', 'outimg', 'outwhat', 'outmode'].every((a) => shot.buttons.includes(a)), 'output', `${width} ${sel} ${what}: buttons ${shot.buttons}`);
+        }
+        for (const x of await pg.evaluate(LAYOUT)) R.add('output', `${width} ${sel} ${what} sheet: ${x}`);
+        // print from the sheet: the right page size, the view switches and comes back
+        await pg.evaluate(() => { window.print = () => { window.__printed = (window.__printed || 0) + 1; }; });
+        await pg.evaluate(() => actions.outprint()); await pg.waitForTimeout(250);
+        R.check(await pg.evaluate((w) => S.view === w && document.querySelector('#pagesize').textContent.includes(w === 'day' ? 'portrait' : 'landscape') && window.__printed > 0, what), 'output', `${width} ${sel} ${what}: print flow`);
+        await pg.emulateMedia({ media: 'print' });
+        const pdf = await pg.pdf({ preferCSSPageSize: true, printBackground: true }), size = /MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/.exec(pdf.toString('latin1'));
+        R.check(size && (what === 'day' ? +size[1] < +size[2] : +size[1] > +size[2]), 'output', `${width} ${sel} ${what}: PDF page ${size ? size[1] + '×' + size[2] : '?'}`);
+        await pg.emulateMedia({ media: 'screen' }); await pg.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+        count('print/image sheets');
+      }
+      flush('output', errors);
+      await ctx.close();
+    }
   }
 
   // ---------- performance ----------
