@@ -4,7 +4,7 @@ Timetable site for Tallinna Õismäe Gümnaasium (scrapes the public EduPage tim
 Live: https://viki-ee.github.io/tunniplaan/ · Repo: github.com/viki-EE/tunniplaan
 
 ## Layout
-- `public/index.html` — the whole UI in one file (CSS + JS, no build step). i18n in `I18N` (en/et/ru/uk; Ukrainian is shown as "UA").
+- `public/index.html` — the whole UI in one file (CSS + JS, no build step). i18n in `I18N` (en/et/ru/uk; Ukrainian is shown as "UA"). Languages are always offered in the order Estonian, English, Russian, Ukrainian (`LANGS`, `langLabel`), and a first visit opens in Estonian whatever the browser's language (`DEFAULTS.lang`; "reset settings" keeps the language). Android: `values/` is Estonian (the fallback), `values-en`/`-ru`/`-uk` the rest.
 - `public/static-api.js` — on GitHub Pages it answers the page's `/api/*` calls in the browser.
 - `server.js` — local Node server (no npm deps): EduPage scrape + normalize, weather, peatus.ee routes/departures, events.
 - `scripts/build-static.js` + `scripts/extras.js` — Pages build (hourly check via `.github/workflows/pages.yml` + `scripts/needs-build.js`: rebuilds when data is >3 h old or the last scrape failed): timetable JSON, change history (`data/changes.json`), `.ics` calendars, school news (copied from `seed/news.json`).

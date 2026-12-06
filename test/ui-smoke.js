@@ -7,8 +7,9 @@ const { startMock, setEnv } = require('./mock');
 const html = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 
-function makeEnv({ base, search = '', now = '2026-10-21T09:00:00' }) {
-  const els = {}, handlers = {}, store = new Map();
+// lang: the language these checks read (stored as if picked); null = a first visit (navigator: the browser's language)
+function makeEnv({ base, search = '', now = '2026-10-21T09:00:00', lang = 'en', nav }) {
+  const els = {}, handlers = {}, store = new Map(lang ? [['oismae.settings', JSON.stringify({ lang })]] : []);
   const mkEl = (id) => ({
     id, innerHTML: '', textContent: '', value: '', title: '', placeholder: '', content: '', style: {}, dataset: {}, isConnected: true,
     classList: { _s: new Set(), add(c) { this._s.add(c); }, remove(c) { this._s.delete(c); }, toggle(c, f) { f ? this._s.add(c) : this._s.delete(c); }, contains(c) { return this._s.has(c); } },
@@ -28,7 +29,7 @@ function makeEnv({ base, search = '', now = '2026-10-21T09:00:00' }) {
     setTimeout, clearTimeout, setInterval: () => 0, encodeURIComponent, decodeURIComponent,
     fetch: (u, o) => fetch(new URL(u, base), o),
     localStorage: { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) },
-    location: { search, hash: '' }, history: { replaceState() {} },
+    location: { search, hash: '' }, history: { replaceState() {} }, ...(nav ? { navigator: nav } : {}),
   });
   ctx.window = ctx; ctx.window.__NOW = now; ctx.window.scrollTo = () => {}; ctx.window.print = () => {}; ctx.window.addEventListener = () => {};
   ctx.URL.createObjectURL = () => 'blob:x'; ctx.URL.revokeObjectURL = () => {};
@@ -115,6 +116,7 @@ async function run(name, env, fn) {
     nav('week', 0); assert.deepEqual([...E.ev('navMain()')], ['week', 'day', 'live', 'menu'], 'picking a view already in the bar swaps the two');
     assert.ok(E.ev('settingsHtml()').includes('data-nav="3"') && E.ev('navMore()').includes('bus'), 'settings has 4 pickers; bus moved to More');
     E.click('act', { act: 'reset' }); assert.deepEqual([...E.ev('navMain()')], ['day', 'week', 'live', 'bus'], 'reset restores the default bar');
+    assert.equal(E.ev('S.settings.lang'), 'en', 'reset keeps the language');
     E.click('go', { go: 'class:c1' }); E.click('act', { act: 'view', v: 'meet' });
     E.ev('S.meet.push({type:"teacher",id:"t1"})'); E.ev('render()');
     assert.ok(E.get('view').innerHTML.includes('Common free slots') && E.get('view').innerHTML.includes('m-all'), 'meet finds slots');
@@ -207,6 +209,16 @@ async function run(name, env, fn) {
     E.click('act', { act: 'view', v: 'week' }); E.click('act', { act: 'wk', o: '1' }); assert.ok(E.get('app').innerHTML.includes('28 Oct') || E.get('app').innerHTML.includes('26 Oct'), 'next week navigation');
     assert.ok(E.get('printhead').innerHTML.includes('Õismäe'), 'print header');
     E.press('b'); E.press('p'); E.press('e'); E.press('d'); E.press(']'); E.press('[');
+  });
+
+  // a first visit opens in Estonian, even from a browser set to English; the languages go ET, EN, RU, UA everywhere
+  await run('first visit in Estonian, languages ET EN RU UA', makeEnv({ base, lang: null, nav: { onLine: true, language: 'en-US', languages: ['en-US', 'en'] } }), async (E) => {
+    assert.equal(E.ev('S.settings.lang'), 'et', 'default language');
+    assert.ok(E.get('app').innerHTML.includes('Päev'), 'the page is in Estonian');
+    const order = (h, act) => [...h.matchAll(new RegExp(`data-(?:act|set)="${act}"[^>]*data-v="(\\w+)"`, 'g'))].map((m) => m[1]).join(' ');
+    assert.equal(order(E.ev('onboardHtml()'), 'onblang'), 'et en ru uk', 'first-visit language buttons');
+    assert.equal(order(E.ev('settingsHtml()'), 'lang'), 'et en ru uk', 'settings language buttons');
+    assert.ok(/>ET<[\s\S]*>EN<[\s\S]*>RU<[\s\S]*>UA</.test(E.ev('onboardHtml()')), 'labels ET EN RU UA');
   });
 
   await run('v6: bottom nav, more sheet, footer', makeEnv({ base }), async (E) => {

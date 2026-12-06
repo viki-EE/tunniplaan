@@ -163,7 +163,7 @@ const tokens = (sel) => { const m = HTML.match(new RegExp(sel.replace(/[[\]]/g, 
   // Android: same string names in every language, ids used in Java exist in the layouts
   const RES = 'android/app/src/main/res', names = (f) => new Set([...rd(f).matchAll(/<string name="(\w+)"/g)].map((m) => m[1]));
   const base = names(`${RES}/values/strings.xml`);
-  for (const l of ['et', 'ru', 'uk']) {
+  for (const l of ['en', 'ru', 'uk']) {
     const n = names(`${RES}/values-${l}/strings.xml`);
     for (const k of base) if (k !== 'app_name') R.check(n.has(k), 'android-strings', `values-${l} lacks ${k}`);
     for (const k of n) R.check(base.has(k), 'android-strings', `values-${l} has ${k}, values doesn't`);
