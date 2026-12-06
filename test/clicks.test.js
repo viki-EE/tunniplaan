@@ -145,7 +145,9 @@ const SIM = `window.__sim = (() => {
   // back to how the page was right after loading: the in-memory UI state (week offset, filters, open sections…)
   function reset() { if (!window.__S0) return; const s0 = JSON.parse(window.__S0); for (const k of Object.keys(S)) if (!(k in s0)) delete S[k]; Object.assign(S, s0); if (typeof NEWS !== 'undefined') NEWS.q = ''; }
   const dirty = () => JSON.stringify(S.settings) + JSON.stringify(S.favs || []) + JSON.stringify(localStorage);
-  return { list, mark, print, state, kinds, check, acts, install, modal, dirty, reset };
+  // what a visitor set up (settings, favourites, own events, home address), as opposed to how a view is shown
+  const core = () => JSON.stringify(S.settings) + JSON.stringify(S.favs || []) + localStorage.getItem('oismae.events') + localStorage.getItem('oismae.home');
+  return { list, mark, print, state, kinds, check, acts, install, modal, dirty, reset, core };
 })();`;
 
 (async () => {
@@ -186,14 +188,14 @@ const SIM = `window.__sim = (() => {
     // a returning visitor (two favourites) on every load, unless the tab is marked as a first visit
     await pg.addInitScript(`if(!sessionStorage.getItem('fresh')){localStorage.clear();localStorage.setItem('oismae.onboarded','true');localStorage.setItem('oismae.settings',JSON.stringify(${JSON.stringify(base)}));localStorage.setItem('oismae.favs',JSON.stringify([{type:'class',id:'-132'},{type:'teacher',id:'-12'}]));localStorage.setItem('oismae.events',JSON.stringify(${JSON.stringify(OWN_EVENTS)}));${Object.entries(setup.store || {}).map(([k, v]) => `localStorage.setItem('oismae.${k}',${JSON.stringify(JSON.stringify(v))});`).join('')}}window.__NOW='${NOW}';${setup.app ? APP_INIT : ''}${STUBS}`);
     const tag = setup.name;
-    let baseline = '';
+    let baseline = '', coreBase = '';
     async function load(hash) {
       stats.reloads++;
       await pg.goto(site.url + '?load=' + stats.reloads + hash); // a new query string: a real reload, not just a hash change
       await pg.waitForFunction(() => document.querySelector('#app') && document.querySelector('#app').children.length > 0 && ((typeof DATA !== 'undefined' && DATA) || document.querySelector('#app .err')), null, { timeout: 15000 });
       await pg.waitForFunction(() => typeof NEWS === 'undefined' || !NEWS.busy, null, { timeout: 5000 }).catch(() => {}); // the home page's news list
       await pg.evaluate(SIM); const a = await pg.evaluate(() => __sim.install()); if (a) allActs = [...new Set([...allActs, ...a])];
-      baseline = await pg.evaluate(() => __sim.dirty());
+      baseline = await pg.evaluate(() => __sim.dirty()); coreBase = await pg.evaluate(() => __sim.core());
     }
     const flush = (where) => { for (const e of errors.splice(0)) issue('errors', `${tag} ${where}: ${e}`); };
     const takeActs = async () => { for (const k of Object.keys(await pg.evaluate(() => __sim.acts()))) reached.add(k); };
@@ -273,7 +275,8 @@ const SIM = `window.__sim = (() => {
           if (!(await press(c))) continue;
           const now = await pg.evaluate(() => __sim.state()), nowKey = now.split(' / ')[0] + (now.includes(' / ') ? ' / sheet' : '') + '{' + (await pg.evaluate(() => __sim.kinds())) + '}';
           await inspect(`${sel.slice(0, 20)} ${name} → ${c.what}`);
-          const clean = (await pg.evaluate(() => __sim.dirty())) === baseline;
+          // follow presses that change how a view is shown (month calendar…), not ones that change settings or data
+          const clean = (await pg.evaluate(() => __sim.core())) === coreBase;
           if (clean && nowKey !== key && now.split(' / ')[0] === name.split(' / ')[0] && st.steps.length < 3 && !states.has(nowKey) && !queue.some((q) => q.key === nowKey) && states.size + queue.length < 30) queue.push({ steps: [...st.steps, c], name: now, key: nowKey });
         }
       }
