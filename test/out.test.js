@@ -181,6 +181,41 @@ const CANVAS = `(() => {
         R.check(r.maxY <= r.H * 0.93 || r.want.length > 60, 'wall', `${tag}: text down to ${r.maxY.toFixed(0)} of ${r.H.toFixed(0)} (the home bar)`);
         lessonsOn(tag, all, r.want, { rooms: false, crowd: 2, crowdText: (k) => P.ev(`t('x_groups', { n: ${k} })`) });
       }
+      // ---- the school year: ten months, every break of this grade, its exams and school dates ----
+      if (n) {
+        const r = draw(ent, 'year', '', `const y0 = schoolYear(), rel = allEvents().filter((e) => evRelevant(e, S.sel));
+          const want = Array.from({ length: 10 }, (_, k) => capFirst(fmtD(new Date(y0 + (k >= 4 ? 1 : 0), (8 + k) % 12, 1), { month: 'long' })));
+          want.breaks = BREAKS.filter(([a]) => rel.some((e) => e.id === 'b' + a)).map(([, , i]) => (BREAK_N[S.settings.lang] || BREAK_N.en)[i]);
+          want.dates = rel.filter((e) => (e.id || '').startsWith('sd') || (['exam', 'test'].includes(e.type) && !e.ro)).filter((e) => e.date >= y0 + '-08-01' && e.date < (y0 + 1) + '-08-01').map((e) => e.title);
+          want.head = t('out_year_t', { a: y0, b: y0 + 1 });`);
+        const tag = `${lang} ${ent.type}:${ent.id} year`, all = r.texts.map((x) => sp(x.s)); draws++;
+        common(tag, r, all);
+        R.check(all.includes(r.want.head), 'year', `${tag}: no "${r.want.head}"`);
+        for (const m of r.want) R.check(all.includes(m), 'year', `${tag}: month "${m}" missing`);
+        for (const b of r.want.breaks) { checks++; R.check(all.includes(sp(b)), 'year', `${tag}: break "${b}" not listed`); }
+        const more = r.want.dates.length > 10;
+        for (const d of r.want.dates.slice(0, more ? 9 : 10)) { checks++; R.check(all.some((x) => x === sp(d) || cut(x, sp(d))), 'year', `${tag}: date "${d}" not listed`); }
+        if (more) R.check(all.some((x) => x.includes(P.ev(`t('w_more', { n: ${r.want.dates.length - 9} })`))), 'year', `${tag}: no "+n more" for the dates left out`);
+      }
+      // ---- coming up: four weeks (now and over Christmas): every event of this class/teacher/room, course ends ----
+      if (n) for (const wk of [0, 2]) {
+        const r = draw(ent, 'todo', `S.wk = ${wk};`, `const a = iso(dateOfDay(0)), z = addDays(a, 27);
+          const want = allEvents().filter((e) => evRelevant(e, S.sel) && e.date <= z && (e.end || e.date) >= a).map((e) => e.title);
+          const C = courseInfo(); want.crs = C ? C.rows.some((x) => x.dates.some((d) => d >= a && d <= z)) : false; want.none = t('out_todo_none');`);
+        const tag = `${lang} ${ent.type}:${ent.id} wk${wk} coming up`, all = r.texts.map((x) => sp(x.s)); draws++;
+        common(tag, r, all);
+        for (const e of r.want) { checks++; R.check(all.some((x) => x === sp(e) || cut(x, sp(e)) || x.startsWith(sp(e).slice(0, 20))), 'todo', `${tag}: "${e}" missing`); }
+        if (r.want.crs) R.check(all.some((x) => x.startsWith(P.ev(`t('out_crs', { s: '' })`).trim())), 'todo', `${tag}: course ends missing`);
+        if (!r.want.length && !r.want.crs) R.check(all.includes(r.want.none), 'todo', `${tag}: nothing coming up, and no word about it`);
+      }
+      // ---- gymnasium courses: every subject with its lessons a week ----
+      if (n && P.ev(`(() => { S.sel = ${JSON.stringify(ent)}; return !!courseInfo(); })()`)) {
+        const r = draw(ent, 'courses', '', `const want = courseInfo().rows.map((x) => ({ name: x.name + (x.half ? ' *' : ''), n: t('crs_n', { n: x.n }) }));`);
+        const tag = `${lang} ${ent.type}:${ent.id} courses`, all = r.texts.map((x) => sp(x.s)); draws++;
+        common(tag, r, all);
+        for (const c of r.want) { checks++; R.check(all.some((x) => x === sp(c.name) || cut(x, sp(c.name))), 'courses', `${tag}: "${c.name}" missing`); }
+        R.check(r.want.every((c) => all.includes(sp(c.n))), 'courses', `${tag}: lessons a week missing`);
+      }
       // ---- month: December (break, holidays, own events) and April (state exams, spring break) ----
       if (n) for (const [y, m] of [[2026, 11], [2027, 3]]) {
         const r = draw(ent, 'month', `OUT.month = { y: ${y}, m: ${m} };`, `const first = '${y}-${String(m + 1).padStart(2, '0')}-01', last = iso(new Date(${y}, ${m + 1}, 0));
@@ -222,6 +257,26 @@ const CANVAS = `(() => {
         R.check(r.texts.every((x) => !BAD_TEXT.test(x)), 'show', `${tag}: odd text`);
       }
     }
+    // ---- the bells: every period and every lunch break, for a class (its own lunch marked) and a teacher ----
+    for (const ent of P.ev(`[{ type: 'class', id: DATA.classes[0].id }, { type: 'class', id: DATA.classes[DATA.classes.length - 1].id }, { type: 'teacher', id: DATA.teachers[0].id }]`)) {
+      const r = draw(ent, 'bells', '', `const want = DATA.periods.map((p) => fmt(mins(p.start)) + ' – ' + fmt(mins(p.end))); want.lunch = LUNCH.map((x) => fmt(mins(x[2])) + ' – ' + fmt(mins(x[3])));`);
+      const tag = `${lang} ${ent.type}:${ent.id} bells`, all = r.texts.map((x) => sp(x.s)); draws++;
+      common(tag, r, all);
+      for (const p of [...r.want, ...r.want.lunch]) { checks++; R.check(all.includes(p), 'bells', `${tag}: "${p}" missing`); }
+    }
+    // ---- one day of the canteen: every dish, its numbers, the day's total ----
+    for (const ent of P.ev(`DATA.classes.slice(0, 3).map((x) => ({ type: 'class', id: x.id }))`)) {
+      for (let k = 0; k < 5; k++) {
+        const r = draw(ent, 'menu', `OUT.menuMode = 'day'; OUT.menuDay = (() => { const d = outMenuDays()[${k}]; return d ? [d[0].url, d[1]] : null; })(); S.settings.allergens = ['G'];`,
+          `const p = outMenuDay(), items = p[0].days[p[1]].filter((x) => x && typeof x === 'object'), tot = p[0].totals && p[0].totals[p[1]];
+          const want = items.map((x) => ({ name: mtr(x).name, kcal: x.kcal == null ? null : num(x.kcal) })); want.total = tot && tot.kcal ? [t('out_total'), num(tot.kcal)] : null; want.day = capFirst(fmtD(menuDate(p[0], p[1]), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })); OUT.menuMode = 'week'; OUT.menuDay = null;`);
+        const tag = `${lang} ${ent.type}:${ent.id} menu day ${k}`, all = r.texts.map((x) => sp(x.s)); draws++;
+        common(tag, r, all);
+        R.check(all.includes(r.want.day), 'menu', `${tag}: no date "${r.want.day}"`);
+        for (const d of r.want) { checks++; R.check(all.some((x) => x === sp(d.name) || cut(x, sp(d.name)) || sp(d.name).startsWith(x)), 'menu', `${tag}: dish "${d.name}" missing`); if (d.kcal) R.check(all.includes(d.kcal), 'menu', `${tag}: ${d.kcal} kcal of "${d.name}" missing`); }
+        if (r.want.total) R.check(all.includes(r.want.total[0]) && all.includes(r.want.total[1]), 'menu', `${tag}: day total missing`);
+      }
+    }
     // ---- the canteen menu: every dish, allergens, the class's lunch break ----
     for (const ent of P.ev(`DATA.classes.slice(0, 6).map((x) => ({ type: 'class', id: x.id }))`)) {
       for (const [wk, alg] of [[-1, []], [0, ['G', 'L']]]) {
@@ -241,7 +296,8 @@ const CANVAS = `(() => {
     const wait = () => new Promise((r) => setTimeout(r, 30)); // the preview is drawn asynchronously
     await wait();
     let sh = P.html('sheet');
-    const kinds = ['day', 'week', 'plan', 'mini', 'wall', 'month', 'menu'];
+    const kinds = ['day', 'week', 'plan', 'mini', 'wall', 'month', 'year', 'todo', 'menu', 'bells'];
+    R.check(!sh.includes('data-v="courses"'), 'sheet', `${lang}: courses offered to a 9th grade class`);
     R.check(kinds.every((k) => sh.includes(`data-act="outwhat" data-v="${k}"`)), 'sheet', `${lang}: kinds ${kinds.filter((k) => !sh.includes(`data-v="${k}"`))} missing`);
     R.check(/data-act="outmode"/.test(sh) && /data-act="outprint"/.test(sh) && /data-act="outimg"/.test(sh) && /data-act="outstep"/.test(sh), 'sheet', `${lang}: sheet controls`);
     // steps: day → the next day; Friday → the next Monday; week → next week; month; menu weeks
@@ -253,10 +309,17 @@ const CANVAS = `(() => {
       R.check(P.ev('OUT.what') === k && new RegExp(`data-v="${k}" class="on"`).test(sh), 'sheet', `${lang}: ${k} not chosen`);
       R.check(!BAD_TEXT.test(P.strip(sh)), 'sheet', `${lang} ${k}: "${(P.strip(sh).match(BAD_TEXT) || [])[0]}"`);
       R.check(k === 'wall' ? /data-act="outtheme"/.test(sh) && !/data-act="outprint"/.test(sh) : /data-act="outmode"/.test(sh) && /data-act="outprint"/.test(sh), 'sheet', `${lang} ${k}: options`);
-      R.check(['mini', 'wall'].includes(k) ? /class="note outstep"/.test(sh) : /data-act="outstep"/.test(sh), 'sheet', `${lang} ${k}: steps`);
+      R.check(['mini', 'wall'].includes(k) ? /class="note outstep"/.test(sh) : ['year', 'bells'].includes(k) ? !/outstep/.test(sh) : /data-act="outstep"/.test(sh), 'sheet', `${lang} ${k}: steps`);
       if (k === 'week' || k === 'plan') { const w0 = P.ev('S.wk'); P.click({ act: 'outstep', o: '1' }); R.check(P.ev('S.wk') === w0 + 1, 'step', `${lang} ${k}: next week`); P.click({ act: 'outstep', o: '-1' }); }
       if (k === 'month') { const m0 = P.ev('outMonth()'); P.click({ act: 'outstep', o: '1' }); P.click({ act: 'outstep', o: '1' }); const m = P.ev('OUT.month'); R.check(m.y * 12 + m.m === m0.y * 12 + m0.m + 2, 'step', `${lang} month: ${JSON.stringify(m0)} + 2 → ${JSON.stringify(m)}`); }
-      if (k === 'menu') {
+      if (k === 'menu') { // by day: the arrows walk through the days with a menu, across weeks
+        P.click({ act: 'outmenu', v: 'day' }); await wait();
+        const days = P.ev('outMenuDays().length'), d0 = P.ev('((d) => outMenuDays().findIndex(([w, i]) => w.url === d[0].url && i === d[1]))(outMenuDay())');
+        R.check(P.ev('OUT.menuMode') === 'day' && /data-act="outmenu" data-v="day" class="on"/.test(P.html('sheet')), 'step', `${lang} menu: not by day`);
+        for (let i = 0; i < days; i++) P.click({ act: 'outstep', o: '1' });
+        R.check(P.ev('((d) => outMenuDays().findIndex(([w, i]) => w.url === d[0].url && i === d[1]))(outMenuDay())') === days - 1 && /data-o="1"[^>]*disabled/.test(P.html('sheet')), 'step', `${lang} menu by day: from day ${d0} not at the last of ${days}`);
+        P.click({ act: 'outmenu', v: 'week' }); await wait();
+        R.check(P.ev('OUT.menuMode') === 'week' && P.ev('outMenuWeek().url') === P.ev('outMenuDays()[outMenuDays().length - 1][0].url'), 'step', `${lang} menu: back by week, not on the day's week`);
         const ws = P.ev('outMenuWeeks().map((w) => w.from)'), cur = P.ev('outMenuWeek().from');
         P.click({ act: 'outstep', o: '-1' }); P.click({ act: 'outstep', o: '-1' }); R.check(P.ev('outMenuWeek().from') === ws[0], 'step', `${lang} menu: back to ${ws[0]}, at ${P.ev('outMenuWeek().from')} (from ${cur})`);
         R.check(/data-o="-1"[^>]*disabled/.test(P.html('sheet')), 'step', `${lang} menu: the first week can still go back`);
@@ -323,5 +386,5 @@ const CANVAS = `(() => {
     }
     R.check(P.errors.length === 0, 'console', `no canvas: ${P.errors.slice(0, 2).join(' | ')}`);
   }
-  R.done(`${draws} drawings (day, week, planner, mini, wallpaper, month, menu; 4 languages, classes/teachers/rooms, breaks and holidays), ${checks} lessons/events/dishes found on them, QR codes, the sheet, print and the app bridge`);
+  R.done(`${draws} drawings (day, week, planner, mini, wallpaper, month, year, coming up, courses, menu by week and day, bells; 4 languages, classes/teachers/rooms, breaks and holidays), ${checks} lessons/events/dishes found on them, QR codes, the sheet, print and the app bridge`);
 })().catch((e) => { console.error('FAIL print + image:', e.stack || e); process.exitCode = 1; });

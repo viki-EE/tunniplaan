@@ -109,9 +109,9 @@ function rawSchool(r) {
         statuses += 230;
         R.check(!bad.length, 'status', `${tag} ${type}:${id}: ${bad.slice(0, 4).join(', ')}`);
       } catch (e) { R.add('status', `${tag} ${type}:${id}: ${e.message}`); }
-      // the drawings (day, week, planner, mini, wallpaper, month): drawn without errors, nothing odd written,
-      // nothing outside the picture, no NaN coordinates
-      for (const what of ['day', 'week', 'plan', 'mini', 'wall', 'month']) {
+      // the drawings (day, week, planner, mini, wallpaper, month, year, coming up, bells, courses): drawn without errors,
+      // nothing odd written, nothing outside the picture, no NaN coordinates
+      for (const what of ['day', 'week', 'plan', 'mini', 'wall', 'month', 'year', 'todo', 'bells', 'courses']) {
         try {
           const im = P.ev(`(() => { if (typeof __rec !== 'function') eval(${JSON.stringify(RECORDER)}.replace('function __rec', 'window.__rec = function'));
             OUT.month = null; const o = outOpts('${what}', entOf(S.sel.type, S.sel.id)); if ('${what}' === 'wall') o.H = o.W * 2.1;

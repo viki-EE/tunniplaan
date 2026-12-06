@@ -239,22 +239,24 @@ const { LAYOUT, A11Y, CONTRAST } = require('./lib/checks');
   }
 
   // ---------- print sheet + images ----------
-  // Every kind (day, week, planner, mini, wallpaper, month, menu): a drawn preview of the right size that isn't blank,
+  // Every kind (day, week, planner, mini, wallpaper, month, year, coming up, menu, bells, courses): a drawn preview of the right size that isn't blank,
   // the sheet's layout, and printing: the drawing alone on one A4 page of the right orientation (four mini copies),
   // then back to the page.
   if (PARTS.includes('output')) {
-    const KINDS = ['day', 'week', 'plan', 'mini', 'wall', 'month', 'menu'], W = { day: 540, week: 1000, plan: 1100, mini: 560, month: 1100, menu: 720 };
+    const KINDS = ['day', 'week', 'plan', 'mini', 'wall', 'month', 'year', 'todo', 'menu', 'bells', 'courses'];
+    const W = { day: 540, week: 1000, plan: 1100, mini: 560, month: 1100, year: 1100, todo: 720, menu: 720, bells: 720, courses: 720 };
     for (const [width, theme, lang] of [[390, 'dark', 'et'], [1280, 'light', 'ru']]) {
       const { ctx, pg, errors } = await open({ width, theme, lang });
       await pg.evaluate(() => { window.print = () => { window.__printed = (window.__printed || 0) + 1; }; });
-      for (const [sel, view] of [[`class:${CLS}`, 'day'], [`teacher:${TEACHER}`, 'week']]) {
+      for (const [sel, view, only] of [[`class:${CLS}`, 'day'], [`teacher:${TEACHER}`, 'week'], ['class:-141', 'day', ['courses', 'year']]]) { // -141: 12KM, a gymnasium class
         await go(pg, `#${sel}|${view}`);
         const vis = await pg.locator('[data-act=print]:visible').count();
         R.check(vis >= 1, 'output', `${width} ${sel} ${view}: no visible print/image button`);
         await pg.locator('[data-act=print]:visible').first().click(); await pg.waitForTimeout(300);
         R.check(await pg.evaluate((v) => OUT.what === v, view), 'output', `${width} ${sel}: the sheet didn't open on the ${view}`);
-        for (const k of KINDS) {
+        for (const k of only || KINDS) {
           const btn = pg.locator(`#sheet [data-act=outwhat][data-v=${k}]`);
+          if (k === 'courses' && !await pg.evaluate(() => !!courseInfo())) { R.check(await btn.count() === 0, 'output', `${width} ${sel}: courses offered without gymnasium courses`); continue; }
           if (!R.check(await btn.count() === 1, 'output', `${width} ${sel}: no "${k}" in the sheet`)) continue;
           await btn.click();
           await pg.waitForFunction(() => document.querySelector('#outprev canvas') || document.querySelector('#outprev .note'), null, { timeout: 10000 }).catch(() => {});
@@ -269,7 +271,7 @@ const { LAYOUT, A11Y, CONTRAST } = require('./lib/checks');
           const tag = `${width} ${sel} ${k}`;
           if (!R.check(!!shot, 'output', `${tag}: no preview`)) continue;
           if (k === 'wall') R.check(shot.w === shot.sz.w && shot.h === shot.sz.h, 'output', `${tag}: wallpaper ${shot.w}×${shot.h}, the screen is ${shot.sz.w}×${shot.sz.h}`);
-          else R.check(shot.w === W[k] * 2 && shot.h > (k === 'mini' ? 700 : 900), 'output', `${tag}: image ${shot.w}×${shot.h}`);
+          else R.check(shot.w === W[k] * 2 && shot.h > ({ mini: 700, todo: 400 }[k] || 900), 'output', `${tag}: image ${shot.w}×${shot.h}`);
           R.check(shot.ink > 150, 'output', `${tag}: image looks blank (${shot.ink} inked samples)`);
           R.check(['outimg', 'outwhat', k === 'wall' ? 'outtheme' : 'outmode', ...(k === 'wall' ? [] : ['outprint'])].every((a) => shot.buttons.includes(a)), 'output', `${tag}: buttons ${shot.buttons}`);
           for (const x of await pg.evaluate(LAYOUT)) R.add('output', `${tag} sheet: ${x}`);
@@ -279,7 +281,7 @@ const { LAYOUT, A11Y, CONTRAST } = require('./lib/checks');
           await pg.evaluate(() => actions.outprint());
           await pg.waitForFunction((n) => (window.__printed || 0) > n, before, { timeout: 15000 }).catch(() => {});
           const p = await pg.evaluate(() => ({ cls: document.documentElement.classList.contains('outprint'), imgs: [...document.querySelectorAll('#printout img')].map((i) => i.complete && i.naturalWidth), page: document.querySelector('#pagesize').textContent, printed: window.__printed || 0 }));
-          const page = { day: 'portrait', menu: 'portrait' }[k] || 'landscape';
+          const page = ['day', 'todo', 'menu', 'bells', 'courses'].includes(k) ? 'portrait' : 'landscape';
           R.check(p.printed > before && p.cls && p.page.includes('A4 ' + page), 'output', `${tag}: print flow ${JSON.stringify(p)}`);
           R.check(p.imgs.length === (k === 'mini' ? 4 : 1) && p.imgs.every((x) => x > 1000), 'output', `${tag}: printed images ${JSON.stringify(p.imgs)}`);
           await pg.emulateMedia({ media: 'print' });

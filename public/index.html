@@ -371,7 +371,7 @@ table.ft th{color:var(--mute);font-size:13px;font-weight:500}
 .sheet{width:100%;max-width:520px;max-height:88vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px 22px 22px;box-shadow:var(--shadow)}
 @media (prefers-reduced-motion:no-preference){.modal.open .sheet{animation:sheetin .2s cubic-bezier(.2,.8,.2,1)}}
 @keyframes sheetin{from{opacity:0;transform:translateY(10px) scale(.985)}}
-.sheet h3{margin:0 0 14px;font-size:19px;font-weight:600;letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sheet h3 .ib.hp{margin:-6px 0}.sheet h3{margin:0 0 14px;font-size:19px;font-weight:600;letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .sheet h3 .ib{margin:-6px -10px -6px 0}
 .opt>div:first-child{min-width:0;overflow-wrap:break-word}
 .sheet .opt:has(>.seg){flex-wrap:wrap}.sheet .opt>.seg{flex:0 0 auto;max-width:100%}
@@ -833,6 +833,7 @@ button.hmore{width:100%;font-family:inherit;cursor:pointer}button.hmore:hover{co
 <symbol id="i-star-on" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></symbol>
 <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3.2-3.2a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3.2 3.2a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
 <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5M8 7.5l4-4 4 4M5 12v6.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12"/></symbol>
+<symbol id="i-year" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8" cy="13.5" r=".9" fill="currentColor" stroke="none"/><circle cx="12" cy="13.5" r=".9" fill="currentColor" stroke="none"/><circle cx="16" cy="13.5" r=".9" fill="currentColor" stroke="none"/><circle cx="8" cy="17" r=".9" fill="currentColor" stroke="none"/><circle cx="12" cy="17" r=".9" fill="currentColor" stroke="none"/><circle cx="16" cy="17" r=".9" fill="currentColor" stroke="none"/></symbol>
 <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></symbol>
 <symbol id="i-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3.5h10V9M7 17H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 9h14a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 19 17h-2"/><rect x="7" y="13.5" width="10" height="7" rx="1"/></symbol>
 <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
@@ -1730,6 +1731,10 @@ function exportICS() {
 }
 
 /* ============ print / image ============ */
+Object.assign(I18N.en, {"out_year":"Year","out_year_t":"School year {a}/{b}","out_bells":"Bells","out_total":"Total","out_myalg":"Your allergens: {a}","out_breaks":"School breaks","out_dates":"Exams and school dates","out_crs_end":"Course ends","out_todo_none":"Nothing coming up in these four weeks.","out_todo_add":"Add tests and homework under Events.","out_d_year":"Breaks, holidays, exams and school dates of the whole school year.","out_d_todo":"Four weeks of tests, homework and school dates, with boxes to tick.","out_d_bells":"Every lesson’s times, the breaks and the lunch breaks by grade.","out_d_courses":"Each subject’s lessons a week and the dates its courses end.","out_d_menuday":"One day’s dishes with ingredients, allergens and nutrition."});
+Object.assign(I18N.et, {"out_year":"Õppeaasta","out_year_t":"Õppeaasta {a}/{b}","out_bells":"Kellad","out_total":"Kokku","out_myalg":"Sinu allergeenid: {a}","out_breaks":"Koolivaheajad","out_dates":"Eksamid ja tähtpäevad","out_crs_end":"Kursuse lõpp","out_todo_none":"Nende nelja nädala jooksul pole midagi tulemas.","out_todo_add":"Lisa kontrolltööd ja kodutööd vaates Sündmused.","out_d_year":"Terve õppeaasta vaheajad, pühad, eksamid ja tähtpäevad.","out_d_todo":"Neli nädalat kontrolltöid, kodutöid ja tähtpäevi, kastikestega, kuhu linnuke teha.","out_d_bells":"Kõikide tundide ajad, vahetunnid ja söögivahetunnid klasside kaupa.","out_d_courses":"Iga aine tunnid nädalas ja kursuste lõpukuupäevad.","out_d_menuday":"Ühe päeva toidud koos koostise, allergeenide ja toiteväärtusega."});
+Object.assign(I18N.ru, {"out_year":"Учебный год","out_year_t":"Учебный год {a}/{b}","out_bells":"Звонки","out_total":"Итого","out_myalg":"Ваши аллергены: {a}","out_breaks":"Каникулы","out_dates":"Экзамены и важные даты","out_crs_end":"Конец курса","out_todo_none":"В эти четыре недели ничего не запланировано.","out_todo_add":"Добавляйте контрольные и домашние задания в разделе «События».","out_d_year":"Каникулы, праздники, экзамены и школьные даты на весь учебный год.","out_d_todo":"Четыре недели контрольных, домашних заданий и дат — с квадратиками для отметок.","out_d_bells":"Время уроков, перемены и обеденные перемены по классам.","out_d_courses":"Уроки в неделю по каждому предмету и даты окончания курсов.","out_d_menuday":"Блюда одного дня с составом, аллергенами и пищевой ценностью."});
+Object.assign(I18N.uk, {"out_year":"Навчальний рік","out_year_t":"Навчальний рік {a}/{b}","out_bells":"Дзвінки","out_total":"Разом","out_myalg":"Ваші алергени: {a}","out_breaks":"Канікули","out_dates":"Іспити та важливі дати","out_crs_end":"Кінець курсу","out_todo_none":"У ці чотири тижні нічого не заплановано.","out_todo_add":"Додавайте контрольні й домашні завдання в розділі «Події».","out_d_year":"Канікули, свята, іспити та шкільні дати на весь навчальний рік.","out_d_todo":"Чотири тижні контрольних, домашніх завдань і дат — із квадратиками для позначок.","out_d_bells":"Час уроків, перерви та обідні перерви за класами.","out_d_courses":"Уроки на тиждень з кожного предмета та дати закінчення курсів.","out_d_menuday":"Страви одного дня зі складом, алергенами та харчовою цінністю."});
 Object.assign(I18N.en, {"w_bell_end":"Lesson ends in","w_bell_next":"Next lesson in","w_bell_first":"First lesson in"});
 Object.assign(I18N.et, {"w_bell_end":"Tunni lõpuni","w_bell_next":"Järgmise tunnini","w_bell_first":"Esimese tunnini"});
 Object.assign(I18N.ru, {"w_bell_end":"До конца урока","w_bell_next":"До следующего урока","w_bell_first":"До первого урока"});
@@ -1746,7 +1751,7 @@ Object.assign(I18N.uk, {"out_plan":"Планер","out_mini":"Міні","out_wal
 // week to glue into a notebook (four to a page), a phone wallpaper, the month with tests and school dates, and the
 // canteen's week. Everything is drawn on a canvas (paper, ink, subject tabs, Fira Sans) and printing prints that
 // drawing, so the paper looks like the preview. Without a canvas the day and the week print as the page itself.
-const OUT = { what: 'day', canvas: null, busy: false, month: null, menuW: null, theme: LS.get('wallTheme', 'dark'), seq: 0, url: null, n: 0, show: LS.get('outShow', {}) || {} };
+const OUT = { what: 'day', canvas: null, busy: false, month: null, menuW: null, theme: LS.get('wallTheme', 'dark'), seq: 0, url: null, n: 0, show: LS.get('outShow', {}) || {}, menuMode: LS.get('outMenuMode', 'week') === 'day' ? 'day' : 'week', menuDay: null };
 const SITE_URL = 'viki-ee.github.io/tunniplaan';
 // page: A4 orientation when printed (none: image only); W: drawing width; step: what the arrows step through;
 // plain: the usual week without dates (no days off or events), it stays right all year.
@@ -1757,12 +1762,16 @@ const OUT_KINDS = {
   mini: { icon: 'book', page: 'landscape', W: 560, copies: 4, plain: true, view: 'week' },
   wall: { icon: 'phone', W: 390, plain: true },
   month: { icon: 'cal', page: 'landscape', W: 1100, step: 'month', view: 'events' },
+  year: { icon: 'year', page: 'landscape', W: 1100, view: 'events' },
+  todo: { icon: 'flag', page: 'portrait', W: 720, step: 'week', view: 'events' },
   menu: { icon: 'food', page: 'portrait', W: 720, step: 'menu', view: 'menu' },
+  bells: { icon: 'bell', page: 'portrait', W: 720, view: 'day' },
+  courses: { icon: 'cap', page: 'portrait', W: 720, view: 'day' },
 };
-const OUT_LABEL = { day: 'day', week: 'week', plan: 'out_plan', mini: 'out_mini', wall: 'out_wall', month: 'out_month', menu: 'menu' };
+const OUT_LABEL = { day: 'day', week: 'week', plan: 'out_plan', mini: 'out_mini', wall: 'out_wall', month: 'out_month', year: 'out_year', todo: 'home_up', menu: 'menu', bells: 'out_bells', courses: 'crs_h' };
 // What a drawing shows; each part can be switched off in the sheet (remembered on this device, OUT.show).
 const OUT_SHOW = { rooms: ['day', 'week', 'plan', 'mini', 'wall'], who: ['day', 'week', 'plan', 'mini', 'wall'], events: ['day', 'week', 'plan'],
-  lunch: ['week', 'plan', 'mini', 'wall'], kj: ['day', 'week', 'plan', 'month', 'mini'], info: ['menu'], qr: ['day', 'week', 'plan', 'month', 'menu'] };
+  lunch: ['week', 'plan', 'mini', 'wall'], kj: ['day', 'week', 'plan', 'month', 'mini', 'year', 'todo', 'courses'], info: ['menu'], qr: ['day', 'week', 'plan', 'month', 'year', 'todo', 'menu', 'bells', 'courses'] };
 const shown = (o, k) => !o.show || o.show[k] !== false;
 // the switches that change something for this kind and this class/teacher/room
 function outShowKeys(k) {
@@ -1778,7 +1787,7 @@ const outCanPrint = () => !IN_APP || appHas('print');
 function outKinds() {
   if (!canDraw()) return outCanPrint() ? ['day', 'week'] : [];
   return Object.keys(OUT_KINDS).filter((k) => (k === 'wall' ? outCanImg() || appHas('setWallpaper') : outCanImg() || outCanPrint())
-    && (k !== 'menu' || outMenuWeeks().length || (!MENU.data && !MENU.err)));
+    && (k !== 'menu' || outMenuWeeks().length || (!MENU.data && !MENU.err)) && (k !== 'courses' || !!courseInfo()));
 }
 // the school lunch weeks that have dishes by day, oldest first
 const outMenuWeeks = () => ((MENU.data && MENU.data.weeks) || []).filter((w) => w.kind === 'lunch' && w.from && w.to && Array.isArray(w.days) && w.days.some((d) => Array.isArray(d) && d.some((x) => x && typeof x === 'object'))).sort((a, b) => a.from.localeCompare(b.from));
@@ -1792,10 +1801,12 @@ const dm = (s) => { const d = new Date(s + 'T12:00:00'); return `${d.getDate()}.
 function outStepHtml() {
   const K = OUT_KINDS[OUT.what];
   if (K.plain) return `<p class="note outstep">${esc(t('out_regular'))}</p>`;
+  if (!K.step) return '';
   let label = '', can = [true, true];
   if (K.step === 'day') { label = `${t('d_long')[S.day]} ${dm(iso(dateOfDay(S.day)))}`; can = [S.wk > -10 || S.day > 0, S.wk < 40 || S.day < 4]; }
   else if (K.step === 'week') { label = `${dm(iso(dateOfDay(0)))}–${dm(iso(dateOfDay(4)))} · ${t('home_week', { n: isoWeek(dateOfDay(0)) })}`; can = [S.wk > -10, S.wk < 40]; }
   else if (K.step === 'month') { const m = outMonth(), n = nowDate(), k = (m.y - n.getFullYear()) * 12 + m.m - n.getMonth(); label = capFirst(fmtD(new Date(m.y, m.m, 15), { month: 'long', year: 'numeric' })); can = [k > -12, k < 12]; }
+  else if (OUT.menuMode === 'day') { const all = outMenuDays(), p = outMenuDay(all), i = p ? all.indexOf(p) : -1; label = p ? `${t('d_long')[p[1]]} ${dm(iso(menuDate(p[0], p[1])))}` : t('m_loading'); can = [i > 0, i >= 0 && i < all.length - 1]; }
   else { const ws = outMenuWeeks(), w = outMenuWeek(), i = ws.indexOf(w); label = w ? `${dm(w.from)}–${dm(w.to)}` : t('m_loading'); can = [i > 0, i >= 0 && i < ws.length - 1]; }
   const b = (o, icon, key) => `<button class="ib" data-act="outstep" data-o="${o}" aria-label="${esc(t(key))}"${can[o > 0 ? 1 : 0] ? '' : ' disabled'}>${ic(icon)}</button>`;
   return `<div class="outstep">${b(-1, 'chev-l', 'out_before')}<b>${esc(label)}</b>${b(1, 'chev', 'out_after')}</div>`;
@@ -1806,11 +1817,11 @@ function outSheetHtml() {
   const seg = (act, cur, opts) => `<div class="seg">${opts.map(([v, l]) => `<button data-act="${act}" data-v="${v}" class="${cur === v ? 'on' : ''}"${cur === v ? ' aria-pressed="true"' : ''}>${esc(l)}</button>`).join('')}</div>`;
   const print = !!K.page && outCanPrint() && (draw || k === 'day' || k === 'week'), img = outCanImg(), lock = k === 'wall' && appHas('setWallpaper');
   const fileShare = !IN_APP && typeof navigator !== 'undefined' && !!navigator.canShare;
-  const hint = k === 'wall' ? (wallSize().own ? t('out_d_wall') : t('out_d_wall_pc', { s: `${wallSize().w} × ${wallSize().h}` })) + (lock ? '' : ' ' + t('out_d_wall_save')) : ['plan', 'mini', 'month', 'menu'].includes(k) ? t('out_d_' + k) + (k === 'menu' && myAlg().length ? ' ' + t('out_d_menu_alg') : '') : '';
+  const hint = k === 'menu' && OUT.menuMode === 'day' ? t('out_d_menuday') + (myAlg().length ? ' ' + t('out_d_menu_alg') : '') : k === 'wall' ? (wallSize().own ? t('out_d_wall') : t('out_d_wall_pc', { s: `${wallSize().w} × ${wallSize().h}` })) + (lock ? '' : ' ' + t('out_d_wall_save')) : ['plan', 'mini', 'month', 'menu', 'year', 'todo', 'bells', 'courses'].includes(k) ? t('out_d_' + k) + (k === 'menu' && myAlg().length ? ' ' + t('out_d_menu_alg') : '') : '';
   return `<h3 data-out>${esc(t('out_h'))}<button class="ib" data-act="close" aria-label="${esc(t('st_close'))}">${ic('close')}</button></h3>
     ${kinds.length > 1 ? `<div class="outkinds" role="group" aria-label="${esc(t('out_what'))}">${kinds.map((x) => `<button data-act="outwhat" data-v="${x}" class="${x === k ? 'on' : ''}" aria-pressed="${x === k}">${ic(OUT_KINDS[x].icon)}<span>${esc(t(OUT_LABEL[x]))}</span></button>`).join('')}</div>` : ''}
     ${outStepHtml()}
-    <div class="outopts">${k === 'wall' ? seg('outtheme', OUT.theme, [['dark', t('st_dark')], ['light', t('st_light')]]) : seg('outmode', S.settings.printMode, [['color', t('st_print_c')], ['bw', t('st_print_bw')]])}</div>
+    <div class="outopts">${k === 'menu' ? seg('outmenu', OUT.menuMode, [['week', t('week')], ['day', t('day')]]) : ''}${k === 'wall' ? seg('outtheme', OUT.theme, [['dark', t('st_dark')], ['light', t('st_light')]]) : seg('outmode', S.settings.printMode, [['color', t('st_print_c')], ['bw', t('st_print_bw')]])}</div>
     ${draw && outShowKeys(k).length ? `<div class="outshow" role="group" aria-label="${esc(t('out_show'))}"><span>${esc(t('out_show'))}</span>${outShowKeys(k).map((x) => { const on = OUT.show[x] !== false; return `<button data-act="outshow" data-v="${x}" class="${on ? 'on' : ''}" aria-pressed="${on}">${on ? ic('check') : ''}${esc(outShowLabel(x))}</button>`; }).join('')}</div>` : ''}
     ${draw ? `<div class="outprev k-${k}" id="outprev" aria-busy="true"></div>` : ''}
     ${hint ? `<p class="note outhint">${esc(hint)}</p>` : ''}
@@ -1823,7 +1834,7 @@ function openOut(a) {
   const v = a && a.dataset && a.dataset.v;
   OUT.what = OUT_KINDS[v] ? v : S.view === 'week' ? 'week' : 'day';
   OUT.month = v === 'month' && S.evMonth ? { ...S.evMonth } : null;
-  if (v === 'menu') OUT.menuW = MENU.cur ? MENU.cur.url : null;
+  if (v === 'menu') { OUT.menuW = MENU.cur ? MENU.cur.url : null; OUT.menuDay = outMenuDayIn(MENU.cur); }
   loadMenu(); outShow();
 }
 function outShow() { openModal(outSheetHtml()); outPreview(); }
@@ -1841,6 +1852,7 @@ function outStep(o) {
   if (K.step === 'day') { let d = S.day + o, w = S.wk; if (d > 4) { d = 0; w++; } if (d < 0) { d = 4; w--; } if (w >= -10 && w <= 40) { S.day = d; S.wk = w; } }
   else if (K.step === 'week') S.wk = Math.max(-10, Math.min(40, S.wk + o));
   else if (K.step === 'month') { const m = outMonth(), n = m.m + o; OUT.month = { y: m.y + Math.floor(n / 12), m: (n + 12) % 12 }; }
+  else if (K.step === 'menu' && OUT.menuMode === 'day') { const all = outMenuDays(), i = all.indexOf(outMenuDay(all)), p = all[i + o]; if (p) { OUT.menuDay = [p[0].url, p[1]]; OUT.menuW = p[0].url; } }
   else if (K.step === 'menu') { const ws = outMenuWeeks(), i = ws.indexOf(outMenuWeek()), w = ws[i + o]; if (w) OUT.menuW = w.url; }
   if (K.step === 'day' || K.step === 'week') render();
   outShow();
@@ -1848,7 +1860,11 @@ function outStep(o) {
 const outEnt = () => entOf(S.sel.type, S.sel.id);
 function outName(what) {
   const e = outEnt(), base = `tunniplaan-${fold(e.short || e.name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'oismae'}`;
-  if (what === 'menu') { const w = outMenuWeek(); return `tunniplaan-menu-${w ? w.from : iso(nowDate())}.png`; }
+  if (what === 'menu') { const p = OUT.menuMode === 'day' && outMenuDay(), w = outMenuWeek(); return `tunniplaan-menu-${p ? iso(menuDate(p[0], p[1])) : w ? w.from : iso(nowDate())}.png`; }
+  if (what === 'bells') return 'tunniplaan-bells.png';
+  if (what === 'year') return `${base}-${schoolYear()}-${schoolYear() + 1}.png`;
+  if (what === 'courses') return `${base}-courses.png`;
+  if (what === 'todo') return `${base}-coming-up-${iso(dateOfDay(0))}.png`;
   if (what === 'month') { const m = outMonth(); return `${base}-${m.y}-${String(m.m + 1).padStart(2, '0')}.png`; }
   if (what === 'mini' || what === 'wall') return `${base}-${what === 'wall' ? 'wallpaper' : 'mini'}.png`;
   return `${base}-${what === 'week' ? 'week-' : what === 'plan' ? 'planner-' : ''}${iso(dateOfDay(what === 'day' ? S.day : 0))}.png`;
@@ -2002,7 +2018,8 @@ const SOFT = { ...PAPER, bg: '#eef0f3', wash: '#ffffff' }; // the light wallpape
 let PAL = PAPER;
 const unesc = (s) => String(s).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 const font = (w, px) => `${w} ${px}px "Fira Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`;
-const OUT_DRAW = { day: (c, o) => drawDay(c, o), week: (c, o) => drawWeek(c, o), plan: (c, o) => drawPlan(c, o), mini: (c, o) => drawMini(c, o), wall: (c, o) => drawWall(c, o), month: (c, o) => drawMonth(c, o), menu: (c, o) => drawMenu(c, o) };
+const OUT_DRAW = { day: (c, o) => drawDay(c, o), week: (c, o) => drawWeek(c, o), plan: (c, o) => drawPlan(c, o), mini: (c, o) => drawMini(c, o), wall: (c, o) => drawWall(c, o), month: (c, o) => drawMonth(c, o),
+  year: (c, o) => drawYear(c, o), todo: (c, o) => drawTodo(c, o), menu: (c, o) => (OUT.menuMode === 'day' ? drawMenuDay(c, o) : drawMenu(c, o)), bells: (c, o) => drawBells(c, o), courses: (c, o) => drawCourses(c, o) };
 // a phone screen in pixels, portrait (this phone's, or a common one on a computer)
 function wallSize() {
   let w = 1080, h = 2400, own = false;
@@ -2490,6 +2507,235 @@ function drawMenu(ctx, o) {
   return outFoot(ctx, o, y, 'menu');
 }
 
+// ---- one day of the canteen: every dish with its ingredients, allergens and nutrition, the day's totals ----
+const menuDate = (w, i) => { const d = new Date(w.from + 'T12:00:00'); d.setDate(d.getDate() + ((i - ((d.getDay() + 6) % 7)) + 7) % 7); return d; };
+// every school lunch day with dishes, oldest first: [week, weekday]
+const outMenuDays = () => outMenuWeeks().flatMap((w) => w.days.map((_, i) => [w, i]).filter(([, i]) => (w.days[i] || []).some((x) => x && typeof x === 'object')));
+function outMenuDay(all = outMenuDays()) {
+  if (!all.length) return null;
+  const f = OUT.menuDay && all.find(([w, i]) => w.url === OUT.menuDay[0] && i === OUT.menuDay[1]); if (f) return f;
+  const want = iso(dateOfDay(S.day));
+  return all.find(([w, i]) => iso(menuDate(w, i)) === want) || all.find(([w, i]) => iso(menuDate(w, i)) >= want) || all[all.length - 1];
+}
+// [url, weekday] of the day to show from week w: the weekday on screen if it has a menu, else the week's first
+const outMenuDayIn = (w) => { const all = w ? outMenuDays().filter((x) => x[0].url === w.url) : [], p = all.find((x) => x[1] === S.day) || all[0]; return p ? [p[0].url, p[1]] : null; };
+const dishTags = (x, lg) => (x.tags || []).filter((c) => lg[c] && c !== 'T');
+const tagsWidth = (ctx, cs) => cs.reduce((s, c) => s + measure(ctx, c, 600, 10) + 12, 0);
+// allergen codes as small boxes; the ones the user marked are filled (red, or black on black & white)
+function drawTags(ctx, o, cs, x, yy) {
+  const mine = myAlg();
+  cs.forEach((c) => {
+    const tw2 = measure(ctx, c, 600, 10) + 8, bad = mine.includes(c);
+    if (!o.dry) { if (bad) rrect(ctx, x, yy - 11, tw2, 15, 3, o.bw ? PAL.ink : PAL.bad); else { rrect(ctx, x, yy - 11, tw2, 15, 3, PAL.line2); rrect(ctx, x + 1, yy - 10, tw2 - 2, 13, 2.5, PAL.bg); } }
+    txt(ctx, c, x + 4, yy, { w: 600, px: 10, c: bad ? '#ffffff' : PAL.mute }); x += tw2 + 4;
+  });
+}
+const num = (v, u = '') => (v == null || !Number.isFinite(+v) ? '—' : (+v).toLocaleString(LOC[S.settings.lang] || 'en-GB', { maximumFractionDigits: 1 }) + u);
+function drawMenuDay(ctx, o) {
+  const pad = 28, W = o.W, pick = outMenuDay(), cid = selClassId();
+  if (!pick) { const y = outHead(ctx, o, t('m_lunch'), t('m_none'), ''); return outFoot(ctx, o, y, 'menu'); }
+  const [w, di] = pick, date = menuDate(w, di), lg = wtr(w).legend || w.legend || {}, items = (w.days[di] || []).filter((x) => x && typeof x === 'object');
+  const lu = cid ? lunchOf(cid, di) : null;
+  let y = outHead(ctx, o, t('m_lunch'), capFirst(fmtD(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })), lu ? t('out_lunch_t', { c: ename(o.e), t: `${fmt(lu[0])}–${fmt(lu[1])}` }) : '');
+  // the table: dish | portion | kcal | protein | fat | carbs (numbers right-aligned, as in the PDF)
+  const cols = [['m_portion', 'g', ' g'], ['kcal', 'kcal', ''], ['m_protein', 'protein', ' g'], ['m_fat', 'fat', ' g'], ['m_carbs', 'carbs', ' g']], cw = 70, xr = (k) => W - pad - (cols.length - 1 - k) * cw, dw = W - pad * 2 - cols.length * cw - 10;
+  const has = items.some((x) => x.kcal != null || x.g != null);
+  y += 6; if (has) cols.forEach(([key], k) => txt(ctx, key === 'kcal' ? 'kcal' : t(key), xr(k), y + 12, { w: 600, px: 11.5, c: PAL.mute, align: 'right', max: cw - 6 }));
+  y += 20; rule(ctx, pad, y, W - pad, PAL.ink); y += 1;
+  const row = (x, first) => {
+    const top = y, cs = dishTags(x, lg), name = mtr(x).name; let yy = y + 22;
+    wrapText((ctx.font = font(first ? 700 : 600, first ? 16 : 14.5), ctx), name, dw - tagsWidth(ctx, cs) - 8, 2).forEach((ln, k) => {
+      const w2 = txt(ctx, ln, pad, yy, { w: first ? 700 : 600, px: first ? 16 : 14.5 }); if (k === 0) drawTags(ctx, o, cs, pad + w2 + 8, yy); yy += 20;
+    });
+    const info = shown(o, 'info') && (mtr(x).info || x.info);
+    if (info) { for (const ln of wrapText((ctx.font = font(400, 12.5), ctx), info, dw, 3)) { txt(ctx, ln, pad, yy - 2, { px: 12.5, c: PAL.mute }); yy += 17; } }
+    if (has) cols.forEach(([, k, u], c) => txt(ctx, num(x[k], u), xr(c), top + 22, { w: c === 1 ? 600 : 400, px: 13.5, c: c === 1 ? PAL.ink : PAL.mute, align: 'right' }));
+    y = Math.max(yy, top + 34) + 4; rule(ctx, pad, y, W - pad);
+  };
+  const main = items.filter((x) => !x.alt), veg = items.filter((x) => x.alt);
+  main.forEach((x, k) => row(x, k === 0));
+  if (veg.length) { y += 24; txt(ctx, t('m_veg'), pad, y, { w: 600, px: 13.5, c: o.bw ? PAL.ink : PAL.veg }); y += 6; rule(ctx, pad, y, W - pad, PAL.line2); veg.forEach((x, k) => row(x, k === 0)); }
+  // the day in total (the PDF's own sum for the main menu), and how its energy splits
+  const tot = w.totals && w.totals[di];
+  if (tot && tot.kcal) {
+    y += 24; txt(ctx, t('out_total'), pad, y, { w: 700, px: 14.5 });
+    cols.forEach(([, k, u], c) => { if (c) txt(ctx, num(tot[k], u), xr(c), y, { w: 700, px: 13.5, align: 'right' }); });
+    const e = [[tot.protein * 4, 'm_protein', '#5d6573'], [tot.fat * 9, 'm_fat', '#c2860a'], [tot.carbs * 4, 'm_carbs', '#0e9384']], sum = e.reduce((a, [v]) => a + (v || 0), 0);
+    if (sum > 0) {
+      y += 14; let x = pad; const bw2 = W - pad * 2;
+      e.forEach(([v, , c], k) => { const ww = (bw2 * (v || 0)) / sum; if (!o.dry) { ctx.fillStyle = o.bw ? ['#333', '#888', '#ccc'][k] : c; ctx.fillRect(x, y, Math.max(0, ww - (k < 2 ? 2 : 0)), 8); } x += ww; });
+      y += 26; let lx = pad;
+      e.forEach(([v, key, c], k) => { if (!o.dry) { ctx.fillStyle = o.bw ? ['#333', '#888', '#ccc'][k] : c; ctx.fillRect(lx, y - 9, 9, 9); } lx += 14 + txt(ctx, `${t(key)} ${Math.round(((v || 0) / sum) * 100)}%`, lx + 14, y, { px: 12.5, c: PAL.mute }) + 18; });
+      txt(ctx, t('m_energy'), W - pad, y, { px: 12, c: PAL.faint, align: 'right', max: Math.max(0, W - pad - lx - 10) });
+    }
+  }
+  y += 28;
+  const legend = Object.entries(lg).filter(([k]) => k !== 'T').map(([k, v]) => `${k} ${v}`).join(' · ');
+  if (legend) for (const ln of wrapText((ctx.font = font(400, 12), ctx), `${t('m_allerg')}: ${legend}`, W - pad * 2, 3)) { txt(ctx, ln, pad, y, { px: 12, c: PAL.mute }); y += 17; }
+  const mine = myAlg().filter((c) => lg[c]);
+  if (mine.length) { txt(ctx, t('out_myalg', { a: mine.map((c) => `${c} ${lg[c]}`).join(', ') }), pad, y, { w: 600, px: 12, c: o.bw ? PAL.ink : PAL.bad, max: W - pad * 2 }); y += 17; }
+  if (S.settings.lang !== 'et' && items.some((x) => x.tr)) { txt(ctx, t('m_auto'), pad, y, { px: 12, c: PAL.faint, max: W - pad * 2 }); y += 17; }
+  return outFoot(ctx, o, y, 'menu');
+}
+
+// ---- the school year: ten small months with the breaks, holidays, exams and school dates ----
+const schoolYear = () => { const n = nowDate(); return n.getMonth() >= 7 ? n.getFullYear() : n.getFullYear() - 1; };
+function drawYear(ctx, o) {
+  const pad = 28, W = o.W, y0 = schoolYear();
+  let y = outHead(ctx, o, ename(o.e), t('out_year_t', { a: y0, b: y0 + 1 }), headLine(o));
+  const rel = allEvents().filter((e) => evRelevant(e, S.sel)), C = courseInfo(), crs = new Set(C ? C.rows.flatMap((r) => r.dates) : []);
+  const dots = new Map(); // date → event types with a dot (exams, tests, deadlines, school dates)
+  rel.filter((e) => ['exam', 'test', 'deadline'].includes(e.type) && !(e.end && e.end > e.date)).forEach((e) => { if (!dots.has(e.date)) dots.set(e.date, []); if (!dots.get(e.date).includes(e.type)) dots.get(e.date).push(e.type); });
+  const hol = new Map(rel.filter((e) => e.type === 'holiday').map((e) => [e.date, e]));
+  const breakOn = (d) => rel.find((e) => e.type === 'break' && e.date <= d && d <= e.end);
+  const gap = 22, mw = (W - pad * 2 - gap * 4) / 5, cw = mw / 7, rh = 21, used = new Set();
+  for (let k = 0; k < 10; k++) {
+    const m = (8 + k) % 12, yy = y0 + (k >= 4 ? 1 : 0), x = pad + (k % 5) * (mw + gap), top = y + Math.floor(k / 5) * (40 + rh * 6 + 22);
+    const first = new Date(yy, m, 1), lead = (first.getDay() + 6) % 7, days = new Date(yy, m + 1, 0).getDate();
+    txt(ctx, capFirst(fmtD(first, { month: 'long' })), x, top + 15, { w: 700, px: 14.5, max: mw });
+    // the weekday letters (30 Nov 2026 is a Monday)
+    for (let c = 0; c < 7; c++) txt(ctx, fmtD(new Date(2026, 10, 30 + c), { weekday: 'narrow' }), x + c * cw + cw / 2, top + 34, { w: 600, px: 10, c: c < 5 ? PAL.mute : PAL.faint, align: 'center' });
+    for (let d = 1; d <= days; d++) {
+      const di = iso(new Date(yy, m, d)), c = (lead + d - 1) % 7, r = Math.floor((lead + d - 1) / 7), cx = x + c * cw, cy = top + 42 + r * rh;
+      const br = breakOn(di), h = hol.get(di);
+      if (!o.dry && (br || h)) rrect(ctx, cx + 1, cy, cw - 2, rh - 2, 4, o.bw ? (h ? PAL.line2 : PAL.wash) : alpha(evColor(h || br), h ? 0.3 : 0.2));
+      if (br) used.add('break'); if (h) used.add('holiday');
+      txt(ctx, String(d), cx + cw / 2, cy + 13, { w: h || dots.has(di) ? 700 : 400, px: 11, c: c >= 5 && !h ? PAL.faint : PAL.ink, align: 'center' });
+      const ds = [...(dots.get(di) || []), ...(crs.has(di) ? ['crs'] : [])].slice(0, 3);
+      ds.forEach((tp, j) => {
+        const dx = cx + cw / 2 + (j - (ds.length - 1) / 2) * 6, dy = cy + rh - 3;
+        if (tp === 'crs') { if (!o.dry) rrect(ctx, dx - 2, dy - 2, 4, 4, 1, PAL.ink); } else { ctx.beginPath(); ctx.arc(dx, dy, 2.2, 0, 7); ctx.fillStyle = o.bw ? PAL.ink : evColor({ type: tp }); ctx.fill(); }
+        used.add(tp);
+      });
+    }
+  }
+  y += 2 * (40 + rh * 6 + 22) + 4; rule(ctx, pad, y, W - pad); y += 26;
+  // the breaks, and the exams and school dates of this grade, by date
+  const colW = (W - pad * 2 - 30) / 2, lx2 = pad + colW + 30;
+  const brk = BREAKS.map(([a, b, i]) => ({ a, b, title: (BREAK_N[S.settings.lang] || BREAK_N.en)[i], e: rel.find((e) => e.type === 'break' && e.id === 'b' + a) })).filter((x) => x.e && x.a.slice(0, 4) >= String(y0) && x.a < `${y0 + 1}-09-01`);
+  const span = (a, b) => (a === b ? dm(a) : `${dm(a)}–${dm(b)}`);
+  txt(ctx, t('out_breaks'), pad, y, { w: 700, px: 14 }); txt(ctx, t('out_dates'), lx2, y, { w: 700, px: 14 });
+  let ya = y + 22, yb = y + 22;
+  for (const b of brk) { txt(ctx, span(b.a, b.b), pad, ya, { w: 600, px: 12.5, max: 110 }); txt(ctx, b.title, pad + 112, ya, { px: 12.5, max: colW - 112 }); ya += 18; }
+  const sd = rel.filter((e) => (e.id || '').startsWith('sd') || (['exam', 'test'].includes(e.type) && !e.ro)).filter((e) => e.date >= `${y0}-08-01` && e.date < `${y0 + 1}-08-01`).sort((p, q) => p.date.localeCompare(q.date));
+  const shownSd = sd.length > 10 ? sd.slice(0, 9) : sd;
+  for (const e of shownSd) { ctx.beginPath(); ctx.arc(lx2 + 3, yb - 4, 3, 0, 7); ctx.fillStyle = o.bw ? PAL.ink : evColor(e); ctx.fill(); txt(ctx, dm(e.date), lx2 + 12, yb, { w: 600, px: 12.5 }); txt(ctx, e.title, lx2 + 64, yb, { px: 12.5, max: colW - 64 }); yb += 18; }
+  if (sd.length > shownSd.length) { txt(ctx, t('w_more', { n: sd.length - shownSd.length }), lx2 + 12, yb, { px: 12, c: PAL.mute }); yb += 18; }
+  if (!sd.length) { txt(ctx, '—', lx2, yb, { px: 12.5, c: PAL.mute }); yb += 18; }
+  y = Math.max(ya, yb) + 8;
+  // what the colours mean
+  let lx = pad;
+  const legend = [['break', t('ev_t_break')], ['holiday', t('ev_t_holiday')], ['exam', t('ev_t_exam')], ['test', t('ev_t_test')], ['deadline', t('ev_t_deadline')], ['crs', t('out_crs_end')]].filter(([k]) => used.has(k));
+  for (const [k, label] of legend) {
+    const w2 = measure(ctx, label, 400, 12) + 34; if (lx + w2 > W - pad) { lx = pad; y += 18; }
+    if (k === 'break' || k === 'holiday') { if (!o.dry) rrect(ctx, lx, y - 10, 14, 12, 3, o.bw ? (k === 'holiday' ? PAL.line2 : PAL.wash) : alpha(EV_TYPES[k][1], k === 'holiday' ? 0.3 : 0.2)); }
+    else if (k === 'crs') { if (!o.dry) rrect(ctx, lx + 4, y - 7, 6, 6, 1.5, PAL.ink); }
+    else { ctx.beginPath(); ctx.arc(lx + 7, y - 4, 3.5, 0, 7); ctx.fillStyle = o.bw ? PAL.ink : EV_TYPES[k][1]; ctx.fill(); }
+    txt(ctx, label, lx + 20, y, { px: 12, c: PAL.mute }); lx += w2;
+  }
+  return outFoot(ctx, o, y, 'events');
+}
+
+// ---- coming up: four weeks of tests, homework, trips, breaks and school dates, as a list to tick off ----
+function drawTodo(ctx, o) {
+  const pad = 28, W = o.W, a = iso(dateOfDay(0)), z = addDays(a, 27);
+  let y = outHead(ctx, o, ename(o.e), `${capFirst(fmtD(dateOfDay(0), { day: 'numeric', month: 'long' }))} – ${fmtD(new Date(z + 'T12:00:00'), { day: 'numeric', month: 'long', year: 'numeric' })}`, headLine(o));
+  const rel = allEvents().filter((e) => evRelevant(e, S.sel) && e.date <= z && (e.end || e.date) >= a).sort((p, q) => (p.date < a ? a : p.date).localeCompare(q.date < a ? a : q.date) || (p.time || '').localeCompare(q.time || ''));
+  const C = courseInfo(), crs = C ? [...new Set(C.rows.flatMap((r) => r.dates))].filter((d) => d >= a && d <= z).map((d) => ({ crs: true, date: d, title: t('out_crs', { s: C.rows.filter((r) => r.dates.includes(d)).map((r) => r.name).filter((x, i, l) => l.indexOf(x) === i).join(', ') }) })) : [];
+  const all = [...rel, ...crs].sort((p, q) => (p.date < a ? a : p.date).localeCompare(q.date < a ? a : q.date));
+  rule(ctx, pad, y, W - pad, PAL.ink); y += 1;
+  if (!all.length) return outFoot(ctx, o, outNone(ctx, o, y, t('out_todo_none'), t('out_todo_add')), 'events');
+  let wk = '';
+  for (const e of all) {
+    const d0 = e.date < a ? a : e.date, dd = new Date(d0 + 'T12:00:00'), mon = iso(new Date(dd.getFullYear(), dd.getMonth(), dd.getDate() - ((dd.getDay() + 6) % 7)));
+    if (mon !== wk) { // a week's head
+      wk = mon; y += 30; txt(ctx, `${t('home_week', { n: isoWeek(dd) })} · ${dm(mon)}–${dm(addDays(mon, 4))}`, pad, y, { w: 700, px: 13, c: PAL.mute }); y += 8; rule(ctx, pad, y, W - pad, PAL.line2);
+    }
+    const top = y, tick = e.crs || ['test', 'exam', 'hw', 'deadline', 'other'].includes(e.type) /* things to get ready for */, multi = e.end && e.end > e.date;
+    let yy = y + 23;
+    if (tick && !o.dry) { rrect(ctx, pad, yy - 13, 15, 15, 3.5, e.done ? PAL.ink : PAL.line2); if (!e.done) rrect(ctx, pad + 1.5, yy - 11.5, 12, 12, 2.5, PAL.bg); }
+    if (tick && e.done && !o.dry) { ctx.fillStyle = PAL.bg; ctx.fillRect(pad + 4, yy - 6, 3, 2); ctx.fillRect(pad + 6, yy - 5, 2, 3); ctx.fillRect(pad + 7, yy - 8, 5, 2); }
+    const wdN = (s) => t('d_short')[(new Date(s + 'T12:00:00').getDay() + 6) % 7] || fmtD(new Date(s + 'T12:00:00'), { weekday: 'short' });
+    txt(ctx, multi ? `${dm(e.date)}–${dm(e.end)}` : `${wdN(e.date)} ${dm(e.date)}`, pad + 24, yy, { w: 600, px: 13, max: 104 });
+    const tx = pad + 132, tw2 = W - pad - tx;
+    const type = e.crs ? t('out_crs_end') : t('ev_t_' + (EV_TYPES[e.type] ? e.type : 'other'));
+    const tl = 112; // the kind of thing, in its colour, then the title, in columns
+    txt(ctx, type, tx, yy - 0.5, { w: 600, px: 11, c: o.bw ? PAL.mute : e.crs ? PAL.ink : evColor(e), max: tl - 8 });
+    for (const ln of wrapText((ctx.font = font(600, 14.5), ctx), e.title, tw2 - tl, 2)) { txt(ctx, ln, tx + tl, yy, { w: 600, px: 14.5, c: e.done ? PAL.mute : PAL.ink }); yy += 19; }
+    const sub = [e.time, e.note].filter(Boolean).join(' · ');
+    if (sub) for (const ln of wrapText((ctx.font = font(400, 12.5), ctx), sub, tw2 - tl, 2)) { txt(ctx, ln, tx + tl, yy - 2, { px: 12.5, c: PAL.mute }); yy += 17; }
+    y = Math.max(yy, top + 34) + 2; rule(ctx, pad, y, W - pad);
+  }
+  return outFoot(ctx, o, y + 6, 'events');
+}
+
+// ---- the bells: every period, the breaks between them, and the lunch breaks by grade ----
+function drawBells(ctx, o) {
+  const pad = 28, W = o.W, P = DATA.periods, cid = selClassId();
+  const lus = cid ? [0, 1, 2, 3, 4].map((d) => lunchOf(cid, d)) : [];
+  const same = lus.length && lus.every((x) => x && lus[0] && x[0] === lus[0][0]);
+  let y = outHead(ctx, o, t('bell_h'), same ? t('out_lunch_t', { c: ename(o.e), t: `${fmt(lus[0][0])}–${fmt(lus[0][1])}` }) : '', '');
+  rule(ctx, pad, y, W - pad, PAL.ink); y += 1;
+  const lw = 380, rx = pad + lw + 36, rw = W - pad - rx, top = y;
+  let prev = null;
+  for (const p of P) {
+    const a = mins(p.start), b = mins(p.end);
+    if (prev !== null && a - prev > 0) { txt(ctx, `${a - prev} min · ${t('home_break')}`, pad + 52, y + 16, { px: 12, c: PAL.faint, max: lw - 52 }); y += 22; rule(ctx, pad, y, pad + lw); }
+    txt(ctx, `${p.name}.`, pad, y + 25, { w: 700, px: 17, max: 44 });
+    txt(ctx, `${fmt(a)} – ${fmt(b)}`, pad + 52, y + 25, { w: 600, px: 17 });
+    txt(ctx, `${b - a} min`, pad + lw, y + 25, { px: 13, c: PAL.mute, align: 'right' });
+    y += 38; rule(ctx, pad, y, pad + lw); prev = b;
+  }
+  // lunch breaks: every grade group; the selected class's row stands out, with its weekday exceptions
+  let ry = top + 26;
+  txt(ctx, t('lunch_h'), rx, ry, { w: 700, px: 15, max: rw }); ry += 12;
+  const mineAt = lus.filter(Boolean).map((x) => x[0]);
+  for (const [ga, gz, x0, x1] of LUNCH) {
+    const on = mineAt.includes(mins(x0));
+    ry += 30; if (on && !o.dry) rrect(ctx, rx - 10, ry - 20, 4, 26, 2, PAL.ink);
+    txt(ctx, `${fmt(mins(x0))} – ${fmt(mins(x1))}`, rx, ry, { w: on ? 700 : 600, px: 15 });
+    txt(ctx, t('lunch_g', { a: ga, b: gz }), rx + rw, ry, { w: on ? 600 : 400, px: 13, c: on ? PAL.ink : PAL.mute, align: 'right', max: rw - 110 });
+  }
+  if (cid && lus.some(Boolean) && !same) { // a class whose lunch moves on some days: its week
+    ry += 36; txt(ctx, ename(o.e), rx, ry, { w: 700, px: 14, max: rw }); ry += 6;
+    const lines = lus.map((x, d) => [t('d_short')[d], x]).filter(([, x]) => x);
+    for (const [d, x] of lines) { ry += 20; txt(ctx, d, rx, ry, { w: 600, px: 13 }); txt(ctx, `${fmt(x[0])}–${fmt(x[1])}`, rx + 70, ry, { px: 13 }); }
+  }
+  return outFoot(ctx, o, Math.max(y, ry + 10), 'day');
+}
+
+// ---- gymnasium courses: every subject, lessons a week and the dates its courses end ----
+function drawCourses(ctx, o) {
+  const pad = 28, W = o.W, C = courseInfo();
+  let y = outHead(ctx, o, ename(o.e), `${t('crs_h')} ${schoolYear()}/${schoolYear() + 1}`, headLine(o));
+  if (!C) return outFoot(ctx, o, outNone(ctx, o, y, t('crs_none')), 'day');
+  for (const ln of wrapText((ctx.font = font(400, 13), ctx), t('crs_intro'), W - pad * 2, 3)) { txt(ctx, ln, pad, y + 2, { px: 13, c: PAL.mute }); y += 18; }
+  y += 6; rule(ctx, pad, y, W - pad, PAL.ink); y += 1;
+  // columns sized to what they hold: subject names (up to 40%), lessons a week, then the dates
+  const nameW = Math.min(W * 0.4, Math.max(...C.rows.map((r) => measure(ctx, r.name + (r.half ? ' *' : ''), 600, 14.5)))) + 20;
+  const nW = Math.max(...C.rows.map((r) => measure(ctx, t('crs_n', { n: r.n }), 400, 13))) + 22;
+  const today = iso(nowDate()), nx = pad + nameW, dx = nx + nW, dw = W - pad - dx;
+  for (const r of C.rows) {
+    const top = y; let yy = y + 22;
+    txt(ctx, r.name + (r.half ? ' *' : ''), pad, yy, { w: 600, px: 14.5, max: nx - pad - 8 });
+    if (r.grp) { txt(ctx, r.grp, pad, yy + 17, { px: 12, c: PAL.mute, max: nx - pad - 8 }); }
+    txt(ctx, t('crs_n', { n: r.n }), nx, yy, { px: 13, c: PAL.mute, max: dx - nx - 8 });
+    // the end dates, wrapped; past ones grey, the next one bold
+    const next = r.dates.find((d) => d >= today); let x = dx, ly = yy;
+    for (const d of r.dates) {
+      const s = fmtD(new Date(d + 'T12:00:00'), { day: 'numeric', month: 'short' }), w2 = measure(ctx, s, d === next ? 700 : 400, 13) + 16;
+      if (x + w2 > dx + dw && x > dx) { x = dx; ly += 19; }
+      txt(ctx, s, x, ly, { w: d === next ? 700 : 400, px: 13, c: d < today ? PAL.faint : PAL.ink }); x += w2;
+    }
+    if (!r.dates.length) txt(ctx, '—', dx, yy, { px: 13, c: PAL.mute });
+    y = Math.max(ly, yy + (r.grp ? 17 : 0), top + 30) + 10; rule(ctx, pad, y, W - pad);
+  }
+  y += 22;
+  if (C.rows.some((r) => r.half)) { for (const ln of wrapText((ctx.font = font(400, 12), ctx), '* ' + t('crs_half', { a: fmtD(new Date(COURSE_ENDS.half12[0] + 'T12:00:00'), { day: 'numeric', month: 'short' }), b: fmtD(new Date(COURSE_ENDS.half12[1] + 'T12:00:00'), { day: 'numeric', month: 'short' }) }), W - pad * 2, 3)) { txt(ctx, ln, pad, y, { px: 12, c: PAL.mute }); y += 17; } }
+  for (const ln of wrapText((ctx.font = font(400, 12), ctx), t('crs_src'), W - pad * 2, 2)) { txt(ctx, ln, pad, y, { px: 12, c: PAL.faint }); y += 17; }
+  return outFoot(ctx, o, y, 'day');
+}
+
 /* ============ settings / help / toast ============ */
 let toastTimer;
 function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 1800); }
@@ -2570,6 +2816,7 @@ const actions = {
   fav: toggleFav, ics: exportICS, print: openOut,
   outwhat(a) { if (OUT_KINDS[a.dataset.v]) OUT.what = a.dataset.v; outShow(); },
   outmode(a) { setSetting('printMode', a.dataset.v === 'bw' ? 'bw' : 'color'); outShow(); },
+  outmenu(a) { const d = a.dataset.v === 'day'; if (d && OUT.menuMode !== 'day') OUT.menuDay = outMenuDayIn(outMenuWeek()); else if (!d && OUT.menuMode === 'day') { const p = outMenuDay(); if (p) OUT.menuW = p[0].url; } OUT.menuMode = d ? 'day' : 'week'; LS.set('outMenuMode', OUT.menuMode); outShow(); },
   outshow(a) { const k = a.dataset.v; if (!OUT_SHOW[k]) return; OUT.show = { ...OUT.show, [k]: OUT.show[k] === false }; LS.set('outShow', OUT.show); outShow(); },
   outtheme(a) { OUT.theme = a.dataset.v === 'light' ? 'light' : 'dark'; LS.set('wallTheme', OUT.theme); outShow(); },
   outstep(a) { outStep(Number(a.dataset.o) < 0 ? -1 : 1); },
@@ -3194,7 +3441,8 @@ function bellsHtml() {
   });
   const cid = selClassId(), d = nowInfo().day, mine = cid && d < 5 ? lunchOf(cid, d) : null;
   const lunch = LUNCH.map(([a, z, x, y]) => { const on = mine && mins(x) === mine[0]; return `<b class="${on ? 'on' : ''}">${ic('food', 's')}</b><span class="${on ? 'on' : ''}">${fmt(mins(x))} – ${fmt(mins(y))}</span><i>${esc(t('lunch_g', { a, b: z }))}</i>`; }).join('');
-  return `<h3>${esc(t('bell_h'))}<button class="ib" data-act="close" aria-label="${esc(t('st_close'))}">${ic('close')}</button></h3><div class="bells">${rows}</div>
+  const pr = outKinds().includes('bells') ? `<button class="ib hp" data-act="print" data-v="bells" title="${esc(t('out_h'))}" aria-label="${esc(t('out_h'))}">${ic('print')}</button>` : '';
+  return `<h3>${esc(t('bell_h'))}<span class="sp"></span>${pr}<button class="ib" data-act="close" aria-label="${esc(t('st_close'))}">${ic('close')}</button></h3><div class="bells">${rows}</div>
     <h4 class="mh">${esc(t('lunch_h'))}</h4><div class="bells">${lunch}</div>`;
 }
 let focusT = 0;
@@ -3498,7 +3746,8 @@ function courseInfo() {
 }
 function coursesHtml() {
   const C = courseInfo(), e = S.sel && entOf(S.sel.type, S.sel.id), today = iso(nowDate());
-  const head = `<h3>${esc(t('crs_h'))}${e ? ' · ' + esc(ename(e)) : ''}<button class="ib" data-act="close" aria-label="${esc(t('st_close'))}">${ic('close')}</button></h3>`;
+  const pr = C && outKinds().includes('courses') ? `<button class="ib hp" data-act="print" data-v="courses" title="${esc(t('out_h'))}" aria-label="${esc(t('out_h'))}">${ic('print')}</button>` : '';
+  const head = `<h3>${esc(t('crs_h'))}${e ? ' · ' + esc(ename(e)) : ''}<span class="sp"></span>${pr}<button class="ib" data-act="close" aria-label="${esc(t('st_close'))}">${ic('close')}</button></h3>`;
   if (!C) return head + `<p class="note">${esc(t('crs_none'))}</p>`;
   const d = (x) => esc(fmtD(new Date(x + 'T12:00:00'), { day: 'numeric', month: 'short' }));
   const rows = C.rows.map((r) => {
