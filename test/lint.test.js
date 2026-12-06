@@ -2,7 +2,7 @@
 process.env.TZ = 'Europe/Tallinn';
 // Static checks over the whole project — the things a reviewer would nag about, done by a machine:
 //   i18n: same keys, placeholders, list lengths in en/et/ru/uk; no emoji; no shouting (ALL CAPS)
-//   wiring: every data-act has a handler, every t('key') exists, every icon is in the sprite
+//   wiring: every data-act has a handler, every t('key') exists, every icon is in the sprite and every sprite icon is used
 //   design rules (CLAUDE.md): one font family, highlighter only for "now", no gradients except the highlighter
 //   colour contrast of the theme tokens (WCAG), light / dark / black
 //   school data: BREAKS, LUNCH, LUNCH_X, SCHOOL_DATES, CLASS_TEACHERS against the real timetable
@@ -66,6 +66,10 @@ const tokens = (sel) => { const m = HTML.match(new RegExp(sel.replace(/[[\]]/g, 
   for (const [, n] of SCRIPT.matchAll(/\bic\('([\w-]+)'/g)) R.check(sprite.has(n), 'icon', `ic('${n}') is not in the sprite`);
   for (const [, n] of HTML.matchAll(/href="#i-([\w-]+)"/g)) R.check(sprite.has(n), 'icon', `#i-${n} is not in the sprite`);
   for (const v of P.ev('Object.values(EV_TYPES).map((x) => x[0])')) R.check(sprite.has(v), 'icon', `event icon ${v}`);
+  // and the other way round: no icon in the sprite that nothing uses (names can be built at run time, so any quoted
+  // mention or #i- reference counts)
+  const noSprite = HTML.replace(/<svg[^>]*id="sprite"[\s\S]*?<\/svg>/, '');
+  for (const n of sprite) R.check(new RegExp(`['"\`]${n}['"\`]|#i-${n}\\b`).test(noSprite), 'icon', `icon "${n}" in the sprite is never used`);
   for (const [, v] of SCRIPT.matchAll(/data-act="view" data-v="(\w+)"/g)) R.check(P.ev(`typeof views[${JSON.stringify(v)}]`) === 'function', 'view', `view '${v}' does not exist`);
   // every target=_blank link is rel=noopener
   for (const m of HTML.matchAll(/<a\b[^>]*target="_blank"[^>]*>/g)) R.check(/rel="[^"]*noopener/.test(m[0]), 'noopener', m[0].slice(0, 90));

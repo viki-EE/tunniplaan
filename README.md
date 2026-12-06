@@ -63,7 +63,7 @@ Optional env vars: `SCHOOL=oismae`, `PORT=3000`, `YEAR=2026`, `HOST=0.0.0.0`, `S
 
 ## Tests
 Quick (run before every deploy): `node test/<name>.test.js` for api, menu, news, lint, school-day, year, ics, fuzz, android, and `node test/ui-smoke.js`.
-Long (GitHub Actions "Tests", in parallel and every night with the live timetable): `FULL=1` year and fuzz, `test/browser.test.js` (Playwright, every screen in 4 languages; `npm i --no-save playwright` first) and `test/mutate.js` (deliberate bugs the tests must catch).
+Long (GitHub Actions "Tests", in parallel and every night with the live timetable): `FULL=1` year and fuzz, `test/browser.test.js` (Playwright, every screen in 4 languages; `npm i --no-save playwright` first), `test/clicks.test.js` (a simulated visitor presses every button on every screen, then presses at random) and `test/mutate.js` (deliberate bugs the tests must catch).
 
 - **lint** – translations complete in 4 languages, every button wired, design rules, colour contrast, school data vs the timetable, Android resources
 - **school-day / year** – the whole school (every class, teacher, room) through a day, and through every day of the school year: breaks, holidays, the 12th-grade spring break, daylight saving, app reminders

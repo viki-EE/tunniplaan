@@ -106,7 +106,6 @@ a.brand{color:inherit;text-decoration:none;border-radius:10px;margin:-4px;paddin
 .ib{width:38px;height:38px;border-radius:var(--r-s);display:inline-grid;place-items:center;color:var(--mute);flex:none;transition:background .15s,color .15s;font-size:15px;font-weight:600}
 .ib:hover{background:var(--surface2);color:var(--text)}
 .ib.on{color:var(--acc)}
-.top [data-act=zoomin],.top [data-act=zoomout]{display:none} /* text size lives in Settings */
 .tag{font-size:13px;font-weight:500;color:var(--mute);white-space:nowrap}
 
 /* favourites */
@@ -191,7 +190,7 @@ a.brand{color:inherit;text-decoration:none;border-radius:10px;margin:-4px;paddin
 .x2,.link2,.gcount{font-size:12px;font-weight:500;padding:1px 7px;border-radius:5px;background:var(--surface2);color:var(--mute);letter-spacing:0}
 .lesson.live .link2,.lesson.live .gcount{background:color-mix(in srgb,var(--surface) 70%,transparent)}
 .rooms{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
-.room{font-weight:600;font-size:15px;padding:4px 10px;border-radius:7px;border:1px solid var(--line2);min-width:50px;text-align:center;cursor:pointer;transition:border-color .15s,color .15s;background:var(--surface)}
+.room{font-weight:600;font-size:15px;padding:4px 10px;border-radius:7px;border:1px solid var(--line2);min-width:50px;text-align:center;cursor:pointer;text-decoration:none;transition:border-color .15s,color .15s;background:var(--surface)}
 .room:hover{border-color:var(--acc);color:var(--acc)}
 .rarr{color:var(--faint);font-weight:600;font-size:13px;align-self:center}.rarr::before{content:'→'}
 .addhw{width:30px;height:30px;border-radius:8px;color:var(--faint);display:inline-grid;place-items:center;flex:none;transition:color .15s,background .15s}
@@ -341,8 +340,10 @@ table.ft th{color:var(--mute);font-size:13px;font-weight:500}
 .stt{width:100%;border-collapse:collapse;font-size:14px}
 .stt th,.stt td{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
 .stt td:last-child{white-space:normal;min-width:110px}
+@media (max-width:520px){.stt th,.stt td{padding:8px 6px}.stt td:first-child{white-space:normal;min-width:7em}.stt td:last-child{min-width:84px}}
+@media (max-width:380px){.stt td{white-space:normal}.stt td:first-child{min-width:6em}}
 .stt th{color:var(--mute);font-size:13px;font-weight:500;position:sticky;top:0;background:var(--surface)}
-.stt tr.row{cursor:pointer}.stt tr.row:hover td{background:var(--surface2)}
+.stt tr.row{cursor:pointer}.stt a.lk{text-decoration:none}.stt tr.row:hover td{background:var(--surface2)}
 .stt td.today,.stt th.today{background:color-mix(in srgb,var(--hl) 12%,var(--surface))}
 .off{color:var(--faint)}
 
@@ -502,7 +503,7 @@ input[type=range]{accent-color:var(--acc);width:150px;height:28px}
 .onb .gr button:hover{border-color:var(--text)}
 .qr{display:grid;place-items:center;margin:14px 0;background:#fff;border-radius:var(--r);padding:14px;border:1px solid var(--line)}
 .qr svg{width:220px;height:220px}
-.url{font:500 14px ui-monospace,monospace;word-break:break-all;background:var(--surface2);border-radius:var(--r-s);padding:10px 12px;display:flex;gap:8px;align-items:center;margin:6px 0}
+.url{font-size:14px;font-weight:500;overflow-wrap:anywhere;background:var(--surface2);border-radius:var(--r-s);padding:10px 12px;display:flex;gap:8px;align-items:center;margin:6px 0}
 .url span{flex:1}
 .bells{display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;align-items:center;font-variant-numeric:tabular-nums}
 .bells .on{font-weight:700}.bells .on:first-child{background:var(--hl);color:var(--hl-ink);border-radius:3px;padding:0 4px;margin-left:-4px}
@@ -668,6 +669,9 @@ a.lk[data-go^="room:"]{font-weight:600;color:var(--text);font-variant-numeric:ta
 .top{container:top/inline-size}
 #app{container:app/inline-size}
 @media (min-width:641px){@container top (max-width:780px){.top-in{flex-wrap:nowrap;gap:4px}.search{min-width:120px;margin:0 6px}[data-act=focus],#b-phone,#b-help{display:none}.brand small{display:none}}}
+/* month calendar: when 7 columns of 96 px don't fit (phones, tablets with a big interface size), events become dots */
+@container app (max-width:690px){.month{grid-template-columns:repeat(7,minmax(0,1fr))}.month .dh{padding:6px 0}.mc2{min-height:58px;padding:5px 3px;gap:3px}.mc2>b{font-size:12.5px}
+  .mc2 .e{font-size:0;height:5px;padding:0;border:0;background:var(--c);border-radius:3px}.mc2 .e>*{display:none}}
 @container app (max-width:840px){.hero{grid-template-columns:minmax(0,1fr)}.hero>.card{min-width:0}.hero>.now{border-left:0;border-top:1px solid var(--line)}}
 /* class teacher line + school info sheet */
 .title .kj{display:flex;gap:7px;align-items:center;color:var(--mute);font-size:14.5px;margin:6px 0 2px}.title .kj .i{color:var(--faint);flex:none}
@@ -692,7 +696,7 @@ b.bad{color:var(--bad)}
 .ruler{margin-top:18px;font-variant-numeric:tabular-nums}
 .rtrack{position:relative;height:36px;border:1px solid var(--line2);border-radius:6px;background:var(--surface2)}
 .rp{position:absolute;top:0;bottom:0;border-left:1px solid var(--line2);display:grid;place-items:center;font-size:13px;color:var(--text);background:var(--surface)}
-.rp:first-child{border-left:0;border-radius:5px 0 0 5px}.rp b{font-weight:600;position:relative;z-index:1}
+.rp:first-child{border-left:0;border-radius:5px 0 0 5px}span.rp:last-of-type{border-radius:0 5px 5px 0}.rp b{font-weight:600;position:relative;z-index:1;background:inherit;padding:0 3px;border-radius:3px}
 .rp.done{color:var(--faint);background:transparent}.rp.done b{font-weight:500}
 .rp.on{background:var(--hl);color:var(--hl-ink)}
 .rnow{position:absolute;top:-5px;bottom:-5px;width:2px;margin-left:-1px;background:var(--text);border-radius:1px;z-index:0}
@@ -703,8 +707,10 @@ b.bad{color:var(--bad)}
 .rl.on i{background:var(--hl)}.rl.on small{background:var(--hl);color:var(--hl-ink);font-weight:600}
 .rhours{position:relative;height:16px;margin-top:2px}.rhours i{position:absolute;transform:translateX(-50%);font-style:normal;font-size:11.5px;color:var(--faint)}
 .rhours i:first-child{transform:none}.rhours i:last-child{transform:translateX(-100%)}
-.hcols{display:grid;gap:0 18px;grid-template-columns:minmax(0,1fr)}
-@container app (min-width:860px){.hcols{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+/* sections flow down one column, or two balanced ones on wide screens (no empty half next to a long one) */
+.hcols{columns:1;column-gap:18px}
+@container app (min-width:860px){.hcols{columns:2}}
+.hsec{break-inside:avoid;padding-top:22px}.hsec>.hh:first-child{margin-top:0}
 .hh{margin:22px 2px 10px;font-size:15px;font-weight:600;color:var(--text)}.hh .i{color:var(--faint)}
 .hcards{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))}
 .hcard{display:flex;flex-direction:column;gap:3px;text-align:left;color:inherit;font:inherit;cursor:pointer;padding:14px 16px;min-width:0;transition:border-color .15s}
@@ -844,9 +850,6 @@ button.hmore{width:100%;font-family:inherit;cursor:pointer}button.hmore:hover{co
 <symbol id="i-palm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 21.5c.5-4 .5-8-1-12M11.5 9.5C9.5 7 6 6.5 3.5 8M11.5 9.5c.5-3 3-5 6.5-4.5M11.5 9.5c2.5-.5 5.5 1 6.5 3.5M11.5 9.5c-2 .5-4 2.5-4.5 5M4 21.5h16"/></symbol>
 <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></symbol>
 <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20.5c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></symbol>
-<symbol id="i-door" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 20.5V4.5a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v16M3.5 20.5h17"/><circle cx="14.5" cy="12.5" r=".7" fill="currentColor"/></symbol>
-<symbol id="i-text-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 19L8.5 6l5 13M5.3 14.5h6.4M17.5 7.5v6M14.5 10.5h6"/></symbol>
-<symbol id="i-text-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 19L8.5 6l5 13M5.3 14.5h6.4M14.5 10.5h6"/></symbol>
 </defs></svg>
 <div class="wrap">
   <div class="top"><div class="top-in">
@@ -861,7 +864,6 @@ button.hmore{width:100%;font-family:inherit;cursor:pointer}button.hmore:hover{co
       <div class="results" id="results"></div>
     </div>
     <div class="sp"></div>
-    <button class="ib" data-act="zoomout" title="A−"><svg class="i"><use href="#i-text-down"/></svg></button><button class="ib" data-act="zoomin" title="A+"><svg class="i"><use href="#i-text-up"/></svg></button>
     <button class="ib" data-act="focus" id="b-focus" title="Focus"><svg class="i"><use href="#i-focus"/></svg></button>
     <button class="ib" data-act="bells" id="b-bells" title="Bells"><svg class="i"><use href="#i-bell"/></svg></button>
     <button class="ib" data-act="phone" id="b-phone" title="Phone"><svg class="i"><use href="#i-phone"/></svg></button>
@@ -1217,7 +1219,8 @@ function status(ls) {
 }
 
 /* ---- clickable meta ---- */
-const link = (type, id, txt) => `<a class="lk" data-go="${type}:${esc(id)}">${esc(txt)}</a>`;
+// a real link (keyboard, long-press, open in a new tab); a click is handled in place by the data-go handler
+const link = (type, id, txt) => `<a class="lk" href="#${type}:${esc(id)}" data-go="${type}:${esc(id)}">${esc(txt)}</a>`;
 function groupLabels(l, sel) {
   const out = new Set();
   for (const id of l.g) {
@@ -1589,6 +1592,7 @@ function attachSearch(input, box, onPick) {
   let hits = [], cur = 0;
   const row = (e, i) => `<button data-i="${i}" class="${i === cur ? 'sel' : ''}"><span class="tag ${e.type}">${esc(t('type_' + e.type))}</span><b>${esc(ename(e))}</b><span class="nm">${searchHint(e)}</span></button>`;
   function run() {
+    if (!DATA) { box.classList.remove('open'); return; } // the timetable didn't load: nothing to search yet
     const q = fold(input.value.trim());
     let html = '';
     if (!q) {
@@ -1789,7 +1793,7 @@ document.addEventListener('click', (ev) => {
   const set = ev.target.closest('[data-set]');
   if (set) { const k = set.dataset.set; const v = set.dataset.v !== undefined ? set.dataset.v : k === 'chgAlerts' ? S.settings[k] === false : !S.settings[k]; setSetting(k, v); return; }
   const go = ev.target.closest('[data-go]');
-  if (go) { const [type, ...r] = go.dataset.go.split(':'); select(type, r.join(':'), ['live', 'staff', 'events', 'menu'].includes(S.view) ? 'day' : undefined); return; }
+  if (go) { ev.preventDefault(); closeModal(); const [type, ...r] = go.dataset.go.split(':'); select(type, r.join(':'), ['live', 'staff', 'events', 'menu'].includes(S.view) ? 'day' : undefined); return; }
   const a = ev.target.closest('[data-act]');
   if (a && actions[a.dataset.act]) { if (a.tagName === 'A' && /^#/.test(a.getAttribute('href') || '')) ev.preventDefault(); actions[a.dataset.act](a, ev); }
 });
@@ -1913,7 +1917,7 @@ function mergeBlocks(items) {
 }
 // Rooms of a block in order: "001 → 031" when the room changes between periods.
 function roomSeq(b) { const out = []; for (const x of b.parts) { const k = x.l.r.join(','); if (!out.length || out[out.length - 1].k !== k) out.push({ k, r: x.l.r }); } return out; }
-const roomLinks = (ids) => ids.map((id) => IDX.room[id] ? `<a class="room" data-go="room:${esc(id)}">${esc(IDX.room[id].short)}</a>` : '').join('');
+const roomLinks = (ids) => ids.map((id) => IDX.room[id] ? `<a class="room" href="#room:${esc(id)}" data-go="room:${esc(id)}">${esc(IDX.room[id].short)}</a>` : '').join('');
 const roomsHtml = (b) => S.sel.type === 'room' ? '' : roomSeq(b).map((x) => roomLinks(x.r)).filter(Boolean).join('<span class="rarr"></span>');
 const hasBreak = (b) => b.parts.some((x, i) => i && x.s - b.parts[i - 1].en > 0);
 // Blocks that overlap in time (e.g. girls' and boys' PE) form one cluster.
@@ -2095,7 +2099,7 @@ function evForm(e, preDate, preset) {
       <optgroup label="${esc(t('t_teachers'))}">${DATA.teachers.map((c) => opt('teacher:' + c.id, ename({ type: 'teacher', ...c }))).join('')}</optgroup></select></div>
     <div class="fld"><label>${esc(t('ev_note'))}</label><textarea id="ev-note" maxlength="1000">${esc(x.note || '')}</textarea></div>
     <div class="note" style="margin:0 0 12px">${esc(t(window.STATIC ? 'ev_local' : 'ev_shared'))}</div>
-    <div style="display:flex;gap:10px">${e ? `<button class="btn" data-act="evdel" data-id="${esc(e.id)}">${esc(t('ev_delete'))}</button><button class="btn" data-act="evshare" data-id="${esc(e.id)}">${ic('link')}${esc(t('ev_share'))}</button>` : ''}<div class="sp"></div><button class="btn" data-act="close">${esc(t('ev_cancel'))}</button><button class="btn pri" data-act="evsave" data-id="${esc(x.id || '')}">${esc(t('ev_save'))}</button></div>`;
+    <div style="display:flex;flex-wrap:wrap;gap:10px">${e ? `<button class="btn" data-act="evdel" data-id="${esc(e.id)}">${esc(t('ev_delete'))}</button><button class="btn" data-act="evshare" data-id="${esc(e.id)}">${ic('link')}${esc(t('ev_share'))}</button>` : ''}<div class="sp"></div><button class="btn" data-act="close">${esc(t('ev_cancel'))}</button><button class="btn pri" data-act="evsave" data-id="${esc(x.id || '')}">${esc(t('ev_save'))}</button></div>`;
 }
 function evSaveForm(a) {
   const v = (id) => ($('#' + id).value || '').trim(), title = v('ev-title'), date = v('ev-date');
@@ -2108,7 +2112,7 @@ function evSaveForm(a) {
 function evCard(e) {
   const n = dayDiff(e.date), tg = e.target && entOf(e.target.type, e.target.id), d = new Date(e.date + 'T12:00:00');
   return `<div class="evcard ${e.done ? 'done' : ''}" style="--c:${evColor(e)}"><div class="evd"><b>${d.getDate()}</b><small>${esc(fmtD(d, { month: 'short' }).replace('.', '').slice(0, 4))}</small></div>
-    <div><div class="evt">${evIcon(e)} ${esc(e.title)}</div><div class="evm">${esc(fmtD(d, { weekday: 'long' }))}${e.end ? ' → ' + esc(fmtD(new Date(e.end + 'T12:00:00'))) : ''}${e.time ? ' · ' + esc(e.time) : ''}${tg ? ' · ' + link(tg.type, tg.id, ename(tg)) : e.target && e.target.grades ? ' · ' + esc(gradesLabel(e.target.grades)) : e.ro ? '' : ' · ' + esc(t('ev_school'))}${e.note ? '<br>' + esc(e.note) : ''}</div></div>
+    <div><div class="evt">${evIcon(e)} ${esc(e.title)}</div><div class="evm">${esc(fmtD(d, { weekday: 'long' }))}${e.end ? ' → ' + esc(fmtD(new Date(e.end + 'T12:00:00'))) : ''}${e.time ? ' · ' + esc(e.time) : ''}${tg ? ' · ' + (e.preview ? esc(ename(tg)) : link(tg.type, tg.id, ename(tg))) : e.target && e.target.grades ? ' · ' + esc(gradesLabel(e.target.grades)) : e.ro ? '' : ' · ' + esc(t('ev_school'))}${e.note ? '<br>' + esc(e.note) : ''}</div></div>
     <div class="evr"><span class="cd ${n >= 0 && n <= 3 ? 'soon' : ''}">${esc(evWhen(e))}</span>${e.ro ? '' : `<button class="ib" data-act="evdone" data-id="${esc(e.id)}" title="${esc(t('ev_t_deadline'))}">${ic(e.done ? 'undo' : 'check')}</button><button class="ib" data-act="evshare" data-id="${esc(e.id)}" title="${esc(t('ev_share'))}">${ic('link')}</button><button class="ib" data-act="evedit" data-id="${esc(e.id)}">${ic('note')}</button>`}</div></div>`;
 }
 function eventsView() {
@@ -2147,11 +2151,11 @@ function staffBody() {
   const cnt = (f) => rows.filter(f).length, present = cnt((r) => r.state === 'present' || r.state === 'busy'), off = cnt((r) => r.state === 'off'), busy = cnt((r) => r.state === 'busy');
   const f = S.staffF, shown = rows.filter((r) => (!q || fold(r.t.name + ' ' + r.t.short).includes(q)) && (f === 'all' || (f === 'present' && (r.state === 'present' || r.state === 'busy')) || (f === 'off' && r.state === 'off') || (f === 'busy' && r.state === 'busy')));
   const kpi = (n, l) => `<div class="kpi"><b>${n}</b><span>${esc(l)}</span></div>`;
-  const cell = (L, d) => { if (!L.length) return `<td class="off ${d === td ? 'today' : ''}">—</td>`; const a = Math.min(...L.map((l) => lspan(l)[0])), b = Math.max(...L.map((l) => lspan(l)[1])); return `<td class="${d === td ? 'today' : ''}">${fmt(a)}–${fmt(b)} · ${L.reduce((x, l) => x + l.n, 0)}</td>`; };
+  const cell = (L, d) => { if (!L.length) return `<td class="off ${d === td ? 'today' : ''}">—</td>`; const a = Math.min(...L.map((l) => lspan(l)[0])), b = Math.max(...L.map((l) => lspan(l)[1])); return `<td class="${d === td ? 'today' : ''}"><span class="nw">${fmt(a)}–${fmt(b)}</span> <span class="nw">· ${L.reduce((x, l) => x + l.n, 0)}</span></td>`; };
   const now = (r) => r.state === 'busy' ? `<span class="nowdot"></span>${esc(t('st_in', { r: r.cur.r.map((id) => IDX.room[id] && IDX.room[id].short).filter(Boolean).join(', ') || '?', c: r.cur.c.map((id) => IDX.class[id] && IDX.class[id].short).filter(Boolean).join(', ') || '' }))}` : r.state === 'present' ? esc(t('st_idle')) : r.state === 'off' ? esc(t('st_noday')) : esc(t('st_weekend'));
   return `<div class="kpis" style="margin-bottom:12px">${kpi(rows.length, t('st_k_total'))}${kpi(present, t('st_k_present'))}${kpi(off, t('st_k_off'))}${kpi(busy, t('st_k_busy'))}</div>
     <div class="card" style="padding:8px 12px;overflow:auto"><table class="stt"><tr><th>${esc(t('type_teacher'))}</th>${[0, 1, 2, 3, 4].map((d) => `<th class="${d === td && S.wk === 0 ? 'today' : ''}">${esc(t('d_short')[d])}</th>`).join('')}<th>${esc(t('st_now'))}</th></tr>
-    ${shown.map((r) => `<tr class="row" data-go="teacher:${esc(r.t.id)}"><td><b>${esc(ename({ type: 'teacher', ...r.t }))}</b></td>${r.days.map(cell.bind(null)).join('')}<td>${now(r)}</td></tr>`).join('')}</table></div>`;
+    ${shown.map((r) => `<tr class="row" data-go="teacher:${esc(r.t.id)}"><td><b><a class="lk" href="#teacher:${esc(r.t.id)}">${esc(ename({ type: 'teacher', ...r.t }))}</a></b></td>${r.days.map(cell.bind(null)).join('')}<td>${now(r)}</td></tr>`).join('')}</table></div>`;
 }
 function staffView() {
   const seg = [['all', t('st_all')], ['present', t('st_present')], ['off', t('st_off')], ['busy', t('st_busy')]];
@@ -2238,7 +2242,8 @@ function busView(ls) {
 }
 const geoHtml = () => (S.bus.geoErr ? `<div class="bad">${esc(S.bus.geoErr)}</div>` : S.bus.geo ? (S.bus.geo.length ? `<div class="note" style="margin:0">${esc(t('bus_pick'))}</div>` + S.bus.geo.map((g, i) => `<button data-act="buspick" data-i="${i}">${ic('pin', 's')}${esc(g.label)}</button>`).join('') : `<div class="note">${esc(t('bus_none'))}</div>`) : '');
 async function busGeo() {
-  const q = ($('#busq').value || '').trim(); if (q.length < 3) return;
+  const q = ($('#busq').value || '').trim();
+  if (q.length < 3) { $('#busq').focus(); $('#busgeo').innerHTML = `<div class="note">${esc(t('bus_short'))}</div>`; return; }
   S.bus.geo = null; S.bus.geoErr = ''; $('#busgeo').innerHTML = `<div class="note">${esc(t('bus_loading'))}</div>`;
   try { const r = await fetch('/api/geocode?q=' + encodeURIComponent(q)), j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); S.bus.geo = j; } catch (e) { S.bus.geoErr = e.message; }
   if ($('#busgeo')) $('#busgeo').innerHTML = geoHtml();
@@ -2255,7 +2260,6 @@ function toggleMine(g) {
 function afterLoad() { maybeOnboard(); evLoad().then(() => { if (DATA) render(); }); loadWx(); loadChanges(); }
 
 Object.assign(actions, {
-  zoomin() { setScale(S.settings.scale + 10); }, zoomout() { setScale(S.settings.scale - 10); },
   wk(a) { S.wk = a.dataset.o === '0' ? 0 : Math.max(-10, Math.min(40, S.wk + Number(a.dataset.o))); render(); },
   mygroup(a) { toggleMine(a.dataset.g); },
   evnew(a) { openModal(evForm(null, a.dataset.date)); },
@@ -2443,7 +2447,7 @@ Object.assign(actions, {
   notesave(a) { const n = a.dataset.s, v = a.dataset.del ? '' : String(($('#notetxt') || {}).value || '').trim().slice(0, 300); if (v) S.notes[n] = v; else delete S.notes[n]; LS.set('notes', S.notes); closeModal(); render(); },
   bagtick(a) { const d = a.dataset.date, k = a.dataset.k, cur = S.bag[d] || []; S.bag[d] = cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k]; for (const x of Object.keys(S.bag)) if (x < iso(new Date(nowDate() - 14 * 864e5))) delete S.bag[x]; LS.set('bag', S.bag); render(); },
   focus: focusOpen, focusclose: focusClose,
-  bells() { openModal(bellsHtml()); },
+  bells() { if (!DATA) return toast(t('loading_err')); openModal(bellsHtml()); },
   lsheet(a) { if (String(getSelection && getSelection()).trim()) return; const x = LSH[+a.dataset.i]; if (x) openModal(lessonSheet(x)); },
   phone: phoneOpen,
   copy(a) { try { navigator.clipboard.writeText(a.dataset.v).then(() => toast(t('copied'))); } catch {} },
@@ -2493,10 +2497,10 @@ function searchHint(e) {
 }
 
 /* ---- canteen menu (PDFs from the school's page, turned into text by the build) ---- */
-Object.assign(I18N.en, {"si_support": "Support specialists", "si_psych": "School psychologist", "si_social": "Social pedagogue", "si_hev": "SEN coordinator", "si_trad": "Traditions", "tr_autumn": "Autumn", "tr_winter": "Winter", "tr_spring": "Spring", "tr_year": "During the year", "stream_km": "Culture and media", "stream_rl": "Science and nature", "home_news": "School news", "news_p": "News, achievements and events are on the school website and on Instagram.", "si_news": "News", "si_wins": "Achievements", "news_all": "All news ({n})", "news_q": "Search news", "news_et": "The news is in Estonian, as on the school website.", "news_asof": "List as of {d}", "news_src": "School website", "news_none": "No news matches.", "news_load": "Loading news…"});
-Object.assign(I18N.et, {"si_support": "Tugispetsialistid", "si_psych": "Koolipsühholoog", "si_social": "Sotsiaalpedagoog", "si_hev": "HEV õppe koordinaator", "si_trad": "Traditsioonid", "tr_autumn": "Sügis", "tr_winter": "Talv", "tr_spring": "Kevad", "tr_year": "Läbi aasta", "stream_km": "Kultuur ja meedia", "stream_rl": "Reaal ja loodus", "home_news": "Kooli uudised", "news_p": "Uudised, saavutused ja üritused on kooli kodulehel ja Instagramis.", "si_news": "Uudised", "si_wins": "Saavutused", "news_all": "Kõik uudised ({n})", "news_q": "Otsi uudistest", "news_et": "Uudised on eesti keeles, nagu kooli kodulehel.", "news_asof": "Seisuga {d}", "news_src": "Kooli koduleht", "news_none": "Selliseid uudiseid ei leitud.", "news_load": "Laadin uudiseid…"});
-Object.assign(I18N.ru, {"si_support": "Специалисты поддержки", "si_psych": "Школьный психолог", "si_social": "Социальный педагог", "si_hev": "Координатор по ООП", "si_trad": "Традиции", "tr_autumn": "Осень", "tr_winter": "Зима", "tr_spring": "Весна", "tr_year": "В течение года", "stream_km": "Культура и медиа", "stream_rl": "Точные и естественные науки", "home_news": "Новости школы", "news_p": "Новости, достижения и события — на сайте школы и в Instagram.", "si_news": "Новости", "si_wins": "Достижения", "news_all": "Все новости ({n})", "news_q": "Поиск по новостям", "news_et": "Новости на эстонском, как на сайте школы.", "news_asof": "По состоянию на {d}", "news_src": "Сайт школы", "news_none": "Таких новостей нет.", "news_load": "Загружаю новости…"});
-Object.assign(I18N.uk, {"si_support": "Фахівці підтримки", "si_psych": "Шкільний психолог", "si_social": "Соціальний педагог", "si_hev": "Координатор з ООП", "si_trad": "Традиції", "tr_autumn": "Осінь", "tr_winter": "Зима", "tr_spring": "Весна", "tr_year": "Протягом року", "stream_km": "Культура і медіа", "stream_rl": "Точні та природничі науки", "home_news": "Новини школи", "news_p": "Новини, досягнення та події — на сайті школи та в Instagram.", "si_news": "Новини", "si_wins": "Досягнення", "news_all": "Усі новини ({n})", "news_q": "Пошук у новинах", "news_et": "Новини естонською, як на сайті школи.", "news_asof": "Станом на {d}", "news_src": "Сайт школи", "news_none": "Таких новин немає.", "news_load": "Завантажую новини…"});
+Object.assign(I18N.en, {"si_support": "Support specialists", "si_psych": "School psychologist", "si_social": "Social pedagogue", "si_hev": "SEN coordinator", "si_trad": "Traditions", "tr_autumn": "Autumn", "tr_winter": "Winter", "tr_spring": "Spring", "tr_year": "During the year", "stream_km": "Culture and media", "stream_rl": "Science and nature", "home_news": "School news", "news_p": "News, achievements and events are on the school website and on Instagram.", "si_news": "News", "si_wins": "Achievements", "news_all": "All news ({n})", "news_q": "Search news", "news_et": "The news is in Estonian, as on the school website.", "news_asof": "List as of {d}", "news_src": "School website", "news_none": "No news matches.", "news_load": "Loading news…", "bus_short": "Type at least 3 letters of your address."});
+Object.assign(I18N.et, {"si_support": "Tugispetsialistid", "si_psych": "Koolipsühholoog", "si_social": "Sotsiaalpedagoog", "si_hev": "HEV õppe koordinaator", "si_trad": "Traditsioonid", "tr_autumn": "Sügis", "tr_winter": "Talv", "tr_spring": "Kevad", "tr_year": "Läbi aasta", "stream_km": "Kultuur ja meedia", "stream_rl": "Reaal ja loodus", "home_news": "Kooli uudised", "news_p": "Uudised, saavutused ja üritused on kooli kodulehel ja Instagramis.", "si_news": "Uudised", "si_wins": "Saavutused", "news_all": "Kõik uudised ({n})", "news_q": "Otsi uudistest", "news_et": "Uudised on eesti keeles, nagu kooli kodulehel.", "news_asof": "Seisuga {d}", "news_src": "Kooli koduleht", "news_none": "Selliseid uudiseid ei leitud.", "news_load": "Laadin uudiseid…", "bus_short": "Kirjuta vähemalt 3 tähte oma aadressist."});
+Object.assign(I18N.ru, {"si_support": "Специалисты поддержки", "si_psych": "Школьный психолог", "si_social": "Социальный педагог", "si_hev": "Координатор по ООП", "si_trad": "Традиции", "tr_autumn": "Осень", "tr_winter": "Зима", "tr_spring": "Весна", "tr_year": "В течение года", "stream_km": "Культура и медиа", "stream_rl": "Точные и естественные науки", "home_news": "Новости школы", "news_p": "Новости, достижения и события — на сайте школы и в Instagram.", "si_news": "Новости", "si_wins": "Достижения", "news_all": "Все новости ({n})", "news_q": "Поиск по новостям", "news_et": "Новости на эстонском, как на сайте школы.", "news_asof": "По состоянию на {d}", "news_src": "Сайт школы", "news_none": "Таких новостей нет.", "news_load": "Загружаю новости…", "bus_short": "Введите хотя бы 3 буквы адреса."});
+Object.assign(I18N.uk, {"si_support": "Фахівці підтримки", "si_psych": "Шкільний психолог", "si_social": "Соціальний педагог", "si_hev": "Координатор з ООП", "si_trad": "Традиції", "tr_autumn": "Осінь", "tr_winter": "Зима", "tr_spring": "Весна", "tr_year": "Протягом року", "stream_km": "Культура і медіа", "stream_rl": "Точні та природничі науки", "home_news": "Новини школи", "news_p": "Новини, досягнення та події — на сайті школи та в Instagram.", "si_news": "Новини", "si_wins": "Досягнення", "news_all": "Усі новини ({n})", "news_q": "Пошук у новинах", "news_et": "Новини естонською, як на сайті школи.", "news_asof": "Станом на {d}", "news_src": "Сайт школи", "news_none": "Таких новин немає.", "news_load": "Завантажую новини…", "bus_short": "Введіть принаймні 3 літери адреси."});
 Object.assign(I18N.en, {"home_break_n": "Break {n}", "fun_kossu": "Basketball break", "fun_tants": "Dance break", "fun_liik": "Active break", "home_day": "{n} lessons · {a}–{b}", "crs_h": "Courses", "crs_none": "Course dates are for grades 10–12. Pick a class from grade 10, 11 or 12.", "crs_n": "{n} a week", "crs_half": "2 lessons a week: if it’s a half-year course, it ends on {a} or {b}.", "crs_intro": "A course ends on the day its grade is set. Lessons a week come from the timetable.", "crs_src": "From the school website (course dates 2026/2027, updated 11.09.2026).", "crs_next": "Courses ending soon", "crs_quiet": "No courses end in the next 45 days.", "crs_all": "All courses", "si_council": "Student council", "motto": "Victory loves care"});
 Object.assign(I18N.et, {"home_break_n": "{n}. vahetund", "fun_kossu": "Kossuvahetund", "fun_tants": "Tantsuvahetund", "fun_liik": "Liikumisvahetund", "home_day": "{n} tundi · {a}–{b}", "crs_h": "Kursused", "crs_none": "Kursuste ajad on 10.–12. klassile. Vali gümnaasiumi klass.", "crs_n": "{n} t nädalas", "crs_half": "2 tundi nädalas: kui see on poolaastakursus, lõpeb see {a} või {b}.", "crs_intro": "Kursuse lõpp on päev, mil kursuse hinne pannakse välja. Tundide arv nädalas on tunniplaanist.", "crs_src": "Kooli kodulehelt (kursuste ajad 2026/2027, muudetud 11.09.2026).", "crs_next": "Kursuste lõpud", "crs_quiet": "Lähema 45 päeva jooksul kursusi ei lõpe.", "crs_all": "Kõik kursused", "si_council": "Õpilasesindus", "motto": "Võit armastab hoolt"});
 Object.assign(I18N.ru, {"home_break_n": "{n}-я перемена", "fun_kossu": "Баскетбольная перемена", "fun_tants": "Танцевальная перемена", "fun_liik": "Подвижная перемена", "home_day": "Уроков: {n} · {a}–{b}", "crs_h": "Курсы", "crs_none": "Сроки курсов — для 10–12 классов. Выберите класс гимназии.", "crs_n": "{n} в неделю", "crs_half": "2 урока в неделю: если это полугодовой курс, он заканчивается {a} или {b}.", "crs_intro": "Курс заканчивается в день, когда выставляется оценка. Число уроков в неделю — из расписания.", "crs_src": "С сайта школы (сроки курсов 2026/2027, обновлено 11.09.2026).", "crs_next": "Скоро заканчиваются курсы", "crs_quiet": "В ближайшие 45 дней курсы не заканчиваются.", "crs_all": "Все курсы", "si_council": "Ученическое представительство", "motto": "Победа любит старание"});
@@ -2642,8 +2646,9 @@ const NAV_ICON = { day: 'day', week: 'week', live: 'live', bus: 'bus', staff: 'u
 function renderNav() {
   const el = $('#bnav'); if (!el) return;
   const v = S.view, inMore = navMore().includes(v);
-  el.innerHTML = navMain().map((k) => `<button data-act="view" data-v="${k}" class="${v === k ? 'on' : ''}"><i>${ic(NAV_ICON[k])}</i><span>${esc(t(k))}</span></button>`).join('') +
-    `<button data-act="more" class="${inMore ? 'on' : ''}"><i>${ic(inMore ? NAV_ICON[v] : NAV_ICON.more)}</i><span>${esc(inMore ? t(v) : t('more'))}</span></button>`;
+  const b = $('a.brand'); if (b) { if (v === 'home') b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
+  el.innerHTML = navMain().map((k) => `<button data-act="view" data-v="${k}" class="${v === k ? 'on' : ''}"${v === k ? ' aria-current="page"' : ''}><i>${ic(NAV_ICON[k])}</i><span>${esc(t(k))}</span></button>`).join('') +
+    `<button data-act="more" class="${inMore ? 'on' : ''}"${inMore ? ' aria-current="page"' : ''}><i>${ic(inMore ? NAV_ICON[v] : NAV_ICON.more)}</i><span>${esc(inMore ? t(v) : t('more'))}</span></button>`;
 }
 // Practical info from the school's public pages (tallinn.ee/et/oismae-gumnaasium: kontakt, raamatukogu, kooliõde,
 // pikapäevarühm, toitlustamise info, päevakava). Phone numbers are the school's published office numbers.
@@ -2904,11 +2909,10 @@ function homeHtml() {
   const mine = []; for (const f of [S.sel, ...S.favs]) if (f && entOf(f.type, f.id) && !mine.some((m) => sameEnt(m, f))) mine.push(f);
   const cards = mine.slice(0, 6).map(homeCard).join('') + `<button class="card hcard hadd" data-act="homeadd">${ic('search', 's')}<span>${esc(t('home_add'))}</span></button>`;
   const chg = S.sel ? chgPill(entOf(S.sel.type, S.sel.id)) : '';
+  const secs = [`<h2 class="hh">${ic('day', 's')}${esc(t('home_mine'))}</h2>${chg ? `<div class="chips hchg">${chg}</div>` : ''}<div class="hcards">${cards}</div>`,
+    homeCoursesHtml(), homeSchoolHtml(), homeLunchHtml(), homeUpHtml(), homeNewsHtml(), homeLinksHtml()].filter((x) => x && x.trim());
   return `<div class="home">${homeHeadHtml()}
-    <div class="hcols"><div class="hcol">
-      <h2 class="hh">${ic('day', 's')}${esc(t('home_mine'))}</h2>${chg ? `<div class="chips hchg">${chg}</div>` : ''}<div class="hcards">${cards}</div>
-      ${homeCoursesHtml()}${homeSchoolHtml()}
-    </div><div class="hcol">${homeLunchHtml()}${homeUpHtml()}${homeNewsHtml()}${homeLinksHtml()}</div></div>
+    <div class="hcols">${secs.map((x) => `<section class="hsec">${x}</section>`).join('')}</div>
     <p class="motto" lang="la">${esc(SCHOOL_INFO.motto)} <span lang="${esc(S.settings.lang)}">· ${esc(t('motto'))}</span></p></div>`;
 }
 views.home = function () {};
@@ -2966,7 +2970,7 @@ function checkEvHash() {
 function showEvImport() {
   if (!EV_IMPORT || !DATA) return;
   const e = EV_IMPORT, dup = EV.some((x) => !x.deleted && x.title === e.title && x.date === e.date);
-  openModal(`<h3>${esc(t('ev_import_h'))}<button class="ib" data-act="close" aria-label="${esc(t('st_close'))}">${ic('close')}</button></h3><div class="list">${evCard({ ...e, id: 'preview', ro: true })}</div>
+  openModal(`<h3>${esc(t('ev_import_h'))}<button class="ib" data-act="close" aria-label="${esc(t('st_close'))}">${ic('close')}</button></h3><div class="list">${evCard({ ...e, id: 'preview', ro: true, preview: true })}</div>
     ${dup ? `<p class="note">${esc(t('ev_import_dup'))}</p>` : ''}<div style="margin-top:14px;display:flex;gap:10px"><div class="sp"></div><button class="btn" data-act="close">${esc(t('ev_cancel'))}</button><button class="btn pri" data-act="evimport">${esc(t('ev_import_add'))}</button></div>`);
 }
 function relTime(ts) {

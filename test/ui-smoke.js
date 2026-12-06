@@ -33,7 +33,7 @@ function makeEnv({ base, search = '', now = '2026-10-21T09:00:00' }) {
   ctx.window = ctx; ctx.window.__NOW = now; ctx.window.scrollTo = () => {}; ctx.window.print = () => {}; ctx.window.addEventListener = () => {};
   ctx.URL.createObjectURL = () => 'blob:x'; ctx.URL.revokeObjectURL = () => {};
   const ev = (props) => ({ target: { id: '', tagName: 'DIV', closest(sel) { const k = sel.match(/data-(\w+)/)[1]; return props[k] !== undefined || props.__k === k ? { dataset: props.dataset } : null; } }, key: '' });
-  const click = (key, dataset) => { const e = { target: { id: '', closest: (sel) => (sel.includes(`[data-${key}]`) ? { dataset } : null) } }; (handlers.click || []).forEach((f) => f(e)); };
+  const click = (key, dataset) => { const e = { target: { id: '', closest: (sel) => (sel.includes(`[data-${key}]`) ? { dataset } : null) }, preventDefault() {} }; (handlers.click || []).forEach((f) => f(e)); };
   const press = (key) => (handlers.keydown || []).forEach((f) => f({ key, target: { tagName: 'BODY' }, preventDefault() {} }));
   const ev2 = (type, target) => (handlers[type] || []).forEach((f) => f({ target }));
   return { ctx, els, get, click, press, ev2, errors, ev: (e) => vm.runInContext(e, ctx) };
@@ -200,7 +200,7 @@ async function run(name, env, fn) {
     for (const [lang, word] of [['ru', 'День'], ['uk', 'День'], ['et', 'Päev'], ['en', 'Day']]) { E.click('set', { set: 'lang', v: lang }); assert.ok(E.get('app').innerHTML.includes(word), lang); }
     E.click('set', { set: 'lang', v: 'ru' }); E.click('act', { act: 'view', v: 'staff' }); assert.ok(E.get('app').innerHTML.includes('Учителя') && E.get('view').innerHTML.includes('Сейчас'), 'ru staff view');
     E.click('set', { set: 'lang', v: 'en' });
-    E.click('act', { act: 'zoomin' }); assert.equal(E.ev('S.settings.scale'), 110); E.click('act', { act: 'zoomout' }); E.click('act', { act: 'zoomout' }); assert.equal(E.ev('S.settings.scale'), 90);
+    E.ev('setScale(S.settings.scale + 10)'); assert.equal(E.ev('S.settings.scale'), 110); E.ev('setScale(S.settings.scale - 20)'); assert.equal(E.ev('S.settings.scale'), 90);
     E.click('set', { set: 'palette', v: 'cb' }); assert.ok(E.ev("colorOf('x')").startsWith('#')); E.click('set', { set: 'palette', v: 'mono' });
     E.click('set', { set: 'printMode', v: 'bw' }); assert.equal(E.ev('document.documentElement.dataset.print'), 'bw');
     E.click('set', { set: 'wide' }); assert.equal(E.ev('document.documentElement.dataset.wide'), 'on');
