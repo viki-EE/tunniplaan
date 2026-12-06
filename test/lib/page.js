@@ -29,7 +29,7 @@ function makeDom() {
   const mkEl = (id) => ({
     id, innerHTML: '', textContent: '', value: '', title: '', placeholder: '', content: '', style: {}, dataset: {}, isConnected: true,
     classList: { _s: new Set(), add(c) { this._s.add(c); }, remove(c) { this._s.delete(c); }, toggle(c, f) { (f === undefined ? !this._s.has(c) : f) ? this._s.add(c) : this._s.delete(c); }, contains(c) { return this._s.has(c); } },
-    addEventListener() {}, removeEventListener() {}, focus() {}, blur() {}, appendChild() {}, remove() {}, click() {}, scrollIntoView() {}, setAttribute() {}, getAttribute: () => null,
+    addEventListener() {}, removeEventListener() {}, focus() {}, blur() {}, appendChild() {}, remove() {}, click() {}, scrollIntoView() {}, setAttribute() {}, removeAttribute() {}, getAttribute: () => null,
     querySelectorAll: () => [], querySelector: () => null, closest: () => null, parentElement: { contains: () => true }, getBoundingClientRect: () => ({ top: 0, left: 0, width: 0, height: 0 }),
   });
   const get = (id) => (els[id] = els[id] || mkEl(id));
@@ -110,18 +110,22 @@ function rng(seed) {
 
 // A 2D context that records text; text is 0.52 em wide per character, close enough to Fira Sans for layout.
 const RECORDER = `function __rec() {
-  const out = { texts: [], fonts: [], maxY: 0, minX: 1e9, maxX: -1e9 }; let px = 14;
+  const out = { texts: [], fonts: [], maxY: 0, minX: 1e9, maxX: -1e9, nan: 0, shapes: { minX: 1e9, maxX: -1e9, minY: 1e9, maxY: -1e9, n: 0 } }; let px = 14;
+  const fin = (...a) => { if (a.some((v) => typeof v !== 'number' || !Number.isFinite(v))) out.nan++; };
+  // shapes (rects, rounded rects, dots, QR modules); the page background (height 99999) doesn't count
+  const box = (x, y, w, h) => { fin(x, y, w, h); if (h >= 99999) return; const s = out.shapes; s.n++; s.minX = Math.min(s.minX, x); s.maxX = Math.max(s.maxX, x + w); s.minY = Math.min(s.minY, y); s.maxY = Math.max(s.maxY, y + h); };
   const ctx = {
     set font(f) { const m = /(\\d+(?:\\.\\d+)?)px/.exec(f); px = m ? +m[1] : 14; out.fonts.push(f); }, get font() { return px + 'px x'; },
     fillStyle: '', textAlign: 'left', textBaseline: 'alphabetic',
     measureText(s) { return { width: String(s).length * px * 0.52 }; },
-    fillText(s, x, y) { const w = String(s).length * px * 0.52, a = this.textAlign; const x0 = a === 'right' ? x - w : a === 'center' ? x - w / 2 : x;
-      out.texts.push({ s: String(s), x: x0, y, w }); out.maxY = Math.max(out.maxY, y); out.minX = Math.min(out.minX, x0); out.maxX = Math.max(out.maxX, x0 + w); },
-    fillRect() {}, beginPath() {}, roundRect() {}, rect() {}, fill() {}, arc() {}, save() {}, restore() {}, translate() {}, scale() {},
+    fillText(s, x, y) { fin(x, y); const w = String(s).length * px * 0.52, a = this.textAlign; const x0 = a === 'right' ? x - w : a === 'center' ? x - w / 2 : x;
+      out.texts.push({ s: String(s), x: x0, y, w, px }); out.maxY = Math.max(out.maxY, y); out.minX = Math.min(out.minX, x0); out.maxX = Math.max(out.maxX, x0 + w); },
+    fillRect: box, rect: box, roundRect: box, arc(x, y, r) { fin(x, y, r); box(x - r, y - r, 2 * r, 2 * r); },
+    beginPath() {}, fill() {}, save() {}, restore() {}, translate() {}, scale() {},
   };
   return { ctx, out };
 }`;
-// Evaluate it in a page (P.ev(RECORDER)), then __rec() gives { ctx, out } for drawDay/drawWeek.
+// Evaluate it in a page (P.ev(RECORDER)), then __rec() gives { ctx, out } for the drawings (drawDay, drawWeek, …).
 
 /** A tiny test reporter: collects issues, prints PASS/FAIL, sets the exit code. */
 function reporter(name) {

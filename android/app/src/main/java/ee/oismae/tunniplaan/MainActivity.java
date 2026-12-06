@@ -2,6 +2,7 @@ package ee.oismae.tunniplaan;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.WallpaperManager;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.Context;
@@ -38,6 +39,7 @@ import android.webkit.WebChromeClient;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 
@@ -348,7 +350,30 @@ public class MainActivity extends Activity {
             }
         }
 
-        /** Android's print dialog for the page as laid out for print (the page has switched to the day or week first). */
+        /** The phone wallpaper the page drew (this screen's size, PNG as base64) as the lock screen wallpaper only.
+         *  Runs off the UI thread; the page hears back through outWallDone(true/false). */
+        @JavascriptInterface
+        public void setWallpaper(String base64) {
+            new Thread(() -> {
+                boolean ok = false;
+                try {
+                    byte[] png = Base64.decode(base64, Base64.DEFAULT);
+                    WallpaperManager wm = WallpaperManager.getInstance(MainActivity.this);
+                    if (wm.isWallpaperSupported() && wm.isSetWallpaperAllowed()) {
+                        try (ByteArrayInputStream in = new ByteArrayInputStream(png)) {
+                            ok = wm.setStream(in, null, true, WallpaperManager.FLAG_LOCK) != 0;
+                        }
+                    }
+                } catch (Exception ignored) {
+                }
+                final boolean done = ok;
+                runOnUiThread(() -> {
+                    if (web != null) web.evaluateJavascript("window.outWallDone && outWallDone(" + done + ")", null);
+                });
+            }).start();
+        }
+
+        /** Android's print dialog for the page as laid out for print (the drawn sheet, or the day or week itself). */
         @JavascriptInterface
         public void print(String title, boolean landscape) {
             runOnUiThread(() -> {

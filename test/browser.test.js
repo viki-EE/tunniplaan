@@ -239,36 +239,59 @@ const { LAYOUT, A11Y, CONTRAST } = require('./lib/checks');
   }
 
   // ---------- print sheet + images ----------
+  // Every kind (day, week, planner, mini, wallpaper, month, menu): a drawn preview of the right size that isn't blank,
+  // the sheet's layout, and printing: the drawing alone on one A4 page of the right orientation (four mini copies),
+  // then back to the page.
   if (PARTS.includes('output')) {
+    const KINDS = ['day', 'week', 'plan', 'mini', 'wall', 'month', 'menu'], W = { day: 540, week: 1000, plan: 1100, mini: 560, month: 1100, menu: 720 };
     for (const [width, theme, lang] of [[390, 'dark', 'et'], [1280, 'light', 'ru']]) {
       const { ctx, pg, errors } = await open({ width, theme, lang });
-      for (const sel of [`class:${CLS}`, `teacher:${TEACHER}`]) for (const what of ['day', 'week']) {
-        await go(pg, `#${sel}|${what}`);
+      await pg.evaluate(() => { window.print = () => { window.__printed = (window.__printed || 0) + 1; }; });
+      for (const [sel, view] of [[`class:${CLS}`, 'day'], [`teacher:${TEACHER}`, 'week']]) {
+        await go(pg, `#${sel}|${view}`);
         const vis = await pg.locator('[data-act=print]:visible').count();
-        R.check(vis >= 1, 'output', `${width} ${sel} ${what}: no visible print/image button`);
-        await pg.locator('[data-act=print]:visible').first().click(); await pg.waitForTimeout(400);
-        const shot = await pg.evaluate(async () => {
-          const c = document.querySelector('#outprev canvas'); if (!c) return null;
-          const x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height).data; let ink = 0;
-          for (let i = 0; i < d.length; i += 4 * 97) if (d[i] < 200) ink++;
-          return { w: c.width, h: c.height, ink, buttons: [...document.querySelectorAll('#sheet [data-act]')].map((e) => e.dataset.act) };
-        });
-        R.check(!!shot, 'output', `${width} ${sel} ${what}: no preview`);
-        if (shot) {
-          R.check(shot.w === (what === 'week' ? 2000 : 1080) && shot.h > 600, 'output', `${width} ${sel} ${what}: image ${shot.w}×${shot.h}`);
-          R.check(shot.ink > 200, 'output', `${width} ${sel} ${what}: image looks blank (${shot.ink} inked samples)`);
-          R.check(['outprint', 'outimg', 'outwhat', 'outmode'].every((a) => shot.buttons.includes(a)), 'output', `${width} ${sel} ${what}: buttons ${shot.buttons}`);
+        R.check(vis >= 1, 'output', `${width} ${sel} ${view}: no visible print/image button`);
+        await pg.locator('[data-act=print]:visible').first().click(); await pg.waitForTimeout(300);
+        R.check(await pg.evaluate((v) => OUT.what === v, view), 'output', `${width} ${sel}: the sheet didn't open on the ${view}`);
+        for (const k of KINDS) {
+          const btn = pg.locator(`#sheet [data-act=outwhat][data-v=${k}]`);
+          if (!R.check(await btn.count() === 1, 'output', `${width} ${sel}: no "${k}" in the sheet`)) continue;
+          await btn.click();
+          await pg.waitForFunction(() => document.querySelector('#outprev canvas') || document.querySelector('#outprev .note'), null, { timeout: 10000 }).catch(() => {});
+          const shot = await pg.evaluate(() => {
+            const c = document.querySelector('#outprev canvas'); if (!c) return null;
+            const x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height).data; let ink = 0;
+            const bg = [d[0], d[1], d[2]]; // the paper (or the wallpaper's background) is the top-left pixel
+            for (let i = 0; i < d.length; i += 4 * 97) if (Math.abs(d[i] - bg[0]) + Math.abs(d[i + 1] - bg[1]) + Math.abs(d[i + 2] - bg[2]) > 60) ink++;
+            const sz = wallSize();
+            return { w: c.width, h: c.height, ink, sz, buttons: [...document.querySelectorAll('#sheet [data-act]')].map((e) => e.dataset.act) };
+          });
+          const tag = `${width} ${sel} ${k}`;
+          if (!R.check(!!shot, 'output', `${tag}: no preview`)) continue;
+          if (k === 'wall') R.check(shot.w === shot.sz.w && shot.h === shot.sz.h, 'output', `${tag}: wallpaper ${shot.w}×${shot.h}, the screen is ${shot.sz.w}×${shot.sz.h}`);
+          else R.check(shot.w === W[k] * 2 && shot.h > (k === 'mini' ? 700 : 900), 'output', `${tag}: image ${shot.w}×${shot.h}`);
+          R.check(shot.ink > 150, 'output', `${tag}: image looks blank (${shot.ink} inked samples)`);
+          R.check(['outimg', 'outwhat', k === 'wall' ? 'outtheme' : 'outmode', ...(k === 'wall' ? [] : ['outprint'])].every((a) => shot.buttons.includes(a)), 'output', `${tag}: buttons ${shot.buttons}`);
+          for (const x of await pg.evaluate(LAYOUT)) R.add('output', `${tag} sheet: ${x}`);
+          if (k === 'wall') continue;
+          // print: the drawing alone, on one page of the right orientation
+          const before = await pg.evaluate(() => window.__printed || 0);
+          await pg.evaluate(() => actions.outprint());
+          await pg.waitForFunction((n) => (window.__printed || 0) > n, before, { timeout: 15000 }).catch(() => {});
+          const p = await pg.evaluate(() => ({ cls: document.documentElement.classList.contains('outprint'), imgs: [...document.querySelectorAll('#printout img')].map((i) => i.complete && i.naturalWidth), page: document.querySelector('#pagesize').textContent, printed: window.__printed || 0 }));
+          const page = { day: 'portrait', menu: 'portrait' }[k] || 'landscape';
+          R.check(p.printed > before && p.cls && p.page.includes('A4 ' + page), 'output', `${tag}: print flow ${JSON.stringify(p)}`);
+          R.check(p.imgs.length === (k === 'mini' ? 4 : 1) && p.imgs.every((x) => x > 1000), 'output', `${tag}: printed images ${JSON.stringify(p.imgs)}`);
+          await pg.emulateMedia({ media: 'print' });
+          const pdf = (await pg.pdf({ preferCSSPageSize: true, printBackground: true })).toString('latin1'), size = /MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/.exec(pdf), pages = (pdf.match(/\/Type\s*\/Page[^s]/g) || []).length;
+          R.check(size && (page === 'portrait' ? +size[1] < +size[2] : +size[1] > +size[2]), 'output', `${tag}: PDF page ${size ? size[1] + '×' + size[2] : '?'}`);
+          R.check(pages === 1, 'output', `${tag}: ${pages} PDF pages`);
+          await pg.emulateMedia({ media: 'screen' }); await pg.evaluate(() => window.dispatchEvent(new Event('afterprint'))); await pg.waitForTimeout(1200);
+          R.check(await pg.evaluate(() => !document.documentElement.classList.contains('outprint') && !document.querySelector('#printout').innerHTML && !document.querySelector('#modal.open')), 'output', `${tag}: not back after printing`);
+          await pg.locator('[data-act=print]:visible').first().click(); await pg.waitForTimeout(150);
+          count('print/image sheets');
         }
-        for (const x of await pg.evaluate(LAYOUT)) R.add('output', `${width} ${sel} ${what} sheet: ${x}`);
-        // print from the sheet: the right page size, the view switches and comes back
-        await pg.evaluate(() => { window.print = () => { window.__printed = (window.__printed || 0) + 1; }; });
-        await pg.evaluate(() => actions.outprint()); await pg.waitForTimeout(250);
-        R.check(await pg.evaluate((w) => S.view === w && document.querySelector('#pagesize').textContent.includes(w === 'day' ? 'portrait' : 'landscape') && window.__printed > 0, what), 'output', `${width} ${sel} ${what}: print flow`);
-        await pg.emulateMedia({ media: 'print' });
-        const pdf = await pg.pdf({ preferCSSPageSize: true, printBackground: true }), size = /MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/.exec(pdf.toString('latin1'));
-        R.check(size && (what === 'day' ? +size[1] < +size[2] : +size[1] > +size[2]), 'output', `${width} ${sel} ${what}: PDF page ${size ? size[1] + '×' + size[2] : '?'}`);
-        await pg.emulateMedia({ media: 'screen' }); await pg.evaluate(() => window.dispatchEvent(new Event('afterprint')));
-        count('print/image sheets');
+        await pg.evaluate(() => closeModal());
       }
       flush('output', errors);
       await ctx.close();
@@ -292,7 +315,7 @@ const { LAYOUT, A11Y, CONTRAST } = require('./lib/checks');
     await pg.waitForTimeout(800);
     R.check(bytes / 1024 < BUDGET_KB, 'perf', `first visit downloads ${(bytes / 1024).toFixed(0)} KB (budget ${BUDGET_KB} KB)`);
     const html = fs.statSync(path.join(dir, 'index.html')).size / 1024;
-    R.check(html < 420, 'perf', `index.html is ${html.toFixed(0)} KB (budget 420 KB)`);
+    R.check(html < 450, 'perf', `index.html is ${html.toFixed(0)} KB (budget 450 KB)`); // 420 until the print sheet's seven kinds and the built-in QR code (it replaced a script from a CDN)
     // switching views is instant even on the slow CPU
     const sw = await pg.evaluate(() => { const t = performance.now(); for (const v of ['week', 'day', 'stats', 'meet', 'day']) { S.view = v; render(); } return performance.now() - t; });
     R.check(sw < 1500, 'perf', `5 view switches take ${sw.toFixed(0)} ms on a 4× slower CPU`);

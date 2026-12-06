@@ -109,13 +109,17 @@ function rawSchool(r) {
         statuses += 230;
         R.check(!bad.length, 'status', `${tag} ${type}:${id}: ${bad.slice(0, 4).join(', ')}`);
       } catch (e) { R.add('status', `${tag} ${type}:${id}: ${e.message}`); }
-      // the day and week images: drawn without errors, nothing odd written, nothing outside the picture
-      for (const what of ['day', 'week']) {
+      // the drawings (day, week, planner, mini, wallpaper, month): drawn without errors, nothing odd written,
+      // nothing outside the picture, no NaN coordinates
+      for (const what of ['day', 'week', 'plan', 'mini', 'wall', 'month']) {
         try {
           const im = P.ev(`(() => { if (typeof __rec !== 'function') eval(${JSON.stringify(RECORDER)}.replace('function __rec', 'window.__rec = function'));
-            const e = entOf(S.sel.type, S.sel.id), ls = lessonsFor(e).filter(visible), W = ${what === 'week' ? 1000 : 540}, a = __rec(), b = __rec(), f = ${what === 'week' ? 'drawWeek' : 'drawDay'};
-            const h1 = f(a.ctx, { e, ls, W, bw: false, dry: true }), h2 = f(b.ctx, { e, ls, W, bw: true, dry: false });
+            OUT.month = null; const o = outOpts('${what}', entOf(S.sel.type, S.sel.id)); if ('${what}' === 'wall') o.H = o.W * 2.1;
+            const W = o.W, a = __rec(), b = __rec(), f = OUT_DRAW['${what}'];
+            const h1 = f(a.ctx, { ...o, dry: true }), h2 = f(b.ctx, { ...o, bw: true, dry: false });
             const out = b.out.texts.filter((x) => x.x < -0.5 || x.x + x.w > W + 0.5 || x.y > h2).map((x) => JSON.stringify(x.s.slice(0, 40)) + ' at ' + Math.round(x.x) + '…' + Math.round(x.x + x.w));
+            const sh = b.out.shapes; if (sh.n && (sh.minX < -0.5 || sh.maxX > W + 0.5 || sh.minY < -0.5 || sh.maxY > h2 + 0.5)) out.push('a shape at x ' + Math.round(sh.minX) + '…' + Math.round(sh.maxX) + ', y ' + Math.round(sh.minY) + '…' + Math.round(sh.maxY));
+            if (b.out.nan + a.out.nan) out.push((b.out.nan + a.out.nan) + ' NaN coordinates');
             return { h1, h2, W, texts: b.out.texts.map((x) => x.s), out, maxY: b.out.maxY }; })()`);
           images++;
           const bad = im.texts.find((x) => BAD_TEXT.test(x)); R.check(!bad, 'image', `${tag} ${type}:${id} ${what}: drew "${bad}"`);
@@ -172,6 +176,6 @@ function rawSchool(r) {
       menu.splitDays && menu.splitDays(text);
     } catch (e) { R.add('menu', `seed ${SEED0 * 7 + k}: ${e.message}`); }
   }
-  R.done(`${menus} damaged menus, ${schools} random schools (seeds ${SEED0}…${SEED0 + N - 1}), ${renders} renders, ${images} day/week images, ${statuses} now/next moments, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+  R.done(`${menus} damaged menus, ${schools} random schools (seeds ${SEED0}…${SEED0 + N - 1}), ${renders} renders, ${images} drawings, ${statuses} now/next moments, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
   process.exit();
 })().catch((e) => { console.error('FAIL fuzz (crashed)\n', e); process.exitCode = 1; process.exit(1); });

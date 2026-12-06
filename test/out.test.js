@@ -1,23 +1,137 @@
 'use strict';
-// Print / image of the day and week: the drawing code runs against a recording 2D context (no browser), for every
-// class, teacher and room on every school day of a few weeks (incl. a break week and a holiday), in all languages.
-//   - every lesson of the day/week is on the image: its subject (full or short name) and its rooms
-//   - the entity's name and the date/range are in the header; a day off shows its reason
-//   - nothing undefined/NaN/[object …] is drawn, nothing is drawn outside the image
-//   - the measuring pass and the drawing pass agree on the height
-// Plus the sheet (what / colours / buttons) and the print flow (page size, print header, back to the view).
+// Print / image: the drawing code runs against a recording 2D context (no browser), for every class, teacher and
+// room, in all languages, on ordinary weeks, a break week and a holiday:
+//   day, week   every lesson of the day/week is on it (subject, full or short name, and rooms); name and date in the
+//               header; a day off shows its reason
+//   planner     every lesson, lines to write on, the day's events, every day off
+//   mini        the usual week: every lesson (or its group of parallel lessons), no dates; at least A4/4 proportions
+//   wallpaper   light and dark, exactly the screen's size, nothing in the clock's area, every lesson (or "n groups")
+//   month       every event of the selected class/teacher/room that month, bars for breaks and trips, course ends
+//   menu        every dish of every day, the allergens, the class's lunch break
+// For all of them: nothing undefined/NaN/[object …] is drawn, no text or shape outside the image, no NaN coordinate,
+// the measuring pass and the drawing pass agree on the height, the QR code opens the right page.
+// Plus the QR encoder itself, and the sheet with every kind (a stub canvas): steps, colours, print, image, lock screen.
 process.env.TZ = 'Europe/Tallinn';
+const crypto = require('crypto');
 const { loadPage, reporter, BAD_TEXT, RECORDER } = require('./lib/page');
+const { menuData } = require('./lib/site');
 const R = reporter('print + image');
 
+const sp = (x) => String(x).replace(/\s+/g, ' ').trim(); // names with double spaces are drawn with one
+// a text the drawing may have shortened with "…"
+const cut = (s, name) => s.endsWith('…') && s.length > 2 && name.startsWith(s.slice(0, -1).trim().replace(/^↳ /, ''));
+const EVENTS = [ // own events: a test, homework, a trip over two days, a party, a long title, one for everyone
+  { id: 'e1', title: 'Matemaatika kontrolltöö', type: 'test', date: '2026-12-09', end: '', time: '' },
+  { id: 'e2', title: 'Inglise keel: sõnad lk 34', type: 'hw', date: '2026-12-08', end: '', time: '' },
+  { id: 'e3', title: 'Ekskursioon Tartusse', type: 'trip', date: '2026-12-15', end: '2026-12-16', time: '08:30' },
+  { id: 'e4', title: 'Jõulupidu', type: 'party', date: '2026-12-18', end: '', time: '17:00' },
+  { id: 'e5', title: 'Väga pikk pealkiri, mis kindlasti ei mahu kuu vaate lahtrisse ära ja peab lõppema kolme punktiga', type: 'deadline', date: '2026-12-10', end: '', time: '' },
+  { id: 'e6', title: 'Füüsika kontrolltöö', type: 'test', date: '2026-12-10', end: '', time: '10:45' },
+  { id: 'e7', title: 'Ajaloo essee', type: 'hw', date: '2026-12-10', end: '', time: '' },
+  { id: 'e8', title: 'Keemia', type: 'test', date: '2026-12-10', end: '', time: '' },
+  { id: 'e9', title: 'Bioloogia', type: 'hw', date: '2026-12-10', end: '', time: '' },
+  { id: 'e10', title: 'Kogu kooli koosolek', type: 'meeting', date: '2027-04-07', end: '', time: '' },
+];
+
+// a stand-in canvas (the vm has none) that draws on the recorder, and a class list for <html>
+const CANVAS = `(() => {
+  const mk = document.createElement;
+  document.createElement = (tag) => tag !== 'canvas' ? mk(tag) : { width: 0, height: 0, getContext: () => __rec().ctx, setAttribute() {}, toDataURL: () => 'data:image/png;base64,iVBORw0KGgo=', toBlob(cb) { cb(new Blob(['png'])); } };
+  const cl = new Set(); document.documentElement.classList = { add: (c) => cl.add(c), remove: (c) => cl.delete(c), contains: (c) => cl.has(c), toggle: (c, f) => ((f === undefined ? !cl.has(c) : f) ? cl.add(c) : cl.delete(c)) };
+  window.__printed = 0; window.print = () => { window.__printed++; };
+})()`;
 
 (async () => {
   let draws = 0, checks = 0;
+  // ---- the QR code ----
+  {
+    const P = await loadPage({});
+    const q = (s) => P.ev(`qrMatrix(${JSON.stringify(s)})`);
+    for (let n = 0; n <= 213; n += 7) {
+      const s = 'x'.repeat(n), m = q(s), N = m && m.length; checks++;
+      if (!R.check(m && N >= 21 && N <= 57 && (N - 17) % 4 === 0 && m.every((r) => r.length === N), 'qr', `${n} bytes: size ${N}`)) continue;
+      const fin = (x0, y0) => { for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) { const e = Math.max(Math.abs(x - 3), Math.abs(y - 3)); if (m[y0 + y][x0 + x] !== (e !== 2)) return false; } return true; };
+      R.check(fin(0, 0) && fin(N - 7, 0) && fin(0, N - 7), 'qr', `${n} bytes: finder patterns`);
+      let tim = true; for (let i = 8; i < N - 8; i++) if (m[6][i] !== (i % 2 === 0) || m[i][6] !== (i % 2 === 0)) tim = false;
+      R.check(tim, 'qr', `${n} bytes: timing patterns`);
+      R.check(m[N - 8][8] === true, 'qr', `${n} bytes: dark module`);
+      // format info: both copies equal, a valid BCH(15,5) code word, error correction level M
+      let f1 = 0, f2 = 0; const b1 = [], b2 = [];
+      for (let i = 0; i <= 5; i++) b1[i] = m[i][8]; b1[6] = m[7][8]; b1[7] = m[8][8]; b1[8] = m[8][7]; for (let i = 9; i < 15; i++) b1[i] = m[8][14 - i];
+      for (let i = 0; i < 8; i++) b2[i] = m[8][N - 1 - i]; for (let i = 8; i < 15; i++) b2[i] = m[N - 15 + i][8];
+      b1.forEach((b, i) => { f1 |= (b ? 1 : 0) << i; }); b2.forEach((b, i) => { f2 |= (b ? 1 : 0) << i; });
+      const raw = f1 ^ 0x5412; let r = raw >>> 10; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+      R.check(f1 === f2 && (((raw >>> 10) << 10) | r) === raw && raw >>> 13 === 0, 'qr', `${n} bytes: format info ${f1.toString(2)} / ${f2.toString(2)}`);
+    }
+    R.check(q('x'.repeat(214)) === null && q('Õ'.repeat(107)) === null, 'qr', 'too long is not encoded');
+    // golden matrices: these were read back with two QR decoders (OpenCV's and WeChat's) when written
+    const GOLD = { 'https://viki-ee.github.io/tunniplaan/#class:-132|week': '2577c724feefaab9', 'https://viki-ee.github.io/tunniplaan/#teacher:-12|day': 'b44adfaf4c388e73', 'http://192.168.1.20:8080/#room:-5|day': '1be6f252861d29e6' };
+    for (const [s, h] of Object.entries(GOLD)) R.check(crypto.createHash('sha1').update(q(s).map((r) => r.map((x) => (x ? 1 : 0)).join('')).join('\n')).digest('hex').slice(0, 16) === h, 'qr', `"${s}" encodes differently than the decoded reference`);
+    const svg = P.ev(`qrSvg('https://viki-ee.github.io/tunniplaan/', 'x')`);
+    R.check(/^<svg viewBox="0 0 (\d+) \1"[^>]*role="img"[^>]*><path fill="#000" d="(M\d+ \d+h1v1h-1z)+"\/><\/svg>$/.test(svg), 'qr', `svg: ${svg.slice(0, 80)}`);
+  }
+
   for (const [lang, now] of [['et', '2026-12-01T09:20:00'], ['ru', '2026-12-16T12:00:00'], ['en', '2027-02-23T10:00:00'], ['uk', '2026-10-27T10:00:00']]) {
-    const P = await loadPage({ settings: { lang }, now });
+    const events = EVENTS.map((e) => ({ ...e, target: null, note: '', done: false, remind: false, updatedAt: 1 }));
+    const P = await loadPage({ settings: { lang }, now, menu: menuData(), storage: { events } });
     P.ev(RECORDER);
     const ents = P.ev(`[...DATA.classes.map((x) => ({ type: 'class', id: x.id })), ...DATA.teachers.slice(0, ${lang === 'et' ? 999 : 25}).map((x) => ({ type: 'teacher', id: x.id })), ...DATA.rooms.slice(0, ${lang === 'et' ? 999 : 15}).map((x) => ({ type: 'room', id: x.id }))]`);
+    // the class's own events go to the first class of each grade (targeted), the rest are for everyone
+    const common = (tag, r, all) => {
+      const bad = all.find((s) => BAD_TEXT.test(s)); R.check(!bad, 'text', `${tag}: drew "${bad}"`);
+      R.check(r.nan === 0, 'nan', `${tag}: ${r.nan} shapes/texts at NaN`);
+      R.check(r.h1 > 200 && Math.abs(r.h1 - r.h2) < 0.5, 'height', `${tag}: measured ${r.h1}, drew ${r.h2}`);
+      R.check(r.maxY <= r.h2 + 0.5 && r.minX >= -0.5 && r.maxX <= r.W + 0.5, 'bounds', `${tag}: text out of the image (x ${r.minX.toFixed(0)}…${r.maxX.toFixed(0)} of ${r.W}, y ${r.maxY.toFixed(0)} of ${r.h2.toFixed(0)})`);
+      const s = r.shapes; R.check(!s.n || (s.minX >= -0.5 && s.maxX <= r.W + 0.5 && s.minY >= -0.5 && s.maxY <= r.h2 + 0.5), 'bounds', `${tag}: a shape out of the image (x ${s.minX}…${s.maxX} of ${r.W}, y ${s.minY}…${s.maxY} of ${r.h2})`);
+    };
+    // a drawing of `what` for the selected entity; returns what is drawn and what should be on it
+    const draw = (ent, what, set, extra = '') => P.ev(`(() => {
+      S.sel = ${JSON.stringify(ent)}; ${set}
+      const o0 = outOpts('${what}', outEnt()), dry = __rec(), wet = __rec(), f = OUT_DRAW['${what}'];
+      ${what === 'wall' ? `o0.H = o0.W * 2400 / 1080;` : ''}
+      const h1 = f(dry.ctx, { ...o0, dry: true }), h2 = f(wet.ctx, { ...o0, H: o0.H, dry: false });
+      ${extra}
+      return { h1, h2, W: o0.W, H: o0.H, name: ename(outEnt()), texts: wet.out.texts, maxY: wet.out.maxY, minX: wet.out.minX, maxX: wet.out.maxX, nan: wet.out.nan + dry.out.nan, shapes: wet.out.shapes, want: typeof want === 'undefined' ? null : want };
+    })()`);
+    // the lessons a grid drawing must show: each block (subject, rooms), or for crowded cells the group count
+    const gridWant = (offDays) => `const offs = [0, 1, 2, 3, 4].map((d) => ${offDays ? 'noSchool(iso(dateOfDay(d)))' : 'null'});
+      const G = gridModel(o0.ls.filter((l) => !offs[l.d]), true), want = G.cells.flatMap((c) => c.blocks.map((b) => ({ s: subj(b.l).name, short: subj(b.l).short || '', k: c.blocks.length,
+        rooms: S.sel.type === 'room' ? [] : [...new Set(b.parts.flatMap((x) => x.l.r))].map((id) => IDX.room[id] && IDX.room[id].short).filter(Boolean) })));
+      want.offs = offs.filter(Boolean).map((x) => x.title);`;
+    const lessonsOn = (tag, all, want, o) => {
+      const has = (name) => all.some((s) => s.includes(name) || cut(s, name));
+      for (const w of want) {
+        checks++;
+        const s = sp(w.s), short = sp(w.short);
+        if (o.crowd && w.k > o.crowd) { R.check(all.some((x) => x.includes(o.crowdText(w.k)) || x.includes(short) || cut(x, o.crowdText(w.k))), 'lesson', `${tag}: no "${o.crowdText(w.k)}" for a cell with ${w.k} groups`); continue; }
+        R.check(has(s) || (short && has(short)) || all.some((x) => x.includes(' / ') && x.includes(s)), 'lesson', `${tag}: "${s}" missing`);
+        if (o.rooms) for (const room of w.rooms) R.check(all.some((x) => x.split(/[ ,→/]+/).includes(room) || x.endsWith('…')), 'room', `${tag}: room ${room} of ${s} missing`);
+      }
+    };
     for (const ent of ents) {
+      // ---- the grid under the week, planner, mini and wallpaper ----
+      for (const wk of [0, 3]) {
+        const bad = P.ev(`(() => {
+          S.sel = ${JSON.stringify(ent)}; S.wk = ${wk};
+          const out = [], P = DATA.periods, offs = [0, 1, 2, 3, 4].map((d) => noSchool(iso(dateOfDay(d)))), ls = lessonsFor(outEnt()).filter(visible).filter((l) => !offs[l.d]);
+          const G = gridModel(ls, true), seen = new Map();
+          G.cells.forEach((c) => {
+            if (!G.rows[c.i] || G.rows[c.i].p !== c.a || !G.rows[c.j] || G.rows[c.j].p !== c.z || c.j < c.i) out.push('cell rows ' + c.i + '…' + c.j + ' for periods ' + c.a + '…' + c.z);
+            c.blocks.forEach((b) => b.parts.forEach((x) => { seen.set(x.l, (seen.get(x.l) || 0) + 1); const z = Math.min(x.l.p + x.l.n - 1, P.length - 1); if (x.l.p < c.a || z > c.z) out.push('lesson ' + x.l.p + '+' + x.l.n + ' outside its cell ' + c.a + '…' + c.z); }));
+          });
+          ls.forEach((l) => { if (seen.get(l) !== 1) out.push(subj(l).name + ' (day ' + l.d + ', period ' + l.p + ') in ' + (seen.get(l) || 0) + ' cells'); });
+          for (let d = 0; d < 5; d++) { const cs = G.cells.filter((c) => c.d === d); cs.forEach((c, k) => { if (k && cs[k - 1].j >= c.i) out.push('day ' + d + ': cells overlap'); }); }
+          const ps = G.rows.filter((r) => !r.lunch).map((r) => r.p); ps.forEach((p, k) => { if (k && p !== ps[k - 1] + 1) out.push('period rows ' + ps.join(',')); });
+          G.rows.forEach((r, k) => { if (r.lunch) r.lunch.forEach((x) => { const a = G.rows[k - 1].p, b = G.rows[k + 1] && G.rows[k + 1].p; if (!(mins(P[a].start) < x.a && (b === undefined || mins(P[b].start) >= x.a))) out.push('lunch ' + fmt(x.a) + ' after period ' + a); }); });
+          const cid = selClassId(); if (cid && ps.length) for (let d = 0; d < 5; d++) { const lu = lunchOf(cid, d); if (lu && ps.some((p) => mins(P[p].start) < lu[0]) && ps.some((p) => mins(P[p].start) >= lu[0]) && !G.rows.some((r) => r.lunch && r.lunch.some((x) => x.d === d))) out.push('no lunch row on day ' + d); }
+          const need = (c) => 10 + c.blocks.length * 30, h = gridHeights(G, 20, 8, need);
+          G.cells.forEach((c) => { const have = h.slice(c.i, c.j + 1).reduce((a, x) => a + x, 0); if (have + 0.01 < need(c)) out.push('cell ' + c.a + '…' + c.z + ' day ' + c.d + ': ' + have.toFixed(1) + ' px for ' + need(c)); });
+          return out;
+        })()`);
+        checks++;
+        R.check(!bad.length, 'grid', `${lang} ${ent.type}:${ent.id} wk${wk}: ${bad.slice(0, 3).join('; ')}`);
+      }
+      // ---- day and week ----
       for (const wk of [0, 1]) for (const what of ['day', 'week']) for (const day of what === 'week' ? [0] : [0, 1, 2, 3, 4]) {
         const r = P.ev(`(() => {
           S.sel = ${JSON.stringify(ent)}; S.wk = ${wk}; S.day = ${day};
@@ -29,44 +143,156 @@ const R = reporter('print + image');
             if (noSchool(iso(dateOfDay(d)))) continue;
             for (const l of ls.filter((x) => x.d === d)) want.push({ s: subj(l).name, short: subj(l).short || '', rooms: S.sel.type === 'room' ? [] : l.r.map((id) => IDX.room[id] && IDX.room[id].short).filter(Boolean) });
           }
-          return { h1, h2, W, name: ename(e), texts: wet.out.texts, maxY: wet.out.maxY, minX: wet.out.minX, maxX: wet.out.maxX, want,
+          return { h1, h2, W, name: ename(e), texts: wet.out.texts, maxY: wet.out.maxY, minX: wet.out.minX, maxX: wet.out.maxX, nan: wet.out.nan, shapes: wet.out.shapes, want,
             offs: days.map((d) => noSchool(iso(dateOfDay(d)))).filter(Boolean).map((x) => x.title), date: ${what === 'week' ? `fmtD(dateOfDay(4), { day: 'numeric', month: 'long', year: 'numeric' })` : `capFirst(fmtD(dateOfDay(S.day), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))`} };
         })()`);
         draws++;
         const tag = `${lang} ${ent.type}:${ent.id} wk${wk} ${what}${what === 'day' ? day : ''}`;
-        const sp = (x) => String(x).replace(/\s+/g, ' ').trim(); // names with double spaces are drawn with one
         const all = r.texts.map((x) => sp(x.s)), joined = all.join('\n');
-        r.want.forEach((w) => { w.s = sp(w.s); w.short = sp(w.short); }); r.name = sp(r.name); r.offs = r.offs.map(sp);
-        const bad = all.find((s) => BAD_TEXT.test(s)); R.check(!bad, 'text', `${tag}: drew "${bad}"`);
-        R.check(r.h1 > 200 && Math.abs(r.h1 - r.h2) < 0.5, 'height', `${tag}: measured ${r.h1}, drew ${r.h2}`);
-        R.check(r.maxY <= r.h2 && r.minX >= 0 && r.maxX <= r.W + 0.5, 'bounds', `${tag}: text out of the image (x ${r.minX.toFixed(0)}…${r.maxX.toFixed(0)} of ${r.W}, y ${r.maxY.toFixed(0)} of ${r.h2.toFixed(0)})`);
+        r.name = sp(r.name); r.offs = r.offs.map(sp);
+        common(tag, r, all);
         R.check(all.some((s) => r.name.startsWith(s.replace(/…$/, '')) || s === r.name), 'header', `${tag}: no "${r.name}" in the header`);
         R.check(all.some((s) => s.includes(r.date)), 'header', `${tag}: no date "${r.date}"`);
-        for (const off of r.offs) R.check(joined.includes(off) || all.some((s) => s.endsWith('…') && off.startsWith(s.slice(0, -1).trim())), 'off', `${tag}: day off "${off}" not shown`);
-        const has = (name) => all.some((s) => s.includes(name) || (s.endsWith('…') && s.length > 3 && name.startsWith(s.slice(0, -1).trim().replace(/^↳ /, ''))));
-        for (const w of r.want) {
-          checks++;
-          R.check(has(w.s) || (w.short && has(w.short)) || all.some((s) => s.includes(' / ') && s.includes(w.s)), 'lesson', `${tag}: "${w.s}" missing`);
-          for (const room of w.rooms) R.check(all.some((s) => s.split(/[ ,→]+/).includes(room) || (s.endsWith('…') && s.length > 1)), 'room', `${tag}: room ${room} of ${w.s} missing`);
+        R.check(all.includes('viki-ee.github.io/tunniplaan'), 'footer', `${tag}: no address in the footer`);
+        for (const off of r.offs) R.check(joined.includes(off) || all.some((s) => cut(s, off)), 'off', `${tag}: day off "${off}" not shown`);
+        lessonsOn(tag, all, r.want, { rooms: true });
+      }
+      // ---- planner (a normal week and the Christmas break week), mini, wallpaper ----
+      const n = ent.type === 'class' || lang === 'et' ? 1 : 0;
+      for (const wk of n ? [0, 3] : [0]) {
+        const r = draw(ent, 'plan', `S.wk = ${wk};`, gridWant(true)), tag = `${lang} ${ent.type}:${ent.id} wk${wk} planner`, all = r.texts.map((x) => sp(x.s)); draws++;
+        common(tag, r, all);
+        lessonsOn(tag, all, r.want, { rooms: true });
+        for (const off of r.want.offs.map(sp)) R.check(all.includes(off) || all.some((s) => cut(s, off)), 'off', `${tag}: day off "${off}" not shown`);
+        R.check(all.includes(P.ev(`t('out_notes')`)), 'plan', `${tag}: no notes column`);
+      }
+      {
+        const r = draw(ent, 'mini', '', gridWant(false)), tag = `${lang} ${ent.type}:${ent.id} mini`, all = r.texts.map((x) => sp(x.s)); draws++;
+        common(tag, r, all);
+        R.check(r.h2 >= r.W / 1.45 - 0.5, 'mini', `${tag}: ${r.W}×${r.h2} is wider than a quarter of A4`);
+        lessonsOn(tag, all, r.want, { rooms: true, crowd: 2, crowdText: () => ' / ' });
+        R.check(!all.some((s) => /\d{1,2}\.\d{1,2}\./.test(s)), 'mini', `${tag}: a date on the usual week`);
+      }
+      for (const theme of n ? ['dark', 'light'] : ['dark']) {
+        const r = draw(ent, 'wall', `OUT.theme = '${theme}';`, gridWant(false)), tag = `${lang} ${ent.type}:${ent.id} wallpaper ${theme}`, all = r.texts.map((x) => sp(x.s)); draws++;
+        common(tag, { ...r, h1: r.h2 }, all);
+        R.check(Math.abs(r.h2 - r.H) < 0.01, 'wall', `${tag}: ${r.h2} high, the screen is ${r.H}`);
+        R.check(r.texts.every((x) => x.y - x.px > r.H * 0.3), 'wall', `${tag}: text in the clock's area: "${(r.texts.find((x) => x.y - x.px <= r.H * 0.3) || {}).s}"`);
+        R.check(r.maxY <= r.H * 0.93 || r.want.length > 60, 'wall', `${tag}: text down to ${r.maxY.toFixed(0)} of ${r.H.toFixed(0)} (the home bar)`);
+        lessonsOn(tag, all, r.want, { rooms: false, crowd: 2, crowdText: (k) => P.ev(`t('x_groups', { n: ${k} })`) });
+      }
+      // ---- month: December (break, holidays, own events) and April (state exams, spring break) ----
+      if (n) for (const [y, m] of [[2026, 11], [2027, 3]]) {
+        const r = draw(ent, 'month', `OUT.month = { y: ${y}, m: ${m} };`, `const first = '${y}-${String(m + 1).padStart(2, '0')}-01', last = iso(new Date(${y}, ${m + 1}, 0));
+          const want = allEvents().filter((e) => evRelevant(e, S.sel) && (e.end && e.end > e.date ? e.date <= last && e.end >= first : e.date >= first && e.date <= last)).map((e) => ({ t: e.title, multi: !!(e.end && e.end > e.date), d: e.date, time: e.time }));
+          const C = courseInfo(); want.crs = C ? [...new Set(C.rows.flatMap((x) => x.dates).filter((d) => d >= first && d <= last))] : [];
+          want.month = capFirst(fmtD(new Date(${y}, ${m}, 1), { month: 'long', year: 'numeric' }));`);
+        const tag = `${lang} ${ent.type}:${ent.id} month ${y}-${m + 1}`, all = r.texts.map((x) => sp(x.s)); draws++;
+        common(tag, r, all);
+        R.check(all.includes(r.want.month), 'month', `${tag}: no "${r.want.month}"`);
+        const perDay = {}; r.want.filter((e) => !e.multi).forEach((e) => { perDay[e.d] = (perDay[e.d] || 0) + 1; });
+        for (const e of r.want) {
+          checks++; const title = sp(e.t), s = e.time ? `${e.time} ${title}` : title;
+          const shown = all.some((x) => x === s || x === title || cut(x, s) || cut(x, title));
+          const more = !e.multi && perDay[e.d] + (r.want.crs.includes(e.d) ? 1 : 0) > 5; // the 5th and later can be in "+n more"
+          R.check(shown || more, 'month', `${tag}: event "${s}" (${e.d}) missing`);
         }
+        for (const d of r.want.crs) R.check(all.some((x) => x.startsWith(P.ev(`t('out_crs', { s: '' })`).trim())), 'month', `${tag}: course end on ${d} missing`);
       }
     }
-    // the sheet and the print flow (no canvas in the vm: print only)
-    P.ev(`S.sel = { type: 'class', id: DATA.classes[0].id }; S.view = 'day'; S.wk = 0; S.day = 1; render();`);
-    P.click({ act: 'print' });
-    const sh = P.html('sheet');
-    R.check(/data-act="outwhat" data-v="day"/.test(sh) && /data-act="outwhat" data-v="week"/.test(sh) && /data-act="outmode"/.test(sh) && /data-act="outprint"/.test(sh), 'sheet', `${lang}: sheet controls`);
-    P.click({ act: 'outmode', v: 'bw' }); R.check(P.ev('S.settings.printMode') === 'bw' && /data-v="bw" class="on"/.test(P.html('sheet')), 'sheet', `${lang}: colours → black & white`);
-    for (const what of ['day', 'week']) {
-      P.ev(`S.view = 'day'; render();`); P.click({ act: 'outwhat', v: what }); P.click({ act: 'outprint' });
-      R.check(P.ev('S.view') === what, 'print', `${lang} ${what}: view ${P.ev('S.view')}`);
-      R.check(P.get('pagesize').textContent.includes(what === 'day' ? 'portrait' : 'landscape'), 'print', `${lang} ${what}: page "${P.get('pagesize').textContent}"`);
-      const head = P.get('printhead').innerHTML;
-      R.check(what === 'day' ? head.includes(P.ev(`capFirst(fmtD(dateOfDay(1), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))`)) : head.includes(' – '), 'print', `${lang} ${what}: print header "${head}"`);
-      P.ev('outBack()'); R.check(P.ev('S.view') === 'day', 'print', `${lang} ${what}: not back on the day after printing`);
+    // ---- the canteen menu: every dish, allergens, the class's lunch break ----
+    for (const ent of P.ev(`DATA.classes.slice(0, 6).map((x) => ({ type: 'class', id: x.id }))`)) {
+      for (const [wk, alg] of [[-1, []], [0, ['G', 'L']]]) {
+        const r = draw(ent, 'menu', `S.wk = ${wk}; S.day = 0; OUT.menuW = null; S.settings.allergens = ${JSON.stringify(alg)};`, `const w = outMenuWeek(); const want = w.days.flat().filter((x) => x && typeof x === 'object').map((x) => mtr(x).name); want.lunch = lunchOf(S.sel.id, 0); want.tags = w.days.flat().filter((x) => x && x.tags).flatMap((x) => x.tags).filter((c) => (w.legend || {})[c] && c !== 'T');`);
+        const tag = `${lang} ${ent.type}:${ent.id} menu ${alg.join('')}`, all = r.texts.map((x) => sp(x.s)); draws++;
+        common(tag, r, all);
+        R.check(r.want.length > 10, 'menu', `${tag}: only ${r.want.length} dishes in the fixture`);
+        for (const d of r.want) { checks++; R.check(all.some((x) => x === sp(d) || cut(x, sp(d))), 'menu', `${tag}: dish "${d}" missing`); }
+        for (const c of new Set(r.want.tags)) R.check(all.includes(c), 'menu', `${tag}: allergen ${c} not marked`);
+        if (r.want.lunch) R.check(all.some((x) => x.includes(P.ev(`fmt(${r.want.lunch[0]})`))), 'menu', `${tag}: the class's lunch break time missing`);
+      }
     }
+    // ---- the sheet, with a stand-in canvas (the vm has none): every kind, steps, print, image, lock screen ----
+    P.ev(CANVAS);
+    P.ev(`S.sel = { type: 'class', id: DATA.classes.find((c) => /^9/.test(c.short)).id }; S.view = 'day'; S.wk = 0; S.day = 1; render();`);
+    P.click({ act: 'print' });
+    const wait = () => new Promise((r) => setTimeout(r, 30)); // the preview is drawn asynchronously
+    await wait();
+    let sh = P.html('sheet');
+    const kinds = ['day', 'week', 'plan', 'mini', 'wall', 'month', 'menu'];
+    R.check(kinds.every((k) => sh.includes(`data-act="outwhat" data-v="${k}"`)), 'sheet', `${lang}: kinds ${kinds.filter((k) => !sh.includes(`data-v="${k}"`))} missing`);
+    R.check(/data-act="outmode"/.test(sh) && /data-act="outprint"/.test(sh) && /data-act="outimg"/.test(sh) && /data-act="outstep"/.test(sh), 'sheet', `${lang}: sheet controls`);
+    // steps: day → the next day; Friday → the next Monday; week → next week; month; menu weeks
+    P.click({ act: 'outstep', o: '1' }); R.check(P.ev('S.day') === 2 && P.ev('S.wk') === 0, 'step', `${lang}: next day → ${P.ev('S.day')}/${P.ev('S.wk')}`);
+    P.ev('S.day = 4'); P.click({ act: 'outstep', o: '1' }); R.check(P.ev('S.day') === 0 && P.ev('S.wk') === 1, 'step', `${lang}: Friday + 1 → ${P.ev('S.day')}/${P.ev('S.wk')}`);
+    P.click({ act: 'outstep', o: '-1' }); R.check(P.ev('S.day') === 4 && P.ev('S.wk') === 0, 'step', `${lang}: Monday − 1 → ${P.ev('S.day')}/${P.ev('S.wk')}`);
+    for (const k of kinds) {
+      P.click({ act: 'outwhat', v: k }); await wait(); sh = P.html('sheet');
+      R.check(P.ev('OUT.what') === k && new RegExp(`data-v="${k}" class="on"`).test(sh), 'sheet', `${lang}: ${k} not chosen`);
+      R.check(!BAD_TEXT.test(P.strip(sh)), 'sheet', `${lang} ${k}: "${(P.strip(sh).match(BAD_TEXT) || [])[0]}"`);
+      R.check(k === 'wall' ? /data-act="outtheme"/.test(sh) && !/data-act="outprint"/.test(sh) : /data-act="outmode"/.test(sh) && /data-act="outprint"/.test(sh), 'sheet', `${lang} ${k}: options`);
+      R.check(['mini', 'wall'].includes(k) ? /class="note outstep"/.test(sh) : /data-act="outstep"/.test(sh), 'sheet', `${lang} ${k}: steps`);
+      if (k === 'week' || k === 'plan') { const w0 = P.ev('S.wk'); P.click({ act: 'outstep', o: '1' }); R.check(P.ev('S.wk') === w0 + 1, 'step', `${lang} ${k}: next week`); P.click({ act: 'outstep', o: '-1' }); }
+      if (k === 'month') { const m0 = P.ev('outMonth()'); P.click({ act: 'outstep', o: '1' }); P.click({ act: 'outstep', o: '1' }); const m = P.ev('OUT.month'); R.check(m.y * 12 + m.m === m0.y * 12 + m0.m + 2, 'step', `${lang} month: ${JSON.stringify(m0)} + 2 → ${JSON.stringify(m)}`); }
+      if (k === 'menu') {
+        const ws = P.ev('outMenuWeeks().map((w) => w.from)'), cur = P.ev('outMenuWeek().from');
+        P.click({ act: 'outstep', o: '-1' }); P.click({ act: 'outstep', o: '-1' }); R.check(P.ev('outMenuWeek().from') === ws[0], 'step', `${lang} menu: back to ${ws[0]}, at ${P.ev('outMenuWeek().from')} (from ${cur})`);
+        R.check(/data-o="-1"[^>]*disabled/.test(P.html('sheet')), 'step', `${lang} menu: the first week can still go back`);
+      }
+      if (k !== 'wall') { // print: the drawing on an A4 page of the right orientation, four of the mini
+        const before = P.ev('window.__printed');
+        P.click({ act: 'outprint' }); for (let i = 0; i < 50 && P.ev('window.__printed') === before; i++) await new Promise((r) => setTimeout(r, 5));
+        const page = P.get('pagesize').textContent, pageWant = P.ev(`OUT_KINDS['${k}'].page`);
+        R.check(P.ev('window.__printed') === before + 1, 'print', `${lang} ${k}: not printed`);
+        R.check(page.includes(`A4 ${pageWant}`), 'print', `${lang} ${k}: page "${page}"`);
+        R.check(P.ev(`document.documentElement.classList.contains('outprint')`) && (P.html('printout').match(/<img /g) || []).length === (k === 'mini' ? 4 : 1), 'print', `${lang} ${k}: print box ${P.html('printout').slice(0, 80)}`);
+        P.ev('outBack()');
+        R.check(!P.ev(`document.documentElement.classList.contains('outprint')`) && !P.html('printout') && P.ev('S.view') === 'day', 'print', `${lang} ${k}: not back after printing`);
+        P.click({ act: 'print', v: k }); await wait();
+      }
+    }
+    P.click({ act: 'outmode', v: 'bw' }); R.check(P.ev('S.settings.printMode') === 'bw' && /data-v="bw" class="on"/.test(P.html('sheet')), 'sheet', `${lang}: colours → black & white`);
     P.click({ act: 'outmode', v: 'color' });
     R.check(P.errors.length === 0, 'console', `${lang}: ${P.errors.slice(0, 2).join(' | ')}`);
   }
-  R.done(`${draws} images drawn (day + week, 4 languages, classes/teachers/rooms, a break and a holiday), ${checks} lessons found on them, sheet + print flow`);
+  // ---- in the app: print, share and the lock screen go through the bridge ----
+  {
+    const calls = [];
+    const P = await loadPage({ settings: { lang: 'et' }, menu: menuData(), ua: 'Mozilla/5.0 (Linux; Android 15) TunniplaanApp/2.0', app: { setSchedule() {}, setMenu() {}, setReminders() {}, setBars() {}, version: () => '2.0', fontScale: () => 1,
+      shareImage: (b, n2) => calls.push(['share', n2]), print: (t2, l) => calls.push(['print', l]), setWallpaper: () => calls.push(['wall']) } });
+    P.ev(RECORDER); P.ev(CANVAS);
+    const wait = () => new Promise((r) => setTimeout(r, 30));
+    P.ev(`S.sel = { type: 'class', id: DATA.classes[0].id }; S.view = 'day'; render();`);
+    P.click({ act: 'print', v: 'wall' }); await wait();
+    const sh = P.html('sheet');
+    R.check(/data-act="outlock"/.test(sh) && /data-act="outimg" data-how="share"/.test(sh) && !/data-how="save"/.test(sh), 'app', 'wallpaper buttons in the app: ' + (sh.match(/data-act="out(lock|img|print)"[^>]*/g) || []).join(' '));
+    P.click({ act: 'outlock' }); await wait();
+    P.click({ act: 'outimg', how: 'share' }); await wait();
+    R.check(calls.some((c) => c[0] === 'wall') && calls.some((c) => c[0] === 'share' && /^tunniplaan-[a-z0-9-]+-wallpaper\.png$/.test(c[1])), 'app', `bridge calls ${JSON.stringify(calls)}`);
+    P.ev('outWallDone(true)'); R.check(P.get('toast').textContent === P.ev(`t('out_lock_ok')`), 'app', `toast "${P.get('toast').textContent}" after the lock screen was set`);
+    P.ev('outWallDone(false)'); R.check(P.get('toast').textContent === P.ev(`t('out_err')`), 'app', 'no error toast when the lock screen failed');
+    P.click({ act: 'outwhat', v: 'week' }); await wait(); P.click({ act: 'outprint' }); await wait();
+    R.check(calls.some((c) => c[0] === 'print' && c[1] === true), 'app', `week not printed landscape through the app (${JSON.stringify(calls)})`);
+    P.ev('outBack()'); R.check(!P.ev(`document.documentElement.classList.contains('outprint')`), 'app', 'still printing after the print dialog closed');
+    R.check(P.errors.length === 0, 'console', `app: ${P.errors.slice(0, 2).join(' | ')}`);
+  }
+  // ---- no canvas (old browsers): the day and the week print as the page itself ----
+  {
+    const P = await loadPage({ settings: { lang: 'et' } });
+    P.ev(`S.sel = { type: 'class', id: DATA.classes[0].id }; S.view = 'day'; S.wk = 0; S.day = 1; render();`);
+    P.click({ act: 'print' });
+    const sh = P.html('sheet');
+    R.check(/data-act="outwhat" data-v="day"/.test(sh) && /data-act="outwhat" data-v="week"/.test(sh) && !/data-v="plan"/.test(sh) && /data-act="outprint"/.test(sh), 'sheet', 'no canvas: day and week only');
+    for (const what of ['day', 'week']) {
+      P.click({ act: 'outwhat', v: what }); P.click({ act: 'outprint' });
+      R.check(P.ev('S.view') === what, 'print', `no canvas ${what}: view ${P.ev('S.view')}`);
+      R.check(P.get('pagesize').textContent.includes(what === 'day' ? 'portrait' : 'landscape'), 'print', `no canvas ${what}: page "${P.get('pagesize').textContent}"`);
+      const head = P.get('printhead').innerHTML;
+      R.check(what === 'day' ? head.includes(P.ev(`capFirst(fmtD(dateOfDay(1), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))`)) : head.includes(' – '), 'print', `no canvas ${what}: print header "${head}"`);
+      P.ev('outBack()'); R.check(P.ev('S.view') === 'day', 'print', `no canvas ${what}: not back on the day after printing`);
+      P.click({ act: 'print' });
+    }
+    R.check(P.errors.length === 0, 'console', `no canvas: ${P.errors.slice(0, 2).join(' | ')}`);
+  }
+  R.done(`${draws} drawings (day, week, planner, mini, wallpaper, month, menu; 4 languages, classes/teachers/rooms, breaks and holidays), ${checks} lessons/events/dishes found on them, QR codes, the sheet, print and the app bridge`);
 })().catch((e) => { console.error('FAIL print + image:', e.stack || e); process.exitCode = 1; });

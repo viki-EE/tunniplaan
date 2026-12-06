@@ -9,7 +9,14 @@ A faster, friendlier way to read the [Õismäe Gümnaasium EduPage timetable](ht
 ## What it does
 - **Today**: what's on now, how many minutes are left, what's next. Back-to-back lessons are merged, and parallel group lessons sit side by side.
 - **Week**: a grid on a computer, a day-by-day list on a phone. Prints on one A4 page.
-- **Print or share as an image**: the day (A4 upright) or the week (A4 sideways), in colour or black & white; or a PNG of it to share or save (also in the app).
+- **Print or share as an image** (the print icon; also on Events and Söökla), in colour or black & white, printed exactly as the preview shows:
+  - **Day** (A4 upright) and **Week** (A4 sideways; double lessons as one block, the class's lunch break as a row)
+  - **Planner**: the week with lines under every lesson for homework, the day's tests and homework, a notes column
+  - **Mini**: the usual week small, four on one A4 page with cut lines, to glue into a notebook
+  - **Wallpaper**: the usual week sized for the phone's screen with room for the lock screen clock, light or dark; in the app it can be set as the lock screen straight away
+  - **Month**: tests, homework, trips, holidays, school breaks, exams and (grades 10–12) course ends
+  - **Menu**: the canteen's week with ingredients and allergens (the ones you marked stand out) and your class's lunch break
+  - Printed sheets carry a QR code that opens the same timetable online.
 - **Live**: every class, teacher or room right now (or at any period). Find free rooms.
 - **Teachers**: who's at school today, who's teaching right now, who has a day off.
 - **Events**: tests, homework, trips. School breaks and public holidays are built in. Share an event with classmates as a link.
@@ -46,7 +53,7 @@ Needs Node 18+ (no `npm install`). The menu view needs `pdftotext` (poppler) on 
 
     node server.js        # then open http://localhost:3000
 
-On Windows, double-click `start.bat`. Use `start-phone.bat` to also open it from a phone on the same Wi-Fi (📱 in the app shows a QR code). In local mode, events are shared through `events.json` with everyone using that computer's server.
+On Windows, double-click `start.bat`. Use `start-phone.bat` to also open it from a phone on the same Wi-Fi (📱 shows a QR code). In local mode, events are shared through `events.json` with everyone using that computer's server.
 
 Optional env vars: `SCHOOL=oismae`, `PORT=3000`, `YEAR=2026`, `HOST=0.0.0.0`, `SCHOOL_ADDRESS` or `SCHOOL_LAT`+`SCHOOL_LON`, `STOP_NAMES`, `DATA_DIR`. `?demo=1` shows fake data, and `/api/debug` shows what EduPage answered.
 
@@ -70,6 +77,7 @@ Long (GitHub Actions "Tests", in parallel and every night with the live timetabl
 - **school-day / year** – the whole school (every class, teacher, room) through a day, and through every day of the school year: breaks, holidays, the 12th-grade spring break, daylight saving, app reminders
 - **ics** – calendar files checked against the calendar standard and, date by date, against what the page shows
 - **fuzz** – hundreds of random (and hostile) schools and damaged menu PDFs: nothing breaks, nothing unescaped
+- **out** – every printed sheet and image, for every class, teacher and room in 4 languages: every lesson, event and dish on it, nothing outside the picture, the QR codes
 - **android** – the app's widgets on a plain JVM, fed with the page's real data, must show what the page shows
 - **browser** – every view and sheet at 280–1920 px, 100–160 %, light/dark, website/app; accessibility, contrast, offline, print, speed
 

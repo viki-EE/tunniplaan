@@ -534,9 +534,17 @@ input[type=range]{accent-color:var(--acc);width:150px;height:28px}
 .nowdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--now);margin-right:5px;vertical-align:middle}
 .hdr-sp{display:contents}
 .printhead{display:none}
-.outopts{display:grid;gap:8px;margin:4px 0 12px}.outopts .seg button{flex:1}
+.outkinds{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:3px;margin:2px 0 10px;background:var(--surface2);border-radius:var(--r-s)}
+.outkinds button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 7px;border-radius:8px;color:var(--mute);font-size:13px;font-weight:500;line-height:1.2;text-align:center;min-width:0;overflow-wrap:anywhere;transition:color .15s,background .15s}
+.outkinds button:hover{color:var(--text)}
+.outkinds button.on{background:var(--surface);color:var(--text);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08),0 0 0 1px var(--line)}
+.outstep{display:flex;align-items:center;gap:4px;margin:0 0 10px}.outstep b{flex:1;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.outstep .ib[disabled]{opacity:.3;cursor:default}p.outstep{display:block;margin:0 0 10px}
+.outopts{display:grid;gap:8px;margin:0 0 12px}.outopts .seg button{flex:1}.outhint{margin:10px 0 0}
 .outprev{background:var(--surface2);border-radius:var(--r-s);padding:10px;display:flex;justify-content:center;min-height:160px;max-height:46vh;overflow:auto}
 .outprev canvas{width:100%;height:auto;max-width:540px;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.18);align-self:flex-start}
+.outprev.k-wall canvas{width:auto;max-width:100%;max-height:calc(46vh - 20px);border-radius:16px}
+#printout{display:none}
 .outbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.outbtns .btn{flex:1 1 auto;justify-content:center}
 
 /* responsive */
@@ -782,6 +790,15 @@ button.hmore{width:100%;font-family:inherit;cursor:pointer}button.hmore:hover{co
   :root[data-print=bw] .chip,:root[data-print=bw] .cell,:root[data-print=bw] .lesson,:root[data-print=bw] .evcard{background:#fff!important;border-color:#000!important}
   :root[data-print=bw] .chip{border-left:4px solid #000!important}
   :root[data-print=color],:root[data-print=color] *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  /* the drawn sheet from the print sheet: the only thing on the page */
+  :root.outprint body>*:not(#printout){display:none!important}
+  :root.outprint #printout{display:block!important}
+  #printout>div{display:flex;justify-content:center;align-items:flex-start;break-inside:avoid;overflow:hidden}
+  #printout img{display:block;width:100%;height:100%;object-fit:contain;object-position:top center}
+  #printout.portrait>div{height:280mm}#printout.landscape>div{height:193mm}
+  :root.outprint #printout.copies{display:grid!important;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;height:199mm}
+  #printout.copies>div{height:auto;min-height:0;padding:4mm;align-items:center}#printout.copies img{object-position:center}
+  #printout.copies>div:nth-child(odd){border-right:.3mm dashed #888}#printout.copies>div:nth-child(-n+2){border-bottom:.3mm dashed #888}
 }
 </style>
 </head>
@@ -888,6 +905,7 @@ button.hmore{width:100%;font-family:inherit;cursor:pointer}button.hmore:hover{co
 </div>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
+<div id="printout" aria-hidden="true"></div>
 <nav id="bnav" class="bnav" aria-label="Views"></nav>
 <div id="focus"></div>
 
@@ -1708,43 +1726,115 @@ function exportICS() {
   } catch { /* unsupported */ }
 }
 
-/* ============ print / image of the day or week ============ */
-// One sheet for both: what (this day / this week), colours (the print setting), a preview of the image, and
-// Print / Share image / Save image. The image is drawn on a canvas: paper, ink, subject tabs, Fira Sans.
-const OUT = { what: 'day', canvas: null, busy: false };
+/* ============ print / image ============ */
+Object.assign(I18N.en, {"out_plan":"Planner","out_mini":"Mini","out_wall":"Wallpaper","out_month":"Month","out_what":"What to make","out_before":"Previous","out_after":"Next","out_regular":"The usual week, without dates, days off or events.","out_d_plan":"Lines under every lesson for homework and notes.","out_d_mini":"Four small copies on one A4 page: cut one out and glue it into a notebook.","out_d_wall":"Sized for this screen, with room for the clock.","out_d_wall_save":"Save it and set it as your lock screen wallpaper.","out_d_month":"Tests, homework, holidays, school breaks and school dates.","out_d_menu":"The week’s school lunch with ingredients and allergens. The allergens you marked stand out.","out_lock":"Set as lock screen","out_lock_ok":"Lock screen wallpaper set","out_scan":"Scan the code to see it online, always up to date.","out_lunch":"Lunch","out_notes":"Notes","out_crs":"Course ends: {s}","out_lunch_t":"Lunch break for {c}: {t}","out_tt":"Timetable"});
+Object.assign(I18N.et, {"out_plan":"Planeerija","out_mini":"Vihikusse","out_wall":"Taustapilt","out_month":"Kuu","out_what":"Mida teha","out_before":"Eelmine","out_after":"Järgmine","out_regular":"Tavaline nädal, ilma kuupäevade, vabade päevade ja sündmusteta.","out_d_plan":"Iga tunni all on read kodutööde ja märkmete jaoks.","out_d_mini":"Neli väikest koopiat ühel A4 lehel: lõika üks välja ja kleebi vihikusse.","out_d_wall":"Selle ekraani suuruses, kellale jääb ruumi.","out_d_wall_save":"Salvesta see ja pane lukustuskuva taustaks.","out_d_month":"Kontrolltööd, kodutööd, pühad, koolivaheajad ja kooli tähtpäevad.","out_d_menu":"Nädala koolilõuna koos koostise ja allergeenidega. Sinu märgitud allergeenid on esile tõstetud.","out_lock":"Pane lukustuskuvale","out_lock_ok":"Lukustuskuva taust on vahetatud","out_scan":"Skanni kood, et näha seda veebis alati värskena.","out_lunch":"Lõuna","out_notes":"Märkmed","out_crs":"Kursus lõpeb: {s}","out_lunch_t":"{c} söögivahetund: {t}","out_tt":"Tunniplaan"});
+Object.assign(I18N.ru, {"out_plan":"Планер","out_mini":"Мини","out_wall":"Обои","out_month":"Месяц","out_what":"Что сделать","out_before":"Назад","out_after":"Вперёд","out_regular":"Обычная неделя — без дат, выходных и событий.","out_d_plan":"Под каждым уроком — строки для домашних заданий и заметок.","out_d_mini":"Четыре маленькие копии на одном листе A4: вырежьте одну и вклейте в тетрадь.","out_d_wall":"По размеру этого экрана, с местом для часов.","out_d_wall_save":"Сохраните и поставьте обоями на экран блокировки.","out_d_month":"Контрольные, домашние задания, праздники, каникулы и школьные даты.","out_d_menu":"Школьный обед на неделю с составом и аллергенами. Отмеченные вами аллергены выделены.","out_lock":"На экран блокировки","out_lock_ok":"Обои экрана блокировки установлены","out_scan":"Отсканируйте код — актуальная версия онлайн.","out_lunch":"Обед","out_notes":"Заметки","out_crs":"Конец курса: {s}","out_lunch_t":"Обед {c}: {t}","out_tt":"Расписание"});
+Object.assign(I18N.uk, {"out_plan":"Планер","out_mini":"Міні","out_wall":"Шпалери","out_month":"Місяць","out_what":"Що зробити","out_before":"Назад","out_after":"Далі","out_regular":"Звичайний тиждень — без дат, вихідних і подій.","out_d_plan":"Під кожним уроком — рядки для домашніх завдань і нотаток.","out_d_mini":"Чотири маленькі копії на одному аркуші A4: виріжте одну й вклейте в зошит.","out_d_wall":"За розміром цього екрана, з місцем для годинника.","out_d_wall_save":"Збережіть і встановіть як шпалери екрана блокування.","out_d_month":"Контрольні, домашні завдання, свята, канікули й шкільні дати.","out_d_menu":"Шкільний обід на тиждень зі складом і алергенами. Позначені вами алергени виділено.","out_lock":"На екран блокування","out_lock_ok":"Шпалери екрана блокування встановлено","out_scan":"Відскануйте код — актуальна версія онлайн.","out_lunch":"Обід","out_notes":"Нотатки","out_crs":"Кінець курсу: {s}","out_lunch_t":"Обід {c}: {t}","out_tt":"Розклад"});
+// One sheet makes paper and pictures of the timetable: the day, the week, a planner with lines to write on, a mini
+// week to glue into a notebook (four to a page), a phone wallpaper, the month with tests and school dates, and the
+// canteen's week. Everything is drawn on a canvas (paper, ink, subject tabs, Fira Sans) and printing prints that
+// drawing, so the paper looks like the preview. Without a canvas the day and the week print as the page itself.
+const OUT = { what: 'day', canvas: null, busy: false, month: null, menuW: null, theme: LS.get('wallTheme', 'dark'), seq: 0, url: null, n: 0 };
 const SITE_URL = 'viki-ee.github.io/tunniplaan';
+// page: A4 orientation when printed (none: image only); W: drawing width; step: what the arrows step through;
+// plain: the usual week without dates (no days off or events), it stays right all year.
+const OUT_KINDS = {
+  day: { icon: 'day', page: 'portrait', W: 540, step: 'day', view: 'day' },
+  week: { icon: 'week', page: 'landscape', W: 1000, step: 'week', view: 'week' },
+  plan: { icon: 'note', page: 'landscape', W: 1100, step: 'week', view: 'week' },
+  mini: { icon: 'book', page: 'landscape', W: 560, copies: 4, plain: true, view: 'week' },
+  wall: { icon: 'phone', W: 390, plain: true },
+  month: { icon: 'cal', page: 'landscape', W: 1100, step: 'month', view: 'events' },
+  menu: { icon: 'food', page: 'portrait', W: 720, step: 'menu', view: 'menu' },
+};
+const OUT_LABEL = { day: 'day', week: 'week', plan: 'out_plan', mini: 'out_mini', wall: 'out_wall', month: 'out_month', menu: 'menu' };
 const appHas = (m) => IN_APP && typeof window.TunniplaanApp[m] === 'function';
 const canDraw = () => { try { return !!document.createElement('canvas').getContext('2d'); } catch { return false; } };
+const outCanImg = () => canDraw() && (!IN_APP || appHas('shareImage'));
+const outCanPrint = () => !IN_APP || appHas('print');
+function outKinds() {
+  if (!canDraw()) return outCanPrint() ? ['day', 'week'] : [];
+  return Object.keys(OUT_KINDS).filter((k) => (k === 'wall' ? outCanImg() || appHas('setWallpaper') : outCanImg() || outCanPrint())
+    && (k !== 'menu' || outMenuWeeks().length || (!MENU.data && !MENU.err)));
+}
+// the school lunch weeks that have dishes by day, oldest first
+const outMenuWeeks = () => ((MENU.data && MENU.data.weeks) || []).filter((w) => w.kind === 'lunch' && w.from && w.to && Array.isArray(w.days) && w.days.some((d) => Array.isArray(d) && d.some((x) => x && typeof x === 'object'))).sort((a, b) => a.from.localeCompare(b.from));
+function outMenuWeek() {
+  const ws = outMenuWeeks(), d = iso(dateOfDay(S.day));
+  return ws.find((w) => w.url === OUT.menuW) || ws.find((w) => w.from <= d && d <= w.to) || ws.find((w) => w.from > d) || ws[ws.length - 1] || null;
+}
+const menuReady = () => new Promise((ok) => { loadMenu(); let n = 0; const tick = () => (!MENU.busy || ++n > 100 ? ok() : setTimeout(tick, 100)); tick(); });
+function outMonth() { if (!OUT.month) { const d = dateOfDay(S.day); OUT.month = { y: d.getFullYear(), m: d.getMonth() }; } return OUT.month; }
+const dm = (s) => { const d = new Date(s + 'T12:00:00'); return `${d.getDate()}.${d.getMonth() + 1}.`; };
+function outStepHtml() {
+  const K = OUT_KINDS[OUT.what];
+  if (K.plain) return `<p class="note outstep">${esc(t('out_regular'))}</p>`;
+  let label = '', can = [true, true];
+  if (K.step === 'day') { label = `${t('d_long')[S.day]} ${dm(iso(dateOfDay(S.day)))}`; can = [S.wk > -10 || S.day > 0, S.wk < 40 || S.day < 4]; }
+  else if (K.step === 'week') { label = `${dm(iso(dateOfDay(0)))}–${dm(iso(dateOfDay(4)))} · ${t('home_week', { n: isoWeek(dateOfDay(0)) })}`; can = [S.wk > -10, S.wk < 40]; }
+  else if (K.step === 'month') { const m = outMonth(), n = nowDate(), k = (m.y - n.getFullYear()) * 12 + m.m - n.getMonth(); label = capFirst(fmtD(new Date(m.y, m.m, 15), { month: 'long', year: 'numeric' })); can = [k > -12, k < 12]; }
+  else { const ws = outMenuWeeks(), w = outMenuWeek(), i = ws.indexOf(w); label = w ? `${dm(w.from)}–${dm(w.to)}` : t('m_loading'); can = [i > 0, i >= 0 && i < ws.length - 1]; }
+  const b = (o, icon, key) => `<button class="ib" data-act="outstep" data-o="${o}" aria-label="${esc(t(key))}"${can[o > 0 ? 1 : 0] ? '' : ' disabled'}>${ic(icon)}</button>`;
+  return `<div class="outstep">${b(-1, 'chev-l', 'out_before')}<b>${esc(label)}</b>${b(1, 'chev', 'out_after')}</div>`;
+}
 function outSheetHtml() {
-  const d = dateOfDay(S.day), wk = `${fmtD(dateOfDay(0), { day: 'numeric', month: 'numeric' })}–${fmtD(dateOfDay(4), { day: 'numeric', month: 'numeric' })}`;
+  const kinds = outKinds(); if (!kinds.includes(OUT.what)) OUT.what = kinds[0] || 'day';
+  const k = OUT.what, K = OUT_KINDS[k], draw = canDraw();
   const seg = (act, cur, opts) => `<div class="seg">${opts.map(([v, l]) => `<button data-act="${act}" data-v="${v}" class="${cur === v ? 'on' : ''}"${cur === v ? ' aria-pressed="true"' : ''}>${esc(l)}</button>`).join('')}</div>`;
-  const img = canDraw() && (!IN_APP || appHas('shareImage')), print = !IN_APP || appHas('print');
+  const print = !!K.page && outCanPrint() && (draw || k === 'day' || k === 'week'), img = outCanImg(), lock = k === 'wall' && appHas('setWallpaper');
   const fileShare = !IN_APP && typeof navigator !== 'undefined' && !!navigator.canShare;
+  const hint = k === 'wall' ? t('out_d_wall') + (lock ? '' : ' ' + t('out_d_wall_save')) : ['plan', 'mini', 'month', 'menu'].includes(k) ? t('out_d_' + k) : '';
   return `<h3 data-out>${esc(t('out_h'))}<button class="ib" data-act="close" aria-label="${esc(t('st_close'))}">${ic('close')}</button></h3>
-    <div class="outopts">${seg('outwhat', OUT.what, [['day', `${t('day')} · ${t('d_short')[S.day]} ${d.getDate()}.${d.getMonth() + 1}`], ['week', `${t('week')} · ${wk}`]])}
-    ${seg('outmode', S.settings.printMode, [['color', t('st_print_c')], ['bw', t('st_print_bw')]])}</div>
-    ${img ? `<div class="outprev" id="outprev" aria-busy="true"></div>` : ''}
-    <div class="outbtns">${print ? `<button class="btn" data-act="outprint">${ic('print')}${esc(t('print'))}</button>` : ''}
+    ${kinds.length > 1 ? `<div class="outkinds" role="group" aria-label="${esc(t('out_what'))}">${kinds.map((x) => `<button data-act="outwhat" data-v="${x}" class="${x === k ? 'on' : ''}" aria-pressed="${x === k}">${ic(OUT_KINDS[x].icon)}<span>${esc(t(OUT_LABEL[x]))}</span></button>`).join('')}</div>` : ''}
+    ${outStepHtml()}
+    <div class="outopts">${k === 'wall' ? seg('outtheme', OUT.theme, [['dark', t('st_dark')], ['light', t('st_light')]]) : seg('outmode', S.settings.printMode, [['color', t('st_print_c')], ['bw', t('st_print_bw')]])}</div>
+    ${draw ? `<div class="outprev k-${k}" id="outprev" aria-busy="true"></div>` : ''}
+    ${hint ? `<p class="note outhint">${esc(hint)}</p>` : ''}
+    <div class="outbtns">${lock ? `<button class="btn pri" data-act="outlock">${ic('phone')}${esc(t('out_lock'))}</button>` : ''}
+      ${print ? `<button class="btn" data-act="outprint">${ic('print')}${esc(t('print'))}</button>` : ''}
       ${img && (IN_APP || fileShare) ? `<button class="btn" data-act="outimg" data-how="share">${ic('share')}${esc(t('out_share'))}</button>` : ''}
       ${img && !IN_APP ? `<button class="btn" data-act="outimg" data-how="save">${ic('download')}${esc(t('out_save'))}</button>` : ''}</div>`;
 }
-function openOut() {
-  OUT.what = S.view === 'week' ? 'week' : 'day';
-  openModal(outSheetHtml()); outPreview();
+function openOut(a) {
+  const v = a && a.dataset && a.dataset.v;
+  OUT.what = OUT_KINDS[v] ? v : S.view === 'week' ? 'week' : 'day';
+  OUT.month = v === 'month' && S.evMonth ? { ...S.evMonth } : null;
+  if (v === 'menu') OUT.menuW = MENU.cur ? MENU.cur.url : null;
+  loadMenu(); outShow();
 }
+function outShow() { openModal(outSheetHtml()); outPreview(); }
 async function outPreview() {
   const box = $('#outprev'); if (!box || !canDraw()) return;
-  OUT.canvas = null;
-  try { OUT.canvas = await outCanvas(OUT.what); } catch (e) { box.removeAttribute('aria-busy'); box.innerHTML = `<p class="note">${esc(t('out_err'))}</p>`; return; }
-  const b = $('#outprev'); if (!b || !$('#sheet [data-out]')) return;
-  OUT.canvas.setAttribute('role', 'img'); OUT.canvas.setAttribute('aria-label', t('out_prev'));
-  b.removeAttribute('aria-busy'); b.innerHTML = ''; b.appendChild(OUT.canvas);
+  const my = ++OUT.seq; OUT.canvas = null;
+  let c = null;
+  try { c = await outCanvas(OUT.what); } catch { if (my === OUT.seq && $('#outprev')) { $('#outprev').removeAttribute('aria-busy'); $('#outprev').innerHTML = `<p class="note">${esc(t('out_err'))}</p>`; } return; }
+  const b = $('#outprev'); if (my !== OUT.seq || !b || !$('#sheet [data-out]')) return;
+  OUT.canvas = c; c.setAttribute('role', 'img'); c.setAttribute('aria-label', t('out_prev'));
+  b.removeAttribute('aria-busy'); b.innerHTML = ''; b.appendChild(c);
 }
-const outName = (what) => { const e = entOf(S.sel.type, S.sel.id), d = dateOfDay(what === 'week' ? 0 : S.day); return `tunniplaan-${fold(e.short || e.name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'oismae'}-${what === 'week' ? 'week-' : ''}${iso(d)}.png`; };
+function outStep(o) {
+  const K = OUT_KINDS[OUT.what];
+  if (K.step === 'day') { let d = S.day + o, w = S.wk; if (d > 4) { d = 0; w++; } if (d < 0) { d = 4; w--; } if (w >= -10 && w <= 40) { S.day = d; S.wk = w; } }
+  else if (K.step === 'week') S.wk = Math.max(-10, Math.min(40, S.wk + o));
+  else if (K.step === 'month') { const m = outMonth(), n = m.m + o; OUT.month = { y: m.y + Math.floor(n / 12), m: (n + 12) % 12 }; }
+  else if (K.step === 'menu') { const ws = outMenuWeeks(), i = ws.indexOf(outMenuWeek()), w = ws[i + o]; if (w) OUT.menuW = w.url; }
+  if (K.step === 'day' || K.step === 'week') render();
+  outShow();
+}
+const outEnt = () => entOf(S.sel.type, S.sel.id);
+function outName(what) {
+  const e = outEnt(), base = `tunniplaan-${fold(e.short || e.name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'oismae'}`;
+  if (what === 'menu') { const w = outMenuWeek(); return `tunniplaan-menu-${w ? w.from : iso(nowDate())}.png`; }
+  if (what === 'month') { const m = outMonth(); return `${base}-${m.y}-${String(m.m + 1).padStart(2, '0')}.png`; }
+  if (what === 'mini' || what === 'wall') return `${base}-${what === 'wall' ? 'wallpaper' : 'mini'}.png`;
+  return `${base}-${what === 'week' ? 'week-' : what === 'plan' ? 'planner-' : ''}${iso(dateOfDay(what === 'day' ? S.day : 0))}.png`;
+}
+const outTitle = () => `${ename(outEnt())} · Õismäe`;
 async function outImage(how) {
   if (OUT.busy) return; OUT.busy = true;
   try {
-    const c = OUT.canvas || (await outCanvas(OUT.what)), name = outName(OUT.what), title = `${ename(entOf(S.sel.type, S.sel.id))} · Õismäe`;
+    const c = OUT.canvas || (await outCanvas(OUT.what)), name = outName(OUT.what), title = outTitle();
     if (IN_APP) { window.TunniplaanApp.shareImage(c.toDataURL('image/png').split(',')[1], name, title); return; }
     const blob = await new Promise((r) => c.toBlob(r, 'image/png')); if (!blob) throw new Error('no image');
     const file = typeof File === 'function' ? new File([blob], name, { type: 'image/png' }) : null;
@@ -1757,111 +1847,272 @@ async function outImage(how) {
     toast(t('out_saved'));
   } catch { toast(t('out_err')); } finally { OUT.busy = false; }
 }
-// Print the day (portrait) or the week (landscape) as the page shows it, then go back to where we were.
-function outPrint(what) {
+// The app sets the wallpaper on the lock screen and answers with outWallDone(ok).
+async function outLock() {
+  if (OUT.busy) return; OUT.busy = true;
+  try { const c = OUT.canvas || (await outCanvas('wall')); window.TunniplaanApp.setWallpaper(c.toDataURL('image/png').split(',')[1]); } catch { toast(t('out_err')); } finally { OUT.busy = false; }
+}
+function outWallDone(ok) { toast(t(ok ? 'out_lock_ok' : 'out_err')); }
+// Print: the drawing (at about 250 dpi) as the only thing on an A4 page; four of the mini week, with cut lines.
+async function outPrint() {
+  const k = OUT.what, K = OUT_KINDS[k]; if (!K.page) return;
+  if (!canDraw()) return outPrintPage(k);
+  if (OUT.busy) return; OUT.busy = true;
+  try {
+    const c = await outCanvas(k, Math.max(2, Math.min(4, (K.copies ? 1400 : K.page === 'portrait' ? 1900 : 2750) / K.W)));
+    const blob = await new Promise((r) => c.toBlob(r, 'image/png')); if (!blob) throw new Error('no image');
+    if (OUT.url) URL.revokeObjectURL(OUT.url);
+    OUT.url = URL.createObjectURL(blob); OUT.n++; // a newer print: an older one's clean-up must leave it alone
+    const box = $('#printout'); box.className = `${K.page}${K.copies ? ' copies' : ''}`;
+    box.innerHTML = Array.from({ length: K.copies || 1 }, () => `<div><img alt="" src="${OUT.url}"></div>`).join('');
+    await Promise.all([...box.querySelectorAll('img')].map((im) => (im.decode ? im.decode().catch(() => {}) : null)));
+    $('#pagesize').textContent = `@page{size:A4 ${K.page};margin:${K.copies ? 5 : 8}mm}`;
+    document.documentElement.classList.add('outprint');
+    closeModal();
+    if (IN_APP && appHas('print')) window.TunniplaanApp.print(outTitle(), K.page === 'landscape'); else if (window.print) window.print();
+  } catch { toast(t('out_err')); outBack(); } finally { OUT.busy = false; }
+}
+// Without a canvas: print the day (portrait) or the week (landscape) as the page shows it, then go back.
+function outPrintPage(what) {
   closeModal();
   OUT.back = OUT.back || { view: S.view };
   S.view = what; if (what === 'week') S.printing = true;
   render(); pageSize();
-  setTimeout(() => { fitPrint(); if (IN_APP && appHas('print')) window.TunniplaanApp.print(`${ename(entOf(S.sel.type, S.sel.id))} · Õismäe`, what !== 'day'); else if (window.print) window.print(); }, 150);
+  setTimeout(() => { fitPrint(); if (IN_APP && appHas('print')) window.TunniplaanApp.print(outTitle(), what !== 'day'); else if (window.print) window.print(); }, 150);
 }
-function outBack() { if (!OUT.back) return; const b = OUT.back; OUT.back = null; if (S.view !== b.view) { S.view = b.view; render(); } }
+// After printing (afterprint, or the app's print dialog closing): back to the page as it was.
+function outBack() {
+  const r = document.documentElement;
+  if (r.classList && r.classList.contains('outprint')) { r.classList.remove('outprint'); const po = $('#printout'); if (po) { po.querySelectorAll('img').forEach((im) => im.removeAttribute('src')); po.innerHTML = ''; } /* lets go of the big picture */ if (OUT.url) { URL.revokeObjectURL(OUT.url); OUT.url = null; } pageSize(); }
+  if (!OUT.back) return; const b = OUT.back; OUT.back = null; if (S.view !== b.view) { S.view = b.view; render(); }
+}
+
+/* ---- QR code: byte mode, error correction M, versions 1–10 (up to 213 bytes); rows of booleans, true = dark ---- */
+function qrMatrix(text) {
+  const data = Array.from(new TextEncoder().encode(String(text)));
+  // per version: [[data codewords per block, blocks]…], error correction codewords per block (level M)
+  const VER = [null, [[[16, 1]], 10], [[[28, 1]], 16], [[[44, 1]], 26], [[[32, 2]], 18], [[[43, 2]], 24], [[[27, 4]], 16], [[[31, 4]], 18],
+    [[[38, 2], [39, 2]], 22], [[[36, 3], [37, 2]], 22], [[[43, 4], [44, 1]], 26]];
+  const ALIGN = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
+  let v = 1, cap = 0;
+  for (; v <= 10; v++) { cap = VER[v][0].reduce((a, [n, k]) => a + n * k, 0); if (4 + (v < 10 ? 8 : 16) + data.length * 8 <= cap * 8) break; }
+  if (v > 10) return null;
+  const bits = [], put = (x, n) => { for (let i = n - 1; i >= 0; i--) bits.push((x >>> i) & 1); };
+  put(4, 4); put(data.length, v < 10 ? 8 : 16); data.forEach((b) => put(b, 8));
+  put(0, Math.min(4, cap * 8 - bits.length)); while (bits.length % 8) bits.push(0);
+  const cw = []; for (let i = 0; i < bits.length; i += 8) cw.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+  for (let p = 0; cw.length < cap; p ^= 1) cw.push(p ? 0x11 : 0xec);
+  const EXP = new Array(512), LOG = new Array(256); // GF(256), polynomial 0x11d
+  for (let i = 0, x = 1; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11d; }
+  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  const mul = (a, b) => (a && b ? EXP[LOG[a] + LOG[b]] : 0), ecn = VER[v][1];
+  let gen = [1];
+  for (let i = 0; i < ecn; i++) { const g = new Array(gen.length + 1).fill(0); gen.forEach((c, j) => { g[j] ^= c; g[j + 1] ^= mul(c, EXP[i]); }); gen = g; }
+  const rs = (blk) => { const r = new Array(ecn).fill(0); for (const b of blk) { const f = b ^ r.shift(); r.push(0); if (f) for (let j = 0; j < ecn; j++) r[j] ^= mul(gen[j + 1], f); } return r; };
+  const blocks = []; let at = 0;
+  for (const [n, k] of VER[v][0]) for (let i = 0; i < k; i++) { const d = cw.slice(at, at + n); at += n; blocks.push({ d, e: rs(d) }); }
+  const seq = [], maxD = Math.max(...blocks.map((b) => b.d.length));
+  for (let i = 0; i < maxD; i++) blocks.forEach((b) => { if (i < b.d.length) seq.push(b.d[i]); });
+  for (let i = 0; i < ecn; i++) blocks.forEach((b) => seq.push(b.e[i]));
+  const N = 17 + 4 * v, M = Array.from({ length: N }, () => new Array(N).fill(false)), fn = Array.from({ length: N }, () => new Array(N).fill(false));
+  const set = (x, y, d) => { M[y][x] = !!d; fn[y][x] = true; };
+  const finder = (cx, cy) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const x = cx + dx, y = cy + dy, m = Math.max(Math.abs(dx), Math.abs(dy)); if (x >= 0 && y >= 0 && x < N && y < N) set(x, y, m !== 2 && m !== 4); } };
+  finder(3, 3); finder(N - 4, 3); finder(3, N - 4);
+  for (let i = 8; i < N - 8; i++) { set(i, 6, i % 2 === 0); set(6, i, i % 2 === 0); }
+  for (const ay of ALIGN[v]) for (const ax of ALIGN[v]) {
+    if ((ax === 6 && ay === 6) || (ax === 6 && ay === N - 7) || (ax === N - 7 && ay === 6)) continue;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(ax + dx, ay + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+  }
+  for (let i = 0; i < 9; i++) { if (!fn[8][i]) set(i, 8, 0); if (!fn[i][8]) set(8, i, 0); } // format info, written after masking
+  for (let i = 0; i < 8; i++) { set(N - 1 - i, 8, 0); set(8, N - 1 - i, 0); }
+  set(8, N - 8, 1);
+  if (v >= 7) { let r = v; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1f25); const vb = (v << 12) | r; for (let i = 0; i < 18; i++) { const b = (vb >>> i) & 1, a = N - 11 + (i % 3), c = Math.floor(i / 3); set(a, c, b); set(c, a, b); } }
+  const all = []; seq.forEach((b) => { for (let i = 7; i >= 0; i--) all.push((b >>> i) & 1); });
+  let k = 0; // two columns at a time from the right, zigzagging up and down, skipping the timing column
+  for (let right = N - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (let vert = 0; vert < N; vert++) for (let j = 0; j < 2; j++) { const x = right - j, y = ((right + 1) & 2) === 0 ? N - 1 - vert : vert; if (!fn[y][x]) { M[y][x] = k < all.length && !!all[k]; k++; } }
+  }
+  const MASKS = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, (x) => x % 3 === 0, (x, y) => (x + y) % 3 === 0, (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0,
+    (x, y) => ((x * y) % 2) + ((x * y) % 3) === 0, (x, y) => (((x * y) % 2) + ((x * y) % 3)) % 2 === 0, (x, y) => (((x + y) % 2) + ((x * y) % 3)) % 2 === 0];
+  const masked = (mask) => {
+    const G = M.map((row, y) => row.map((d, x) => (fn[y][x] ? d : d !== MASKS[mask](x, y))));
+    let r = mask; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+    const f = ((mask << 10) | r) ^ 0x5412, bit = (i) => ((f >>> i) & 1) === 1;
+    for (let i = 0; i <= 5; i++) G[i][8] = bit(i);
+    G[7][8] = bit(6); G[8][8] = bit(7); G[8][7] = bit(8);
+    for (let i = 9; i < 15; i++) G[8][14 - i] = bit(i);
+    for (let i = 0; i < 8; i++) G[8][N - 1 - i] = bit(i);
+    for (let i = 8; i < 15; i++) G[N - 15 + i][8] = bit(i);
+    return G;
+  };
+  const penalty = (G) => { // runs, 2×2 blocks, finder-like patterns, dark balance
+    let p = 0;
+    for (let pass = 0; pass < 2; pass++) for (let i = 0; i < N; i++) { let run = 1; for (let j = 1; j <= N; j++) { const a = pass ? G[j - 1][i] : G[i][j - 1], b = j < N ? (pass ? G[j][i] : G[i][j]) : null; if (b === a) run++; else { if (run >= 5) p += run - 2; run = 1; } } }
+    for (let y = 0; y < N - 1; y++) for (let x = 0; x < N - 1; x++) { const c = G[y][x]; if (c === G[y][x + 1] && c === G[y + 1][x] && c === G[y + 1][x + 1]) p += 3; }
+    const pat = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0], rev = pat.slice().reverse();
+    for (let i = 0; i < N; i++) for (let j = 0; j + 11 <= N; j++) for (const pt of [pat, rev]) { if (pt.every((b, q) => G[i][j + q] === !!b)) p += 40; if (pt.every((b, q) => G[j + q][i] === !!b)) p += 40; }
+    const dark = G.reduce((a, r) => a + r.filter(Boolean).length, 0);
+    return p + Math.floor(Math.abs((dark * 100) / (N * N) - 50) / 5) * 10;
+  };
+  let best = null, bestP = Infinity;
+  for (let m = 0; m < 8; m++) { const G = masked(m), p = penalty(G); if (p < bestP) { best = G; bestP = p; } }
+  return best;
+}
+// The live page of the timetable (or the canteen, or the events) that a printed sheet's code opens.
+const outLink = (view) => `https://${SITE_URL}/#${S.sel.type}:${encodeURIComponent(S.sel.id)}|${view}`;
+function qrSvg(text, label) {
+  const q = qrMatrix(text); if (!q) return '';
+  let d = ''; q.forEach((row, y) => row.forEach((on, x) => { if (on) d += `M${x + 2} ${y + 2}h1v1h-1z`; }));
+  return `<svg viewBox="0 0 ${q.length + 4} ${q.length + 4}" shape-rendering="crispEdges" role="img" aria-label="${esc(label || text)}"><path fill="#000" d="${d}"/></svg>`;
+}
+function qrDraw(ctx, q, x, y, size, c) { // one path: neighbouring modules join without hairline gaps
+  const m = size / q.length; ctx.beginPath();
+  q.forEach((row, j) => row.forEach((on, i) => { if (on) ctx.rect(x + i * m, y + j * m, m, m); }));
+  ctx.fillStyle = c; ctx.fill();
+}
 
 // ---- the drawing ----
-const PAPER = { bg: '#ffffff', ink: '#1a1d23', mute: '#5d6573', faint: '#7a8190', line: '#dfe3ea', line2: '#c9d0db', wash: '#f3f5f8', off: '#f6f7f9' };
+const PAPER = { bg: '#ffffff', ink: '#1a1d23', mute: '#5d6573', faint: '#7a8190', line: '#dfe3ea', line2: '#c9d0db', wash: '#f3f5f8', off: '#f6f7f9', bad: '#c63b37', veg: '#3f7d2c' };
+const NIGHT = { bg: '#15181e', ink: '#e8ebf0', mute: '#9aa3b1', faint: '#8891a0', line: '#2d333e', line2: '#3b4350', wash: '#1f242c', off: '#1c2027', bad: '#f07a72', veg: '#7cc46a' };
+const SOFT = { ...PAPER, bg: '#eef0f3', wash: '#ffffff' }; // the light wallpaper
+let PAL = PAPER;
 const unesc = (s) => String(s).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 const font = (w, px) => `${w} ${px}px "Fira Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`;
-async function outCanvas(what) {
+const OUT_DRAW = { day: (c, o) => drawDay(c, o), week: (c, o) => drawWeek(c, o), plan: (c, o) => drawPlan(c, o), mini: (c, o) => drawMini(c, o), wall: (c, o) => drawWall(c, o), month: (c, o) => drawMonth(c, o), menu: (c, o) => drawMenu(c, o) };
+// a phone screen in pixels, portrait (this phone's, or a common one on a computer)
+function wallSize() {
+  let w = 1080, h = 2400;
+  try {
+    const dpr = window.devicePixelRatio || 1, a = Math.round(screen.width * dpr), b = Math.round(screen.height * dpr), sw = Math.min(a, b), sh = Math.max(a, b);
+    if (window.matchMedia && window.matchMedia('(pointer:coarse)').matches && sw >= 640 && sw <= 1800 && sh / sw >= 1.5 && sh / sw <= 2.6) { w = sw; h = sh; }
+  } catch { /* the common size */ }
+  return { w, h };
+}
+async function outCanvas(what, scale = 2) {
   try { if (document.fonts && document.fonts.load) await Promise.all([400, 500, 600, 700].map((w) => document.fonts.load(font(w, 16)))); } catch { /* system font then */ }
-  const e = entOf(S.sel.type, S.sel.id), ls = lessonsFor(e).filter(visible), bw = S.settings.printMode === 'bw';
-  const W = what === 'week' ? 1000 : 540, scale = 2;
-  const draw = what === 'week' ? drawWeek : drawDay;
-  const probe = document.createElement('canvas').getContext('2d');
-  const H = Math.ceil(draw(probe, { e, ls, W, bw, dry: true }));
-  const c = document.createElement('canvas'); c.width = W * scale; c.height = H * scale;
-  const ctx = c.getContext('2d'); ctx.scale(scale, scale);
-  draw(ctx, { e, ls, W, bw, dry: false });
+  if (what === 'menu') await menuReady();
+  const K = OUT_KINDS[what], e = outEnt(), o = outOpts(what, e);
+  const sz = what === 'wall' ? wallSize() : null; if (sz) o.H = (K.W * sz.h) / sz.w; // the wallpaper: exactly the screen's pixels
+  const draw = OUT_DRAW[what], H = sz ? o.H : Math.ceil(draw(document.createElement('canvas').getContext('2d'), { ...o, dry: true }));
+  scale = Math.min(scale, Math.sqrt(16e6 / (K.W * H))); // browsers cap the size of a canvas (iOS at about 16.7 Mpx)
+  const c = document.createElement('canvas'); c.width = sz ? sz.w : Math.round(K.W * scale); c.height = sz ? sz.h : Math.round(H * scale);
+  const ctx = c.getContext('2d'); ctx.scale(c.width / K.W, c.height / H);
+  draw(ctx, { ...o, H, dry: false });
   return c;
 }
-function inkOf(l, bw) { if (bw) return PAPER.ink; const c = lcolor(l); return /^var\(/.test(c) ? PAPER.ink : c; }
+function outOpts(what, e) {
+  const K = OUT_KINDS[what], dark = what === 'wall' && OUT.theme === 'dark';
+  return { what, e, ls: lessonsFor(e).filter(K.plain ? visW : visible), W: K.W, bw: what !== 'wall' && S.settings.printMode === 'bw', pal: what === 'wall' ? (dark ? NIGHT : SOFT) : PAPER, dark };
+}
+function inkOf(l, bw) { if (bw) return PAL.ink; const c = lcolor(l); return /^var\(/.test(c) ? PAL.ink : c; }
 function fitText(ctx, s, w) {
   s = String(s); if (ctx.measureText(s).width <= w) return s;
   let lo = 0, hi = s.length; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (ctx.measureText(s.slice(0, m) + '…').width <= w) lo = m; else hi = m - 1; }
   return s.slice(0, lo).trimEnd() + '…';
 }
 function wrapText(ctx, s, w, max) {
-  const words = String(s).split(/\s+/), lines = []; let cur = '';
+  const words = String(s).split(/\s+/).filter(Boolean), lines = []; let cur = '';
   for (const wd of words) { const t2 = cur ? cur + ' ' + wd : wd; if (ctx.measureText(t2).width <= w || !cur) cur = t2; else { lines.push(cur); cur = wd; } }
   if (cur) lines.push(cur);
   if (lines.length > max) { lines.length = max; lines[max - 1] = fitText(ctx, lines[max - 1] + ' …', w); }
   return lines.map((x) => fitText(ctx, x, w));
 }
 function txt(ctx, s, x, y, o = {}) {
-  ctx.font = font(o.w || 400, o.px || 14); ctx.fillStyle = o.c || PAPER.ink; ctx.textAlign = o.align || 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.font = font(o.w || 400, o.px || 14); ctx.fillStyle = o.c || PAL.ink; ctx.textAlign = o.align || 'left'; ctx.textBaseline = 'alphabetic';
   const v = o.max == null ? String(s) : o.max < 12 ? '' : fitText(ctx, s, o.max); // no room left: nothing rather than a lone "…"
   if (!v) return 0; ctx.fillText(v, x, y); return ctx.measureText(v).width;
 }
-const rule = (ctx, x1, y, x2, c = PAPER.line) => { ctx.fillStyle = c; ctx.fillRect(x1, y, x2 - x1, 1); };
+const measure = (ctx, s, w, px) => { ctx.font = font(w, px); return ctx.measureText(String(s)).width; };
+const rule = (ctx, x1, y, x2, c = PAL.line) => { ctx.fillStyle = c; ctx.fillRect(x1, y, x2 - x1, 1); };
 function rrect(ctx, x, y, w, h, r, fill) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); ctx.fillStyle = fill; ctx.fill(); }
-function outHead(ctx, o, sub, sub2) {
-  const pad = 28; ctx.fillStyle = PAPER.bg; if (!o.dry) ctx.fillRect(0, 0, o.W, 4000);
-  const owl = document.querySelector('#i-owl path');
-  if (owl && typeof Path2D === 'function') { ctx.save(); ctx.translate(pad, 24); ctx.scale(0.26, 0.26); ctx.fillStyle = PAPER.ink; ctx.fill(new Path2D(owl.getAttribute('d')), 'evenodd'); ctx.restore(); }
-  txt(ctx, 'Tallinna Õismäe Gümnaasium', pad + 34, 42, { w: 500, px: 13, c: PAPER.mute, max: o.W - pad * 2 - 34 });
+const alpha = (hex, a) => { const m = /^#([0-9a-f]{6})$/i.exec(hex); if (!m) return hex; const n = parseInt(m[1], 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+function owl(ctx, x, y, size, c) {
+  const p = document.querySelector('#i-owl path');
+  if (!p || typeof Path2D !== 'function') return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(size / 100, size / 100); ctx.fillStyle = c; ctx.fill(new Path2D(p.getAttribute('d')), 'evenodd'); ctx.restore();
+}
+function outHead(ctx, o, title, sub, sub2) {
+  PAL = o.pal || PAPER;
+  const pad = 28; if (!o.dry) { ctx.fillStyle = PAL.bg; ctx.fillRect(0, 0, o.W, 99999); }
+  if (o.compact) { // one line: name and dates; the class teacher top right
+    owl(ctx, pad, 18, 22, PAL.ink);
+    const sw = txt(ctx, 'Tallinna Õismäe Gümnaasium', pad + 30, 34, { w: 500, px: 12.5, c: PAL.mute, max: o.W / 2 - pad - 30 });
+    if (sub2) txt(ctx, sub2, o.W - pad, 34, { px: 12.5, c: PAL.mute, align: 'right', max: o.W - pad * 2 - 30 - sw - 24 });
+    const tw = txt(ctx, title, pad, 72, { w: 700, px: 26, max: (o.W - pad * 2) * 0.5 });
+    txt(ctx, sub, pad + tw + 14, 72, { w: 500, px: 15, max: o.W - pad * 2 - tw - 14 });
+    return 90;
+  }
+  owl(ctx, pad, 24, 26, PAL.ink);
+  txt(ctx, 'Tallinna Õismäe Gümnaasium', pad + 34, 42, { w: 500, px: 13, c: PAL.mute, max: o.W - pad * 2 - 34 });
   let y = 88;
-  for (const line of wrapText((ctx.font = font(700, 30), ctx), ename(o.e), o.W - pad * 2, 2)) { txt(ctx, line, pad, y, { w: 700, px: 30 }); y += 36; }
+  for (const line of wrapText((ctx.font = font(700, 30), ctx), title, o.W - pad * 2, 2)) { txt(ctx, line, pad, y, { w: 700, px: 30 }); y += 36; }
   txt(ctx, sub, pad, y, { w: 500, px: 16, max: o.W - pad * 2 }); y += 22;
-  if (sub2) { txt(ctx, sub2, pad, y, { px: 14, c: PAPER.mute, max: o.W - pad * 2 }); y += 20; }
+  if (sub2) { txt(ctx, sub2, pad, y, { px: 14, c: PAL.mute, max: o.W - pad * 2 }); y += 20; }
   return y + 10;
 }
-function outFoot(ctx, o, y) {
-  const pad = 28; y += 14; rule(ctx, pad, y, o.W - pad); y += 22;
-  txt(ctx, SITE_URL, pad, y, { px: 12, c: PAPER.faint });
-  txt(ctx, t('out_made', { d: fmtD(nowDate(), { day: 'numeric', month: 'numeric', year: 'numeric' }) }), o.W - pad, y, { px: 12, c: PAPER.faint, align: 'right' });
-  return y + 20;
+const kjText = (e) => unesc(kjLine(e)).replace(/\s+/g, ' ').trim();
+// a line under the date: the class teacher, or for a teacher the classes they lead
+const headLine = (o, extra) => [extra, kjText(o.e)].filter(Boolean).join(' · ');
+function outFoot(ctx, o, y, view) {
+  const pad = 28; y += 14; rule(ctx, pad, y, o.W - pad); y += 14;
+  const q = qrMatrix(outLink(view)), qs = o.compact ? 52 : 64, tx = o.W - pad - (q ? qs + 18 : 0);
+  if (o.compact) {
+    if (q && !o.dry) qrDraw(ctx, q, o.W - pad - qs, y, qs, PAL.ink);
+    txt(ctx, t('out_scan'), pad, y + 13, { px: 12, c: PAL.mute, max: tx - pad });
+    txt(ctx, `${SITE_URL} · ${t('out_made', { d: fmtD(nowDate(), { day: 'numeric', month: 'numeric', year: 'numeric' }) })}`, pad, y + 31, { px: 12, c: PAL.faint, max: tx - pad });
+    return y + qs + 16;
+  }
+  if (q && !o.dry) qrDraw(ctx, q, o.W - pad - qs, y, qs, PAL.ink);
+  txt(ctx, t('out_scan'), pad, y + 13, { px: 12.5, c: PAL.mute, max: tx - pad });
+  txt(ctx, SITE_URL, pad, y + 32, { w: 500, px: 12.5, c: PAL.ink, max: tx - pad });
+  txt(ctx, t('out_made', { d: fmtD(nowDate(), { day: 'numeric', month: 'numeric', year: 'numeric' }) }), pad, y + 51, { px: 12, c: PAL.faint, max: tx - pad });
+  return y + qs + 22;
 }
 function outEvents(ctx, o, y, dIsos) {
   // the reason a day is off (a holiday, the break) is drawn on the day itself, not listed again
   const offs = new Set(dIsos.map(noSchool).filter(Boolean));
   const pad = 28, evs = dIsos.flatMap((d) => eventsOn(d).filter((x) => evRelevant(x, S.sel) && x.type !== 'holiday' && !offs.has(x))).filter((x, i, a) => a.indexOf(x) === i).slice(0, 5);
   for (const ev of evs) {
-    ctx.beginPath(); ctx.arc(pad + 5, y - 5, 4, 0, 7); ctx.fillStyle = o.bw ? PAPER.ink : evColor(ev); ctx.fill();
+    ctx.beginPath(); ctx.arc(pad + 5, y - 5, 4, 0, 7); ctx.fillStyle = o.bw ? PAL.ink : evColor(ev); ctx.fill();
     const w = txt(ctx, ev.title, pad + 16, y, { w: 600, px: 14, max: o.W - pad * 2 - 120 });
-    const when = [o.what === 'week' ? t('d_short')[(new Date(ev.date + 'T12:00:00').getDay() + 6) % 7] : '', ev.time || ''].filter(Boolean).join(' ');
-    if (when) txt(ctx, when, pad + 24 + w, y, { px: 13, c: PAPER.mute, max: o.W - pad * 2 - 24 - w });
+    const when = [o.what === 'day' ? '' : t('d_short')[(new Date(ev.date + 'T12:00:00').getDay() + 6) % 7], ev.time || ''].filter(Boolean).join(' ');
+    if (when) txt(ctx, when, pad + 24 + w, y, { px: 13, c: PAL.mute, max: o.W - pad * 2 - 24 - w });
     y += 22;
   }
   return evs.length ? y + 6 : y;
 }
+// No lessons at all: the reason in the middle.
+function outNone(ctx, o, y, title, sub) {
+  y += 46; txt(ctx, title, o.W / 2, y, { w: 600, px: 18, align: 'center', max: o.W - 56 });
+  if (sub) { y += 24; txt(ctx, sub, o.W / 2, y, { px: 14, c: PAL.mute, align: 'center', max: o.W - 56 }); }
+  return y + 30;
+}
 function drawDay(ctx, o) {
   const pad = 28, W = o.W, day = S.day, date = dateOfDay(day), dIso = iso(date);
   const items = o.ls.filter((l) => l.d === day).sort((a, b) => a.p - b.p), cl = clusters(mergeBlocks(items)), off = noSchool(dIso);
-  const span = cl.length ? t('pill_span', { a: fmt(cl[0].start), b: fmt(Math.max(...cl.map((c) => c.end))) }) : '';
-  let y = outHead(ctx, o, capFirst(fmtD(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })), off ? '' : span);
-  y = outEvents(ctx, { ...o, what: 'day' }, y, [dIso]);
-  rule(ctx, pad, y, W - pad, PAPER.ink); y += 1;
-  if (off || !cl.length) {
-    y += 46; txt(ctx, off ? off.title : capFirst(t('no_lessons', { d: t('d_on')[day] })), W / 2, y, { w: 600, px: 18, align: 'center', max: W - pad * 2 });
-    if (off) { y += 24; txt(ctx, t('no_school'), W / 2, y, { px: 14, c: PAPER.mute, align: 'center' }); }
-    return outFoot(ctx, o, y + 30);
-  }
+  const span = cl.length && !off ? t('pill_span', { a: fmt(cl[0].start), b: fmt(Math.max(...cl.map((c) => c.end))) }) : '';
+  let y = outHead(ctx, o, ename(o.e), capFirst(fmtD(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })), headLine(o, span));
+  y = outEvents(ctx, o, y, [dIso]);
+  rule(ctx, pad, y, W - pad, PAL.ink); y += 1;
+  if (off || !cl.length) return outFoot(ctx, o, outNone(ctx, o, y, off ? off.title : capFirst(t('no_lessons', { d: t('d_on')[day] })), off ? t('no_school') : ''), 'day');
   const P = DATA.periods, cid = selClassId(), lu = cid ? lunchOf(cid, day) : null, tx = pad, cx = pad + 84, cw = W - pad - cx;
   let prevEnd = null;
   for (const c of cl) {
     if (prevEnd !== null && c.start - prevEnd >= 5) {
       const n = c.start - prevEnd, lunch = lu && prevEnd <= lu[0] && c.start >= lu[1];
       const label = (lunch && n < 50 ? t('brk_lunch', { n }) : n >= 50 ? t('win', { n }) : t('brk', { n })) + ` · ${fmt(prevEnd)}–${fmt(c.start)}`;
-      y += 20; txt(ctx, label, cx, y, { px: 13, c: PAPER.faint, max: cw }); y += 9; rule(ctx, pad, y, W - pad);
+      y += 20; txt(ctx, label, cx, y, { px: 13, c: PAL.faint, max: cw }); y += 9; rule(ctx, pad, y, W - pad);
     }
     const top = y, pr = periodRange(c.blocks), pn = `${P[pr.a].name}.${pr.z > pr.a ? '–' + P[pr.z].name + '.' : ''}`;
-    txt(ctx, fmt(c.start), tx, top + 26, { w: 600, px: 17 }); txt(ctx, fmt(c.end), tx, top + 46, { px: 14, c: PAPER.mute }); txt(ctx, pn, tx, top + 64, { px: 12, c: PAPER.faint, max: cx - tx - 8 });
+    txt(ctx, fmt(c.start), tx, top + 26, { w: 600, px: 17 }); txt(ctx, fmt(c.end), tx, top + 46, { px: 14, c: PAL.mute }); txt(ctx, pn, tx, top + 64, { px: 12, c: PAL.faint, max: cx - tx - 8 });
     let yy = top + 26;
     if (c.blocks.length === 1) {
       const b = c.blocks[0], l = b.l;
       ctx.font = font(700, 15); const rooms = S.sel.type === 'room' ? '' : fitText(ctx, roomText(b), cw * 0.45), rw = rooms ? ctx.measureText(rooms).width + 12 : 0;
       for (const line of wrapText((ctx.font = font(600, 17), ctx), subj(l).name + (b.n > 1 ? ` · ${t('x_periods', { n: b.n })}` : ''), cw - rw - 16, 2)) { txt(ctx, line, cx + 14, yy, { w: 600, px: 17 }); yy += 22; }
       if (rooms) txt(ctx, rooms, W - pad, top + 26, { w: 700, px: 15, align: 'right' });
-      const meta = unesc(metaHtml(l, S.sel, false)); if (meta && meta !== '—') { for (const line of wrapText((ctx.font = font(400, 14), ctx), meta, cw - 16, 2)) { txt(ctx, line, cx + 14, yy - 2, { px: 14, c: PAPER.mute }); yy += 19; } }
+      const meta = unesc(metaHtml(l, S.sel, false)); if (meta && meta !== '—') { for (const line of wrapText((ctx.font = font(400, 14), ctx), meta, cw - 16, 2)) { txt(ctx, line, cx + 14, yy - 2, { px: 14, c: PAL.mute }); yy += 19; } }
       yy = Math.max(yy, top + 70);
       if (!o.dry) rrect(ctx, cx, top + 12, 4, yy - top - 22, 2, inkOf(l, o.bw));
     } else {
@@ -1876,61 +2127,340 @@ function drawDay(ctx, o) {
         ctx.font = font(700, 14); const rooms = S.sel.type === 'room' ? '' : fitText(ctx, roomText(b), cw * 0.4), rw = rooms ? ctx.measureText(rooms).width + 12 : 0;
         if (!o.dry) rrect(ctx, cx + 14, yy - 9, 8, 8, 2, inkOf(l, o.bw));
         const w1 = txt(ctx, (main || sub) + own, cx + 28, yy, { w: 600, px: 14, max: cw - 28 - rw });
-        if (main && sub) txt(ctx, sub, cx + 34 + w1, yy, { px: 13, c: PAPER.mute, max: Math.max(0, cw - 34 - w1 - rw) });
+        if (main && sub) txt(ctx, sub, cx + 34 + w1, yy, { px: 13, c: PAL.mute, max: Math.max(0, cw - 34 - w1 - rw) });
         if (rooms) txt(ctx, rooms, W - pad, yy, { w: 700, px: 14, align: 'right' });
         yy += 21;
       }
       yy = Math.max(yy + 4, top + 70);
-      if (!o.dry) rrect(ctx, cx, top + 12, 4, yy - top - 22, 2, o.bw ? PAPER.ink : inkOf(c.blocks[0].l, false));
+      if (!o.dry) rrect(ctx, cx, top + 12, 4, yy - top - 22, 2, o.bw ? PAL.ink : inkOf(c.blocks[0].l, false));
     }
     y = yy; rule(ctx, pad, y, W - pad); prevEnd = Math.max(prevEnd ?? 0, c.end);
   }
-  return outFoot(ctx, o, y);
+  return outFoot(ctx, o, y, 'day');
 }
-function drawWeek(ctx, o) {
-  const pad = 28, W = o.W, P = DATA.periods, days = [0, 1, 2, 3, 4], dIsos = days.map((d) => iso(dateOfDay(d))), offs = dIsos.map(noSchool);
-  const sub = `${capFirst(fmtD(dateOfDay(0), { day: 'numeric', month: 'long' }))} – ${fmtD(dateOfDay(4), { day: 'numeric', month: 'long', year: 'numeric' })}`;
-  let y = outHead(ctx, o, sub, '');
-  y = outEvents(ctx, { ...o, what: 'week' }, y, dIsos);
-  const used = o.ls.flatMap((l) => Array.from({ length: l.n }, (_, k) => l.p + k)), lo = used.length ? Math.min(...used) : 0, hi = used.length ? Math.max(...used) : P.length - 1;
-  const pw = 58, gx = pad + pw, cw = (W - pad - gx) / 5, top = y;
-  // day heads
-  y += 8;
-  days.forEach((d, i) => { const x = gx + i * cw + 8, dt = dateOfDay(d); txt(ctx, t('d_long')[d], x, y + 16, { w: 600, px: 14, max: cw - 16 }); txt(ctx, `${dt.getDate()}.${dt.getMonth() + 1}.`, x, y + 34, { px: 13, c: PAPER.mute }); });
-  y += 46; rule(ctx, pad, y, W - pad, PAPER.ink); y += 1;
-  const whoOf = (l) => S.sel.type === 'teacher' ? l.c.map((id) => IDX.class[id] && IDX.class[id].short).filter(Boolean).join(', ')
-    : S.sel.type === 'room' ? [...l.c.map((id) => IDX.class[id] && IDX.class[id].short), ...l.t.map((id) => IDX.teacher[id] && IDX.teacher[id].short)].filter(Boolean).join(' · ')
-      : l.t.map((id) => IDX.teacher[id] && (IDX.teacher[id].short || IDX.teacher[id].name)).filter(Boolean).join(', ');
-  const rowsTop = y;
-  for (let p = lo; p <= hi; p++) {
-    const cells = days.map((d) => ({ here: o.ls.filter((l) => l.d === d && l.p === p).sort((a, b) => subj(a).name.localeCompare(subj(b).name)), cont: o.ls.filter((l) => l.d === d && l.p < p && p < l.p + l.n) }));
-    const h = Math.max(44, ...cells.map((c, i) => offs[i] ? 0 : 10 + c.here.length * 38 + c.cont.length * 20));
-    txt(ctx, `${P[p].name}.`, pad + 2, y + 21, { w: 700, px: 15, max: pw - 6 }); txt(ctx, fmt(mins(P[p].start)), pad + 2, y + 38, { px: 12, c: PAPER.mute });
-    cells.forEach((c, i) => {
-      const x = gx + i * cw; let cy = y + 6;
-      if (offs[i]) return;
-      for (const l of c.here) {
-        if (!o.dry) { rrect(ctx, x + 6, cy, cw - 12, 34, 5, o.bw ? PAPER.bg : PAPER.wash); rrect(ctx, x + 6, cy, 4, 34, 2, inkOf(l, o.bw)); }
-        ctx.font = font(700, 12.5);
-        const room = S.sel.type === 'room' ? '' : fitText(ctx, l.r.map((id) => IDX.room[id] && IDX.room[id].short).filter(Boolean).join(', '), cw * 0.45), rw = room ? ctx.measureText(room).width + 8 : 0;
-        const nx = l.n > 1 ? ' ×' + l.n : '', room0 = cw - 27 - rw; ctx.font = font(600, 13); // the full subject name when it fits
-        txt(ctx, (ctx.measureText(subj(l).name + nx).width <= room0 ? subj(l).name : (subj(l).short || subj(l).name)) + nx, x + 15, cy + 14, { w: 600, px: 13, max: room0 });
-        if (room) txt(ctx, room, x + cw - 10, cy + 14, { w: 700, px: 12.5, align: 'right' });
-        const who = whoOf(l); if (who) txt(ctx, who, x + 15, cy + 29, { px: 11.5, c: PAPER.mute, max: cw - 25 });
-        cy += 38;
-      }
-      for (const l of c.cont) { ctx.font = font(400, 12); txt(ctx, '↳ ' + (ctx.measureText('↳ ' + subj(l).name).width <= cw - 25 ? subj(l).name : (subj(l).short || subj(l).name)), x + 15, cy + 13, { px: 12, c: PAPER.faint, max: cw - 25 }); cy += 20; }
-    });
-    y += h; rule(ctx, pad, y, W - pad);
+
+// ---- the week as a grid (week, planner, mini, wallpaper) ----
+// Rows: the periods in use, plus a thin lunch row for a class. Cells: a day's lesson (or parallel groups) spanning
+// the periods it covers, so a double lesson is one tall cell.
+function gridModel(ls, lunch) {
+  const P = DATA.periods, cells = [];
+  for (let d = 0; d < 5; d++) {
+    let last = null;
+    for (const c of dayClusters(ls, d)) {
+      const pr = periodRange(c.blocks);
+      if (last && pr.a <= last.z) { last.z = Math.max(last.z, pr.z); last.end = Math.max(last.end, c.end); last.blocks.push(...c.blocks); }
+      else cells.push((last = { d, a: pr.a, z: pr.z, start: c.start, end: c.end, blocks: [...c.blocks] }));
+    }
   }
-  // days off: one band down the column with the reason
-  offs.forEach((off, i) => {
-    if (!off) return; const x = gx + i * cw;
-    if (!o.dry) { ctx.fillStyle = PAPER.off; ctx.fillRect(x + 1, rowsTop, cw - 1, y - rowsTop); }
-    const lines = wrapText((ctx.font = font(600, 13), ctx), off.title, cw - 20, 3); lines.forEach((ln, k) => txt(ctx, ln, x + cw / 2, rowsTop + 24 + k * 17, { w: 600, px: 13, c: PAPER.mute, align: 'center' }));
+  if (!cells.length) return { rows: [], cells };
+  const lo = Math.min(...cells.map((c) => c.a)), hi = Math.max(...cells.map((c) => c.z)), bands = new Map(), cid = lunch && selClassId();
+  if (cid) for (let d = 0; d < 5; d++) {
+    const lu = lunchOf(cid, d); if (!lu) continue;
+    let p = -1; for (let q = lo; q <= hi; q++) if (mins(P[q].start) < lu[0]) p = q;
+    if (p >= lo && p < hi) { if (!bands.has(p)) bands.set(p, []); bands.get(p).push({ d, a: lu[0], b: lu[1] }); }
+  }
+  const rows = [], at = {};
+  for (let p = lo; p <= hi; p++) { at[p] = rows.length; rows.push({ p }); if (bands.has(p)) rows.push({ lunch: bands.get(p) }); }
+  cells.forEach((c) => { c.i = at[c.a]; c.j = at[c.z]; });
+  return { rows, cells };
+}
+// Row heights: at least `base` (a lunch row `band`); a cell that needs more grows the period rows it spans.
+function gridHeights(G, base, band, need) {
+  const h = G.rows.map((r) => (r.lunch ? band : base));
+  [...G.cells].sort((a, b) => a.j - a.i - (b.j - b.i)).forEach((c) => {
+    const have = h.slice(c.i, c.j + 1).reduce((s, x) => s + x, 0), want = need(c); if (want <= have) return;
+    const ps = []; for (let r = c.i; r <= c.j; r++) if (!G.rows[r].lunch) ps.push(r);
+    ps.forEach((r) => { h[r] += (want - have) / ps.length; });
   });
-  if (!o.dry) for (let i = 0; i <= 5; i++) { ctx.fillStyle = PAPER.line; ctx.fillRect(gx + i * cw, top, 1, y - top); } // column rules
-  return outFoot(ctx, o, y);
+  return h;
+}
+const gridY = (h, top) => { const y = [top]; h.forEach((x, i) => y.push(y[i] + x)); return y; };
+const whoOf = (l) => S.sel.type === 'teacher' ? l.c.map((id) => IDX.class[id] && IDX.class[id].short).filter(Boolean).join(', ')
+  : S.sel.type === 'room' ? [...l.c.map((id) => IDX.class[id] && IDX.class[id].short), ...l.t.map((id) => IDX.teacher[id] && IDX.teacher[id].short)].filter(Boolean).join(' · ')
+    : l.t.map((id) => IDX.teacher[id] && (IDX.teacher[id].short || IDX.teacher[id].name)).filter(Boolean).join(', ');
+const roomOf = (b) => (S.sel.type === 'room' ? '' : roomText(b));
+// on a teacher's or a room's small drawings the class comes first ("7B Kunst")
+const classOf = (l) => (S.sel.type === 'teacher' || S.sel.type === 'room' ? l.c.map((id) => IDX.class[id] && IDX.class[id].short).filter(Boolean).join(', ') : '');
+function roomFit(ctx, b, w, px, wt) {
+  const r = roomOf(b); if (!r || measure(ctx, r, wt, px) <= w) return r;
+  const all = [...new Set(b.parts.flatMap((x) => x.l.r))].map((id) => IDX.room[id] && IDX.room[id].short).filter(Boolean);
+  for (const v of [all.join('/'), all[0] || '']) if (v && measure(ctx, v, wt, px) <= w) return v;
+  return fitText(ctx, all[0] || r, w);
+}
+// the full subject name when it fits, else the short one
+function nameFit(ctx, l, w, px, wt) { const n = subj(l).name; return measure(ctx, n, wt, px) <= w ? n : subj(l).short || n; }
+// Period labels, lunch rows, days off and the rules of a grid; the cells are drawn by `cell`.
+function gridFrame(ctx, o, G, g) {
+  const { x0, tw, cw, top, h, offs } = g, ys = gridY(h, top), xr = x0 + tw + cw * 5 + (g.extra || 0), P = DATA.periods;
+  G.rows.forEach((r, i) => {
+    if (r.lunch) {
+      if (!o.dry) r.lunch.forEach((b) => { ctx.fillStyle = PAL.wash; ctx.fillRect(x0 + tw + b.d * cw + 1, ys[i] + 1, cw - 1, h[i] - 1); });
+      txt(ctx, t('out_lunch'), x0 + 2, ys[i] + h[i] / 2 + g.lpx * 0.36, { w: 600, px: g.lpx, c: PAL.mute, max: tw - 4 });
+      r.lunch.forEach((b) => txt(ctx, `${fmt(b.a)}–${fmt(b.b)}`, x0 + tw + b.d * cw + g.ip, ys[i] + h[i] / 2 + g.lpx * 0.36, { px: g.lpx, c: PAL.mute, max: cw - g.ip * 2 }));
+    } else g.label(ctx, P[r.p], x0, ys[i], tw, h[i]);
+    if (i < G.rows.length - 1) rule(ctx, x0, ys[i + 1], xr);
+  });
+  offBands(ctx, o, x0 + tw, cw, top, ys[ys.length - 1], offs);
+  G.cells.forEach((c) => {
+    const x = x0 + tw + c.d * cw, y = ys[c.i], h = ys[c.j + 1] - y;
+    if (c.j > c.i && !o.dry) { ctx.fillStyle = PAL.bg; ctx.fillRect(x + 1, y + 1, cw - 1, h - 1); } // no row rule through a double lesson
+    g.cell(ctx, c, x, y, cw, h);
+  });
+  return ys[ys.length - 1];
+}
+// days off: the column shaded, with the reason (a holiday, the break)
+function offBands(ctx, o, x0, cw, top, bottom, offs) {
+  offs.forEach((off, d) => {
+    if (!off) return; const x = x0 + d * cw;
+    if (!o.dry) { ctx.fillStyle = PAL.off; ctx.fillRect(x + 1, top, cw - 1, bottom - top); }
+    wrapText((ctx.font = font(600, 13), ctx), off.title, cw - 20, 3).forEach((ln, k) => txt(ctx, ln, x + cw / 2, top + 24 + k * 17, { w: 600, px: 13, c: PAL.mute, align: 'center' }));
+  });
+}
+function weekHead(ctx, o, x0, cw, y, sub) { // weekday and date over each column
+  for (let d = 0; d < 5; d++) { const x = x0 + d * cw + 8, dt = dateOfDay(d); txt(ctx, t('d_long')[d], x, y + 16, { w: 600, px: 14, max: cw - 16 }); if (sub !== false) txt(ctx, `${dt.getDate()}.${dt.getMonth() + 1}.`, x, y + 34, { px: 13, c: PAL.mute }); }
+}
+const weekSub = () => `${capFirst(fmtD(dateOfDay(0), { day: 'numeric', month: 'long' }))} – ${fmtD(dateOfDay(4), { day: 'numeric', month: 'long', year: 'numeric' })} · ${t('home_week', { n: isoWeek(dateOfDay(0)) })}`;
+function drawWeek(ctx, o) {
+  const pad = 28, W = o.W, dIsos = [0, 1, 2, 3, 4].map((d) => iso(dateOfDay(d))), offs = dIsos.map(noSchool);
+  let y = outHead(ctx, o, ename(o.e), weekSub(), headLine(o));
+  y = outEvents(ctx, o, y, dIsos);
+  const G = gridModel(o.ls.filter((l) => !offs[l.d]), true), tw = 62, gx = pad + tw, cw = (W - pad - gx) / 5, top = y;
+  y += 8; weekHead(ctx, o, gx, cw, y); y += 46; rule(ctx, pad, y, W - pad, PAL.ink); y += 1;
+  if (!G.rows.length) { // no lessons all week: the days off, or a free week
+    offBands(ctx, o, gx, cw, y, y + 150, offs);
+    if (!offs.some(Boolean)) txt(ctx, t('wk_free'), W / 2, y + 60, { w: 600, px: 16, align: 'center', c: PAL.mute });
+    if (!o.dry) for (let i = 0; i <= 5; i++) { ctx.fillStyle = PAL.line; ctx.fillRect(gx + i * cw, top, 1, y + 150 - top); }
+    return outFoot(ctx, o, y + 150, 'week');
+  }
+  const need = (c) => 12 + c.blocks.length * 38 - 4;
+  const end = gridFrame(ctx, o, G, { x0: pad, tw, cw, top: y, h: gridHeights(G, 56, 22, need), offs, lpx: 11.5, ip: 15,
+    label: (cx, p, x, yy) => { txt(cx, `${p.name}.`, x + 2, yy + 20, { w: 700, px: 15, max: tw - 6 }); txt(cx, p.start.replace(/^0/, ''), x + 2, yy + 37, { px: 12, c: PAL.mute }); txt(cx, p.end.replace(/^0/, ''), x + 2, yy + 52, { px: 11.5, c: PAL.faint }); },
+    cell: (cx, c, x, yy, w, h) => {
+      const k = c.blocks.length, gap = 4, ch = (h - 12 - gap * (k - 1)) / k;
+      c.blocks.forEach((b, i) => {
+        const cy = yy + 6 + i * (ch + gap), l = b.l;
+        if (!o.dry) { rrect(cx, x + 6, cy, w - 12, ch, 5, o.bw ? PAL.bg : PAL.wash); rrect(cx, x + 6, cy, 4, ch, 2, inkOf(l, o.bw)); }
+        cx.font = font(700, 12.5); const room = fitText(cx, roomOf(b), w * 0.45), rw = room ? cx.measureText(room).width + 8 : 0, room0 = w - 27 - rw;
+        txt(cx, nameFit(cx, l, room0, 13, 600), x + 15, cy + 15, { w: 600, px: 13, max: room0 });
+        if (room) txt(cx, room, x + w - 10, cy + 15, { w: 700, px: 12.5, align: 'right' });
+        const who = [...(k > 1 ? groupLabels(l, S.sel).filter((g) => g !== subj(l).name) : []), whoOf(l), b.start !== c.start || b.end !== c.end ? `${fmt(b.start)}–${fmt(b.end)}` : ''].filter(Boolean).join(' · ');
+        if (who) txt(cx, who, x + 15, cy + 30, { px: 11.5, c: PAL.mute, max: w - 25 });
+        if (k === 1 && c.z > c.a && ch >= 64) txt(cx, `${fmt(b.start)}–${fmt(b.end)}`, x + 15, cy + ch - 9, { px: 11.5, c: PAL.faint, max: w - 25 }); // a double lesson: its whole time
+      });
+    } });
+  if (!o.dry) for (let i = 0; i <= 5; i++) { ctx.fillStyle = PAL.line; ctx.fillRect(gx + i * cw, top, 1, end - top); }
+  return outFoot(ctx, o, end, 'week');
+}
+// Planner: the week with lines to write on under every lesson, events of each day, and a column for notes.
+function drawPlan(ctx, o) {
+  const pad = 28, W = o.W, dIsos = [0, 1, 2, 3, 4].map((d) => iso(dateOfDay(d))), offs = dIsos.map(noSchool);
+  o = { ...o, compact: true };
+  let y = outHead(ctx, o, ename(o.e), weekSub(), headLine(o));
+  const G = gridModel(o.ls.filter((l) => !offs[l.d]), true), tw = 56, cw = (W - pad * 2 - tw) / 5.8, gx = pad + tw, nx = gx + cw * 5, top = y;
+  const offset = new Set(offs.filter(Boolean)), evs = dIsos.map((d) => eventsOn(d).filter((x) => evRelevant(x, S.sel) && x.type !== 'holiday' && !offset.has(x)).slice(0, 3));
+  const evH = Math.max(0, ...evs.map((x) => x.length)) * 16;
+  y += 8;
+  for (let d = 0; d < 5; d++) {
+    const x = gx + d * cw + 8; txt(ctx, `${t('d_long')[d]} ${dm(dIsos[d])}`, x, y + 16, { w: 600, px: 14, max: cw - 16 });
+    evs[d].forEach((ev, k) => { const ey = y + 36 + k * 16; ctx.beginPath(); ctx.arc(x + 3, ey - 4, 3, 0, 7); ctx.fillStyle = o.bw ? PAL.ink : evColor(ev); ctx.fill(); txt(ctx, (ev.time ? ev.time + ' ' : '') + ev.title, x + 11, ey, { px: 11.5, c: PAL.mute, max: cw - 24 }); });
+  }
+  txt(ctx, t('out_notes'), nx + 8, y + 16, { w: 600, px: 14, max: W - pad - nx - 16 });
+  y += 28 + evH; rule(ctx, pad, y, W - pad, PAL.ink); y += 1;
+  let end = y;
+  if (G.rows.length) {
+    const per = G.rows.filter((r) => !r.lunch).length, base = Math.max(62, Math.min(96, (W / 1.45 - y - 94 - (G.rows.length - per) * 18) / per));
+    end = gridFrame(ctx, o, G, { x0: pad, tw, cw, top: y, h: gridHeights(G, base, 18, (c) => 8 + c.blocks.length * 62), offs, extra: W - pad - nx, lpx: 10.5, ip: 10,
+      label: (cx, p, x, yy) => { txt(cx, `${p.name}.`, x + 2, yy + 19, { w: 700, px: 14, max: tw - 6 }); txt(cx, p.start.replace(/^0/, ''), x + 2, yy + 35, { px: 11.5, c: PAL.mute }); },
+      cell: (cx, c, x, yy, w, h) => {
+        const k = c.blocks.length, ch = (h - 4) / k;
+        c.blocks.forEach((b, i) => {
+          const cy = yy + 2 + i * ch, l = b.l;
+          if (!o.dry) rrect(cx, x + 7, cy + 7, 4, 15, 2, inkOf(l, o.bw));
+          cx.font = font(700, 12); const room = fitText(cx, roomOf(b), w * 0.4), rw = room ? cx.measureText(room).width + 8 : 0, room0 = w - 26 - rw;
+          const gl = [classOf(l), k > 1 ? groupLabels(l, S.sel).filter((g) => g !== subj(l).name).join(', ') : ''].filter(Boolean).join(' · '); // whose lesson
+          txt(cx, nameFit(cx, l, room0, 13, 600), x + 16, cy + 19, { w: 600, px: 13, max: room0 });
+          if (gl) txt(cx, gl, x + 16, cy + 35, { px: 11.5, c: PAL.mute, max: w - 24 });
+          if (room) txt(cx, room, x + w - 8, cy + 19, { w: 700, px: 12, align: 'right' });
+          if (!o.dry) for (let ly = cy + 46; ly <= cy + ch - 6; ly += 20) rule(cx, x + 8, ly, x + w - 8, PAL.line2);
+        });
+      } });
+  } else { end = y + 150; offBands(ctx, o, gx, cw, y, end, offs); if (!offs.some(Boolean)) txt(ctx, t('wk_free'), gx + cw * 2.5, y + 60, { w: 600, px: 16, align: 'center', c: PAL.mute }); }
+  if (!o.dry) {
+    for (let ly = y + 26; ly <= end - 8; ly += 20) rule(ctx, nx + 8, ly, W - pad - 4, PAL.line2); // notes
+    for (let i = 0; i <= 5; i++) { ctx.fillStyle = PAL.line; ctx.fillRect(gx + i * cw, top, 1, end - top); }
+  }
+  return outFoot(ctx, o, end, 'week');
+}
+// Mini: the usual week small enough to glue into a notebook (A5): short names and rooms, no teachers or dates.
+function drawMini(ctx, o) {
+  PAL = o.pal || PAPER;
+  const pad = 16, W = o.W, H0 = Math.round(W / 1.45), G = gridModel(o.ls, true), tw = 40, cw = (W - pad * 2 - tw) / 5;
+  if (!o.dry) { ctx.fillStyle = PAL.bg; ctx.fillRect(0, 0, W, 99999); }
+  owl(ctx, pad, 12, 20, PAL.ink);
+  const nw = txt(ctx, ename(o.e), pad + 26, 29, { w: 700, px: 18, max: W - pad * 2 - 140 });
+  txt(ctx, kjText(o.e) || 'Tallinna Õismäe Gümnaasium', W - pad, 29, { px: 10.5, c: PAL.mute, align: 'right', max: W - pad * 2 - 40 - nw });
+  let y = 44;
+  for (let d = 0; d < 5; d++) txt(ctx, t('d_long')[d], pad + tw + d * cw + 6, y + 11, { w: 600, px: 10.5, c: PAL.mute, max: cw - 10 });
+  y += 17; rule(ctx, pad, y, W - pad, PAL.ink); y += 1;
+  if (!G.rows.length) return Math.max(H0, outNone(ctx, o, y, t('wk_free')) + 10);
+  const per = G.rows.filter((r) => !r.lunch).length, bands = G.rows.length - per;
+  const base = Math.max(22, Math.min(48, (H0 - y - 24 - bands * 13) / per)), top = y;
+  const end = gridFrame(ctx, o, G, { x0: pad, tw, cw, top: y, h: gridHeights(G, base, 13, (c) => 6 + Math.min(c.blocks.length, 2) * 15), offs: [], lpx: 8.5, ip: 6,
+    label: (cx, p, x, yy, w, h) => { txt(cx, `${p.name}.`, x + 1, yy + h / 2 + 1, { w: 700, px: 11, max: tw - 4 }); txt(cx, p.start.replace(/^0/, ''), x + 1, yy + h / 2 + 11, { px: 8.5, c: PAL.mute }); },
+    cell: (cx, c, x, yy, w, h) => {
+      const bl = c.blocks.length > 2 ? [null] : c.blocks, lh = (h - 4) / bl.length;
+      bl.forEach((b, i) => {
+        const cy = yy + 2 + i * lh, l = b ? b.l : c.blocks[0].l;
+        if (!o.dry) { rrect(cx, x + 3, cy + 1, w - 6, lh - 2, 3, o.bw ? PAL.bg : PAL.wash); rrect(cx, x + 3, cy + 1, 3, lh - 2, 1.5, inkOf(l, o.bw && !!b)); }
+        const by = cy + Math.min(lh / 2 + 4, 13);
+        if (!b) { txt(cx, [...new Set(c.blocks.map((x2) => subj(x2.l).short || subj(x2.l).name))].join(' / '), x + 9, by, { w: 600, px: 10.5, max: w - 14 }); return; }
+        const room = roomFit(cx, b, w * 0.45, 9.5, 700), rw = room ? measure(cx, room, 700, 9.5) + 5 : 0;
+        const cl = classOf(l), cw2 = cl ? txt(cx, cl, x + 9, by, { w: 700, px: 10.5, max: (w - 15 - rw) * 0.45 }) + 4 : 0; // the subject keeps room too
+        txt(cx, nameFit(cx, l, w - 15 - rw - cw2, 10.5, cl ? 400 : 600), x + 9 + cw2, by, { w: cl ? 400 : 600, px: 10.5, max: w - 15 - rw - cw2 });
+        if (room) txt(cx, room, x + w - 6, by, { w: 700, px: 9.5, align: 'right' });
+      });
+    } });
+  if (!o.dry) for (let i = 0; i <= 5; i++) { ctx.fillStyle = PAL.line; ctx.fillRect(pad + tw + i * cw, top, 1, end - top); }
+  txt(ctx, SITE_URL, pad, end + 16, { px: 8.5, c: PAL.faint });
+  return Math.max(H0, end + 24);
+}
+// Phone wallpaper: the usual week below the lock screen clock, colour chips, light or dark.
+function drawWall(ctx, o) {
+  PAL = o.pal; const W = o.W, H = o.H, pad = 14, tw = 30, cw = (W - pad * 2 - tw) / 5, G = gridModel(o.ls, true);
+  if (!o.dry) { ctx.fillStyle = PAL.bg; ctx.fillRect(0, 0, W, H); }
+  let y = Math.round(H * 0.33);
+  const nw = txt(ctx, ename(o.e), pad, y, { w: 700, px: 19, max: W - pad * 2 });
+  txt(ctx, t('out_tt'), pad + nw + 8, y, { w: 500, px: 13, c: PAL.mute, max: W - pad * 2 - nw - 8 });
+  y += 12;
+  for (let d = 0; d < 5; d++) txt(ctx, t('d_short')[d], pad + tw + d * cw + cw / 2, y + 14, { w: 600, px: 11.5, c: PAL.mute, align: 'center', max: cw - 4 });
+  y += 22;
+  if (!G.rows.length) return H;
+  // rows share the space between the clock and the bottom; a very long day may use the bottom too, in small rows
+  const per = G.rows.filter((r) => !r.lunch).length, bands = G.rows.length - per, room = (bottom) => (bottom - y - bands * 14) / per;
+  let base = room(H * 0.9); if (base < 24) base = room(H - 12);
+  const tight = base < 24; base = Math.min(54, Math.max(4, base));
+  let h = gridHeights(G, base, 14, (c) => (tight ? 0 : 4 + Math.min(c.blocks.length, 2) * 22)); const sum = h.reduce((a, x) => a + x, 0);
+  if (sum > H - 12 - y) h = h.map((x) => (x * (H - 12 - y)) / sum); // still too long: everything a bit smaller
+  gridFrame(ctx, o, G, { x0: pad, tw, cw, top: y, h, offs: [], lpx: 8, ip: 4,
+    label: (cx, p, x, yy, w, h) => { if (h >= 12) txt(cx, p.name, x + 1, yy + Math.min(h / 2 + 1, h - 1), { w: 700, px: Math.min(12, h - 1), max: tw - 3 }); if (h >= 24) txt(cx, p.start.replace(/^0/, ''), x + 1, yy + h / 2 + 11, { px: 8, c: PAL.mute, max: tw - 2 }); },
+    cell: (cx, c, x, yy, w, h) => {
+      const bl = c.blocks.length > 2 ? [null] : c.blocks, ch = (h - 4 - (bl.length - 1) * 2) / bl.length;
+      bl.forEach((b, i) => {
+        const cy = yy + 2 + i * (ch + 2), l = b ? b.l : c.blocks[0].l, col = inkOf(l, false);
+        if (!o.dry) { rrect(cx, x + 2, cy, w - 4, ch, 6, alpha(col, o.dark ? 0.3 : 0.17)); rrect(cx, x + 2, cy, 3, ch, 1.5, col); }
+        if (ch < 11) return; // no room for a word: the colour says it
+        if (!b) { txt(cx, t('x_groups', { n: c.blocks.length }), x + 8, cy + Math.min(ch / 2 + 4, 15), { w: 600, px: 10.5, max: w - 11 }); return; }
+        const two = ch >= 30, by = two ? cy + Math.min(ch / 2 - 1, 15) : cy + ch / 2 + 3.5;
+        txt(cx, nameFit(cx, l, w - 11, 11, 600), x + 8, by, { w: 600, px: 11, max: w - 11 });
+        const cl = classOf(l), room = two ? roomFit(cx, b, w - 11 - (cl ? measure(cx, cl + ' · ', 500, 9.5) : 0), 9.5, 500) : '';
+        if (two && (cl || room)) txt(cx, [cl, room].filter(Boolean).join(' · '), x + 8, by + 13, { w: 500, px: 9.5, c: PAL.mute, max: w - 11 });
+      });
+    } });
+  return H;
+}
+// The month: weeks Monday to Sunday, days off shaded, breaks and trips as bars, tests, homework and school dates.
+function drawMonth(ctx, o) {
+  const pad = 28, W = o.W, m = outMonth(), first = new Date(m.y, m.m, 1), days = new Date(m.y, m.m + 1, 0).getDate(), lead = (first.getDay() + 6) % 7;
+  let y = outHead(ctx, o, ename(o.e), capFirst(fmtD(first, { month: 'long', year: 'numeric' })), headLine(o));
+  const unit = (W - pad * 2) / 6.1, cws = [1, 1, 1, 1, 1, 0.55, 0.55].map((f) => f * unit), xs = cws.reduce((a, w) => [...a, a[a.length - 1] + w], [pad]);
+  const dayAt = (i) => new Date(m.y, m.m, 1 - lead + i);
+  for (let c = 0; c < 7; c++) txt(ctx, capFirst(fmtD(dayAt(c), { weekday: c < 5 ? 'long' : 'short' })), xs[c] + 8, y + 18, { w: 600, px: 13.5, c: c < 5 ? PAL.ink : PAL.mute, max: cws[c] - 12 });
+  y += 28; rule(ctx, pad, y, W - pad, PAL.ink); y += 1;
+  const rel = allEvents().filter((e) => evRelevant(e, S.sel)), crs = new Map(), C = courseInfo();
+  if (C) C.rows.forEach((r) => r.dates.forEach((d) => { if (!crs.has(d)) crs.set(d, []); if (!crs.get(d).includes(r.name)) crs.get(d).push(r.name); }));
+  const used = new Set(), weeks = Math.ceil((lead + days) / 7);
+  for (let wk = 0; wk < weeks; wk++) {
+    const ds = Array.from({ length: 7 }, (_, c) => dayAt(wk * 7 + c)), is = ds.map(iso), a = is[0], z = is[6];
+    const multi = rel.filter((e) => e.end && e.end > e.date && e.date <= z && e.end >= a).sort((p, q) => p.date.localeCompare(q.date));
+    const lanes = [], lane = new Map(); multi.forEach((e) => { let k = lanes.findIndex((end) => end < e.date); if (k < 0) { k = lanes.length; lanes.push(''); } lanes[k] = e.end; lane.set(e, k); });
+    const singles = is.map((d) => rel.filter((e) => !(e.end && e.end > e.date) && e.date === d).sort((p, q) => (p.time || '').localeCompare(q.time || '')));
+    const lines = is.map((d, c) => (ds[c].getMonth() === m.m ? singles[c].length + (crs.has(d) ? 1 : 0) : 0));
+    const lt = 30 + lanes.length * 19, rh = Math.max(92, lt + Math.min(5, Math.max(...lines)) * 17 + 8);
+    if (!o.dry) {
+      ds.forEach((d, c) => { const off = c >= 5 || (d.getMonth() === m.m && noSchool(is[c])); if (off) { ctx.fillStyle = PAL.off; ctx.fillRect(xs[c] + 1, y + 1, cws[c] - 1, rh - 1); } });
+      for (let c = 0; c <= 7; c++) { ctx.fillStyle = PAL.line; ctx.fillRect(xs[c], y, 1, rh); }
+    }
+    ds.forEach((d, c) => txt(ctx, String(d.getDate()), xs[c] + 8, y + 20, { w: 700, px: 15, c: d.getMonth() === m.m ? PAL.ink : PAL.line2 }));
+    multi.forEach((e) => {
+      const c0 = Math.max(0, is.findIndex((d) => d >= e.date)), c1 = is.reduce((k, d, c) => (d <= e.end ? c : k), 0), by = y + 28 + lane.get(e) * 19, x = xs[c0] + 3, w = xs[c1 + 1] - xs[c0] - 6;
+      if (!o.dry) rrect(ctx, x, by, w, 16, 4, o.bw ? PAL.wash : alpha(evColor(e), 0.2));
+      txt(ctx, e.title, x + 6, by + 12, { w: 600, px: 11.5, c: PAL.ink, max: w - 10 }); used.add(e.type);
+    });
+    ds.forEach((d, c) => {
+      if (d.getMonth() !== m.m) return;
+      const items = [...singles[c].map((e) => ({ e, s: (e.time ? e.time + ' ' : '') + e.title })), ...(crs.has(is[c]) ? [{ crs: true, s: t('out_crs', { s: crs.get(is[c]).join(', ') }) }] : [])];
+      const cap = items.length > 5 ? 4 : 5;
+      items.slice(0, cap).forEach((it, k) => {
+        const ly = y + lt + 11 + k * 17, x = xs[c] + 8;
+        if (it.crs) { if (!o.dry) rrect(ctx, x, ly - 8, 7, 7, 1.5, PAL.ink); } else { ctx.beginPath(); ctx.arc(x + 3.5, ly - 4.5, 3.5, 0, 7); ctx.fillStyle = o.bw ? PAL.ink : evColor(it.e); ctx.fill(); used.add(it.e.type); }
+        txt(ctx, it.s, x + 12, ly, { w: it.crs ? 600 : 400, px: 11.5, c: PAL.ink, max: cws[c] - 22 });
+      });
+      if (items.length > cap) txt(ctx, t('w_more', { n: items.length - cap }), xs[c] + 20, y + lt + 11 + cap * 17, { px: 11, c: PAL.mute, max: cws[c] - 24 });
+    });
+    y += rh; rule(ctx, pad, y, W - pad);
+  }
+  // what the colours mean
+  let lx = pad; y += 22;
+  for (const k of Object.keys(EV_TYPES).filter((k) => used.has(k))) {
+    const label = t('ev_t_' + k), w = measure(ctx, label, 400, 12) + 30; if (lx + w > W - pad) { lx = pad; y += 18; }
+    ctx.beginPath(); ctx.arc(lx + 4, y - 4, 4, 0, 7); ctx.fillStyle = o.bw ? PAL.ink : EV_TYPES[k][1]; ctx.fill();
+    txt(ctx, label, lx + 13, y, { px: 12, c: PAL.mute }); lx += w;
+  }
+  return outFoot(ctx, o, y, 'events');
+}
+// The canteen's week: each day's dishes, the vegetarian option, allergens (the ones the user marked stand out).
+function drawMenu(ctx, o) {
+  const pad = 28, W = o.W, w = outMenuWeek(), cid = selClassId();
+  if (!w) { const y = outHead(ctx, o, t('m_lunch'), t('m_none'), ''); return outFoot(ctx, o, y, 'menu'); }
+  const from = new Date(w.from + 'T12:00:00'), to = new Date(w.to + 'T12:00:00'), lg = wtr(w).legend || w.legend || {}, mine = myAlg();
+  const lus = cid ? [0, 1, 2, 3, 4].map((d) => lunchOf(cid, d)) : [], same = lus.length && lus.every((x) => x && lus[0] && x[0] === lus[0][0]);
+  const when = !cid ? '' : same ? `${fmt(lus[0][0])}–${fmt(lus[0][1])}` : lus.map((x, d) => (x ? `${t('d_short')[d]} ${fmt(x[0])}` : '')).filter(Boolean).join(', ');
+  let y = outHead(ctx, o, t('m_lunch'), `${capFirst(fmtD(from, { day: 'numeric', month: 'long' }))} – ${fmtD(to, { day: 'numeric', month: 'long', year: 'numeric' })}`, when ? t('out_lunch_t', { c: ename(o.e), t: when }) : '');
+  rule(ctx, pad, y, W - pad, PAL.ink); y += 1;
+  const lx = pad + 150, lw = W - pad - lx;
+  const tags = (x) => (x.tags || []).filter((c) => lg[c] && c !== 'T');
+  const tagsW = (cs) => cs.reduce((s, c) => s + measure(ctx, c, 600, 10) + 12, 0);
+  const drawTags = (cs, x, yy) => cs.forEach((c) => {
+    const tw2 = measure(ctx, c, 600, 10) + 8, bad = mine.includes(c);
+    if (!o.dry) { if (bad) rrect(ctx, x, yy - 11, tw2, 15, 3, o.bw ? PAL.ink : PAL.bad); else { rrect(ctx, x, yy - 11, tw2, 15, 3, PAL.line2); rrect(ctx, x + 1, yy - 10, tw2 - 2, 13, 2.5, PAL.bg); } }
+    txt(ctx, c, x + 4, yy, { w: 600, px: 10, c: bad ? '#ffffff' : PAL.mute }); x += tw2 + 4;
+  });
+  // dishes one after another with a dot between, wrapped; each with its allergen tags. `indent`: the first line starts later
+  const flow = (list, x0, yy, maxW, indent) => {
+    let x = x0 + indent; const px = 13.5, sep = measure(ctx, ' · ', 400, px);
+    list.forEach((it, k) => {
+      const name = mtr(it).name, cs = tags(it), extra = cs.length ? tagsW(cs) + 4 : 0, w = measure(ctx, name, 400, px) + extra;
+      if (k && x + sep + w > x0 + maxW) { x = x0; yy += 20; } else if (k) { txt(ctx, '·', x + sep / 2, yy, { px, c: PAL.faint, align: 'center' }); x += sep; }
+      const dw = txt(ctx, name, x, yy, { px, max: x0 + maxW - x - extra });
+      drawTags(cs, x + dw + 6, yy); x += dw + extra;
+    });
+    return yy;
+  };
+  for (let i = 0; i < 5; i++) {
+    const items = (w.days[i] || []).filter(Boolean), d = new Date(from); d.setDate(d.getDate() + ((i - ((d.getDay() + 6) % 7)) + 7) % 7);
+    const top = y; let ly = y + 26;
+    txt(ctx, t('d_long')[i], pad, y + 26, { w: 600, px: 16, max: 140 }); txt(ctx, fmtD(d, { day: 'numeric', month: 'long' }), pad, y + 45, { px: 13, c: PAL.mute, max: 140 });
+    if (w.kcal && w.kcal[i]) txt(ctx, `${w.kcal[i]} kcal`, pad, y + 63, { px: 12, c: PAL.faint, max: 140 });
+    if (!items.length) { txt(ctx, '—', lx, ly, { px: 15, c: PAL.mute }); ly += 22; }
+    const strs = items.filter((x) => typeof x === 'string'), objs = items.filter((x) => typeof x === 'object'), main = objs.filter((x) => !x.alt), veg = objs.filter((x) => x.alt);
+    for (const x of strs) for (const ln of wrapText((ctx.font = font(400, 14), ctx), x, lw, 2)) { txt(ctx, ln, lx, ly, { px: 14 }); ly += 20; }
+    if (main.length) {
+      const x = main[0], cs = tags(x), nw = txt(ctx, mtr(x).name, lx, ly, { w: 600, px: 15.5, max: lw - tagsW(cs) - 6 });
+      drawTags(cs, lx + nw + 8, ly); ly += 19;
+      const info = mtr(x).info || x.info;
+      if (info) for (const ln of wrapText((ctx.font = font(400, 12.5), ctx), info, lw, 2)) { txt(ctx, ln, lx, ly, { px: 12.5, c: PAL.mute }); ly += 17; }
+      if (main.length > 1) ly = flow(main.slice(1), lx, ly + 4, lw, 0) + 21;
+      else ly += 4;
+    }
+    if (veg.length) { const vw = txt(ctx, t('m_veg') + ':', lx, ly + 2, { w: 600, px: 12.5, c: o.bw ? PAL.ink : PAL.veg, max: lw / 2 }); ly = flow(veg, lx, ly + 2, lw, vw + 8) + 21; }
+    y = Math.max(ly + 4, top + 78); rule(ctx, pad, y, W - pad);
+  }
+  y += 22;
+  const legend = Object.entries(lg).filter(([k]) => k !== 'T').map(([k, v]) => `${k} ${v}`).join(' · ');
+  if (legend) for (const ln of wrapText((ctx.font = font(400, 12), ctx), `${t('m_allerg')}: ${legend}`, W - pad * 2, 3)) { txt(ctx, ln, pad, y, { px: 12, c: PAL.mute }); y += 17; }
+  for (const note of (wtr(w).notes || w.notes || []).slice(0, 2)) for (const ln of wrapText((ctx.font = font(400, 12), ctx), note, W - pad * 2, 3)) { txt(ctx, ln, pad, y, { px: 12, c: PAL.faint }); y += 17; }
+  if (S.settings.lang !== 'et' && w.days.some((d) => d && d.some((x) => x && x.tr))) { txt(ctx, t('m_auto'), pad, y, { px: 12, c: PAL.faint, max: W - pad * 2 }); y += 17; }
+  return outFoot(ctx, o, y, 'menu');
 }
 
 /* ============ settings / help / toast ============ */
@@ -2011,9 +2541,11 @@ const actions = {
   view(a) { S.view = a.dataset.v; LS.set('view', S.view); if (S.view === 'meet') S.meet = []; render(); },
   day(a) { S.day = +a.dataset.d; if (a.dataset.agenda) { S.view = 'day'; LS.set('view', 'day'); window.scrollTo && window.scrollTo(0, 0); } render(); },
   fav: toggleFav, ics: exportICS, print: openOut,
-  outwhat(a) { OUT.what = a.dataset.v === 'week' ? 'week' : 'day'; openModal(outSheetHtml()); outPreview(); },
-  outmode(a) { setSetting('printMode', a.dataset.v === 'bw' ? 'bw' : 'color'); openModal(outSheetHtml()); outPreview(); },
-  outprint() { outPrint(OUT.what); }, outimg(a) { outImage(a.dataset.how); },
+  outwhat(a) { if (OUT_KINDS[a.dataset.v]) OUT.what = a.dataset.v; outShow(); },
+  outmode(a) { setSetting('printMode', a.dataset.v === 'bw' ? 'bw' : 'color'); outShow(); },
+  outtheme(a) { OUT.theme = a.dataset.v === 'light' ? 'light' : 'dark'; LS.set('wallTheme', OUT.theme); outShow(); },
+  outstep(a) { outStep(Number(a.dataset.o) < 0 ? -1 : 1); },
+  outprint() { outPrint(); }, outimg(a) { outImage(a.dataset.how); }, outlock: outLock,
   refresh() { load(true); },
   settings() { openModal(settingsHtml()); }, help() { openModal(helpHtml()); }, close: closeModal,
   reset() { S.settings = { ...DEFAULTS }; LS.set('settings', S.settings); applySettings(); $('#sheet').innerHTML = settingsHtml(); render(); },
@@ -2357,7 +2889,7 @@ function eventsView() {
   const seg = (act, key, opts, cur) => `<div class="seg">${opts.map(([v, l]) => `<button data-act="${act}" data-v="${v}" class="${cur === v ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>`;
   let h = `<div class="controls">${seg('evview', 'v', [['list', t('ev_list')], ['month', t('ev_month')]], S.evView)}${seg('evmine', 'v', [['0', t('ev_all')], ['1', t('ev_mine') + (S.sel ? ' · ' + ename(entOf(S.sel.type, S.sel.id)) : '')]], S.evMine ? '1' : '0')}
     <select class="sel" data-evtype="1"><option value="all">${esc(t('ev_alltypes'))}</option>${Object.keys(EV_TYPES).map((k) => `<option value="${k}" ${S.evType === k ? 'selected' : ''}>${esc(t('ev_t_' + k))}</option>`).join('')}</select>
-    <div class="sp"></div><button class="btn pri" data-act="evnew">${esc(t('ev_add'))}</button></div>`;
+    <div class="sp"></div>${outKinds().includes('month') ? `<button class="btn" data-act="print" data-v="month" title="${esc(t('out_h'))}" aria-label="${esc(t('out_h'))}">${ic('print')}</button>` : ''}<button class="btn pri" data-act="evnew">${esc(t('ev_add'))}</button></div>`;
   if (S.evView === 'month') {
     const base = S.evMonth || { y: nowDate().getFullYear(), m: nowDate().getMonth() }, first = new Date(base.y, base.m, 1), start = new Date(base.y, base.m, 1 - ((first.getDay() + 6) % 7));
     h += `<div class="wknav" style="margin-bottom:10px"><button class="btn" data-act="evmonth" data-d="-1">‹</button><b>${esc(fmtD(first, { month: 'long', year: 'numeric' }))}</b><button class="btn" data-act="evmonth" data-d="1">›</button><button class="btn" data-act="evmonth" data-d="0">${esc(t('ev_today'))}</button></div><div class="month">`;
@@ -2596,8 +3128,9 @@ function fitPrint() {
   root.classList.remove('pmeasure');
   root.style.setProperty('--pz', String(Math.max(0.35, z * 0.98).toFixed(3)));
 }
-window.addEventListener('beforeprint', () => { if (!S.printing && S.view === 'week' && isNarrow()) { S.printing = true; render(); } fitPrint(); });
-window.addEventListener('afterprint', () => { try { document.documentElement.style.setProperty('--pz', '1'); } catch {} if (isNarrow() && S.view === 'week') render(); outBack(); });
+window.addEventListener('beforeprint', () => { const cl = document.documentElement.classList; if (cl && cl.contains('outprint')) return; if (!S.printing && S.view === 'week' && isNarrow()) { S.printing = true; render(); } fitPrint(); });
+// the drawn sheet stays a moment longer: some phone browsers take the picture for the print dialog after afterprint
+window.addEventListener('afterprint', () => { const cl = document.documentElement.classList; if (cl && cl.contains('outprint')) { const n = OUT.n; setTimeout(() => { if (n === OUT.n) outBack(); }, 1000); return; } try { document.documentElement.style.setProperty('--pz', '1'); } catch {} if (isNarrow() && S.view === 'week') render(); outBack(); });
 
 /* ============ v4: notes, bag, focus, bells, phone, onboarding, swipe, PWA ============ */
 const HASH0 = String((typeof location !== 'undefined' && location.hash) || '');
@@ -2658,21 +3191,14 @@ function focusRender() {
 }
 function focusOpen() { $('#focus').classList.add('open'); focusRender(); clearInterval(focusT); focusT = setInterval(focusRender, 1000); try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); } catch {} }
 function focusClose() { $('#focus').classList.remove('open'); clearInterval(focusT); try { document.fullscreenElement && document.exitFullscreen(); } catch {} }
-let QRLIB = null;
-function loadQR() {
-  if (QRLIB) return QRLIB;
-  QRLIB = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'; sc.onload = () => ok(window.qrcode); sc.onerror = no; document.head.appendChild(sc); });
-  return QRLIB;
-}
 async function phoneOpen() {
-  if (window.STATIC) { const u = location.href.split('#')[0]; openModal(`<h3>${esc(t('phone_h'))}<button class="ib" data-act="close" aria-label="${esc(t('st_close'))}">${ic('close')}</button></h3><div class="qr" id="qrbox"></div><div class="url"><span>${esc(u)}</span><button class="btn" data-act="copy" data-v="${esc(u)}">${esc(t('phone_copy'))}</button></div>`); try { const qrcode = await loadQR(); const q = qrcode(0, 'M'); q.addData(u); q.make(); const b = $('#qrbox'); if (b) b.innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch { const b = $('#qrbox'); if (b) b.remove(); } return; }
+  if (window.STATIC) { const u = location.href.split('#')[0]; openModal(`<h3>${esc(t('phone_h'))}<button class="ib" data-act="close" aria-label="${esc(t('st_close'))}">${ic('close')}</button></h3><div class="qr" id="qrbox">${qrSvg(u, t('phone_h'))}</div><div class="url"><span>${esc(u)}</span><button class="btn" data-act="copy" data-v="${esc(u)}">${esc(t('phone_copy'))}</button></div>`); return; }
   openModal(`<h3>${esc(t('phone_h'))}<button class="ib" data-act="close" aria-label="${esc(t('st_close'))}">${ic('close')}</button></h3><div class="note">${esc(t('bus_loading'))}</div>`);
   let j = null; try { j = await (await fetch('/api/lan')).json(); } catch {}
   const urls = (j && j.urls) || [];
   if (!j || !j.shared || !urls.length) { $('#sheet').innerHTML = `<h3>${esc(t('phone_h'))}<button class="ib" data-act="close" aria-label="${esc(t('st_close'))}">${ic('close')}</button></h3><p>${esc(t('phone_off'))}</p>${urls.length ? `<p class="note">${urls.map(esc).join('<br>')}</p>` : ''}`; return; }
   const u = urls[0] + location.hash;
-  $('#sheet').innerHTML = `<h3>${esc(t('phone_h'))}<button class="ib" data-act="close" aria-label="${esc(t('st_close'))}">${ic('close')}</button></h3><p>${esc(t('phone_p'))}</p><div class="qr" id="qrbox"></div>${urls.map((x) => `<div class="url"><span>${esc(x)}</span><button class="btn" data-act="copy" data-v="${esc(x)}">${esc(t('phone_copy'))}</button></div>`).join('')}`;
-  try { const qrcode = await loadQR(); const q = qrcode(0, 'M'); q.addData(u); q.make(); const b = $('#qrbox'); if (b) b.innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch { const b = $('#qrbox'); if (b) b.remove(); }
+  $('#sheet').innerHTML = `<h3>${esc(t('phone_h'))}<button class="ib" data-act="close" aria-label="${esc(t('st_close'))}">${ic('close')}</button></h3><p>${esc(t('phone_p'))}</p><div class="qr" id="qrbox">${qrSvg(u, t('phone_h'))}</div>${urls.map((x) => `<div class="url"><span>${esc(x)}</span><button class="btn" data-act="copy" data-v="${esc(x)}">${esc(t('phone_copy'))}</button></div>`).join('')}`;
 }
 function onboardHtml() {
   const by = new Map();
@@ -2813,7 +3339,7 @@ function menuView() {
   const wlabel = (x) => x.from ? `${dd(x.from)}–${dd(x.to)}` : x.label;
   let h = `<div class="controls">${kinds.length > 1 ? `<div class="seg">${kinds.map((k) => `<button data-act="menukind" data-v="${k}" class="${k === kind ? 'on' : ''}">${esc(t('m_' + k))}</button>`).join('')}</div>` : `<span class="pill">${esc(t('m_' + kind))}</span>`}
     ${weeks.length > 1 ? `<div class="seg">${weeks.map((x) => `<button data-act="menuweek" data-v="${esc(x.url)}" class="${x === w ? 'on' : ''}">${esc(wlabel(x))}</button>`).join('')}</div>` : `<span class="pill">${esc(wlabel(w))}</span>`}
-    <div class="sp"></div><a class="btn" style="display:inline-flex;align-items:center" href="${esc(w.url)}" target="_blank" rel="noopener">${ic('file')}${esc(t('m_pdf'))}</a></div>`;
+    <div class="sp"></div>${kind === 'lunch' && outMenuWeeks().includes(w) && outKinds().includes('menu') ? `<button class="btn" data-act="print" data-v="menu" title="${esc(t('out_h'))}" aria-label="${esc(t('out_h'))}">${ic('print')}</button>` : ''}<a class="btn" style="display:inline-flex;align-items:center" href="${esc(w.url)}" target="_blank" rel="noopener">${ic('file')}${esc(t('m_pdf'))}</a></div>`;
   if (MENU.data.stale) h += `<div class="note">${esc(t('m_old'))}</div>`;
   { const lg = wtr(w).legend || w.legend || {}, codes = Object.keys(lg).filter((c) => c !== 'T');
     if (codes.length) h += `<div class="algrow"><span>${ic('alert', 's')}${esc(t('m_my_alg'))}</span>${codes.map((c) => `<button class="${myAlg().includes(c) ? 'on' : ''}" data-act="allerg" data-v="${esc(c)}" aria-pressed="${myAlg().includes(c)}"><b>${esc(c)}</b> ${esc(lg[c])}</button>`).join('')}${myAlg().length ? `<small>${esc(t('m_alg_hint'))}</small>` : ''}</div>`; }
@@ -3404,7 +3930,7 @@ window.appBack = function () {
   } catch {}
   return false;
 };
-if (IN_APP) { try { document.documentElement.classList.add('inapp'); if (appHas('shareImage')) document.documentElement.classList.add('appout'); } catch {} }
+if (IN_APP) { try { document.documentElement.classList.add('inapp'); if (appHas('shareImage') || appHas('print')) document.documentElement.classList.add('appout'); } catch {} }
 window.appResume = function () { try { if (DATA) render(); } catch {} };
 
 Object.assign(actions, {

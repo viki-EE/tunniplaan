@@ -41,10 +41,11 @@ const OWN_EVENTS = [{ id: 'sim1', title: 'Kontrolltöö', type: 'test', date: '2
   { id: 'sim2', title: 'Referaat', type: 'hw', date: '2026-11-20', end: '', time: '', target: null, note: '', done: true, remind: false, updatedAt: 1 }];
 // a shared event link (#ev=…) as another visitor would open it
 const EV_LINK = '#ev=' + Buffer.from(JSON.stringify({ t: 'Matkapäev', y: 'trip', d: '2026-12-10', e: '', h: '09:00', n: 'Kaasa võileivad', g: 'class:-132' })).toString('base64url');
-const APP_INIT = "window.TunniplaanApp={setSchedule(){},setMenu(){},setReminders(){},setBars(){},share(){window.__did='share'},version:()=>'1.9',fontScale:()=>1};";
+// the app's bridge; print and the lock screen answer the way the app does (outBack when the print dialog closes, outWallDone)
+const APP_INIT = "window.TunniplaanApp={setSchedule(){},setMenu(){},setReminders(){},setBars(){},share(){window.__did='share'},shareImage(){window.__did='share'},print(){window.__did='print';setTimeout(()=>window.outBack&&outBack(),30)},setWallpaper(){window.__did='wall';setTimeout(()=>window.outWallDone&&outWallDone(true),30)},version:()=>'2.0',fontScale:()=>1};";
 const APP_UA = 'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36 TunniplaanApp/1.9';
 // Things a real browser would do outside the page (print dialog, share sheet, clipboard) are recorded instead.
-const STUBS = `window.__did='';window.print=()=>{window.__did='print'};
+const STUBS = `window.__did='';window.print=()=>{window.__did='print';setTimeout(()=>dispatchEvent(new Event('afterprint')),0)};
   try{Object.defineProperty(navigator,'share',{value:async()=>{window.__did='share'},configurable:true})}catch(e){}
   try{Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{window.__did='copy'}},configurable:true})}catch(e){}`;
 
@@ -151,7 +152,7 @@ const SIM = `window.__sim = (() => {
 })();`;
 
 (async () => {
-  const t0 = Date.now(), dir = build(), site = await serve(dir), browser = await chromium.launch();
+  const t0 = Date.now(), dir = build(), site = await serve(dir), browser = await chromium.launch({ args: ['--disable-features=BackForwardCache'] }); // hundreds of reloads: don't keep old pages in memory
   const R = reporter('clicks'), stats = { presses: 0, screens: 0, reloads: 0 }, reached = new Set();
   let allActs = [];
   const seenIssue = new Set();
