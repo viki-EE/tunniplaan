@@ -28,7 +28,7 @@ const M = [
   ['news title not escaped', '<span class="hrt" lang="et">${esc(x[1])}</span>', '<span class="hrt" lang="et">${x[1]}</span>', ['news']],
   ['week image skips the last period', 'for (let p = lo; p <= hi; p++) {', 'for (let p = lo; p < hi; p++) {', ['out']],
   ['day image drops the last lesson', '  for (const c of cl) {', '  for (const c of cl.slice(0, -1)) {', ['out']],
-  ['day image without rooms', "const b = c.blocks[0], l = b.l, rooms = S.sel.type === 'room' ? '' : roomText(b);", "const b = c.blocks[0], l = b.l, rooms = '';", ['out']],
+  ['day image without rooms', "fitText(ctx, roomText(b), cw * 0.45)", "''", ['out']],
   ['news search does not ignore diacritics', 'filter((x) => !q || fold(x[1]).includes(q))', 'filter((x) => !q || x[1].toLowerCase().includes(q))', ['news']],
   ['next school day lands on a holiday', 'if (wd > 4 || noSchool(iso(d))) continue;\n    return { day: wd,', 'if (wd > 4) continue;\n    return { day: wd,', ['year']],
 ];
