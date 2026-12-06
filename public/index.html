@@ -1740,7 +1740,7 @@ async function outPreview() {
   OUT.canvas.setAttribute('role', 'img'); OUT.canvas.setAttribute('aria-label', t('out_prev'));
   b.removeAttribute('aria-busy'); b.innerHTML = ''; b.appendChild(OUT.canvas);
 }
-const outName = (what) => { const e = entOf(S.sel.type, S.sel.id), d = dateOfDay(what === 'week' ? 0 : S.day); return `tunniplaan-${fold(e.short || e.name).replace(/[^a-z0-9]+/g, '-')}-${what === 'week' ? fold(t('week')) + '-' : ''}${iso(d)}.png`; };
+const outName = (what) => { const e = entOf(S.sel.type, S.sel.id), d = dateOfDay(what === 'week' ? 0 : S.day); return `tunniplaan-${fold(e.short || e.name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'oismae'}-${what === 'week' ? 'week-' : ''}${iso(d)}.png`; };
 async function outImage(how) {
   if (OUT.busy) return; OUT.busy = true;
   try {
@@ -1798,7 +1798,8 @@ function wrapText(ctx, s, w, max) {
 }
 function txt(ctx, s, x, y, o = {}) {
   ctx.font = font(o.w || 400, o.px || 14); ctx.fillStyle = o.c || PAPER.ink; ctx.textAlign = o.align || 'left'; ctx.textBaseline = 'alphabetic';
-  const v = o.max ? fitText(ctx, s, o.max) : String(s); ctx.fillText(v, x, y); return ctx.measureText(v).width;
+  const v = o.max == null ? String(s) : o.max < 12 ? '' : fitText(ctx, s, o.max); // no room left: nothing rather than a lone "…"
+  if (!v) return 0; ctx.fillText(v, x, y); return ctx.measureText(v).width;
 }
 const rule = (ctx, x1, y, x2, c = PAPER.line) => { ctx.fillStyle = c; ctx.fillRect(x1, y, x2 - x1, 1); };
 function rrect(ctx, x, y, w, h, r, fill) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); ctx.fillStyle = fill; ctx.fill(); }
@@ -1827,7 +1828,7 @@ function outEvents(ctx, o, y, dIsos) {
     ctx.beginPath(); ctx.arc(pad + 5, y - 5, 4, 0, 7); ctx.fillStyle = o.bw ? PAPER.ink : evColor(ev); ctx.fill();
     const w = txt(ctx, ev.title, pad + 16, y, { w: 600, px: 14, max: o.W - pad * 2 - 120 });
     const when = [o.what === 'week' ? t('d_short')[(new Date(ev.date + 'T12:00:00').getDay() + 6) % 7] : '', ev.time || ''].filter(Boolean).join(' ');
-    if (when) txt(ctx, when, pad + 24 + w, y, { px: 13, c: PAPER.mute });
+    if (when) txt(ctx, when, pad + 24 + w, y, { px: 13, c: PAPER.mute, max: o.W - pad * 2 - 24 - w });
     y += 22;
   }
   return evs.length ? y + 6 : y;
@@ -1853,11 +1854,11 @@ function drawDay(ctx, o) {
       y += 20; txt(ctx, label, cx, y, { px: 13, c: PAPER.faint, max: cw }); y += 9; rule(ctx, pad, y, W - pad);
     }
     const top = y, pr = periodRange(c.blocks), pn = `${P[pr.a].name}.${pr.z > pr.a ? '–' + P[pr.z].name + '.' : ''}`;
-    txt(ctx, fmt(c.start), tx, top + 26, { w: 600, px: 17 }); txt(ctx, fmt(c.end), tx, top + 46, { px: 14, c: PAPER.mute }); txt(ctx, pn, tx, top + 64, { px: 12, c: PAPER.faint });
+    txt(ctx, fmt(c.start), tx, top + 26, { w: 600, px: 17 }); txt(ctx, fmt(c.end), tx, top + 46, { px: 14, c: PAPER.mute }); txt(ctx, pn, tx, top + 64, { px: 12, c: PAPER.faint, max: cx - tx - 8 });
     let yy = top + 26;
     if (c.blocks.length === 1) {
-      const b = c.blocks[0], l = b.l, rooms = S.sel.type === 'room' ? '' : roomText(b);
-      ctx.font = font(700, 15); const rw = rooms ? ctx.measureText(rooms).width + 12 : 0;
+      const b = c.blocks[0], l = b.l;
+      ctx.font = font(700, 15); const rooms = S.sel.type === 'room' ? '' : fitText(ctx, roomText(b), cw * 0.45), rw = rooms ? ctx.measureText(rooms).width + 12 : 0;
       for (const line of wrapText((ctx.font = font(600, 17), ctx), subj(l).name + (b.n > 1 ? ` · ${t('x_periods', { n: b.n })}` : ''), cw - rw - 16, 2)) { txt(ctx, line, cx + 14, yy, { w: 600, px: 17 }); yy += 22; }
       if (rooms) txt(ctx, rooms, W - pad, top + 26, { w: 700, px: 15, align: 'right' });
       const meta = unesc(metaHtml(l, S.sel, false)); if (meta && meta !== '—') { for (const line of wrapText((ctx.font = font(400, 14), ctx), meta, cw - 16, 2)) { txt(ctx, line, cx + 14, yy - 2, { px: 14, c: PAPER.mute }); yy += 19; } }
@@ -1871,8 +1872,8 @@ function drawDay(ctx, o) {
         if (S.sel.type !== 'teacher') l.t.forEach((id) => IDX.teacher[id] && who.push(ename({ type: 'teacher', ...IDX.teacher[id] })));
         if (S.sel.type !== 'class') l.c.forEach((id) => IDX.class[id] && who.push(IDX.class[id].short));
         const main = one ? gl.join(', ') : subj(l).name, sub = [...(one ? [] : gl), ...who].join(' · ');
-        const own = b.start !== c.start || b.end !== c.end ? ` ${fmt(b.start)}–${fmt(b.end)}` : '', rooms = S.sel.type === 'room' ? '' : roomText(b);
-        ctx.font = font(700, 14); const rw = rooms ? ctx.measureText(rooms).width + 12 : 0;
+        const own = b.start !== c.start || b.end !== c.end ? ` ${fmt(b.start)}–${fmt(b.end)}` : '';
+        ctx.font = font(700, 14); const rooms = S.sel.type === 'room' ? '' : fitText(ctx, roomText(b), cw * 0.4), rw = rooms ? ctx.measureText(rooms).width + 12 : 0;
         if (!o.dry) rrect(ctx, cx + 14, yy - 9, 8, 8, 2, inkOf(l, o.bw));
         const w1 = txt(ctx, (main || sub) + own, cx + 28, yy, { w: 600, px: 14, max: cw - 28 - rw });
         if (main && sub) txt(ctx, sub, cx + 34 + w1, yy, { px: 13, c: PAPER.mute, max: Math.max(0, cw - 34 - w1 - rw) });
@@ -1897,7 +1898,6 @@ function drawWeek(ctx, o) {
   y += 8;
   days.forEach((d, i) => { const x = gx + i * cw + 8, dt = dateOfDay(d); txt(ctx, t('d_long')[d], x, y + 16, { w: 600, px: 14, max: cw - 16 }); txt(ctx, `${dt.getDate()}.${dt.getMonth() + 1}.`, x, y + 34, { px: 13, c: PAPER.mute }); });
   y += 46; rule(ctx, pad, y, W - pad, PAPER.ink); y += 1;
-  const chipH = (l) => (S.sel.type === 'room' ? 0 : 1) + 1;
   const whoOf = (l) => S.sel.type === 'teacher' ? l.c.map((id) => IDX.class[id] && IDX.class[id].short).filter(Boolean).join(', ')
     : S.sel.type === 'room' ? [...l.c.map((id) => IDX.class[id] && IDX.class[id].short), ...l.t.map((id) => IDX.teacher[id] && IDX.teacher[id].short)].filter(Boolean).join(' · ')
       : l.t.map((id) => IDX.teacher[id] && (IDX.teacher[id].short || IDX.teacher[id].name)).filter(Boolean).join(', ');
@@ -1905,14 +1905,14 @@ function drawWeek(ctx, o) {
   for (let p = lo; p <= hi; p++) {
     const cells = days.map((d) => ({ here: o.ls.filter((l) => l.d === d && l.p === p).sort((a, b) => subj(a).name.localeCompare(subj(b).name)), cont: o.ls.filter((l) => l.d === d && l.p < p && p < l.p + l.n) }));
     const h = Math.max(44, ...cells.map((c, i) => offs[i] ? 0 : 10 + c.here.length * 38 + c.cont.length * 20));
-    txt(ctx, `${P[p].name}.`, pad + 2, y + 21, { w: 700, px: 15 }); txt(ctx, fmt(mins(P[p].start)), pad + 2, y + 38, { px: 12, c: PAPER.mute });
+    txt(ctx, `${P[p].name}.`, pad + 2, y + 21, { w: 700, px: 15, max: pw - 6 }); txt(ctx, fmt(mins(P[p].start)), pad + 2, y + 38, { px: 12, c: PAPER.mute });
     cells.forEach((c, i) => {
       const x = gx + i * cw; let cy = y + 6;
       if (offs[i]) return;
       for (const l of c.here) {
         if (!o.dry) { rrect(ctx, x + 6, cy, cw - 12, 34, 5, o.bw ? PAPER.bg : PAPER.wash); rrect(ctx, x + 6, cy, 4, 34, 2, inkOf(l, o.bw)); }
-        const room = S.sel.type === 'room' ? '' : l.r.map((id) => IDX.room[id] && IDX.room[id].short).filter(Boolean).join(', ');
-        ctx.font = font(700, 12.5); const rw = room ? ctx.measureText(room).width + 8 : 0;
+        ctx.font = font(700, 12.5);
+        const room = S.sel.type === 'room' ? '' : fitText(ctx, l.r.map((id) => IDX.room[id] && IDX.room[id].short).filter(Boolean).join(', '), cw * 0.45), rw = room ? ctx.measureText(room).width + 8 : 0;
         const nx = l.n > 1 ? ' ×' + l.n : '', room0 = cw - 27 - rw; ctx.font = font(600, 13); // the full subject name when it fits
         txt(ctx, (ctx.measureText(subj(l).name + nx).width <= room0 ? subj(l).name : (subj(l).short || subj(l).name)) + nx, x + 15, cy + 14, { w: 600, px: 13, max: room0 });
         if (room) txt(ctx, room, x + cw - 10, cy + 14, { w: 700, px: 12.5, align: 'right' });
@@ -1929,7 +1929,7 @@ function drawWeek(ctx, o) {
     if (!o.dry) { ctx.fillStyle = PAPER.off; ctx.fillRect(x + 1, rowsTop, cw - 1, y - rowsTop); }
     const lines = wrapText((ctx.font = font(600, 13), ctx), off.title, cw - 20, 3); lines.forEach((ln, k) => txt(ctx, ln, x + cw / 2, rowsTop + 24 + k * 17, { w: 600, px: 13, c: PAPER.mute, align: 'center' }));
   });
-  for (let i = 0; i <= 5; i++) if (!o.dry) { ctx.fillStyle = PAPER.line; ctx.fillRect(gx + i * cw - (i === 5 ? 0 : 0), top, 1, y - top); }
+  if (!o.dry) for (let i = 0; i <= 5; i++) { ctx.fillStyle = PAPER.line; ctx.fillRect(gx + i * cw, top, 1, y - top); } // column rules
   return outFoot(ctx, o, y);
 }
 

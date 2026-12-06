@@ -108,6 +108,21 @@ function rng(seed) {
   return r;
 }
 
+// A 2D context that records text; text is 0.52 em wide per character, close enough to Fira Sans for layout.
+const RECORDER = `function __rec() {
+  const out = { texts: [], fonts: [], maxY: 0, minX: 1e9, maxX: -1e9 }; let px = 14;
+  const ctx = {
+    set font(f) { const m = /(\\d+(?:\\.\\d+)?)px/.exec(f); px = m ? +m[1] : 14; out.fonts.push(f); }, get font() { return px + 'px x'; },
+    fillStyle: '', textAlign: 'left', textBaseline: 'alphabetic',
+    measureText(s) { return { width: String(s).length * px * 0.52 }; },
+    fillText(s, x, y) { const w = String(s).length * px * 0.52, a = this.textAlign; const x0 = a === 'right' ? x - w : a === 'center' ? x - w / 2 : x;
+      out.texts.push({ s: String(s), x: x0, y, w }); out.maxY = Math.max(out.maxY, y); out.minX = Math.min(out.minX, x0); out.maxX = Math.max(out.maxX, x0 + w); },
+    fillRect() {}, beginPath() {}, roundRect() {}, rect() {}, fill() {}, arc() {}, save() {}, restore() {}, translate() {}, scale() {},
+  };
+  return { ctx, out };
+}`;
+// Evaluate it in a page (P.ev(RECORDER)), then __rec() gives { ctx, out } for drawDay/drawWeek.
+
 /** A tiny test reporter: collects issues, prints PASS/FAIL, sets the exit code. */
 function reporter(name) {
   const issues = [], counts = {};
@@ -122,4 +137,4 @@ function reporter(name) {
   };
 }
 
-module.exports = { loadPage, seed, rng, reporter, badText, BAD_TEXT, HTML, SCRIPT, ROOT };
+module.exports = { RECORDER, loadPage, seed, rng, reporter, badText, BAD_TEXT, HTML, SCRIPT, ROOT };

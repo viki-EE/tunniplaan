@@ -13,7 +13,7 @@ process.env.TZ = 'Europe/Tallinn';
 // lesson sheet, search, settings and more sheets, the app payload. Checks:
 //   no exception · no console error · no undefined/NaN/null/[object/{placeholder} on screen
 //   no HTML injection (every hostile name comes out escaped) · now/next logic consistent · hash round-trip
-const { loadPage, rng, reporter, badText } = require('./lib/page');
+const { loadPage, rng, reporter, badText, RECORDER, BAD_TEXT } = require('./lib/page');
 const { normalize } = require('../server.js');
 
 const N = +process.env.FUZZ_N || (process.env.FULL ? 600 : 80);
@@ -67,7 +67,7 @@ function rawSchool(r) {
 }
 
 (async () => {
-  const t0 = Date.now(); let renders = 0, statuses = 0, schools = 0;
+  const t0 = Date.now(); let renders = 0, statuses = 0, schools = 0, images = 0;
   for (let k = 0; k < N; k++) {
     const seed = SEED0 + k, r = rng(seed), tag = `seed ${seed}`;
     let data;
@@ -109,6 +109,20 @@ function rawSchool(r) {
         statuses += 230;
         R.check(!bad.length, 'status', `${tag} ${type}:${id}: ${bad.slice(0, 4).join(', ')}`);
       } catch (e) { R.add('status', `${tag} ${type}:${id}: ${e.message}`); }
+      // the day and week images: drawn without errors, nothing odd written, nothing outside the picture
+      for (const what of ['day', 'week']) {
+        try {
+          const im = P.ev(`(() => { if (typeof __rec !== 'function') eval(${JSON.stringify(RECORDER)}.replace('function __rec', 'window.__rec = function'));
+            const e = entOf(S.sel.type, S.sel.id), ls = lessonsFor(e).filter(visible), W = ${what === 'week' ? 1000 : 540}, a = __rec(), b = __rec(), f = ${what === 'week' ? 'drawWeek' : 'drawDay'};
+            const h1 = f(a.ctx, { e, ls, W, bw: false, dry: true }), h2 = f(b.ctx, { e, ls, W, bw: true, dry: false });
+            const out = b.out.texts.filter((x) => x.x < -0.5 || x.x + x.w > W + 0.5 || x.y > h2).map((x) => JSON.stringify(x.s.slice(0, 40)) + ' at ' + Math.round(x.x) + '…' + Math.round(x.x + x.w));
+            return { h1, h2, W, texts: b.out.texts.map((x) => x.s), out, maxY: b.out.maxY }; })()`);
+          images++;
+          const bad = im.texts.find((x) => BAD_TEXT.test(x)); R.check(!bad, 'image', `${tag} ${type}:${id} ${what}: drew "${bad}"`);
+          R.check(Math.abs(im.h1 - im.h2) < 0.5 && im.h2 > 100, 'image', `${tag} ${type}:${id} ${what}: measured ${im.h1}, drew ${im.h2}`);
+          R.check(!im.out.length, 'image', `${tag} ${type}:${id} ${what}: outside the ${im.W} px picture: ${im.out.slice(0, 2).join(', ')}`);
+        } catch (e) { R.add('image', `${tag} ${type}:${id} ${what}: ${e.message}\n      ${String(e.stack).split('\n').slice(1, 3).join(' / ')}`); }
+      }
       // the hash survives a round trip (ids may contain : and |)
       try {
         const back = P.ev(`(() => { const s = S.sel; syncHash(); location.hash = '#' + S.sel.type + ':' + encodeURIComponent(S.sel.id) + '|' + S.view; S.sel = null; readHash(); const ok = S.sel && S.sel.type === s.type && S.sel.id === s.id; S.sel = s; return ok; })()`);
@@ -158,6 +172,6 @@ function rawSchool(r) {
       menu.splitDays && menu.splitDays(text);
     } catch (e) { R.add('menu', `seed ${SEED0 * 7 + k}: ${e.message}`); }
   }
-  R.done(`${menus} damaged menus, ${schools} random schools (seeds ${SEED0}…${SEED0 + N - 1}), ${renders} renders, ${statuses} now/next moments, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+  R.done(`${menus} damaged menus, ${schools} random schools (seeds ${SEED0}…${SEED0 + N - 1}), ${renders} renders, ${images} day/week images, ${statuses} now/next moments, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
   process.exit();
 })().catch((e) => { console.error('FAIL fuzz (crashed)\n', e); process.exitCode = 1; process.exit(1); });

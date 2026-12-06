@@ -17,7 +17,11 @@ import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.CancellationSignal;
+import android.os.ParcelFileDescriptor;
+import android.print.PageRange;
 import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
 import android.util.Base64;
 import android.view.View;
@@ -238,6 +242,36 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
+    /** The WebView's print adapter; when the print dialog is done the page goes back to the view it was on. */
+    final class BackWhenDone extends PrintDocumentAdapter {
+        private final PrintDocumentAdapter inner;
+
+        BackWhenDone(PrintDocumentAdapter inner) {
+            this.inner = inner;
+        }
+
+        @Override
+        public void onStart() {
+            inner.onStart();
+        }
+
+        @Override
+        public void onLayout(PrintAttributes oldAttrs, PrintAttributes newAttrs, CancellationSignal cancel, LayoutResultCallback cb, Bundle extras) {
+            inner.onLayout(oldAttrs, newAttrs, cancel, cb, extras);
+        }
+
+        @Override
+        public void onWrite(PageRange[] pages, ParcelFileDescriptor dest, CancellationSignal cancel, WriteResultCallback cb) {
+            inner.onWrite(pages, dest, cancel, cb);
+        }
+
+        @Override
+        public void onFinish() {
+            inner.onFinish();
+            if (web != null) web.evaluateJavascript("window.outBack && outBack()", null);
+        }
+    }
+
     /** Called from the page as window.TunniplaanApp.* */
     final class Bridge {
         @JavascriptInterface
@@ -321,7 +355,7 @@ public class MainActivity extends Activity {
                 PrintManager pm = (PrintManager) getSystemService(Context.PRINT_SERVICE);
                 if (pm == null || web == null) return;
                 PrintAttributes.MediaSize a4 = landscape ? PrintAttributes.MediaSize.ISO_A4.asLandscape() : PrintAttributes.MediaSize.ISO_A4.asPortrait();
-                pm.print(title, web.createPrintDocumentAdapter(title), new PrintAttributes.Builder().setMediaSize(a4).build());
+                pm.print(title, new BackWhenDone(web.createPrintDocumentAdapter(title)), new PrintAttributes.Builder().setMediaSize(a4).build());
             });
         }
 
