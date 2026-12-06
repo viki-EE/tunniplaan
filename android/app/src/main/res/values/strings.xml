@@ -27,4 +27,11 @@
     <string name="widget_cd_desc">Days until the next break, exam or test</string>
     <string name="cd_none">Nothing coming up</string>
     <string name="cd_days">days</string>
+    <string name="widget_next_name">Tunniplaan · where next</string>
+    <string name="widget_next_desc">The room of the lesson that is on now or comes next</string>
+    <string name="widget_bell_name">Tunniplaan · next bell</string>
+    <string name="widget_bell_desc">A countdown to the next bell</string>
+    <string name="bell_end">Lesson ends in</string>
+    <string name="bell_next">Next lesson in</string>
+    <string name="bell_first">First lesson in</string>
 </resources>

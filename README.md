@@ -17,6 +17,7 @@ A faster, friendlier way to read the [Õismäe Gümnaasium EduPage timetable](ht
   - **Month**: tests, homework, trips, holidays, school breaks, exams and (grades 10–12) course ends
   - **Menu**: the canteen's week with ingredients and allergens (the ones you marked stand out) and your class's lunch break
   - Printed sheets carry a QR code that opens the same timetable online.
+  - *Show* switches turn parts off: rooms, teachers or classes, events, the lunch row, the class teacher, ingredients, the QR code.
 - **Live**: every class, teacher or room right now (or at any period). Find free rooms.
 - **Teachers**: who's at school today, who's teaching right now, who has a day off.
 - **Events**: tests, homework, trips. School breaks and public holidays are built in. Share an event with classmates as a link.
@@ -37,7 +38,7 @@ A faster, friendlier way to read the [Õismäe Gümnaasium EduPage timetable](ht
 
 ## Android app
 Download **tunniplaan.apk** from [Releases](https://github.com/viki-EE/tunniplaan/releases/latest) on your phone, open it and allow installing from your browser if Android asks. The app shows the same site, and adds:
-- **Home-screen widgets** (long-press the home screen → Widgets → Tunniplaan): *now / next* lesson, the *whole day* with the current lesson highlighted, *Söökla* with today's lunch (tomorrow's after school), and *coming up* (days until the next break, exam or test).
+- **Widgets** (long-press the home screen → Widgets → Tunniplaan; all of them can also go on the lock screen where the phone allows it): *now / next* lesson, the *whole day* with the current lesson highlighted, *Söökla* with today's lunch (tomorrow's after school), and *coming up* (days until the next break, exam or test). Two small ones (2×1, down to 1×1) for the lock screen and a Galaxy Z Flip's cover screen: *where next* (the room of the lesson that's on or comes next, big) and *next bell* (a live countdown to the end of the lesson or the next one).
 - **App shortcuts**: long-press the app icon → Täna, Nädal, Söökla, Buss.
 - **Notifications** (Settings): 5, 10 or 15 minutes before each lesson (one per time slot even with group lessons); an optional *evening summary* at 19:00 (tomorrow's lessons, first lesson and room, gym kit, tests, lunch); and an alert when your class's / teacher's / room's timetable changes.
 GitHub Actions builds the app from `android/` (`.github/workflows/android.yml`).

@@ -46,6 +46,37 @@
                 android:resource="@xml/shortcuts" />
         </activity>
 
+        <!-- small widgets: home screen, lock screen (keyguard), and marked for a Galaxy Z Flip's cover screen -->
+        <receiver
+            android:name=".NextWidget"
+            android:exported="true"
+            android:label="@string/widget_next_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_next_info" />
+            <meta-data
+                android:name="com.samsung.android.appwidget.provider"
+                android:resource="@xml/samsung_cover" />
+        </receiver>
+
+        <receiver
+            android:name=".BellWidget"
+            android:exported="true"
+            android:label="@string/widget_bell_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_bell_info" />
+            <meta-data
+                android:name="com.samsung.android.appwidget.provider"
+                android:resource="@xml/samsung_cover" />
+        </receiver>
+
         <receiver
             android:name=".LessonWidget"
             android:exported="true"

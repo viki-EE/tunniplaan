@@ -81,6 +81,21 @@ public class ContractTest {
                 } else if (p.optString("title").length() > 0) {
                     ok(p.optString("title").equals(title) && !lbl.startsWith(d.str("now", "Now")), name + " " + at + ": next \"" + title + "\" (" + lbl + "), page \"" + p.optString("title") + "\"");
                 }
+                // small "where next" widget: the same lesson, its room big (or the subject when the rooms are long)
+                RemoteViews nv = NextWidget.build(ctx);
+                String nlbl = nv.get(R.id.nlbl), nbig = nv.get(R.id.nbig), nsub = nv.get(R.id.nsub);
+                ok((p.optString("title").equals(nbig) || p.optString("title").equals(nsub)) && nlbl.startsWith(p.optBoolean("live") ? d.str("now", "Now") : Schedule.cap(d.str("next", "Next"), d)),
+                        name + " " + at + ": next widget \"" + nbig + "\" / \"" + nsub + "\" (" + nlbl + "), page \"" + p.optString("title") + "\"");
+                // bell widget: counts down to the end of the lesson that's on, or to the next lesson today
+                RemoteViews bv = BellWidget.build(ctx);
+                long want = p.optBoolean("live") ? p.optLong("endAt") : p.optLong("nextAt");
+                Long base = bv.chrono.get(R.id.btimer);
+                if (want > 0 && want - p.optLong("at") <= BellWidget.MAX) {
+                    long got = base == null ? 0 : p.optLong("at") + (base - android.os.SystemClock.BOOT);
+                    // (parallel groups ending at different times: the page names one group's end, the widget the whole block's)
+                    ok(base != null && bv.down.contains(R.id.btimer) && (got == want || (p.optBoolean("live") && got == p.optLong("cendAt"))) && bv.vis.getOrDefault(R.id.btimer, 0) == 0, name + " " + at + ": bell counts down to " + (base == null ? "nothing" : hm(got)) + ", page " + hm(want));
+                    ok(bv.get(R.id.blbl) != null && !bv.get(R.id.blbl).isEmpty() && !bv.get(R.id.blbl).contains("null"), name + " " + at + ": bell label \"" + bv.get(R.id.blbl) + "\"");
+                } else if (want == 0) ok(bv.vis.getOrDefault(R.id.btimer, 0) == 8 && bv.get(R.id.btime) != null, name + " " + at + ": bell counts down with nothing left today");
                 String pt = p.optString("then", "");
                 // (the page can name another group's lesson in the same parallel block as "next"; the widget names the block after it)
                 if (pt.length() > 0 && !pt.equals(p.optString("title"))) ok(then != null && then.startsWith(pt), name + " " + at + ": then \"" + then + "\", page \"" + pt + "\"");

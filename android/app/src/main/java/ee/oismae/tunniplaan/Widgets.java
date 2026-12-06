@@ -12,5 +12,7 @@ final class Widgets {
         DayWidget.updateAll(c);
         MenuWidget.updateAll(c);
         CountdownWidget.updateAll(c);
+        NextWidget.updateAll(c);
+        BellWidget.updateAll(c);
     }
 }

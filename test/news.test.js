@@ -66,6 +66,14 @@ const count = (h, re) => (h.match(re) || []).length;
     P.click({ act: 'news' }); R.check(P.html('sheet').includes(P.ev(`esc(t('news_p'))`)), 'fallback', 'sheet without data');
   }
 
+  // an old copy (refreshed by hand) isn't shown on the home page as the latest news: links to the school's page instead
+  for (const [now, fresh] of [['2026-12-20T10:00:00', true], ['2027-01-19T10:00:00', true], ['2027-02-01T10:00:00', false]]) {
+    const P = await loadPage({ settings: { lang: 'et' }, now });
+    P.ev(`S.view = 'home'; render();`); await wait(20);
+    const h = P.html('app'), rows = (h.match(/class="hrow nrow"/g) || []).length;
+    R.check(fresh ? rows === 4 && h.includes('data-act="news"') : rows === 0 && h.includes('href="https://www.tallinn.ee/et/oismae-gumnaasium/uudised"'), 'stale', `${now}: ${rows} news rows on the home page (copy from ${N.asOf})`);
+  }
+
   // hostile data: titles are escaped, links stay on https
   {
     const evil = { asOf: '2026-12-05', source: 'https://www.tallinn.ee/et/oismae-gumnaasium/uudised', base: 'javascript:alert(1)//', items: [['2026-12-01', '<img src=x onerror=alert(1)>', 'x'], ['2026-11-01', '"><svg onload=alert(1)>', 'uudis/y']] };

@@ -185,15 +185,6 @@ const wdOf = (s) => (new Date(s + 'T12:00:00').getDay() + 6) % 7;
     }
   }
   stats_home = homes;
-  // break activities (kossu-/tantsuvahetund): announced on the day, marked only during their break
-  P.ev(`BREAK_FUN.push([2, 2, 'kossu', 'võimla', null])`);
-  for (const [tm, want] of [['09:20', 'later'], ['11:32', 'now'], ['12:40', 'none']]) {
-    T.at(`2026-12-02T${tm}:00`); const h = T.home();
-    const now = /class="mk">[^<]*võimla/.test(h), later = /võimla \(/.test(h);
-    R.check(want === 'now' ? now : want === 'later' ? later && !now : !now && !later, 'break-fun', `${tm}: expected ${want} (now ${now}, later ${later})`);
-  }
-  T.at('2026-12-03T11:32:00'); R.check(!/võimla/.test(T.home()), 'break-fun', 'shown on the wrong weekday');
-  P.ev(`BREAK_FUN.length = 0`);
   // gymnasium course ends: every 10th–12th grade class has courses, and the dates come from the right table
   for (const c of tt.classes.filter((x) => /^1[0-2]/.test(x.short))) {
     T.sel('class', c.id); T.at('2026-12-02T10:00:00');

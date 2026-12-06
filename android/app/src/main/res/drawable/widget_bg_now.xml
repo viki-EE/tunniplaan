@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- a small widget while a lesson is on: the highlighter (only what is happening right now) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#FFFFE14D" />
+    <corners android:radius="22dp" />
+</shape>

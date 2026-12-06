@@ -11,5 +11,8 @@ public class RemoteViews {
   public void setInt(int id, String m, int v) {}
   public void setTextColor(int id, int c) {}
   public void setTextViewTextSize(int id, int u, float s) {}
+  public final java.util.Map<Integer, Long> chrono = new java.util.HashMap<>(); public final java.util.Set<Integer> down = new java.util.HashSet<>();
+  public void setChronometer(int id, long base, String format, boolean started) { if (started) chrono.put(id, base); else chrono.remove(id); }
+  public void setChronometerCountDown(int id, boolean d) { if (d) down.add(id); else down.remove(id); }
   public String get(int id) { return vis.getOrDefault(id, 0) == 8 ? null : text.get(id); }
 }

@@ -207,6 +207,11 @@ final class Schedule {
         return new SimpleDateFormat("en".equals(lang) ? "EEE d MMM" : "EEE d. MMM", locale()).format(new Date(ms)) + " " + hm(ms);
     }
 
+    /** Sentence case: "Praegu", not "PRAEGU". */
+    static String cap(String s, Schedule d) {
+        return s.isEmpty() ? s : s.substring(0, 1).toUpperCase(d.locale()) + s.substring(1);
+    }
+
     static String join(String a, String b) {
         if (a == null || a.isEmpty()) return b == null ? "" : b;
         if (b == null || b.isEmpty()) return a;

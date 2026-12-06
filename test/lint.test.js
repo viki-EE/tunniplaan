@@ -140,7 +140,6 @@ const tokens = (sel) => { const m = HTML.match(new RegExp(sel.replace(/[[\]]/g, 
     R.check(ds.every((d, i) => /^\d{4}-\d\d-\d\d$/.test(d) && d >= '2026-09-01' && d <= '2027-06-30' && (!i || d > ds[i - 1])), 'courses', `${g} ${n}: ${ds.join(' ')}`);
   }
   R.check(CE.half12.length === 2 && CE.half12[0] < CE.half12[1], 'courses', 'half-year course dates');
-  for (const f of P.ev('BREAK_FUN')) R.check(f[0] >= 0 && f[0] <= 4 && f[1] >= 1 && f[1] <= 5 && ['kossu', 'tants', 'liik'].includes(f[2]), 'break-fun', JSON.stringify(f));
   const CT = P.ev('typeof CLASS_TEACHERS === "undefined" ? {} : CLASS_TEACHERS');
   for (const [c, [name, room]] of Object.entries(CT)) {
     R.check(classShort.has(c.toUpperCase().replace(/\s/g, '')), 'class-teachers', `class ${c} is not in the timetable`);
@@ -181,6 +180,15 @@ const tokens = (sel) => { const m = HTML.match(new RegExp(sel.replace(/[[\]]/g, 
   // payload keys the app reads exist in appPayload()
   const payloadSrc = SCRIPT.slice(SCRIPT.indexOf('function appPayload'), SCRIPT.indexOf('function syncApp'));
   for (const [, k] of rd(`${javaDir}/Schedule.java`).matchAll(/j\.opt\w+\("(\w+)"/g)) R.check(new RegExp(`\\b${k}\\b`).test(payloadSrc), 'bridge', `Schedule.java reads "${k}", appPayload() doesn't send it`);
+  // widgets: every AppWidgetProvider is in the manifest with its info (home screen and lock screen), and refreshed with the others
+  const manifest = rd('android/app/src/main/AndroidManifest.xml'), widgetsJava = rd(`${javaDir}/Widgets.java`);
+  for (const f of fs.readdirSync(path.join(ROOT, javaDir)).filter((x) => /extends AppWidgetProvider/.test(rd(`${javaDir}/${x}`)))) {
+    const cls = f.replace('.java', ''), rec = (manifest.split('<receiver').find((x) => x.includes(`android:name=".${cls}"`)) || '');
+    const info = (rec.match(/android\.appwidget\.provider"\s+android:resource="@xml\/(\w+)"/) || [])[1];
+    R.check(!!info && fs.existsSync(path.join(ROOT, RES, 'xml', info + '.xml')), 'widget', `${cls}: not in the manifest with its widget info`);
+    if (info) R.check(/widgetCategory="home_screen\|keyguard"/.test(rd(`${RES}/xml/${info}.xml`)), 'widget', `${cls}: not offered on the lock screen`);
+    R.check(new RegExp(`\\b${cls}\\.updateAll\\(`).test(widgetsJava), 'widget', `${cls}: not refreshed by Widgets.updateAll`);
+  }
 
   R.done(`${Object.keys(I.en).length} strings × 4 languages, ${acts.size} actions, ${sprite.size} icons, ${table.length} colour pairs, school data, files, Android resources`);
   if (process.env.VERBOSE) console.log(table.join('\n'));

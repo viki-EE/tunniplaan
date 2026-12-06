@@ -200,6 +200,28 @@ const CANVAS = `(() => {
         for (const d of r.want.crs) R.check(all.some((x) => x.startsWith(P.ev(`t('out_crs', { s: '' })`).trim())), 'month', `${tag}: course end on ${d} missing`);
       }
     }
+    // ---- the "Show" switches: with everything off, no rooms, names, events, lunch row, class teacher or QR code ----
+    if (lang === 'et') for (const ent of ents.filter((x, i) => x.type === 'class' || i % 6 === 0)) {
+      for (const k of ['day', 'week', 'plan', 'mini', 'wall', 'month']) {
+        const r = P.ev(`(() => {
+          S.sel = ${JSON.stringify(ent)}; S.wk = 0; S.day = 2; OUT.month = null; OUT.show = {};
+          const keys = outShowKeys('${k}'); OUT.show = Object.fromEntries(Object.keys(OUT_SHOW).map((x) => [x, false]));
+          const o = outOpts('${k}', outEnt()); if ('${k}' === 'wall') o.H = o.W * 2.2; OUT.show = {};
+          const rec = __rec(), h = OUT_DRAW['${k}'](rec.ctx, { ...o, dry: false }), e = outEnt(), ls = o.ls;
+          const rooms = S.sel.type === 'room' ? [] : [...new Set(ls.flatMap((l) => l.r).map((id) => IDX.room[id] && IDX.room[id].short).filter(Boolean))];
+          const names = S.sel.type === 'class' ? [...new Set(ls.flatMap((l) => l.t).map((id) => IDX.teacher[id] && (IDX.teacher[id].short || IDX.teacher[id].name)).filter((x) => x && x.length > 3))] : S.sel.type === 'teacher' ? [...new Set(ls.flatMap((l) => l.c).map((id) => IDX.class[id] && IDX.class[id].short).filter(Boolean))] : [];
+          return { keys, texts: rec.out.texts.map((x) => x.s), rooms, names, kj: kjText(e), lunch: t('out_lunch'), scan: t('out_scan'), evs: allEvents().filter((x) => evRelevant(x, S.sel) && !['holiday', 'break'].includes(x.type) && !DATA.subjects.some((q) => x.title.includes(q.name) || q.name.includes(x.title))).map((x) => x.title) };
+        })()`);
+        const tag = `et ${ent.type}:${ent.id} ${k} with everything off`, toks = new Set(r.texts.flatMap((x) => sp(x).split(/[ ,→/·]+/))); draws++;
+        for (const room of r.rooms) R.check(!toks.has(room), 'show', `${tag}: room ${room} drawn`);
+        for (const n of r.names) R.check(ent.type === 'teacher' ? !toks.has(n) : !r.texts.some((x) => x.includes(n)), 'show', `${tag}: "${n}" drawn`);
+        R.check(!r.texts.includes(r.lunch), 'show', `${tag}: lunch row drawn`);
+        R.check(!r.kj || !r.texts.some((x) => x.includes(r.kj)), 'show', `${tag}: class teacher line drawn`);
+        R.check(!r.texts.includes(r.scan), 'show', `${tag}: QR code text drawn`);
+        if (k !== 'month') for (const ev of r.evs) R.check(!r.texts.some((x) => x.includes(ev)), 'show', `${tag}: event "${ev}" drawn`);
+        R.check(r.texts.every((x) => !BAD_TEXT.test(x)), 'show', `${tag}: odd text`);
+      }
+    }
     // ---- the canteen menu: every dish, allergens, the class's lunch break ----
     for (const ent of P.ev(`DATA.classes.slice(0, 6).map((x) => ({ type: 'class', id: x.id }))`)) {
       for (const [wk, alg] of [[-1, []], [0, ['G', 'L']]]) {
@@ -251,6 +273,13 @@ const CANVAS = `(() => {
         P.click({ act: 'print', v: k }); await wait();
       }
     }
+    // the "Show" switches: the ones that apply, pressing one turns it off and back on, remembered
+    P.click({ act: 'outwhat', v: 'week' }); await wait();
+    { const keys = [...P.html('sheet').matchAll(/data-act="outshow" data-v="(\w+)"/g)].map((m) => m[1]);
+      R.check(['rooms', 'who', 'events', 'lunch', 'kj', 'qr'].every((x) => keys.includes(x)), 'show', `${lang}: week switches ${keys}`);
+      P.click({ act: 'outshow', v: 'qr' }); R.check(P.ev('OUT.show.qr') === false && /data-v="qr" class=""/.test(P.html('sheet')) && /"qr":false/.test(P.ev("localStorage.getItem('oismae.outShow')") || ''), 'show', `${lang}: QR switch didn't turn off`);
+      P.click({ act: 'outshow', v: 'qr' }); R.check(P.ev('OUT.show.qr') === true && /data-v="qr" class="on"/.test(P.html('sheet')), 'show', `${lang}: QR switch didn't turn back on`);
+      P.click({ act: 'outwhat', v: 'menu' }); await wait(); R.check(/data-act="outshow" data-v="info"/.test(P.html('sheet')) && !/data-v="rooms"/.test(P.html('sheet')), 'show', `${lang}: menu switches`); }
     P.click({ act: 'outmode', v: 'bw' }); R.check(P.ev('S.settings.printMode') === 'bw' && /data-v="bw" class="on"/.test(P.html('sheet')), 'sheet', `${lang}: colours → black & white`);
     P.click({ act: 'outmode', v: 'color' });
     R.check(P.errors.length === 0, 'console', `${lang}: ${P.errors.slice(0, 2).join(' | ')}`);

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Small "next" widget (1×1 – 2×1, also for the lock screen and the cover screen): label, room big, subject. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/nroot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:paddingStart="14dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="14dp"
+    android:paddingBottom="8dp">
+
+    <TextView android:id="@+id/nlbl" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1"
+        android:text="@string/widget_next_name" android:textColor="#FF9AA3B1" android:textSize="11sp" android:textStyle="bold" />
+    <TextView android:id="@+id/nbig" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1"
+        android:fontFeatureSettings="tnum" android:includeFontPadding="false" android:layout_marginTop="2dp"
+        android:textColor="#FFFFFFFF" android:textSize="26sp" android:textStyle="bold" />
+    <TextView android:id="@+id/nsub" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1"
+        android:layout_marginTop="1dp" android:textColor="#CCE8EBF0" android:textSize="12sp" />
+</LinearLayout>

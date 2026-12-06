@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Small bell widget: what the countdown is for, the countdown itself (ticks on its own), what comes next. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/broot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:paddingStart="14dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="14dp"
+    android:paddingBottom="8dp">
+
+    <TextView android:id="@+id/blbl" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1"
+        android:text="@string/widget_bell_name" android:textColor="#FF9AA3B1" android:textSize="11sp" android:textStyle="bold" />
+    <Chronometer android:id="@+id/btimer" android:layout_width="match_parent" android:layout_height="wrap_content" android:countDown="true"
+        android:fontFeatureSettings="tnum" android:includeFontPadding="false" android:layout_marginTop="2dp" android:maxLines="1"
+        android:textColor="#FFFFFFFF" android:textSize="26sp" android:textStyle="bold" />
+    <TextView android:id="@+id/btime" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1"
+        android:fontFeatureSettings="tnum" android:includeFontPadding="false" android:layout_marginTop="2dp"
+        android:textColor="#FFFFFFFF" android:textSize="26sp" android:textStyle="bold" android:visibility="gone" />
+    <TextView android:id="@+id/bsub" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1"
+        android:layout_marginTop="1dp" android:textColor="#CCE8EBF0" android:textSize="12sp" />
+</LinearLayout>

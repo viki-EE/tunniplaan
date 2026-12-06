@@ -540,6 +540,9 @@ input[type=range]{accent-color:var(--acc);width:150px;height:28px}
 .outkinds button.on{background:var(--surface);color:var(--text);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08),0 0 0 1px var(--line)}
 .outstep{display:flex;align-items:center;gap:4px;margin:0 0 10px}.outstep b{flex:1;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
 .outstep .ib[disabled]{opacity:.3;cursor:default}p.outstep{display:block;margin:0 0 10px}
+.outshow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-2px 0 12px}.outshow>span{color:var(--mute);font-size:13.5px;margin-right:2px}
+.outshow button{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--mute);background:var(--surface);border:1px solid var(--line2);border-radius:8px;padding:5px 10px 5px 8px;min-height:32px}.outshow button .i{width:15px;height:15px}
+.outshow button.on{color:var(--text);border-color:var(--text);font-weight:500}.outshow button:not(.on){padding-left:10px}
 .outopts{display:grid;gap:8px;margin:0 0 12px}.outopts .seg button{flex:1}.outhint{margin:10px 0 0}
 .outprev{background:var(--surface2);border-radius:var(--r-s);padding:10px;display:flex;justify-content:center;min-height:160px;max-height:46vh;overflow:auto}
 .outprev canvas{width:100%;height:auto;max-width:540px;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.18);align-self:flex-start}
@@ -1727,6 +1730,14 @@ function exportICS() {
 }
 
 /* ============ print / image ============ */
+Object.assign(I18N.en, {"w_bell_end":"Lesson ends in","w_bell_next":"Next lesson in","w_bell_first":"First lesson in"});
+Object.assign(I18N.et, {"w_bell_end":"Tunni lõpuni","w_bell_next":"Järgmise tunnini","w_bell_first":"Esimese tunnini"});
+Object.assign(I18N.ru, {"w_bell_end":"До конца урока","w_bell_next":"До следующего урока","w_bell_first":"До первого урока"});
+Object.assign(I18N.uk, {"w_bell_end":"До кінця уроку","w_bell_next":"До наступного уроку","w_bell_first":"До першого уроку"});
+Object.assign(I18N.en, {"out_show":"Show","out_o_rooms":"Rooms","out_o_teachers":"Teachers","out_o_classes":"Classes","out_o_both":"Classes and teachers","out_o_events":"Events","out_o_lunch":"Lunch break","out_o_qr":"QR code"});
+Object.assign(I18N.et, {"out_show":"Näita","out_o_rooms":"Ruumid","out_o_teachers":"Õpetajad","out_o_classes":"Klassid","out_o_both":"Klassid ja õpetajad","out_o_events":"Sündmused","out_o_lunch":"Söögivahetund","out_o_qr":"QR-kood"});
+Object.assign(I18N.ru, {"out_show":"Показать","out_o_rooms":"Кабинеты","out_o_teachers":"Учителя","out_o_classes":"Классы","out_o_both":"Классы и учителя","out_o_events":"События","out_o_lunch":"Обед","out_o_qr":"QR-код"});
+Object.assign(I18N.uk, {"out_show":"Показати","out_o_rooms":"Кабінети","out_o_teachers":"Вчителі","out_o_classes":"Класи","out_o_both":"Класи й вчителі","out_o_events":"Події","out_o_lunch":"Обід","out_o_qr":"QR-код"});
 Object.assign(I18N.en, {"out_plan":"Planner","out_mini":"Mini","out_wall":"Wallpaper","out_month":"Month","out_what":"What to make","out_before":"Previous","out_after":"Next","out_regular":"The usual week, without dates, days off or events.","out_d_plan":"Lines under every lesson for homework and notes.","out_d_mini":"Four small copies on one A4 page: cut one out and glue it into a notebook.","out_d_wall":"Sized for this screen, with room for the clock.","out_d_wall_save":"Save it and set it as your lock screen wallpaper.","out_d_month":"Tests, homework, holidays, school breaks and school dates.","out_d_menu":"The week’s school lunch with ingredients and allergens. The allergens you marked stand out.","out_lock":"Set as lock screen","out_lock_ok":"Lock screen wallpaper set","out_scan":"Scan the code to see it online, always up to date.","out_lunch":"Lunch","out_notes":"Notes","out_crs":"Course ends: {s}","out_lunch_t":"Lunch break for {c}: {t}","out_tt":"Timetable"});
 Object.assign(I18N.et, {"out_plan":"Planeerija","out_mini":"Vihikusse","out_wall":"Taustapilt","out_month":"Kuu","out_what":"Mida teha","out_before":"Eelmine","out_after":"Järgmine","out_regular":"Tavaline nädal, ilma kuupäevade, vabade päevade ja sündmusteta.","out_d_plan":"Iga tunni all on read kodutööde ja märkmete jaoks.","out_d_mini":"Neli väikest koopiat ühel A4 lehel: lõika üks välja ja kleebi vihikusse.","out_d_wall":"Selle ekraani suuruses, kellale jääb ruumi.","out_d_wall_save":"Salvesta see ja pane lukustuskuva taustaks.","out_d_month":"Kontrolltööd, kodutööd, pühad, koolivaheajad ja kooli tähtpäevad.","out_d_menu":"Nädala koolilõuna koos koostise ja allergeenidega. Sinu märgitud allergeenid on esile tõstetud.","out_lock":"Pane lukustuskuvale","out_lock_ok":"Lukustuskuva taust on vahetatud","out_scan":"Skanni kood, et näha seda veebis alati värskena.","out_lunch":"Lõuna","out_notes":"Märkmed","out_crs":"Kursus lõpeb: {s}","out_lunch_t":"{c} söögivahetund: {t}","out_tt":"Tunniplaan"});
 Object.assign(I18N.ru, {"out_plan":"Планер","out_mini":"Мини","out_wall":"Обои","out_month":"Месяц","out_what":"Что сделать","out_before":"Назад","out_after":"Вперёд","out_regular":"Обычная неделя — без дат, выходных и событий.","out_d_plan":"Под каждым уроком — строки для домашних заданий и заметок.","out_d_mini":"Четыре маленькие копии на одном листе A4: вырежьте одну и вклейте в тетрадь.","out_d_wall":"По размеру этого экрана, с местом для часов.","out_d_wall_save":"Сохраните и поставьте обоями на экран блокировки.","out_d_month":"Контрольные, домашние задания, праздники, каникулы и школьные даты.","out_d_menu":"Школьный обед на неделю с составом и аллергенами. Отмеченные вами аллергены выделены.","out_lock":"На экран блокировки","out_lock_ok":"Обои экрана блокировки установлены","out_scan":"Отсканируйте код — актуальная версия онлайн.","out_lunch":"Обед","out_notes":"Заметки","out_crs":"Конец курса: {s}","out_lunch_t":"Обед {c}: {t}","out_tt":"Расписание"});
@@ -1735,7 +1746,7 @@ Object.assign(I18N.uk, {"out_plan":"Планер","out_mini":"Міні","out_wal
 // week to glue into a notebook (four to a page), a phone wallpaper, the month with tests and school dates, and the
 // canteen's week. Everything is drawn on a canvas (paper, ink, subject tabs, Fira Sans) and printing prints that
 // drawing, so the paper looks like the preview. Without a canvas the day and the week print as the page itself.
-const OUT = { what: 'day', canvas: null, busy: false, month: null, menuW: null, theme: LS.get('wallTheme', 'dark'), seq: 0, url: null, n: 0 };
+const OUT = { what: 'day', canvas: null, busy: false, month: null, menuW: null, theme: LS.get('wallTheme', 'dark'), seq: 0, url: null, n: 0, show: LS.get('outShow', {}) || {} };
 const SITE_URL = 'viki-ee.github.io/tunniplaan';
 // page: A4 orientation when printed (none: image only); W: drawing width; step: what the arrows step through;
 // plain: the usual week without dates (no days off or events), it stays right all year.
@@ -1749,6 +1760,17 @@ const OUT_KINDS = {
   menu: { icon: 'food', page: 'portrait', W: 720, step: 'menu', view: 'menu' },
 };
 const OUT_LABEL = { day: 'day', week: 'week', plan: 'out_plan', mini: 'out_mini', wall: 'out_wall', month: 'out_month', menu: 'menu' };
+// What a drawing shows; each part can be switched off in the sheet (remembered on this device, OUT.show).
+const OUT_SHOW = { rooms: ['day', 'week', 'plan', 'mini', 'wall'], who: ['day', 'week', 'plan', 'mini', 'wall'], events: ['day', 'week', 'plan'],
+  lunch: ['week', 'plan', 'mini', 'wall'], kj: ['day', 'week', 'plan', 'month', 'mini'], info: ['menu'], qr: ['day', 'week', 'plan', 'month', 'menu'] };
+const shown = (o, k) => !o.show || o.show[k] !== false;
+// the switches that change something for this kind and this class/teacher/room
+function outShowKeys(k) {
+  const e = outEnt(), cls = S.sel.type === 'class' || S.sel.type === 'group';
+  return Object.keys(OUT_SHOW).filter((x) => OUT_SHOW[x].includes(k) && (x !== 'rooms' || S.sel.type !== 'room') && (x !== 'lunch' || !!selClassId())
+    && (x !== 'kj' || !!kjText(e)) && (x !== 'who' || !cls || !['mini', 'wall'].includes(k)));
+}
+const outShowLabel = (x) => x === 'kj' ? t('kj') : x === 'info' ? t('m_ingr') : x !== 'who' ? t('out_o_' + x) : t(S.sel.type === 'teacher' ? 'out_o_classes' : S.sel.type === 'room' ? 'out_o_both' : 'out_o_teachers');
 const appHas = (m) => IN_APP && typeof window.TunniplaanApp[m] === 'function';
 const canDraw = () => { try { return !!document.createElement('canvas').getContext('2d'); } catch { return false; } };
 const outCanImg = () => canDraw() && (!IN_APP || appHas('shareImage'));
@@ -1789,6 +1811,7 @@ function outSheetHtml() {
     ${kinds.length > 1 ? `<div class="outkinds" role="group" aria-label="${esc(t('out_what'))}">${kinds.map((x) => `<button data-act="outwhat" data-v="${x}" class="${x === k ? 'on' : ''}" aria-pressed="${x === k}">${ic(OUT_KINDS[x].icon)}<span>${esc(t(OUT_LABEL[x]))}</span></button>`).join('')}</div>` : ''}
     ${outStepHtml()}
     <div class="outopts">${k === 'wall' ? seg('outtheme', OUT.theme, [['dark', t('st_dark')], ['light', t('st_light')]]) : seg('outmode', S.settings.printMode, [['color', t('st_print_c')], ['bw', t('st_print_bw')]])}</div>
+    ${draw && outShowKeys(k).length ? `<div class="outshow" role="group" aria-label="${esc(t('out_show'))}"><span>${esc(t('out_show'))}</span>${outShowKeys(k).map((x) => { const on = OUT.show[x] !== false; return `<button data-act="outshow" data-v="${x}" class="${on ? 'on' : ''}" aria-pressed="${on}">${on ? ic('check') : ''}${esc(outShowLabel(x))}</button>`; }).join('')}</div>` : ''}
     ${draw ? `<div class="outprev k-${k}" id="outprev" aria-busy="true"></div>` : ''}
     ${hint ? `<p class="note outhint">${esc(hint)}</p>` : ''}
     <div class="outbtns">${lock ? `<button class="btn pri" data-act="outlock">${ic('phone')}${esc(t('out_lock'))}</button>` : ''}
@@ -2003,7 +2026,7 @@ async function outCanvas(what, scale = 2) {
 }
 function outOpts(what, e) {
   const K = OUT_KINDS[what], dark = what === 'wall' && OUT.theme === 'dark';
-  return { what, e, ls: lessonsFor(e).filter(K.plain ? visW : visible), W: K.W, bw: what !== 'wall' && S.settings.printMode === 'bw', pal: what === 'wall' ? (dark ? NIGHT : SOFT) : PAPER, dark };
+  return { what, e, ls: lessonsFor(e).filter(K.plain ? visW : visible), W: K.W, bw: what !== 'wall' && S.settings.printMode === 'bw', pal: what === 'wall' ? (dark ? NIGHT : SOFT) : PAPER, dark, show: { ...OUT.show } };
 }
 function inkOf(l, bw) { if (bw) return PAL.ink; const c = lcolor(l); return /^var\(/.test(c) ? PAL.ink : c; }
 function fitText(ctx, s, w) {
@@ -2053,9 +2076,10 @@ function outHead(ctx, o, title, sub, sub2) {
 }
 const kjText = (e) => unesc(kjLine(e)).replace(/\s+/g, ' ').trim();
 // a line under the date: the class teacher, or for a teacher the classes they lead
-const headLine = (o, extra) => [extra, kjText(o.e)].filter(Boolean).join(' · ');
+const headLine = (o, extra) => [extra, shown(o, 'kj') ? kjText(o.e) : ''].filter(Boolean).join(' · ');
 function outFoot(ctx, o, y, view) {
   const pad = 28; y += 14; rule(ctx, pad, y, o.W - pad); y += 14;
+  if (!shown(o, 'qr')) { txt(ctx, `${SITE_URL} · ${t('out_made', { d: fmtD(nowDate(), { day: 'numeric', month: 'numeric', year: 'numeric' }) })}`, pad, y + 13, { px: 12, c: PAL.faint, max: o.W - pad * 2 }); return y + 30; }
   const q = qrMatrix(outLink(view)), qs = o.compact ? 52 : 64, tx = o.W - pad - (q ? qs + 18 : 0);
   if (o.compact) {
     if (q && !o.dry) qrDraw(ctx, q, o.W - pad - qs, y, qs, PAL.ink);
@@ -2070,6 +2094,7 @@ function outFoot(ctx, o, y, view) {
   return y + qs + 22;
 }
 function outEvents(ctx, o, y, dIsos) {
+  if (!shown(o, 'events')) return y;
   // the reason a day is off (a holiday, the break) is drawn on the day itself, not listed again
   const offs = new Set(dIsos.map(noSchool).filter(Boolean));
   const pad = 28, evs = dIsos.flatMap((d) => eventsOn(d).filter((x) => evRelevant(x, S.sel) && x.type !== 'holiday' && !offs.has(x))).filter((x, i, a) => a.indexOf(x) === i).slice(0, 5);
@@ -2109,22 +2134,22 @@ function drawDay(ctx, o) {
     let yy = top + 26;
     if (c.blocks.length === 1) {
       const b = c.blocks[0], l = b.l;
-      ctx.font = font(700, 15); const rooms = S.sel.type === 'room' ? '' : fitText(ctx, roomText(b), cw * 0.45), rw = rooms ? ctx.measureText(rooms).width + 12 : 0;
+      ctx.font = font(700, 15); const rooms = S.sel.type === 'room' || !shown(o, 'rooms') ? '' : fitText(ctx, roomText(b), cw * 0.45), rw = rooms ? ctx.measureText(rooms).width + 12 : 0;
       for (const line of wrapText((ctx.font = font(600, 17), ctx), subj(l).name + (b.n > 1 ? ` · ${t('x_periods', { n: b.n })}` : ''), cw - rw - 16, 2)) { txt(ctx, line, cx + 14, yy, { w: 600, px: 17 }); yy += 22; }
       if (rooms) txt(ctx, rooms, W - pad, top + 26, { w: 700, px: 15, align: 'right' });
-      const meta = unesc(metaHtml(l, S.sel, false)); if (meta && meta !== '—') { for (const line of wrapText((ctx.font = font(400, 14), ctx), meta, cw - 16, 2)) { txt(ctx, line, cx + 14, yy - 2, { px: 14, c: PAL.mute }); yy += 19; } }
+      const meta = shown(o, 'who') ? unesc(metaHtml(l, S.sel, false)) : ''; if (meta && meta !== '—') { for (const line of wrapText((ctx.font = font(400, 14), ctx), meta, cw - 16, 2)) { txt(ctx, line, cx + 14, yy - 2, { px: 14, c: PAL.mute }); yy += 19; } }
       yy = Math.max(yy, top + 70);
       if (!o.dry) rrect(ctx, cx, top + 12, 4, yy - top - 22, 2, inkOf(l, o.bw));
     } else {
       const names = [...new Set(c.blocks.map((b) => subj(b.l).name))], one = names.length === 1;
       for (const line of wrapText((ctx.font = font(600, 17), ctx), names.join(' / '), cw - 16, 2)) { txt(ctx, line, cx + 14, yy, { w: 600, px: 17 }); yy += 22; }
       for (const b of c.blocks) {
-        const l = b.l, gl = groupLabels(l, S.sel).filter((g) => g !== subj(l).name), who = [];
-        if (S.sel.type !== 'teacher') l.t.forEach((id) => IDX.teacher[id] && who.push(ename({ type: 'teacher', ...IDX.teacher[id] })));
-        if (S.sel.type !== 'class') l.c.forEach((id) => IDX.class[id] && who.push(IDX.class[id].short));
+        const l = b.l, gl = groupsOf(l, o), who = [];
+        if (S.sel.type !== 'teacher' && shown(o, 'who')) l.t.forEach((id) => IDX.teacher[id] && who.push(ename({ type: 'teacher', ...IDX.teacher[id] })));
+        if (S.sel.type !== 'class' && shown(o, 'who')) l.c.forEach((id) => IDX.class[id] && who.push(IDX.class[id].short));
         const main = one ? gl.join(', ') : subj(l).name, sub = [...(one ? [] : gl), ...who].join(' · ');
         const own = b.start !== c.start || b.end !== c.end ? ` ${fmt(b.start)}–${fmt(b.end)}` : '';
-        ctx.font = font(700, 14); const rooms = S.sel.type === 'room' ? '' : fitText(ctx, roomText(b), cw * 0.4), rw = rooms ? ctx.measureText(rooms).width + 12 : 0;
+        ctx.font = font(700, 14); const rooms = S.sel.type === 'room' || !shown(o, 'rooms') ? '' : fitText(ctx, roomText(b), cw * 0.4), rw = rooms ? ctx.measureText(rooms).width + 12 : 0;
         if (!o.dry) rrect(ctx, cx + 14, yy - 9, 8, 8, 2, inkOf(l, o.bw));
         const w1 = txt(ctx, (main || sub) + own, cx + 28, yy, { w: 600, px: 14, max: cw - 28 - rw });
         if (main && sub) txt(ctx, sub, cx + 34 + w1, yy, { px: 13, c: PAL.mute, max: Math.max(0, cw - 34 - w1 - rw) });
@@ -2178,11 +2203,13 @@ const gridY = (h, top) => { const y = [top]; h.forEach((x, i) => y.push(y[i] + x
 const whoOf = (l) => S.sel.type === 'teacher' ? l.c.map((id) => IDX.class[id] && IDX.class[id].short).filter(Boolean).join(', ')
   : S.sel.type === 'room' ? [...l.c.map((id) => IDX.class[id] && IDX.class[id].short), ...l.t.map((id) => IDX.teacher[id] && IDX.teacher[id].short)].filter(Boolean).join(' · ')
     : l.t.map((id) => IDX.teacher[id] && (IDX.teacher[id].short || IDX.teacher[id].name)).filter(Boolean).join(', ');
-const roomOf = (b) => (S.sel.type === 'room' ? '' : roomText(b));
+// the groups of parallel lessons (a teacher's or room's say which class: "3C Poisid", so they go with the names)
+const groupsOf = (l, o) => (S.sel.type !== 'class' && S.sel.type !== 'group' && o && !shown(o, 'who') ? [] : groupLabels(l, S.sel).filter((g) => g !== subj(l).name));
+const roomOf = (b, o) => (S.sel.type === 'room' || (o && !shown(o, 'rooms')) ? '' : roomText(b));
 // on a teacher's or a room's small drawings the class comes first ("7B Kunst")
-const classOf = (l) => (S.sel.type === 'teacher' || S.sel.type === 'room' ? l.c.map((id) => IDX.class[id] && IDX.class[id].short).filter(Boolean).join(', ') : '');
-function roomFit(ctx, b, w, px, wt) {
-  const r = roomOf(b); if (!r || measure(ctx, r, wt, px) <= w) return r;
+const classOf = (l, o) => ((S.sel.type === 'teacher' || S.sel.type === 'room') && (!o || shown(o, 'who')) ? l.c.map((id) => IDX.class[id] && IDX.class[id].short).filter(Boolean).join(', ') : '');
+function roomFit(ctx, b, w, px, wt, o) {
+  const r = roomOf(b, o); if (!r || measure(ctx, r, wt, px) <= w) return r;
   const all = [...new Set(b.parts.flatMap((x) => x.l.r))].map((id) => IDX.room[id] && IDX.room[id].short).filter(Boolean);
   for (const v of [all.join('/'), all[0] || '']) if (v && measure(ctx, v, wt, px) <= w) return v;
   return fitText(ctx, all[0] || r, w);
@@ -2224,7 +2251,7 @@ function drawWeek(ctx, o) {
   const pad = 28, W = o.W, dIsos = [0, 1, 2, 3, 4].map((d) => iso(dateOfDay(d))), offs = dIsos.map(noSchool);
   let y = outHead(ctx, o, ename(o.e), weekSub(), headLine(o));
   y = outEvents(ctx, o, y, dIsos);
-  const G = gridModel(o.ls.filter((l) => !offs[l.d]), true), tw = 62, gx = pad + tw, cw = (W - pad - gx) / 5, top = y;
+  const G = gridModel(o.ls.filter((l) => !offs[l.d]), shown(o, 'lunch')), tw = 62, gx = pad + tw, cw = (W - pad - gx) / 5, top = y;
   y += 8; weekHead(ctx, o, gx, cw, y); y += 46; rule(ctx, pad, y, W - pad, PAL.ink); y += 1;
   if (!G.rows.length) { // no lessons all week: the days off, or a free week
     offBands(ctx, o, gx, cw, y, y + 150, offs);
@@ -2240,10 +2267,10 @@ function drawWeek(ctx, o) {
       c.blocks.forEach((b, i) => {
         const cy = yy + 6 + i * (ch + gap), l = b.l;
         if (!o.dry) { rrect(cx, x + 6, cy, w - 12, ch, 5, o.bw ? PAL.bg : PAL.wash); rrect(cx, x + 6, cy, 4, ch, 2, inkOf(l, o.bw)); }
-        cx.font = font(700, 12.5); const room = fitText(cx, roomOf(b), w * 0.45), rw = room ? cx.measureText(room).width + 8 : 0, room0 = w - 27 - rw;
+        cx.font = font(700, 12.5); const room = fitText(cx, roomOf(b, o), w * 0.45), rw = room ? cx.measureText(room).width + 8 : 0, room0 = w - 27 - rw;
         txt(cx, nameFit(cx, l, room0, 13, 600), x + 15, cy + 15, { w: 600, px: 13, max: room0 });
         if (room) txt(cx, room, x + w - 10, cy + 15, { w: 700, px: 12.5, align: 'right' });
-        const who = [...(k > 1 ? groupLabels(l, S.sel).filter((g) => g !== subj(l).name) : []), whoOf(l), b.start !== c.start || b.end !== c.end ? `${fmt(b.start)}–${fmt(b.end)}` : ''].filter(Boolean).join(' · ');
+        const who = [...(k > 1 ? groupsOf(l, o) : []), shown(o, 'who') ? whoOf(l) : '', b.start !== c.start || b.end !== c.end ? `${fmt(b.start)}–${fmt(b.end)}` : ''].filter(Boolean).join(' · ');
         if (who) txt(cx, who, x + 15, cy + 30, { px: 11.5, c: PAL.mute, max: w - 25 });
         if (k === 1 && c.z > c.a && ch >= 64) txt(cx, `${fmt(b.start)}–${fmt(b.end)}`, x + 15, cy + ch - 9, { px: 11.5, c: PAL.faint, max: w - 25 }); // a double lesson: its whole time
       });
@@ -2256,8 +2283,8 @@ function drawPlan(ctx, o) {
   const pad = 28, W = o.W, dIsos = [0, 1, 2, 3, 4].map((d) => iso(dateOfDay(d))), offs = dIsos.map(noSchool);
   o = { ...o, compact: true };
   let y = outHead(ctx, o, ename(o.e), weekSub(), headLine(o));
-  const G = gridModel(o.ls.filter((l) => !offs[l.d]), true), tw = 56, cw = (W - pad * 2 - tw) / 5.8, gx = pad + tw, nx = gx + cw * 5, top = y;
-  const offset = new Set(offs.filter(Boolean)), evs = dIsos.map((d) => eventsOn(d).filter((x) => evRelevant(x, S.sel) && x.type !== 'holiday' && !offset.has(x)).slice(0, 3));
+  const G = gridModel(o.ls.filter((l) => !offs[l.d]), shown(o, 'lunch')), tw = 56, cw = (W - pad * 2 - tw) / 5.8, gx = pad + tw, nx = gx + cw * 5, top = y;
+  const offset = new Set(offs.filter(Boolean)), evs = dIsos.map((d) => (shown(o, 'events') ? eventsOn(d).filter((x) => evRelevant(x, S.sel) && x.type !== 'holiday' && !offset.has(x)).slice(0, 3) : []));
   const evH = Math.max(0, ...evs.map((x) => x.length)) * 16;
   y += 8;
   for (let d = 0; d < 5; d++) {
@@ -2276,8 +2303,8 @@ function drawPlan(ctx, o) {
         c.blocks.forEach((b, i) => {
           const cy = yy + 2 + i * ch, l = b.l;
           if (!o.dry) rrect(cx, x + 7, cy + 7, 4, 15, 2, inkOf(l, o.bw));
-          cx.font = font(700, 12); const room = fitText(cx, roomOf(b), w * 0.4), rw = room ? cx.measureText(room).width + 8 : 0, room0 = w - 26 - rw;
-          const gl = [classOf(l), k > 1 ? groupLabels(l, S.sel).filter((g) => g !== subj(l).name).join(', ') : ''].filter(Boolean).join(' · '); // whose lesson
+          cx.font = font(700, 12); const room = fitText(cx, roomOf(b, o), w * 0.4), rw = room ? cx.measureText(room).width + 8 : 0, room0 = w - 26 - rw;
+          const gl = [classOf(l, o), k > 1 ? groupsOf(l, o).join(', ') : ''].filter(Boolean).join(' · '); // whose lesson
           txt(cx, nameFit(cx, l, room0, 13, 600), x + 16, cy + 19, { w: 600, px: 13, max: room0 });
           if (gl) txt(cx, gl, x + 16, cy + 35, { px: 11.5, c: PAL.mute, max: w - 24 });
           if (room) txt(cx, room, x + w - 8, cy + 19, { w: 700, px: 12, align: 'right' });
@@ -2294,11 +2321,11 @@ function drawPlan(ctx, o) {
 // Mini: the usual week small enough to glue into a notebook (A5): short names and rooms, no teachers or dates.
 function drawMini(ctx, o) {
   PAL = o.pal || PAPER;
-  const pad = 16, W = o.W, H0 = Math.round(W / 1.45), G = gridModel(o.ls, true), tw = 40, cw = (W - pad * 2 - tw) / 5;
+  const pad = 16, W = o.W, H0 = Math.round(W / 1.45), G = gridModel(o.ls, shown(o, 'lunch')), tw = 40, cw = (W - pad * 2 - tw) / 5;
   if (!o.dry) { ctx.fillStyle = PAL.bg; ctx.fillRect(0, 0, W, 99999); }
   owl(ctx, pad, 12, 20, PAL.ink);
   const nw = txt(ctx, ename(o.e), pad + 26, 29, { w: 700, px: 18, max: W - pad * 2 - 140 });
-  txt(ctx, kjText(o.e) || 'Tallinna Õismäe Gümnaasium', W - pad, 29, { px: 10.5, c: PAL.mute, align: 'right', max: W - pad * 2 - 40 - nw });
+  txt(ctx, (shown(o, 'kj') && kjText(o.e)) || 'Tallinna Õismäe Gümnaasium', W - pad, 29, { px: 10.5, c: PAL.mute, align: 'right', max: W - pad * 2 - 40 - nw });
   let y = 44;
   for (let d = 0; d < 5; d++) txt(ctx, t('d_long')[d], pad + tw + d * cw + 6, y + 11, { w: 600, px: 10.5, c: PAL.mute, max: cw - 10 });
   y += 17; rule(ctx, pad, y, W - pad, PAL.ink); y += 1;
@@ -2314,8 +2341,8 @@ function drawMini(ctx, o) {
         if (!o.dry) { rrect(cx, x + 3, cy + 1, w - 6, lh - 2, 3, o.bw ? PAL.bg : PAL.wash); rrect(cx, x + 3, cy + 1, 3, lh - 2, 1.5, inkOf(l, o.bw && !!b)); }
         const by = cy + Math.min(lh / 2 + 4, 13);
         if (!b) { txt(cx, [...new Set(c.blocks.map((x2) => subj(x2.l).short || subj(x2.l).name))].join(' / '), x + 9, by, { w: 600, px: 10.5, max: w - 14 }); return; }
-        const room = roomFit(cx, b, w * 0.45, 9.5, 700), rw = room ? measure(cx, room, 700, 9.5) + 5 : 0;
-        const cl = classOf(l), cw2 = cl ? txt(cx, cl, x + 9, by, { w: 700, px: 10.5, max: (w - 15 - rw) * 0.45 }) + 4 : 0; // the subject keeps room too
+        const room = roomFit(cx, b, w * 0.45, 9.5, 700, o), rw = room ? measure(cx, room, 700, 9.5) + 5 : 0;
+        const cl = classOf(l, o), cw2 = cl ? txt(cx, cl, x + 9, by, { w: 700, px: 10.5, max: (w - 15 - rw) * 0.45 }) + 4 : 0; // the subject keeps room too
         txt(cx, nameFit(cx, l, w - 15 - rw - cw2, 10.5, cl ? 400 : 600), x + 9 + cw2, by, { w: cl ? 400 : 600, px: 10.5, max: w - 15 - rw - cw2 });
         if (room) txt(cx, room, x + w - 6, by, { w: 700, px: 9.5, align: 'right' });
       });
@@ -2326,7 +2353,7 @@ function drawMini(ctx, o) {
 }
 // Phone wallpaper: the usual week below the lock screen clock, colour chips, light or dark.
 function drawWall(ctx, o) {
-  PAL = o.pal; const W = o.W, H = o.H, pad = 14, tw = 30, cw = (W - pad * 2 - tw) / 5, G = gridModel(o.ls, true);
+  PAL = o.pal; const W = o.W, H = o.H, pad = 14, tw = 30, cw = (W - pad * 2 - tw) / 5, G = gridModel(o.ls, shown(o, 'lunch'));
   if (!o.dry) { ctx.fillStyle = PAL.bg; ctx.fillRect(0, 0, W, H); }
   let y = Math.round(H * 0.33);
   const nw = txt(ctx, ename(o.e), pad, y, { w: 700, px: 19, max: W - pad * 2 });
@@ -2352,7 +2379,7 @@ function drawWall(ctx, o) {
         if (!b) { txt(cx, t('x_groups', { n: c.blocks.length }), x + 8, cy + Math.min(ch / 2 + 4, 15), { w: 600, px: 10.5, max: w - 11 }); return; }
         const two = ch >= 30, by = two ? cy + Math.min(ch / 2 - 1, 15) : cy + ch / 2 + 3.5;
         txt(cx, nameFit(cx, l, w - 11, 11, 600), x + 8, by, { w: 600, px: 11, max: w - 11 });
-        const cl = classOf(l), room = two ? roomFit(cx, b, w - 11 - (cl ? measure(cx, cl + ' · ', 500, 9.5) : 0), 9.5, 500) : '';
+        const cl = classOf(l, o), room = two ? roomFit(cx, b, w - 11 - (cl ? measure(cx, cl + ' · ', 500, 9.5) : 0), 9.5, 500, o) : '';
         if (two && (cl || room)) txt(cx, [cl, room].filter(Boolean).join(' · '), x + 8, by + 13, { w: 500, px: 9.5, c: PAL.mute, max: w - 11 });
       });
     } });
@@ -2447,7 +2474,7 @@ function drawMenu(ctx, o) {
     if (main.length) {
       const x = main[0], cs = tags(x), nw = txt(ctx, mtr(x).name, lx, ly, { w: 600, px: 15.5, max: lw - tagsW(cs) - 6 });
       drawTags(cs, lx + nw + 8, ly); ly += 19;
-      const info = mtr(x).info || x.info;
+      const info = shown(o, 'info') && (mtr(x).info || x.info);
       if (info) for (const ln of wrapText((ctx.font = font(400, 12.5), ctx), info, lw, 2)) { txt(ctx, ln, lx, ly, { px: 12.5, c: PAL.mute }); ly += 17; }
       if (main.length > 1) ly = flow(main.slice(1), lx, ly + 4, lw, 0) + 21;
       else ly += 4;
@@ -2543,6 +2570,7 @@ const actions = {
   fav: toggleFav, ics: exportICS, print: openOut,
   outwhat(a) { if (OUT_KINDS[a.dataset.v]) OUT.what = a.dataset.v; outShow(); },
   outmode(a) { setSetting('printMode', a.dataset.v === 'bw' ? 'bw' : 'color'); outShow(); },
+  outshow(a) { const k = a.dataset.v; if (!OUT_SHOW[k]) return; OUT.show = { ...OUT.show, [k]: OUT.show[k] === false }; LS.set('outShow', OUT.show); outShow(); },
   outtheme(a) { OUT.theme = a.dataset.v === 'light' ? 'light' : 'dark'; LS.set('wallTheme', OUT.theme); outShow(); },
   outstep(a) { outStep(Number(a.dataset.o) < 0 ? -1 : 1); },
   outprint() { outPrint(); }, outimg(a) { outImage(a.dataset.how); }, outlock: outLock,
@@ -3272,10 +3300,10 @@ Object.assign(I18N.en, {"si_support": "Support specialists", "si_psych": "School
 Object.assign(I18N.et, {"si_support": "Tugispetsialistid", "si_psych": "Koolipsühholoog", "si_social": "Sotsiaalpedagoog", "si_hev": "HEV õppe koordinaator", "si_trad": "Traditsioonid", "tr_autumn": "Sügis", "tr_winter": "Talv", "tr_spring": "Kevad", "tr_year": "Läbi aasta", "stream_km": "Kultuur ja meedia", "stream_rl": "Reaal ja loodus", "home_news": "Kooli uudised", "news_p": "Uudised, saavutused ja üritused on kooli kodulehel ja Instagramis.", "si_news": "Uudised", "si_wins": "Saavutused", "news_all": "Kõik uudised ({n})", "news_q": "Otsi uudistest", "news_et": "Uudised on eesti keeles, nagu kooli kodulehel.", "news_asof": "Seisuga {d}", "news_src": "Kooli koduleht", "news_none": "Selliseid uudiseid ei leitud.", "news_load": "Laadin uudiseid…", "bus_short": "Kirjuta vähemalt 3 tähte oma aadressist.", "out_h": "Prindi või jaga pildina", "out_share": "Jaga pilti", "out_save": "Salvesta pilt", "out_saved": "Pilt salvestatud", "out_made": "Tehtud {d}", "out_prev": "Pildi eelvaade", "out_err": "Pildi tegemine ebaõnnestus"});
 Object.assign(I18N.ru, {"si_support": "Специалисты поддержки", "si_psych": "Школьный психолог", "si_social": "Социальный педагог", "si_hev": "Координатор по ООП", "si_trad": "Традиции", "tr_autumn": "Осень", "tr_winter": "Зима", "tr_spring": "Весна", "tr_year": "В течение года", "stream_km": "Культура и медиа", "stream_rl": "Точные и естественные науки", "home_news": "Новости школы", "news_p": "Новости, достижения и события — на сайте школы и в Instagram.", "si_news": "Новости", "si_wins": "Достижения", "news_all": "Все новости ({n})", "news_q": "Поиск по новостям", "news_et": "Новости на эстонском, как на сайте школы.", "news_asof": "По состоянию на {d}", "news_src": "Сайт школы", "news_none": "Таких новостей нет.", "news_load": "Загружаю новости…", "bus_short": "Введите хотя бы 3 буквы адреса.", "out_h": "Печать или картинка", "out_share": "Поделиться картинкой", "out_save": "Сохранить картинку", "out_saved": "Картинка сохранена", "out_made": "Создано {d}", "out_prev": "Предпросмотр картинки", "out_err": "Не удалось создать картинку"});
 Object.assign(I18N.uk, {"si_support": "Фахівці підтримки", "si_psych": "Шкільний психолог", "si_social": "Соціальний педагог", "si_hev": "Координатор з ООП", "si_trad": "Традиції", "tr_autumn": "Осінь", "tr_winter": "Зима", "tr_spring": "Весна", "tr_year": "Протягом року", "stream_km": "Культура і медіа", "stream_rl": "Точні та природничі науки", "home_news": "Новини школи", "news_p": "Новини, досягнення та події — на сайті школи та в Instagram.", "si_news": "Новини", "si_wins": "Досягнення", "news_all": "Усі новини ({n})", "news_q": "Пошук у новинах", "news_et": "Новини естонською, як на сайті школи.", "news_asof": "Станом на {d}", "news_src": "Сайт школи", "news_none": "Таких новин немає.", "news_load": "Завантажую новини…", "bus_short": "Введіть принаймні 3 літери адреси.", "out_h": "Друк або зображення", "out_share": "Поділитися зображенням", "out_save": "Зберегти зображення", "out_saved": "Зображення збережено", "out_made": "Створено {d}", "out_prev": "Попередній перегляд зображення", "out_err": "Не вдалося створити зображення"});
-Object.assign(I18N.en, {"home_break_n": "Break {n}", "fun_kossu": "Basketball break", "fun_tants": "Dance break", "fun_liik": "Active break", "home_day": "{n} lessons · {a}–{b}", "crs_h": "Courses", "crs_none": "Course dates are for grades 10–12. Pick a class from grade 10, 11 or 12.", "crs_n": "{n} a week", "crs_half": "2 lessons a week: if it’s a half-year course, it ends on {a} or {b}.", "crs_intro": "A course ends on the day its grade is set. Lessons a week come from the timetable.", "crs_src": "From the school website (course dates 2026/2027, updated 11.09.2026).", "crs_next": "Courses ending soon", "crs_quiet": "No courses end in the next 45 days.", "crs_all": "All courses", "si_council": "Student council", "motto": "Victory loves care"});
-Object.assign(I18N.et, {"home_break_n": "{n}. vahetund", "fun_kossu": "Kossuvahetund", "fun_tants": "Tantsuvahetund", "fun_liik": "Liikumisvahetund", "home_day": "{n} tundi · {a}–{b}", "crs_h": "Kursused", "crs_none": "Kursuste ajad on 10.–12. klassile. Vali gümnaasiumi klass.", "crs_n": "{n} t nädalas", "crs_half": "2 tundi nädalas: kui see on poolaastakursus, lõpeb see {a} või {b}.", "crs_intro": "Kursuse lõpp on päev, mil kursuse hinne pannakse välja. Tundide arv nädalas on tunniplaanist.", "crs_src": "Kooli kodulehelt (kursuste ajad 2026/2027, muudetud 11.09.2026).", "crs_next": "Kursuste lõpud", "crs_quiet": "Lähema 45 päeva jooksul kursusi ei lõpe.", "crs_all": "Kõik kursused", "si_council": "Õpilasesindus", "motto": "Võit armastab hoolt"});
-Object.assign(I18N.ru, {"home_break_n": "{n}-я перемена", "fun_kossu": "Баскетбольная перемена", "fun_tants": "Танцевальная перемена", "fun_liik": "Подвижная перемена", "home_day": "Уроков: {n} · {a}–{b}", "crs_h": "Курсы", "crs_none": "Сроки курсов — для 10–12 классов. Выберите класс гимназии.", "crs_n": "{n} в неделю", "crs_half": "2 урока в неделю: если это полугодовой курс, он заканчивается {a} или {b}.", "crs_intro": "Курс заканчивается в день, когда выставляется оценка. Число уроков в неделю — из расписания.", "crs_src": "С сайта школы (сроки курсов 2026/2027, обновлено 11.09.2026).", "crs_next": "Скоро заканчиваются курсы", "crs_quiet": "В ближайшие 45 дней курсы не заканчиваются.", "crs_all": "Все курсы", "si_council": "Ученическое представительство", "motto": "Победа любит старание"});
-Object.assign(I18N.uk, {"home_break_n": "{n}-а перерва", "fun_kossu": "Баскетбольна перерва", "fun_tants": "Танцювальна перерва", "fun_liik": "Рухлива перерва", "home_day": "Уроків: {n} · {a}–{b}", "crs_h": "Курси", "crs_none": "Терміни курсів — для 10–12 класів. Оберіть клас гімназії.", "crs_n": "{n} на тиждень", "crs_half": "2 уроки на тиждень: якщо це піврічний курс, він закінчується {a} або {b}.", "crs_intro": "Курс закінчується в день, коли виставляють оцінку. Кількість уроків на тиждень — з розкладу.", "crs_src": "З сайту школи (терміни курсів 2026/2027, оновлено 11.09.2026).", "crs_next": "Незабаром закінчуються курси", "crs_quiet": "Найближчі 45 днів курси не закінчуються.", "crs_all": "Усі курси", "si_council": "Учнівське самоврядування", "motto": "Перемога любить старанність"});
+Object.assign(I18N.en, {"home_break_n": "Break {n}", "home_day": "{n} lessons · {a}–{b}", "crs_h": "Courses", "crs_none": "Course dates are for grades 10–12. Pick a class from grade 10, 11 or 12.", "crs_n": "{n} a week", "crs_half": "2 lessons a week: if it’s a half-year course, it ends on {a} or {b}.", "crs_intro": "A course ends on the day its grade is set. Lessons a week come from the timetable.", "crs_src": "From the school website (course dates 2026/2027, updated 11.09.2026).", "crs_next": "Courses ending soon", "crs_quiet": "No courses end in the next 45 days.", "crs_all": "All courses", "si_council": "Student council", "motto": "Victory loves care"});
+Object.assign(I18N.et, {"home_break_n": "{n}. vahetund", "home_day": "{n} tundi · {a}–{b}", "crs_h": "Kursused", "crs_none": "Kursuste ajad on 10.–12. klassile. Vali gümnaasiumi klass.", "crs_n": "{n} t nädalas", "crs_half": "2 tundi nädalas: kui see on poolaastakursus, lõpeb see {a} või {b}.", "crs_intro": "Kursuse lõpp on päev, mil kursuse hinne pannakse välja. Tundide arv nädalas on tunniplaanist.", "crs_src": "Kooli kodulehelt (kursuste ajad 2026/2027, muudetud 11.09.2026).", "crs_next": "Kursuste lõpud", "crs_quiet": "Lähema 45 päeva jooksul kursusi ei lõpe.", "crs_all": "Kõik kursused", "si_council": "Õpilasesindus", "motto": "Võit armastab hoolt"});
+Object.assign(I18N.ru, {"home_break_n": "{n}-я перемена", "home_day": "Уроков: {n} · {a}–{b}", "crs_h": "Курсы", "crs_none": "Сроки курсов — для 10–12 классов. Выберите класс гимназии.", "crs_n": "{n} в неделю", "crs_half": "2 урока в неделю: если это полугодовой курс, он заканчивается {a} или {b}.", "crs_intro": "Курс заканчивается в день, когда выставляется оценка. Число уроков в неделю — из расписания.", "crs_src": "С сайта школы (сроки курсов 2026/2027, обновлено 11.09.2026).", "crs_next": "Скоро заканчиваются курсы", "crs_quiet": "В ближайшие 45 дней курсы не заканчиваются.", "crs_all": "Все курсы", "si_council": "Ученическое представительство", "motto": "Победа любит старание"});
+Object.assign(I18N.uk, {"home_break_n": "{n}-а перерва", "home_day": "Уроків: {n} · {a}–{b}", "crs_h": "Курси", "crs_none": "Терміни курсів — для 10–12 класів. Оберіть клас гімназії.", "crs_n": "{n} на тиждень", "crs_half": "2 уроки на тиждень: якщо це піврічний курс, він закінчується {a} або {b}.", "crs_intro": "Курс закінчується в день, коли виставляють оцінку. Кількість уроків на тиждень — з розкладу.", "crs_src": "З сайту школи (терміни курсів 2026/2027, оновлено 11.09.2026).", "crs_next": "Незабаром закінчуються курси", "crs_quiet": "Найближчі 45 днів курси не закінчуються.", "crs_all": "Усі курси", "si_council": "Учнівське самоврядування", "motto": "Перемога любить старанність"});
 Object.assign(I18N.en, {"home_lunch_today": "Canteen today", "home_lunch_tmrw": "Canteen tomorrow", "home": "Home", "home_go": "Home page", "home_week": "Week {n}", "home_period": "Period {n}", "home_except": "grade {g} has school", "home_bell": "bell at {t}", "home_before": "School starts at {t}", "home_break": "Break", "home_next_at": "{p} starts at {t}", "home_done": "School is over for today", "home_eating": "Lunch break for grades {g}", "home_until": "until {t}", "home_next": "Next at {t}", "home_notoday": "No more lessons today", "home_nomenu": "The menu for {d} isn’t out yet.", "home_up": "Coming up", "home_school": "The school right now", "home_busy_c": "classes in lessons", "home_free_r": "rooms free", "home_busy_t": "teachers teaching", "home_links": "Quick links", "home_mine": "My timetables", "home_add": "Add a class or teacher", "k_home": "Home page"});
 Object.assign(I18N.et, {"home_lunch_today": "Söökla täna", "home_lunch_tmrw": "Söökla homme", "home": "Avaleht", "home_go": "Avalehele", "home_week": "{n}. nädal", "home_period": "{n}. tund", "home_except": "{g}. klassil on koolipäev", "home_bell": "kell heliseb {t}", "home_before": "Koolipäev algab {t}", "home_break": "Vahetund", "home_next_at": "{p} algab {t}", "home_done": "Tänane koolipäev on läbi", "home_eating": "Söögivahetund: {g} klassid", "home_until": "kuni {t}", "home_next": "Järgmine kell {t}", "home_notoday": "Täna rohkem tunde pole", "home_nomenu": "Menüü ({d}) pole veel avaldatud.", "home_up": "Tulekul", "home_school": "Kool praegu", "home_busy_c": "klassi tunnis", "home_free_r": "vaba ruumi", "home_busy_t": "õpetajat tunnis", "home_links": "Kiirlingid", "home_mine": "Minu tunniplaanid", "home_add": "Lisa klass või õpetaja", "k_home": "Avaleht"});
 Object.assign(I18N.ru, {"home_lunch_today": "Столовая сегодня", "home_lunch_tmrw": "Столовая завтра", "home": "Главная", "home_go": "На главную", "home_week": "{n}-я неделя", "home_period": "{n}-й урок", "home_except": "у {g}-х классов занятия", "home_bell": "звонок в {t}", "home_before": "Занятия начинаются в {t}", "home_break": "Перемена", "home_next_at": "{p} начинается в {t}", "home_done": "Учебный день окончен", "home_eating": "Обед: {g} классы", "home_until": "до {t}", "home_next": "Следующий в {t}", "home_notoday": "Сегодня уроков больше нет", "home_nomenu": "Меню ({d}) ещё не опубликовано.", "home_up": "Скоро", "home_school": "Школа сейчас", "home_busy_c": "классов на уроках", "home_free_r": "свободных кабинетов", "home_busy_t": "учителей на уроках", "home_links": "Быстрые ссылки", "home_mine": "Мои расписания", "home_add": "Добавить класс или учителя", "k_home": "Главная"});
@@ -3488,10 +3516,6 @@ function nextCourseEnds(days = 45) {
   for (const r of C.rows) for (const x of r.dates) if (x >= today && x <= until) { if (!m.has(x)) m.set(x, new Set()); m.get(x).add(r.name); }
   return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([date, n]) => ({ date, names: [...n] }));
 }
-// Activities in the breaks run by the student council (kossuvahetund, tantsuvahetund). There is no published
-// schedule yet; add rows as [weekday 0–4, break number (1 = 10:30–10:45 … 5 = 15:15–15:25, as on the school's
-// päevakava page), 'kossu' | 'tants' | 'liik', place, grades or null for everyone].
-const BREAK_FUN = [];
 function schoolInfoHtml() {
   const I = SCHOOL_INFO, room = (r) => { const x = DATA.rooms.find((y) => y.short === r); return x ? link('room', x.id, r) : esc(r); };
   const tel = (n) => `<a href="tel:${n.replace(/\s/g, '')}">${esc(n.replace('+372 ', ''))}</a>`;
@@ -3531,8 +3555,7 @@ function bellState() {
   // breaks after the 1st period, numbered as on the school's päevakava page (1. vahetund 10:30–10:45 …)
   const brk = []; for (let i = 1; i + 1 < sp.length; i++) { const a = sp[i].b, b = sp[i + 1].a; if (b - a >= 5) brk.push({ n: brk.length + 1, a, b }); }
   const inBrk = off ? null : brk.find((x) => min >= x.a && min < x.b) || null;
-  const fun = off || day > 4 ? [] : BREAK_FUN.filter((f) => f[0] === day && brk.some((x) => x.n === f[1])).map((f) => ({ ...brk.find((x) => x.n === f[1]), kind: f[2], place: f[3], grades: f[4] }));
-  return { sp, cur, next, eat, brk, inBrk, fun, off, min, day, d, start: sp.length ? Math.min(...sp.map((x) => x.a)) : 480, end: sp.length ? Math.max(...sp.map((x) => x.b)) : 960 };
+  return { sp, cur, next, eat, brk, inBrk, off, min, day, d, start: sp.length ? Math.min(...sp.map((x) => x.a)) : 480, end: sp.length ? Math.max(...sp.map((x) => x.b)) : 960 };
 }
 // "4.–6." is how Estonian writes grades; other languages get "4–6"
 const gradesTxt = (r, short) => { const o = S.settings.lang === 'et' && !short ? '.' : ''; return r[0] === r[1] ? `${r[0]}${o}` : `${r[0]}${o}–${r[1]}${o}`; };
@@ -3563,11 +3586,7 @@ function homeHeadHtml() {
   else big = esc(t('home_done'));
   const eat = B.eat ? `<div class="heat">${ic('food', 's')}<span>${esc(t('home_eating', { g: gradesTxt(B.eat) }))} · ${fmt(mins(B.eat[2]))}–${fmt(mins(B.eat[3]))}</span></div>` : '';
   // kossu- / tantsuvahetund today: the one on now is marked, the rest are listed
-  const funNow = B.fun.filter((f) => B.inBrk && f.n === B.inBrk.n), funLater = B.fun.filter((f) => f.a > B.min);
-  const funTxt = (f) => `${t('fun_' + f.kind)}${f.place ? ' · ' + f.place : ''}${f.grades ? ' · ' + t('lunch_g', { a: f.grades[0], b: f.grades[f.grades.length - 1] }) : ''}`;
-  const fun = funNow.length ? `<div class="heat">${ic('live', 's')}<span><span class="mk">${esc(funNow.map(funTxt).join(' · '))}</span></span></div>`
-    : funLater.length ? `<div class="heat">${ic('live', 's')}<span>${esc(funLater.map((f) => `${funTxt(f)} (${t('home_break_n', { n: f.n })}, ${fmt(f.a)})`).join(' · '))}</span></div>` : '';
-  return `<section class="card hhead"><div class="hdate">${date}</div><h1 class="hbig">${big}</h1>${sub ? `<div class="hsub">${sub}</div>` : ''}${eat}${fun}${rulerHtml(B)}</section>`;
+  return `<section class="card hhead"><div class="hdate">${date}</div><h1 class="hbig">${big}</h1>${sub ? `<div class="hsub">${sub}</div>` : ''}${eat}${rulerHtml(B)}</section>`;
 }
 function homeCard(sel) {
   return withSel(sel, () => {
@@ -3645,9 +3664,10 @@ function homeNewsHtml() {
   const I = SCHOOL_INFO, N = NEWS.data, a = (u, icon, label) => `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ic(icon)}${esc(label)}</a>`;
   const more = `${a(I.wins, 'medal', t('si_wins'))}${a('https://www.instagram.com/' + I.ig + '/', 'link', 'Instagram')}${a('https://www.instagram.com/' + I.councilIg + '/', 'users', t('si_council'))}`;
   const h = `<h2 class="hh">${ic('note', 's')}${esc(t('home_news'))}</h2>`;
-  if (!N) {
-    loadNews();
-    if (!NEWS.err) return h + `<div class="card hlist" aria-busy="true" aria-label="${esc(t('news_load'))}"><span class="hempty">${esc(t('news_load'))}</span></div>`;
+  if (!N) loadNews();
+  if (!N && !NEWS.err) return h + `<div class="card hlist" aria-busy="true" aria-label="${esc(t('news_load'))}"><span class="hempty">${esc(t('news_load'))}</span></div>`;
+  // the copy is refreshed by hand (tallinn.ee blocks the build): an old copy isn't shown as the latest news
+  if (!N || (N.asOf && dayDiff(N.asOf) < -45)) {
     return h + `<div class="card hnews"><p>${esc(t('news_p'))}</p><div class="hlinks">${a(I.news, 'note', t('si_news'))}${more}</div></div>`;
   }
   const rows = N.items.slice(0, 4).map((x) => `<a class="hrow nrow" href="${esc(newsUrl(x))}" target="_blank" rel="noopener"><span class="hrt" lang="et">${esc(x[1])}</span><span class="hrw">${esc(newsDay(x[0], { day: 'numeric', month: 'short' }))}</span></a>`).join('');
@@ -3913,7 +3933,7 @@ function appPayload() {
     cd.push({ t: v.title, at: new Date(v.date + 'T00:00:00').getTime(), y: v.type });
   const ck = e.type === 'teacher' ? e.name : e.type === 'group' ? ((IDX.class[e.classId] || {}).short || '') : e.short;
   return { name: ename(e), lang: S.settings.lang, reminders: !!S.settings.notify, minutes: lead(), evening: !!S.settings.evening, eve, cd,
-    alg: myAlg(), chg: { on: S.settings.chgAlerts !== false, type: e.type === 'group' ? 'class' : e.type, key: ck || '' }, days: t('d_short'), str: { has: t('m_has'), chg: t('chg_h'), chg_big: t('chg_big'), cd: t('cd_h'), dleft: t('u_d'), eve: t('st_eve'), now: t('f_now'), next: t('f_next'), none: t('f_free'), min: t('u_m'), room: t('type_room'), today: t('m_today'), tomorrow: t('h_tomorrow'), lunch: t('m_lunch'), veg: t('m_veg'), nomenu: t('m_none'), more: t('w_more'), ...({ en: { until: 'until', then: 'Then' }, et: { until: 'kuni', then: 'Seejärel' }, ru: { until: 'до', then: 'Потом' }, uk: { until: 'до', then: 'Потім' } }[S.settings.lang] || {}) }, items };
+    alg: myAlg(), chg: { on: S.settings.chgAlerts !== false, type: e.type === 'group' ? 'class' : e.type, key: ck || '' }, days: t('d_short'), str: { has: t('m_has'), chg: t('chg_h'), chg_big: t('chg_big'), cd: t('cd_h'), dleft: t('u_d'), eve: t('st_eve'), now: t('f_now'), next: t('f_next'), none: t('f_free'), min: t('u_m'), room: t('type_room'), today: t('m_today'), tomorrow: t('h_tomorrow'), lunch: t('m_lunch'), veg: t('m_veg'), nomenu: t('m_none'), more: t('w_more'), bell_end: t('w_bell_end'), bell_next: t('w_bell_next'), bell_first: t('w_bell_first'), ...({ en: { until: 'until', then: 'Then' }, et: { until: 'kuni', then: 'Seejärel' }, ru: { until: 'до', then: 'Потом' }, uk: { until: 'до', then: 'Потім' } }[S.settings.lang] || {}) }, items };
 }
 function syncApp() {
   if (!IN_APP || !DATA) return;

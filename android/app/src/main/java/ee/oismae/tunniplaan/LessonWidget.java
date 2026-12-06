@@ -51,8 +51,8 @@ public class LessonWidget extends AppWidgetProvider {
             return v;
         }
         String lbl = cur != null
-                ? up(d.str("now", "Now"), d) + " · " + d.str("until", "until") + " " + Schedule.hm(cur.e)
-                : up(d.str("next", "Next"), d) + " · " + d.when(first.s, now);
+                ? Schedule.cap(d.str("now", "Now"), d) + " · " + d.str("until", "until") + " " + Schedule.hm(cur.e)
+                : Schedule.cap(d.str("next", "Next"), d) + " · " + d.when(first.s, now);
         v.setTextViewText(R.id.nowlbl, lbl);
         v.setTextViewText(R.id.nowtitle, first.t);
         v.setTextViewText(R.id.nowsub, Schedule.join(first.r, first.x));
@@ -69,15 +69,10 @@ public class LessonWidget extends AppWidgetProvider {
         } else {
             v.setViewVisibility(R.id.nextlbl, View.VISIBLE);
             v.setViewVisibility(R.id.nexttitle, View.VISIBLE);
-            v.setTextViewText(R.id.nextlbl, up(cur != null ? d.str("next", "Next") : d.str("then", "Then"), d) + " · " + Schedule.hm(after.s));
+            v.setTextViewText(R.id.nextlbl, Schedule.cap(cur != null ? d.str("next", "Next") : d.str("then", "Then"), d) + " · " + Schedule.hm(after.s));
             v.setTextViewText(R.id.nexttitle, Schedule.join(after.t, after.r));
         }
         return v;
-    }
-
-    /** Sentence case: "Praegu", not "PRAEGU". */
-    private static String up(String s, Schedule d) {
-        return s.isEmpty() ? s : s.substring(0, 1).toUpperCase(d.locale()) + s.substring(1);
     }
 
     private static void hideNext(RemoteViews v) {

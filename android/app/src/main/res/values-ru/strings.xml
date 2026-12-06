@@ -26,4 +26,11 @@
     <string name="widget_cd_desc">Сколько дней до каникул, экзамена или контрольной</string>
     <string name="cd_none">Ничего не запланировано</string>
     <string name="cd_days">дн.</string>
+    <string name="widget_next_name">Расписание · куда дальше</string>
+    <string name="widget_next_desc">Кабинет текущего или следующего урока</string>
+    <string name="widget_bell_name">Расписание · следующий звонок</string>
+    <string name="widget_bell_desc">Обратный отсчёт до следующего звонка</string>
+    <string name="bell_end">До конца урока</string>
+    <string name="bell_next">До следующего урока</string>
+    <string name="bell_first">До первого урока</string>
 </resources>

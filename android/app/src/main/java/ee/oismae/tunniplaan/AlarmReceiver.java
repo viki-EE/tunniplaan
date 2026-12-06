@@ -50,6 +50,7 @@ public class AlarmReceiver extends BroadcastReceiver {
             }
             if (it.s > now) next = Math.min(next, it.s);
             if (it.e > now) next = Math.min(next, it.e);
+            for (long g : it.gaps) if (g > now) next = Math.min(next, g); // breaks inside a block: the bell widget switches
         }
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;

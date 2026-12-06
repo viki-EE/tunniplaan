@@ -26,4 +26,11 @@
     <string name="widget_cd_desc">Скільки днів до канікул, іспиту чи контрольної</string>
     <string name="cd_none">Нічого не заплановано</string>
     <string name="cd_days">дн.</string>
+    <string name="widget_next_name">Розклад · куди далі</string>
+    <string name="widget_next_desc">Кабінет поточного або наступного уроку</string>
+    <string name="widget_bell_name">Розклад · наступний дзвінок</string>
+    <string name="widget_bell_desc">Зворотний відлік до наступного дзвінка</string>
+    <string name="bell_end">До кінця уроку</string>
+    <string name="bell_next">До наступного уроку</string>
+    <string name="bell_first">До першого уроку</string>
 </resources>

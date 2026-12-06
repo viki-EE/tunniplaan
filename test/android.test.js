@@ -59,7 +59,8 @@ function genR() {
     payload() { return JSON.stringify(appPayload()); },
     probe() { const e = entOf(S.sel.type, S.sel.id), ls = lessonsFor(e).filter(visible), st = status(ls);
       const nm = (l) => { const c = l && clusterOf(l, ls); return c ? clusterName(c) : ''; };
-      return { off: !!st.off, live: !!st.live, title: nm(st.live || st.next), then: st.live ? nm(st.next) : '' }; },
+      const nextToday = st.next && st.next.d === st.day ? lspan(st.next)[0] : null;
+      return { off: !!st.off, live: !!st.live, title: nm(st.live || st.next), then: st.live ? nm(st.next) : '', end: st.live ? st.span[1] : null, cend: st.live ? (clusterOf(st.live, ls) || {}).end : null, next: st.live ? null : nextToday }; },
     day(dIso) { const e = entOf(S.sel.type, S.sel.id), wd = (new Date(dIso + 'T12:00:00').getDay() + 6) % 7;
       if (wd > 4 || noSchool(dIso)) return []; return dayClusters(lessonsFor(e).filter(visW).filter((l) => !breakSkips(l, dIso)), wd).map((c) => ({ s: c.start, e: c.end, t: clusterName(c) })); },
     lunch(dIso) { const wd = (new Date(dIso + 'T12:00:00').getDay() + 6) % 7, w = MENU.data && (MENU.data.weeks || []).find((x) => x.kind === 'lunch' && x.from <= dIso && dIso <= x.to);
@@ -82,7 +83,8 @@ function genR() {
         if (at < start.getTime()) continue;
         A.at(tm);
         const p = A.probe();
-        if (!p.off && (p.live || p.title)) c.probes.push({ t: tm, at, live: p.live, title: p.title, then: p.then });
+        const msOf = (mm) => (mm == null ? 0 : new Date(d.getFullYear(), d.getMonth(), d.getDate(), Math.floor(mm / 60), mm % 60).getTime());
+        if (!p.off && (p.live || p.title)) c.probes.push({ t: tm, at, live: p.live, title: p.title, then: p.then, endAt: msOf(p.end), cendAt: msOf(p.cend), nextAt: msOf(p.next) });
         // whole-day widget at 07:00 and after school
         if (m === 7 * 60 || m === 16 * 60 + 30) {
           // the day of the next lesson that hasn't ended: today if one is still to come, else the next school day with lessons
