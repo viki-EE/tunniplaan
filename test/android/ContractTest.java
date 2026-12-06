@@ -86,6 +86,10 @@ public class ContractTest {
                 String nlbl = nv.get(R.id.nlbl), nbig = nv.get(R.id.nbig), nsub = nv.get(R.id.nsub);
                 ok((p.optString("title").equals(nbig) || p.optString("title").equals(nsub)) && nlbl.startsWith(p.optBoolean("live") ? d.str("now", "Now") : Schedule.cap(d.str("next", "Next"), d)),
                         name + " " + at + ": next widget \"" + nbig + "\" / \"" + nsub + "\" (" + nlbl + "), page \"" + p.optString("title") + "\"");
+                // its smallest layout (a 1×1 / cover screen tile) shows the same lesson, and both sizes are offered
+                RemoteViews ns = NextWidget.build(ctx, R.layout.widget_next_small);
+                ok((p.optString("title").equals(ns.get(R.id.nbig)) || (ns.get(R.id.nsub) != null && ns.get(R.id.nsub).startsWith(p.optString("title")))) && NextWidget.views(ctx).sizes.size() == 2,
+                        name + " " + at + ": small next widget \"" + ns.get(R.id.nbig) + "\" / \"" + ns.get(R.id.nsub) + "\", page \"" + p.optString("title") + "\"");
                 // bell widget: counts down to the end of the lesson that's on, or to the next lesson today
                 RemoteViews bv = BellWidget.build(ctx);
                 long want = p.optBoolean("live") ? p.optLong("endAt") : p.optLong("nextAt");
@@ -95,6 +99,8 @@ public class ContractTest {
                     // (parallel groups ending at different times: the page names one group's end, the widget the whole block's)
                     ok(base != null && bv.down.contains(R.id.btimer) && (got == want || (p.optBoolean("live") && got == p.optLong("cendAt"))) && bv.vis.getOrDefault(R.id.btimer, 0) == 0, name + " " + at + ": bell counts down to " + (base == null ? "nothing" : hm(got)) + ", page " + hm(want));
                     ok(bv.get(R.id.blbl) != null && !bv.get(R.id.blbl).isEmpty() && !bv.get(R.id.blbl).contains("null"), name + " " + at + ": bell label \"" + bv.get(R.id.blbl) + "\"");
+                    RemoteViews bs = BellWidget.build(ctx, R.layout.widget_bell_small);
+                    ok(base.equals(bs.chrono.get(R.id.btimer)) && BellWidget.views(ctx).sizes.size() == 2, name + " " + at + ": the small bell widget counts down to another time");
                 } else if (want == 0) ok(bv.vis.getOrDefault(R.id.btimer, 0) == 8 && bv.get(R.id.btime) != null, name + " " + at + ": bell counts down with nothing left today");
                 String pt = p.optString("then", "");
                 // (the page can name another group's lesson in the same parallel block as "next"; the widget names the block after it)

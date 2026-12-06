@@ -4,9 +4,14 @@ import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
+import android.os.Build;
 import android.os.SystemClock;
 import android.view.View;
+import android.util.SizeF;
 import android.widget.RemoteViews;
+
+import java.util.HashMap;
+import java.util.Map;
 
 /** Small widget (2×1 down to 1×1; lock screen, cover screen): the next bell. During a lesson it counts down to its
  *  end, in a break (or before school) to the next lesson today; the count ticks by itself (a Chronometer), so the
@@ -17,7 +22,7 @@ public class BellWidget extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context c, AppWidgetManager mgr, int[] ids) {
-        RemoteViews v = build(c);
+        RemoteViews v = views(c);
         for (int id : ids) mgr.updateAppWidget(id, v);
         AlarmReceiver.scheduleNext(c);
     }
@@ -27,7 +32,7 @@ public class BellWidget extends AppWidgetProvider {
         if (m == null) return;
         int[] ids = m.getAppWidgetIds(new ComponentName(c, BellWidget.class));
         if (ids == null || ids.length == 0) return;
-        RemoteViews v = build(c);
+        RemoteViews v = views(c);
         for (int id : ids) m.updateAppWidget(id, v);
     }
 
@@ -39,10 +44,24 @@ public class BellWidget extends AppWidgetProvider {
         return nx != null && Schedule.sameDay(nx.s, now) ? nx.s : 0;
     }
 
+    /** Android 12+: the launcher picks the layout by the widget's size — the small one for a 1×1 tile or a low 2×1. */
+    static RemoteViews views(Context c) {
+        if (Build.VERSION.SDK_INT < 31) return build(c, R.layout.widget_bell);
+        Map<SizeF, RemoteViews> m = new HashMap<>();
+        m.put(new SizeF(1f, 1f), build(c, R.layout.widget_bell_small));
+        m.put(new SizeF(100f, 72f), build(c, R.layout.widget_bell));
+        return new RemoteViews(m);
+    }
+
     static RemoteViews build(Context c) {
+        return build(c, R.layout.widget_bell);
+    }
+
+    static RemoteViews build(Context c, int layout) {
         Schedule d = Schedule.load(c);
         long now = Schedule.now();
-        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_bell);
+        RemoteViews v = new RemoteViews(c.getPackageName(), layout);
+        boolean small = layout != R.layout.widget_bell;
         v.setOnClickPendingIntent(R.id.broot, Schedule.openApp(c, "day"));
         Schedule.Item cur = d.name.isEmpty() ? null : d.current(now);
         Schedule.Item nx = d.name.isEmpty() ? null : d.nextAfter(cur != null ? cur.e - 1 : now);
@@ -73,7 +92,7 @@ public class BellWidget extends AppWidgetProvider {
         // what comes after the bell: the next lesson (with its time while this one is on), and its room
         Schedule.Item then = live ? nx : d.nextAfter(now);
         v.setTextViewText(R.id.bsub, then == null || !Schedule.sameDay(then.s, now) ? ""
-                : (live ? Schedule.hm(then.s) + " " : "") + Schedule.join(then.t, then.r));
+                : (live ? Schedule.hm(then.s) + " " : "") + (small ? then.t : Schedule.join(then.t, then.r)));
         return v;
     }
 

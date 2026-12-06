@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Next bell" at its smallest (1×1, a cover screen tile): the countdown as big as it fits, what comes next under it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/broot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="10dp">
+
+    <TextView android:id="@+id/blbl" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" />
+    <Chronometer android:id="@+id/btimer" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:countDown="true"
+        android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12sp" android:autoSizeMaxTextSize="40sp" android:autoSizeStepGranularity="1sp"
+        android:fontFeatureSettings="tnum" android:gravity="center" android:includeFontPadding="false" android:maxLines="1"
+        android:textColor="#FFFFFFFF" android:textSize="26sp" android:textStyle="bold" />
+    <TextView android:id="@+id/btime" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12sp" android:autoSizeMaxTextSize="40sp" android:autoSizeStepGranularity="1sp"
+        android:fontFeatureSettings="tnum" android:gravity="center" android:includeFontPadding="false" android:maxLines="1"
+        android:textColor="#FFFFFFFF" android:textSize="26sp" android:textStyle="bold" android:visibility="gone" />
+    <TextView android:id="@+id/bsub" android:text="@string/sample_subject" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1"
+        android:gravity="center" android:textColor="#CCE8EBF0" android:textSize="11sp" />
+</LinearLayout>

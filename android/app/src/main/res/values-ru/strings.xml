@@ -33,4 +33,6 @@
     <string name="bell_end">До конца урока</string>
     <string name="bell_next">До следующего урока</string>
     <string name="bell_first">До первого урока</string>
+    <string name="sample_subject">Математика</string>
+    <string name="widget_next_label">Следующий · 10:45</string>
 </resources>

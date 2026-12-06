@@ -34,4 +34,6 @@
     <string name="bell_end">Lesson ends in</string>
     <string name="bell_next">Next lesson in</string>
     <string name="bell_first">First lesson in</string>
+    <string name="sample_subject">Mathematics</string>
+    <string name="widget_next_label">Next · 10:45</string>
 </resources>

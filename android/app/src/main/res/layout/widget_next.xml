@@ -13,10 +13,10 @@
     android:paddingBottom="8dp">
 
     <TextView android:id="@+id/nlbl" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1"
-        android:text="@string/widget_next_name" android:textColor="#FF9AA3B1" android:textSize="11sp" android:textStyle="bold" />
-    <TextView android:id="@+id/nbig" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1"
+        android:text="@string/widget_next_label" android:textColor="#FF9AA3B1" android:textSize="11sp" android:textStyle="bold" />
+    <TextView android:id="@+id/nbig" android:text="306" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1"
         android:fontFeatureSettings="tnum" android:includeFontPadding="false" android:layout_marginTop="2dp"
         android:textColor="#FFFFFFFF" android:textSize="26sp" android:textStyle="bold" />
-    <TextView android:id="@+id/nsub" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1"
+    <TextView android:id="@+id/nsub" android:text="@string/sample_subject" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1"
         android:layout_marginTop="1dp" android:textColor="#CCE8EBF0" android:textSize="12sp" />
 </LinearLayout>

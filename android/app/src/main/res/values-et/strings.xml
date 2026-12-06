@@ -33,4 +33,6 @@
     <string name="bell_end">Tunni lõpuni</string>
     <string name="bell_next">Järgmise tunnini</string>
     <string name="bell_first">Esimese tunnini</string>
+    <string name="sample_subject">Matemaatika</string>
+    <string name="widget_next_label">Järgmine · 10:45</string>
 </resources>

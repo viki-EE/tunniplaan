@@ -5,6 +5,8 @@ public class RemoteViews {
   public final java.util.Map<Integer, Integer> vis = new java.util.HashMap<>();
   public final int layout;
   public RemoteViews(String p, int l) { layout = l; }
+  public final java.util.Map<android.util.SizeF, RemoteViews> sizes = new java.util.HashMap<>();
+  public RemoteViews(java.util.Map<android.util.SizeF, RemoteViews> m) { layout = 0; sizes.putAll(m); }
   public void setTextViewText(int id, CharSequence t) { text.put(id, t == null ? null : t.toString()); }
   public void setViewVisibility(int id, int v) { vis.put(id, v); }
   public void setOnClickPendingIntent(int id, android.app.PendingIntent p) {}
