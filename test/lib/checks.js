@@ -5,7 +5,9 @@
 const LAYOUT = `(() => {
   const out = [], W = innerWidth, name = (e) => (typeof e.className === 'string' && e.className ? '.' + e.className.split(' ')[0] : e.tagName.toLowerCase());
   const skip = (e) => e.closest('.gridwrap,.days,.seg,.mine,.favs,.depgrid,.results,.stt,.stripw,.strip,[aria-hidden=true]');
-  for (const e of document.querySelectorAll('body *')) {
+  // focus mode covers the whole screen (and goes fullscreen, which can lay the page behind it out at another width): only it counts
+  const top = document.querySelector('#focus.open');
+  for (const e of (top || document.body).querySelectorAll('*')) {
     const r = e.getBoundingClientRect(); if (!r.width || !r.height) continue;
     const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || (cs.position === 'fixed' && !e.closest('.sheet,.bnav,.top'))) continue;
     if (skip(e)) continue;
@@ -13,7 +15,7 @@ const LAYOUT = `(() => {
     if (!e.children.length && e.textContent.trim() && e.scrollWidth > e.clientWidth + 1 && /hidden|clip/.test(cs.overflow + cs.overflowX) && cs.textOverflow !== 'ellipsis' && cs.webkitLineClamp === 'none')
       out.push('text cut: ' + name(e) + ' "' + e.textContent.trim().slice(0, 30) + '"');
   }
-  if (document.documentElement.scrollWidth > W + 1) out.push('page scrolls sideways: ' + document.documentElement.scrollWidth + ' > ' + W);
+  if (!top && document.documentElement.scrollWidth > W + 1) out.push('page scrolls sideways: ' + document.documentElement.scrollWidth + ' > ' + W);
   const txt = document.body.innerText; const m = txt.match(/.{0,30}(\\bundefined\\b|\\bNaN\\b|\\[object |\\{[a-z_]+\\}).{0,20}/);
   if (m) out.push('text: …' + m[0] + '…');
   return [...new Set(out)].slice(0, 8);
