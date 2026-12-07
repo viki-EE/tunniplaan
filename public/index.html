@@ -2493,7 +2493,7 @@ function drawMenu(ctx, o) {
   let y = outHead(ctx, o, t('m_lunch'), `${capFirst(fmtD(from, { day: 'numeric', month: 'long' }))} – ${fmtD(to, { day: 'numeric', month: 'long', year: 'numeric' })}`, when ? t('out_lunch_t', { c: ename(o.e), t: when }) : '');
   rule(ctx, pad, y, W - pad, PAL.ink); y += 1;
   const lx = pad + 150, lw = W - pad - lx;
-  const tags = (x) => (x.tags || []).filter((c) => lg[c] && c !== 'T');
+  const tags = (x) => (x.tags || []).filter((c) => isAlg(c, lg));
   const tagsW = (cs) => cs.reduce((s, c) => s + measure(ctx, c, 600, 10) + 12, 0);
   const drawTags = (cs, x, yy) => cs.forEach((c) => {
     const tw2 = measure(ctx, c, 600, 10) + 8, bad = mine.includes(c);
@@ -2531,7 +2531,7 @@ function drawMenu(ctx, o) {
     y = Math.max(ly + 4, top + 78); rule(ctx, pad, y, W - pad);
   }
   y += 22;
-  const legend = Object.entries(lg).filter(([k]) => k !== 'T').map(([k, v]) => `${k} ${v}`).join(' · ');
+  const legend = Object.entries(lg).filter(([k]) => isAlg(k, lg)).map(([k, v]) => `${k} ${v}`).join(' · ');
   if (legend) for (const ln of wrapText((ctx.font = font(400, 12), ctx), `${t('m_allerg')}: ${legend}`, W - pad * 2, 3)) { txt(ctx, ln, pad, y, { px: 12, c: PAL.mute }); y += 17; }
   for (const note of (wtr(w).notes || w.notes || []).slice(0, 2)) for (const ln of wrapText((ctx.font = font(400, 12), ctx), note, W - pad * 2, 3)) { txt(ctx, ln, pad, y, { px: 12, c: PAL.faint }); y += 17; }
   if (S.settings.lang !== 'et' && w.days.some((d) => d && d.some((x) => x && x.tr))) { txt(ctx, t('m_auto'), pad, y, { px: 12, c: PAL.faint, max: W - pad * 2 }); y += 17; }
@@ -2550,7 +2550,7 @@ function outMenuDay(all = outMenuDays()) {
 }
 // [url, weekday] of the day to show from week w: the weekday on screen if it has a menu, else the week's first
 const outMenuDayIn = (w) => { const all = w ? outMenuDays().filter((x) => x[0].url === w.url) : [], p = all.find((x) => x[1] === S.day) || all[0]; return p ? [p[0].url, p[1]] : null; };
-const dishTags = (x, lg) => (x.tags || []).filter((c) => lg[c] && c !== 'T');
+const dishTags = (x, lg) => (x.tags || []).filter((c) => isAlg(c, lg));
 const tagsWidth = (ctx, cs) => cs.reduce((s, c) => s + measure(ctx, c, 600, 10) + 12, 0);
 // allergen codes as small boxes; the ones the user marked are filled (red, or black on black & white)
 function drawTags(ctx, o, cs, x, yy) {
@@ -2601,7 +2601,7 @@ function drawMenuDay(ctx, o) {
     }
   }
   y += 28;
-  const legend = Object.entries(lg).filter(([k]) => k !== 'T').map(([k, v]) => `${k} ${v}`).join(' · ');
+  const legend = Object.entries(lg).filter(([k]) => isAlg(k, lg)).map(([k, v]) => `${k} ${v}`).join(' · ');
   if (legend) for (const ln of wrapText((ctx.font = font(400, 12), ctx), `${t('m_allerg')}: ${legend}`, W - pad * 2, 3)) { txt(ctx, ln, pad, y, { px: 12, c: PAL.mute }); y += 17; }
   const mine = myAlg().filter((c) => lg[c]);
   if (mine.length) { txt(ctx, t('out_myalg', { a: mine.map((c) => `${c} ${lg[c]}`).join(', ') }), pad, y, { w: 600, px: 12, c: o.bw ? PAL.ink : PAL.bad, max: W - pad * 2 }); y += 17; }
@@ -3682,7 +3682,7 @@ function menuView() {
     ${weeks.length > 1 ? `<div class="seg">${weeks.map((x) => `<button data-act="menuweek" data-v="${esc(x.url)}" class="${x === w ? 'on' : ''}">${esc(wlabel(x))}</button>`).join('')}</div>` : `<span class="pill">${esc(wlabel(w))}</span>`}
     <div class="sp"></div>${kind === 'lunch' && outMenuWeeks().includes(w) && outKinds().includes('menu') ? `<button class="btn" data-act="print" data-v="menu" title="${esc(t('out_h'))}" aria-label="${esc(t('out_h'))}">${ic('print')}</button>` : ''}<a class="btn" style="display:inline-flex;align-items:center" href="${esc(w.url)}" target="_blank" rel="noopener">${ic('file')}${esc(t('m_pdf'))}</a></div>`;
   if (MENU.data.stale) h += `<div class="note">${esc(t('m_old'))}</div>`;
-  { const lg = wtr(w).legend || w.legend || {}, codes = Object.keys(lg).filter((c) => c !== 'T');
+  { const lg = wtr(w).legend || w.legend || {}, codes = Object.keys(lg).filter((c) => isAlg(c, lg));
     if (codes.length) h += `<div class="algrow"><span>${ic('alert', 's')}${esc(t('m_my_alg'))}</span>${codes.map((c) => `<button class="${myAlg().includes(c) ? 'on' : ''}" data-act="allerg" data-v="${esc(c)}" aria-pressed="${myAlg().includes(c)}"><b>${esc(c)}</b> ${esc(lg[c])}</button>`).join('')}${myAlg().length ? `<small>${esc(t('m_alg_hint'))}</small>` : ''}</div>`; }
   if (!weeks.some((x) => x.to && x.to >= today)) h += `<div class="banner" style="margin:0 0 12px">${ic('clock')}<span>${esc(t('m_oldweek'))}</span></div>`;
   if (w.days && w.days.some((d) => d && d.length)) {
@@ -3690,7 +3690,7 @@ function menuView() {
       if (!lines || !lines.length) return '';
       const date = w.from ? (() => { const d = new Date(w.from + 'T12:00:00'); d.setDate(d.getDate() + ((i - (d.getDay() + 6) % 7) + 7) % 7); return d; })() : null;
       const isT = date && iso(date) === today;
-      const lg = wtr(w).legend || w.legend || {}, tags = (x) => (x.tags || []).filter((c) => lg[c] && c !== 'T').map((c) => `<span class="tg${myAlg().includes(c) ? ' bad' : ''}" title="${esc(lg[c])}">${esc(c)}</span>`).join('');
+      const lg = wtr(w).legend || w.legend || {}, tags = (x) => (x.tags || []).filter((c) => isAlg(c, lg)).map((c) => `<span class="tg${myAlg().includes(c) ? ' bad' : ''}" title="${esc(lg[c])}">${esc(c)}</span>`).join('');
       const li = (x, k) => typeof x === 'string' ? `<li>${esc(x)}</li>` : `<li class="fd" role="button" tabindex="0" data-act="menufood" data-d="${i}" data-k="${lines.indexOf(x)}">${k === 0 ? `<b>${esc(mtr(x).name)}</b>` : esc(mtr(x).name)}${tags(x)}${x.info && (k === 0 || x.alt) ? `<small>${esc(mtr(x).info || x.info)}</small>` : ''}</li>`;
       const main = lines.filter((x) => !x.alt), veg = lines.filter((x) => x.alt);
       const sub = [date ? fmtD(date) : '', w.kcal && w.kcal[i] ? w.kcal[i] + ' kcal' : ''].filter(Boolean).join(' · ');
@@ -3711,7 +3711,7 @@ function menuView() {
 function foodHtml(x, w, d) {
   const n = (v, u = '') => v == null ? '—' : v.toLocaleString(LOC[S.settings.lang] || 'en-GB', { maximumFractionDigits: 1 }) + u;
   const kpi = (v, l) => `<div class="kpi"><b>${v}</b><span>${esc(l)}</span></div>`;
-  const lg = wtr(w).legend || w.legend || {}, al = (x.tags || []).filter((c) => lg[c] && c !== 'T'), tx = mtr(x);
+  const lg = wtr(w).legend || w.legend || {}, al = (x.tags || []).filter((c) => isAlg(c, lg)), tx = mtr(x);
   let h = `<h3>${esc(tx.name)}<button class="ib" data-act="close" aria-label="${esc(t('st_close'))}">${ic('close')}</button></h3>${tx !== x ? `<div class="orig">${esc(t('m_orig'))}: ${esc(x.name)}</div>` : ''}`;
   if (x.kcal != null) {
     h += `<div class="kpis nut">${kpi(n(x.kcal), 'kcal')}${kpi(n(x.g, ' g'), t('m_portion'))}${kpi(n(x.protein, ' g'), t('m_protein'))}${kpi(n(x.fat, ' g'), t('m_fat'))}${kpi(n(x.carbs, ' g'), t('m_carbs'))}</div>`;
@@ -3726,7 +3726,11 @@ function foodHtml(x, w, d) {
   return h + `<div style="margin-top:14px;display:flex"><div class="sp"></div><button class="btn pri" data-act="close">${esc(t('st_close'))}</button></div>`;
 }
 // Day view: that day's school lunch (main dish + vegetarian option), tap → Söökla.
-const myAlg = () => (Array.isArray(S.settings.allergens) ? S.settings.allergens : []);
+// What the caterer marks next to a dish but isn't an allergen: T vegetarian, PT portion product ("portsjontoode"),
+// PR / PRIA the EU school milk and fruit scheme. Never offered as an allergen, shown by a dish or warned about.
+const NOT_ALG = /^(T|PT|PR|PRIA)$/, NOT_ALG_TEXT = /taimetoit|portsjon|koolikava|PRIA|vegetarian|portion|school scheme/i;
+const isAlg = (c, lg) => !!(lg && lg[c]) && !NOT_ALG.test(c) && !NOT_ALG_TEXT.test(lg[c]);
+const myAlg = () => (Array.isArray(S.settings.allergens) ? S.settings.allergens : []).filter((c) => !NOT_ALG.test(c));
 function lunchHtml(dIso, day) {
   loadMenu();
   const w = MENU.data && (MENU.data.weeks || []).find((x) => x.kind === 'lunch' && x.from && x.from <= dIso && dIso <= x.to);

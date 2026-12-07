@@ -93,7 +93,7 @@ const L = {
     as_m: 'praad', as_v: 'valik', as_s: 'lisand', k_l2: 'Lõunal', k_a2: 'Pikapäevarühmas',
     note: 'Andmed: toitlustaja nädalamenüüd (PDF) linna kodulehelt; iga nädal on alles hoitud, kõige vanem {d}. Sama toit eri kirjapildiga on loetud üheks.',
     wd: ['E', 'T', 'K', 'N', 'R'], wdl: ['esmaspäev', 'teisipäev', 'kolmapäev', 'neljapäev', 'reede'],
-    tags: { L: 'laktoos', M: 'muna', G: 'gluteen', SL: 'seller', SN: 'sinep', T: 'taimetoit', PT: 'kala', PR: 'koolikava toetus', PRIA: 'koolikava toetus' } },
+    tags: { L: 'laktoos', M: 'muna', G: 'gluteen', SL: 'seller', SN: 'sinep', T: 'taimetoit', PT: 'portsjontoode', PR: 'koolikava toetus', PRIA: 'koolikava toetus' } },
   en: { title: 'Canteen statistics', sub: '{w} weeks of menus · {a}–{b} · {n} dishes', back: 'Timetable', loading: 'Loading…', err: 'Couldn\'t load the data.',
     today: 'Today', last_lunch: 'Last lunch', served: 'time {n}', prev: 'previous time {d}, {n} days before', first: 'first time ever',
     f_var: 'Different dishes', f_var_d: '{n} of them served only once', f_back: 'Longest comeback', f_back_d: 'back after {n} days ({d})', d_alt: 'Also written', f_soup: 'Soup days', f_soup_d: '{n} lunches of {m}', f_rep: 'Weeks repeated', f_rep_d: 'usually the same menu as {n} weeks before',
@@ -105,7 +105,7 @@ const L = {
     as_m: 'main course', as_v: 'alternative', as_s: 'side', k_l2: 'At lunch', k_a2: 'In the after-school group',
     note: 'Data: the caterer\'s weekly menus (PDF) from the city\'s website; every week is kept, the oldest from {d}. Different spellings of one dish count as one.',
     wd: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], wdl: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-    tags: { L: 'lactose', M: 'egg', G: 'gluten', SL: 'celery', SN: 'mustard', T: 'vegetarian', PT: 'fish', PR: 'EU school scheme', PRIA: 'EU school scheme' } },
+    tags: { L: 'lactose', M: 'egg', G: 'gluten', SL: 'celery', SN: 'mustard', T: 'vegetarian', PT: 'portion product', PR: 'EU school scheme', PRIA: 'EU school scheme' } },
   ru: { title: 'Статистика столовой', sub: 'Меню за {w} нед. · {a}–{b} · {n} блюд', back: 'Расписание', loading: 'Загрузка…', err: 'Не удалось загрузить данные.',
     today: 'Сегодня', last_lunch: 'Последний обед', served: '{n}-й раз', prev: 'прошлый раз {d}, на {n} дн. раньше', first: 'впервые',
     f_var: 'Разных блюд', f_var_d: '{n} из них — только один раз', f_back: 'Дольше всего ждали', f_back_d: 'вернулось через {n} дн. ({d})', d_alt: 'Также пишется', f_soup: 'Дни с супом', f_soup_d: '{n} обедов из {m}', f_rep: 'Повторённых недель', f_rep_d: 'обычно то же меню, что {n} нед. назад',
@@ -117,7 +117,7 @@ const L = {
     as_m: 'основное', as_v: 'на выбор', as_s: 'гарнир', k_l2: 'На обеде', k_a2: 'В группе продлённого дня',
     note: 'Данные: недельные меню поставщика (PDF) с сайта города; хранится каждая неделя, самая старая с {d}. Разные написания одного блюда считаются одним.',
     wd: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт'], wdl: ['понедельник', 'вторник', 'среда', 'четверг', 'пятница'],
-    tags: { L: 'лактоза', M: 'яйцо', G: 'глютен', SL: 'сельдерей', SN: 'горчица', T: 'вегетарианское', PT: 'рыба', PR: 'школьная программа ЕС', PRIA: 'школьная программа ЕС' } },
+    tags: { L: 'лактоза', M: 'яйцо', G: 'глютен', SL: 'сельдерей', SN: 'горчица', T: 'вегетарианское', PT: 'порционное изделие', PR: 'школьная программа ЕС', PRIA: 'школьная программа ЕС' } },
   uk: { title: 'Статистика їдальні', sub: 'Меню за {w} тиж. · {a}–{b} · {n} страв', back: 'Розклад', loading: 'Завантаження…', err: 'Не вдалося завантажити дані.',
     today: 'Сьогодні', last_lunch: 'Останній обід', served: '{n}-й раз', prev: 'минулого разу {d}, на {n} дн. раніше', first: 'уперше',
     f_var: 'Різних страв', f_var_d: '{n} з них — лише один раз', f_back: 'Найдовше чекали', f_back_d: 'повернулася через {n} дн. ({d})', d_alt: 'Також пишеться', f_soup: 'Дні із супом', f_soup_d: '{n} обідів із {m}', f_rep: 'Повторених тижнів', f_rep_d: 'зазвичай те саме меню, що {n} тиж. тому',
@@ -129,7 +129,7 @@ const L = {
     as_m: 'основна', as_v: 'на вибір', as_s: 'гарнір', k_l2: 'На обіді', k_a2: 'У групі подовженого дня',
     note: 'Дані: тижневі меню постачальника (PDF) із сайту міста; зберігається кожен тиждень, найстаріший з {d}. Різні написання однієї страви рахуються як одна.',
     wd: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт'], wdl: ['понеділок', 'вівторок', 'середа', 'четвер', 'пʼятниця'],
-    tags: { L: 'лактоза', M: 'яйце', G: 'глютен', SL: 'селера', SN: 'гірчиця', T: 'вегетаріанське', PT: 'риба', PR: 'шкільна програма ЄС', PRIA: 'шкільна програма ЄС' } },
+    tags: { L: 'лактоза', M: 'яйце', G: 'глютен', SL: 'селера', SN: 'гірчиця', T: 'вегетаріанське', PT: 'порційний виріб', PR: 'шкільна програма ЄС', PRIA: 'шкільна програма ЄС' } },
 };
 const LANGS = ['et', 'en', 'ru', 'uk'], LABEL = { et: 'ET', en: 'EN', ru: 'RU', uk: 'UA' }, LOC = { et: 'et-EE', en: 'en-GB', ru: 'ru-RU', uk: 'uk-UA' };
 const SETTINGS = (() => { try { return JSON.parse(localStorage.getItem('oismae.settings') || '{}') || {}; } catch { return {}; } })();

@@ -284,13 +284,17 @@ const CANVAS = `(() => {
     // ---- every menu the caterer has written (archive/menus/): the Söökla view, each dish's sheet, the print by week and day ----
     if (lang === 'et') {
       const ARCH = archiveMenu(), keep = P.ev('JSON.stringify(MENU.data)');
-      P.set('MENU.data', ARCH); P.ev(`MENU.err = null; S.settings.allergens = ['G'];`);
+      P.set('MENU.data', ARCH); P.ev(`MENU.err = null; S.settings.allergens = ['G', 'PT', 'PR'];`); // PT (portion product) and PR (school scheme) aren't allergens, even if once saved
+      R.check(P.ev('myAlg().join()') === 'G', 'menu', 'saved non-allergen marks are ignored');
       for (const w of ARCH.weeks) {
         archived++; const tag = `archive ${w.label}`, dishes = (w.days || []).flat().filter((x) => x && typeof x === 'object');
         R.check(!w.problems.length, 'menu', `${tag}: ${w.problems.join('; ')}`);
         P.ev(`MENU.kind = ${JSON.stringify(w.kind)}; MENU.w = ${JSON.stringify(w.url)}; menuView();`);
         const h = P.html('view'), txt = P.strip(h), bad = txt.match(BAD_TEXT);
         R.check(!bad, 'menu', `${tag}: the view says "${bad && bad[0]}"`);
+        const notAlg = h.match(/data-act="allerg" data-v="(T|PT|PR|PRIA)"|<span class="tg[^"]*"[^>]*>(T|PT|PR|PRIA)<\/span>/);
+        R.check(!notAlg, 'menu', `${tag}: "${notAlg && (notAlg[1] || notAlg[2])}" offered or shown as an allergen`);
+        if (w.legend && w.legend.PT) { checks++; R.check(/data-act="allerg" data-v="G"/.test(h), 'menu', `${tag}: real allergens still offered`); }
         for (const x of dishes) { checks++; R.check(txt.includes(sp(x.name)), 'menu', `${tag}: "${x.name}" not in the view`); }
         (w.kcal || []).forEach((k, d) => { if (k && (w.days[d] || []).length) R.check(txt.includes(k + ' kcal'), 'menu', `${tag}: day ${d} total ${k} kcal not shown`); });
         w.days.forEach((ds, d) => (ds || []).forEach((x, k) => {

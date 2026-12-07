@@ -102,8 +102,13 @@ function parseTable(text) {
     }
     if (/^N(ä|a)dala\s+ke\S{4,7}|^P(õ|o)hitoitaine/i.test(tl)) { tail = true; continue; } // "Nädala keskmine" (typos too: "keslmine"), the energy split
     if (tail || BULLET.test(tl)) { // the allergen legend ("* L – laktoos", "• G – gluteen") and the notes under it
-      tail = true; const m = tl.match(/^[*•·▪●◦]\s*([A-ZÕÄÖÜ]{1,4})\s+[–-]\s+(.+)$/);
-      if (m) legend[m[1]] = m[2].trim(); else if (BULLET.test(tl) || !notes.length) notes.push(tl.replace(BULLET, '').trim()); else notes[notes.length - 1] += ' ' + tl;
+      tail = true;
+      // "* L – laktoos     * SL – seller": two entries on one line (the legend in two columns)
+      const parts = tl.split(/\s{2,}(?=[*•·▪●◦]\s*[A-ZÕÄÖÜ]{1,4}\s+[–-]\s)/);
+      for (const part of parts) {
+        const m = part.match(/^[*•·▪●◦]\s*([A-ZÕÄÖÜ]{1,4})\s+[–-]\s+(.+)$/);
+        if (m) legend[m[1]] = m[2].trim(); else if (BULLET.test(part) || !notes.length) notes.push(part.replace(BULLET, '').trim()); else notes[notes.length - 1] += ' ' + part;
+      }
       continue;
     }
     if (/\bKogus\b/i.test(tl)) { if (/\bKcal\b/i.test(tl)) hasKcal = true; if (/Rasvad|Valgud|S(ü|u)sivesik/i.test(tl)) hasNutr = true; }
