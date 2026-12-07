@@ -69,7 +69,7 @@ function parseTable(text) {
     const l = raw.replace(/\s+$/, ''), tl = l.trim();
     if (!tl) continue;
     if (/OÜ BRAMOS|Reg nr/i.test(tl)) { const g = tl.match(/(\d{1,2}\.\s*[-–]\s*\d{1,2}\.\s*klass\w*)/i); if (g) grade = g[1]; continue; }
-    if (/^N(ä|a)dala keskmine/i.test(tl)) { tail = true; continue; }
+    if (/^N(ä|a)dala\s+ke\S{4,7}/i.test(tl)) { tail = true; continue; } // "Nädala keskmine" (the week's average), typos too ("keslmine")
     if (tail || /^\*/.test(tl)) {
       tail = true; const m = tl.match(/^\*\s*([A-ZÕÄÖÜ]{1,4})\s+[–-]\s+(.+)$/);
       if (m) legend[m[1]] = m[2].trim(); else if (/^\*/.test(tl) || !notes.length) notes.push(tl.replace(/^\*\s*/, '')); else notes[notes.length - 1] += ' ' + tl;

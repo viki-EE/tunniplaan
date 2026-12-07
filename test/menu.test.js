@@ -33,6 +33,9 @@ const { startMock, setEnv } = require('./mock');
     assert.deepEqual(real.totals[0], { fat: 26.83, protein: 26.91, carbs: 99.76, kcal: 748 }); assert.equal(real.days[1].find((x) => x.name === 'Seemnesegu').carbs, 1.01, '"1.01" with a dot');
     assert.deepEqual(real.days[0].find((x) => x.name === 'Hibiskuse tee'), { name: 'Hibiskuse tee', info: '', tags: [], g: 200, fat: null, protein: null, carbs: null, kcal: null, alt: false });
     const pk = menu.parseTable(require('fs').readFileSync(require('path').join(__dirname, 'fixtures/pikapaev-01_12-04_12_2026.txt'), 'utf8'));
+    // the caterer's typo in the week's average row ("Nädala keslmine:", 07–11.12.2026) is not a dish
+    const typo = menu.parseTable(require('fs').readFileSync(require('path').join(__dirname, 'fixtures/pikapaev-01_12-04_12_2026.txt'), 'utf8').replace('Nädala keskmine:', 'Nädala keslmine:'));
+    assert.deepEqual(typo, pk, '"Nädala keslmine" read like "Nädala keskmine"');
     assert.deepEqual(pk.kcal, [null, 397, 408, 457, 419], 'after-school: no Monday, "Kokku:" with a colon'); assert.deepEqual(pk.totals[3], { fat: 18.47, protein: 15.63, carbs: 57.13, kcal: 457 }); assert.equal(pk.days[0].length, 0);
     assert.deepEqual(pk.days[3].map((x) => x.name), ['Lihasupp köögiviljadega', 'Kaerahelbepuder moosiga', 'Rukkileib, sepik', 'Õun']); assert.deepEqual(pk.days[3][1].tags, ['L', 'G']);
     assert.equal(menu.parseTable('Esmaspäev  Supp'), null, 'not a table → null');

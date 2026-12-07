@@ -71,6 +71,17 @@ hirsipuder | Millet porridge | Пшённая каша | Пшоняна каша
 kaerahelbepuder | Oatmeal | Овсяная каша | Вівсяна каша
 kissell | Kissel | Кисель | Кисіль
 kompott | Compote | Компот | Компот
+hiinakapsa-paprikasalat | Chinese cabbage and bell pepper salad | Салат из пекинской капусты и паприки | Салат із пекінської капусти та паприки
+kapsa-porgandisalat | Cabbage and carrot salad | Салат из капусты и моркови | Салат з капусти та моркви
+kartuli-hakkliharoog | Potato and minced meat dish | Блюдо из картофеля и фарша | Страва з картоплі та фаршу
+kodune kotlet | Homemade cutlet | Домашняя котлета | Домашня котлета
+koorene kanakaste | Creamy chicken sauce | Сливочный соус с курицей | Вершковий соус з куркою
+kurgi-tomatisalat | Cucumber and tomato salad | Салат из огурцов и помидоров | Салат з огірків і помідорів
+müsli piimaga | Muesli with milk | Мюсли с молоком | Мюслі з молоком
+piimakaste | Milk sauce | Молочный соус | Молочний соус
+pilaff | Pilaf | Плов | Плов
+porgandi-valgeredisesalat | Carrot and white radish salad | Салат из моркови и белой редьки | Салат з моркви та білої редьки
+talupojasupp maitserohelisega | Farmer's soup with herbs | Крестьянский суп с зеленью | Селянський суп із зеленню
 `;
 
 // Words and compound parts (nominative and genitive stems). English is written as it reads in front of a noun.
