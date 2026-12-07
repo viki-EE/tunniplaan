@@ -1,0 +1,43 @@
+name: Menu archive
+# Keeps every week's canteen menu PDF (and its text) in archive/menus/ and reads them all again with the current
+# reader (scripts/menu-archive.js): a menu it gets wrong turns this run red. Mondays for the latest weeks; by hand
+# (Run workflow, "weeks") or when the script changes, further back. test/menu.test.js reads the whole archive.
+on:
+  schedule:
+    - cron: '17 12 * * 1'
+  workflow_dispatch:
+    inputs:
+      weeks:
+        description: How many weeks back to look
+        default: '3'
+  push:
+    branches: [main]
+    paths: ['scripts/menu-archive.js']
+permissions:
+  contents: write
+concurrency:
+  group: menu-archive
+  cancel-in-progress: false
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends poppler-utils)
+      - name: Find, keep and read the menus
+        id: run
+        run: node scripts/menu-archive.js "${{ inputs.weeks || (github.event_name == 'push' && '80') || '3' }}" || echo "bad=1" >> "$GITHUB_OUTPUT"
+      - name: Save the archive (as the repo's owner)
+        run: |
+          git add archive/menus
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git -c user.name=viki-EE -c user.email=viki-EE@users.noreply.github.com commit -q -m "Menu archive: $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 5; done; exit 1
+      - name: Menus the reader got wrong
+        if: steps.run.outputs.bad == '1'
+        run: echo "::error::Some archived menus were not read right; see the summary" && exit 1

@@ -288,4 +288,4 @@ async function fetchMenu({ url = MENU_URL, today, prev } = {}) {
   return process.env.MT === 'off' ? menu : i18n.machineTranslate(menu, { prev }); // dishes the dictionary doesn't know
 }
 
-module.exports = { checkWeek, guessLinks, candidates, weekMondays, isoToday, fileUrl, fetchMenu, findMenuLinks, parseRange, splitDays, parseTable, pickWeeks, pdfToText, MENU_URL };
+module.exports = { dayNear, near, KINDS, checkWeek, guessLinks, candidates, weekMondays, isoToday, fileUrl, fetchMenu, findMenuLinks, parseRange, splitDays, parseTable, pickWeeks, pdfToText, MENU_URL };
