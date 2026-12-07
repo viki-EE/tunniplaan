@@ -187,7 +187,8 @@ const SIM = `window.__sim = (() => {
     });
     const base = { lang: setup.lang, theme: setup.theme, scale: setup.scale || 100 };
     // a returning visitor (two favourites) on every load, unless the tab is marked as a first visit
-    await pg.addInitScript(`if(!sessionStorage.getItem('fresh')){localStorage.clear();localStorage.setItem('oismae.onboarded','true');localStorage.setItem('oismae.settings',JSON.stringify(${JSON.stringify(base)}));localStorage.setItem('oismae.favs',JSON.stringify([{type:'class',id:'-132'},{type:'teacher',id:'-12'}]));localStorage.setItem('oismae.events',JSON.stringify(${JSON.stringify(OWN_EVENTS)}));${Object.entries(setup.store || {}).map(([k, v]) => `localStorage.setItem('oismae.${k}',${JSON.stringify(JSON.stringify(v))});`).join('')}}window.__NOW='${NOW}';${setup.app ? APP_INIT : ''}${STUBS}`);
+    // (also runs in about:blank, where "back" can land at the start of the history: no storage there, so only on the site)
+    await pg.addInitScript(`if(location.origin===${JSON.stringify(new URL(site.url).origin)}&&!sessionStorage.getItem('fresh')){localStorage.clear();localStorage.setItem('oismae.onboarded','true');localStorage.setItem('oismae.settings',JSON.stringify(${JSON.stringify(base)}));localStorage.setItem('oismae.favs',JSON.stringify([{type:'class',id:'-132'},{type:'teacher',id:'-12'}]));localStorage.setItem('oismae.events',JSON.stringify(${JSON.stringify(OWN_EVENTS)}));${Object.entries(setup.store || {}).map(([k, v]) => `localStorage.setItem('oismae.${k}',${JSON.stringify(JSON.stringify(v))});`).join('')}}window.__NOW='${NOW}';${setup.app ? APP_INIT : ''}${STUBS}`);
     const tag = setup.name;
     let baseline = '', coreBase = '';
     async function load(hash) {
