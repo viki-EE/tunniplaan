@@ -1616,7 +1616,7 @@ function statsView(ls) {
       ${S.sel.type !== 'teacher' ? kpi(uniq('t'), t('s_teachers')) : kpi(uniq('c'), t('s_classes'))}${S.sel.type !== 'room' ? kpi(uniq('r'), t('s_rooms')) : ''}</div>
     <div class="cols">
       <div class="card"><h2>${esc(t('s_perday'))}</h2>${perDay.map((o, d) => `<div class="barrow"><span>${esc(t('d_long')[d])}</span><div class="track"><i style="width:${(o.length / mx * 100).toFixed(0)}%"></i></div><b>${o.length}</b></div>`).join('')}</div>
-      <div class="card"><h2>${esc(t('s_subjects'))}</h2>${subs.map(([n, c]) => `<div class="barrow"><span title="${esc(n)}">${esc(n)}</span><div class="track" style="--c:${colorOf(n)}"><i style="width:${(c / smax * 100).toFixed(0)}%"></i></div><b>${c}</b></div>`).join('') || esc(t('none'))}</div>
+      <div class="card"><h2>${esc(t('s_subjects'))}</h2>${subs.map(([n, c]) => `<div class="barrow"><span title="${esc(n)}">${esc(n)}</span><div class="track" style="--c:${colorOf(n)}"><i style="width:${(c / smax * 100).toFixed(0)}%"></i></div><b>${c}</b></div>`).join('') || `<p style="color:var(--mute);margin:0">${esc(t('none'))}</p>`}</div>
       <div class="card"><h2>${esc(t('s_firstlast'))}</h2><table class="ft"><tr><th>${esc(t('s_day'))}</th><th>${esc(t('s_start'))}</th><th>${esc(t('s_end'))}</th><th>${esc(t('s_periods'))}</th></tr>
         ${perDay.map((o, d) => o.length ? `<tr><td>${esc(t('d_short')[d])}</td><td>${esc(P[o[0]].start)}</td><td>${esc(P[o[o.length - 1]].end)}</td><td>${o.length}</td></tr>` : `<tr><td>${esc(t('d_short')[d])}</td><td colspan="3" style="color:var(--mute)">${esc(t('none'))}</td></tr>`).join('')}</table></div>
     </div>`;
@@ -1645,7 +1645,7 @@ function meetView() {
     }
   });
   h += '</div></div>';
-  h += `<div class="card" style="margin-top:14px"><h2>${esc(t('meet_common'))}</h2>${ents.length < 2 ? `<span style="color:var(--mute)">${esc(t('meet_hint'))}</span>` : common.length ? `<div class="chips" style="margin:0">${common.map((c) => `<span class="pill">${esc(c)}</span>`).join('')}</div>` : esc(t('meet_nocommon'))}</div>`;
+  h += `<div class="card" style="margin-top:14px"><h2>${esc(t('meet_common'))}</h2>${ents.length < 2 ? `<span style="color:var(--mute)">${esc(t('meet_hint'))}</span>` : common.length ? `<div class="chips" style="margin:0">${common.map((c) => `<span class="pill">${esc(c)}</span>`).join('')}</div>` : `<p style="margin:0">${esc(t('meet_nocommon'))}</p>`}</div>`;
   $('#view').innerHTML = h;
   attachSearch($('#q2'), $('#results2'), (e) => { if (!S.meet.some((m) => sameEnt(m, e))) S.meet.push({ type: e.type, id: e.id }); render(); const q2 = $('#q2'); q2 && q2.focus(); }, { keepFav: false });
 }
