@@ -375,6 +375,93 @@ värskekapsasupp | Fresh cabbage soup | Щи из свежей капусты | 
 õunamoos | Apple jam | Яблочное варенье | Яблучне варення
 ühepajatoit lihata | One-pot stew without meat | Рагу без мяса | Рагу без м'яса
 ühepajatoit roheliste hernestega | One-pot stew with green peas | Рагу с зелёным горошком | Рагу із зеленим горошком
+kapsas, valge redis, punane redis | Cabbage, white radish, red radish | Капуста, белый редис, красный редис | Капуста, біла редька, червона редька | mt
+punane peet, porgand, kaalikas | Beets, carrots, turnips | Свекла, морковь, брюква | Буряк, морква, ріпа | mt
+hiinakapsas, tomat, porgand | Chinese cabbage, tomato, carrot | Китайская капуста, помидоры, морковь | Китайська капуста, помідор, морква | mt
+keefir 2,5%, piim 2,5% | Kefir 2.5%, milk 2.5% | Кефир 2,5%, молоко 2,5% | Кефір 2,5%, молоко 2,5% | mt
+värskekapsas, valge redis, värske kurk | Fresh cabbage, white radish, fresh cucumber | Свежая капуста, белая редька, свежий огурец | Свіжа капуста, біла редька, свіжий огірок | mt
+hiinakapsas, valge redis, kurk | Chinese cabbage, white radish, cucumber | Пекинская капуста, белая редька, огурец | Китайська капуста, біла редька, огірок | mt
+leib, sepik | Bread, brown bread | Хлеб, хлеб из муки грубого помола | Хліб, хліб з борошна грубого помелу | mt
+valge peakapsas, porgand, paprika | White cabbage, carrot, bell pepper | Белокочанная капуста, морковь, перец | Білокачанна капуста, морква, перець | mt
+hiinakapsas, tomat, punane peet | Chinese cabbage, tomato, beetroot | Китайская капуста, помидор, свекла | Китайська капуста, помідор, буряк | mt
+valge redis, kurk, porgand | White radish, cucumber, carrot | Белая редька, огурец, морковь | Біла редька, огірок, морква | mt
+valge peakapsas, kaalikas, punane redis | White cabbage, turnip, red radish | Белокочанная капуста, репа, красная редька | Білокачанна капуста, ріпа, червона редька | mt
+keedetud kartul, tomatikaste | Boiled potatoes, tomato sauce | Отварной картофель, томатный соус | Варена картопля, томатний соус | mt
+valge redis, kurk, kapsas | White radish, cucumber, cabbage | Белая редька, огурец, капуста | Біла редька, огірок, капуста | mt
+punane peet, porgand, mais, till | Beets, carrots, corn, dill | Свекла, морковь, кукуруза, укроп | Буряк, морква, кукурудза, кріп | mt
+kapsas, porgand, valge redis | Cabbage, carrot, white radish | Капуста, морковь, белая редька | Капуста, морква, біла редька | mt
+kapsas, porgand, paprika | Cabbage, carrots, bell peppers | Капуста, морковь, перец | Капуста, морква, перець | mt
+valge redis, kurk porgand | White radish, cucumber, carrot | Белая редька, огурец, морковь | Біла редька, огірок, морква | mt
+hiinakapsas, redis, kurk | Chinese cabbage, radish, cucumber | Пекинская капуста, редис, огурец | Китайська капуста, редис, огірок | mt
+porgand, kapsas, punane redis | Carrot, cabbage, red radish | Морковь, капуста, красный редис | Морква, капуста, червона редька | mt
+valge redis, värske kurk, porgand | White radish, fresh cucumber, carrot | Белая редька, свежий огурец, морковь | Біла редька, свіжий огірок, морква | mt
+hiinakapsas, paprika, peet | Chinese cabbage, bell pepper, beetroot | Пекинская капуста, перец, свекла | Китайська капуста, перець, буряк | mt
+tomat, värske kapsas, kaalikas | Tomato, fresh cabbage, turnip | Помидор, свежая капуста, репа | Помідор, свіжа капуста, ріпа | mt
+piim 2,5%, keefir 2,5% | Milk 2.5%, kefir 2.5% | Молоко 2,5%, кефир 2,5% | Молоко 2,5%, кефір 2,5% | mt
+kapsas, porgand, tomat | Cabbage, carrot, tomato | Капуста, морковь, помидоры | Капуста, морква, помідор | mt
+hiinakapsas, punane redis, kaalikas | Chinese cabbage, red radish, turnip | Пекинская капуста, красная редька, брюква | Китайська капуста, червона редька, ріпа | mt
+porgand, mais, kapsas | Carrot, corn, cabbage | Морковь, кукуруза, капуста | Морква, кукурудза, капуста | mt
+valge redis, kurk, punane peet | White radish, cucumber, red beet | Белая редька, огурец, свекла | Біла редька, огірок, буряк | mt
+kapsas, paprika, porgand | Cabbage, bell pepper, carrot | Капуста, перец, морковь | Капуста, перець, морква | mt
+kapsas, punane peet, roheline hernes | Cabbage, beetroot, green peas | Капуста, свекла, зеленый горошек | Капуста, буряк, зелений горошок | mt
+kapsas, peet, õun, salatikaste | Cabbage, beetroot, apple, salad dressing | Капуста, свекла, яблоко, заправка для салата | Капуста, буряк, яблуко, заправка для салату | mt
+hiinakapsas, kaalikas, salatikaste | Chinese cabbage, turnip, salad dressing | Китайская капуста, брюква, заправка для салата | Китайська капуста, ріпа, заправка для салату | mt
+hiinakapsas, tomat, rukola, salatikaste | Chinese cabbage, tomato, arugula, salad dressing | Пекинская капуста, помидор, руккола, заправка для салата | Китайська капуста, помідор, рукола, салатна заправка | mt
+valge redis, kapsas, salatikaste | White radish, cabbage, salad dressing | Белая редька, капуста, заправка для салата | Біла редька, капуста, заправка для салату | mt
+valge redis, porgand, mais, salatikaste | White radish, carrot, corn, salad dressing | Белая редька, морковь, кукуруза, заправка для салата | Біла редька, морква, кукурудза, заправка для салату | mt
+valge peakapsas, hiinakapsas, salatikaste | White cabbage, Chinese cabbage, salad dressing | Белокочанная капуста, китайская капуста, заправка для салата | Білокачанна капуста, китайська капуста, заправка для салату | mt
+valge redis, punane redis, kurk, salatikaste | White radish, red radish, cucumber, salad dressing | Белая редька, красная редька, огурец, заправка для салата | Біла редька, червона редька, огірок, заправка для салату | mt
+valge peakapsas, tomat, mixlehtsalat, salatikaste | White cabbage, tomato, mixed leaf lettuce, salad dressing | Белокочанная капуста, помидор, микс-салат, заправка для салата | Білокачанна капуста, помідор, мікс листя салату, заправка для салату | mt
+hiinakapsas / kaalikas / salatikaste | Chinese cabbage / turnip / salad dressing | Пекинская капуста / брюква / заправка для салата | Китайська капуста / ріпа / заправка для салату | mt
+tatar, odrakruup | Buckwheat, pearl barley | Гречка, ячневая крупа | Гречка, перлова крупа | mt
+hiinakapsas, värske kurk, rukola, salatikaste | Chinese cabbage, fresh cucumber, arugula, salad dressing | Китайская капуста, свежий огурец, руккола, заправка для салата | Китайська капуста, свіжий огірок, рукола, заправка для салату | mt
+värskekapsas / porgand / salatikaste | Fresh cabbage / carrot / salad dressing | Свежая капуста / морковь / заправка для салата | Свіжа капуста / морква / заправка для салату | mt
+värske kapsas, paprika, till, salatikaste | Fresh cabbage, bell pepper, dill, salad dressing | Свежая капуста, перец, укроп, заправка для салата | Свіжа капуста, перець, кріп, заправка для салату | mt
+hiinakapsas / peet / salatikaste | Chinese cabbage / beetroot / salad dressing | Китайская капуста / свекла / заправка для салата | Китайська капуста / буряк / заправка для салату | mt
+kapsas, paprika, till, salatikaste | Cabbage, bell pepper, dill, salad dressing | Капуста, перец, укроп, заправка для салата | Капуста, перець, кріп, заправка для салату | mt
+hiinakapsas, valge redis, salatikaste | Chinese cabbage, white radish, salad dressing | Пекинская капуста, белая редька, заправка для салата | Китайська капуста, біла редька, заправка для салату | mt
+porgand, kapsas, salatikaste | Carrot, cabbage, salad dressing | Морковь, капуста, заправка для салата | Морква, капуста, заправка для салату | mt
+valge redis, kurk, salatikaste | White radish, cucumber, salad dressing | Белая редька, огурец, заправка для салата | Біла редька, огірок, заправка для салату | mt
+värske kapsas, roheline hernes, till, salatikaste | Fresh cabbage, green peas, dill, salad dressing | Свежая капуста, зеленый горошек, укроп, заправка для салата | Свіжа капуста, зелений горошок, кріп, заправка для салату | mt
+valge peakapsas, tomat, rukola, salatikaste | White cabbage, tomato, arugula, salad dressing | Белокочанная капуста, помидор, руккола, заправка для салата | Білокачанна капуста, помідор, рукола, заправка для салату | mt
+valge ja punane redis, värske kurk | White and red radish, fresh cucumber | Белая и красная редька, свежий огурец | Біла та червона редька, свіжий огірок | mt
+hiinakapsas, paprika, till, salatikaste | Chinese cabbage, bell pepper, dill, salad dressing | Пекинская капуста, перец, укроп, заправка для салата | Китайська капуста, перець, кріп, заправка для салату | mt
+kapsas, peet, salatikaste | Cabbage, beetroot, salad dressing | Капуста, свекла, заправка для салата | Капуста, буряк, заправка для салату | mt
+kapsas, porgand, salatikaste | Cabbage, carrots, salad dressing | Капуста, морковь, заправка для салата | Капуста, морква, заправка для салату | mt
+valge redis, paprika, salatikaste | White radish, bell pepper, salad dressing | Белая редька, перец, заправка для салата | Біла редька, перець, заправка для салату | mt
+valge peakapsas, värske kurk, till, salatikaste | White cabbage, fresh cucumber, dill, salad dressing | Белокочанная капуста, свежий огурец, укроп, заправка для салата | Білокачанна капуста, свіжий огірок, кріп, заправка для салату | mt
+keedetud tatar, odrakruup | Cooked buckwheat, pearl barley | Вареная гречка, ячневая крупа | Варена гречка, перлова крупа | mt
+hiinakapsas, paprika, salatikaste | Chinese cabbage, bell pepper, salad dressing | Китайская капуста, перец, заправка для салата | Китайська капуста, перець, заправка для салату | mt
+tomat, porgand, salatikaste | Tomato, carrot, salad dressing | Помидор, морковь, заправка для салата | Помідор, морква, заправка для салату | mt
+värske kapsas, porgand, till, salatikaste | Fresh cabbage, carrot, dill, salad dressing | Свежая капуста, морковь, укроп, заправка для салата | Свіжа капуста, морква, кріп, заправка для салату | mt
+peet, kaalikas, salatikaste | Beets, turnips, salad dressing | Свекла, брюква, заправка для салата | Буряк, ріпа, заправка для салату | mt
+värske kapsas, paprika, roheline sibul, salatikaste | Fresh cabbage, bell pepper, green onion, salad dressing | Свежая капуста, перец, зеленый лук, заправка для салата | Свіжа капуста, перець, зелена цибуля, заправка для салату | mt
+hiinakapsas / valge redis / salatikaste | Chinese cabbage / white radish / salad dressing | Пекинская капуста / белый редис / заправка для салата | Китайська капуста / біла редька / заправка для салату | mt
+hiinakapsas, paprika, lehtsalat, salatikaste | Chinese cabbage, bell pepper, lettuce, salad dressing | Пекинская капуста, перец, листья салата, заправка для салата | Китайська капуста, перець, листя салату, заправка для салату | mt
+valge peakapsas, porgandi viilud, salatikaste | White cabbage, carrot slices, salad dressing | Белокочанная капуста, ломтики моркови, заправка для салата | Білокачанна капуста, скибочки моркви, заправка для салату | mt
+valge redis, värske kurk, rukola, salatikaste | White radish, fresh cucumber, arugula, salad dressing | Белая редька, свежий огурец, руккола, заправка для салата | Біла редька, свіжий огірок, рукола, заправка для салату | mt
+peet, hiinakapsas, salatikaste | Beetroot, Chinese cabbage, salad dressing | Свекла, китайская капуста, заправка для салата | Буряк, китайська капуста, заправка для салату | mt
+kapsas, porgand, mais, salatikaste | Cabbage, carrots, corn, salad dressing | Капуста, морковь, кукуруза, заправка для салата | Капуста, морква, кукурудза, заправка для салату | mt
+kaalikas, hiinakapsas, salatikaste | Turnip, Chinese cabbage, salad dressing | Репа, китайская капуста, заправка для салата | Брюква, китайська капуста, заправка для салату | mt
+kapsas, värske kurk, rukola, salatikaste | Cabbage, fresh cucumber, arugula, salad dressing | Капуста, свежий огурец, руккола, заправка для салата | Капуста, свіжий огірок, рукола, заправка для салату | mt
+hiinakapsas, peet, salatikaste | Chinese cabbage, beetroot, salad dressing | Китайская капуста, свекла, заправка для салата | Китайська капуста, буряк, заправка для салату | mt
+hiinakapsas, tomat, till, salatikaste | Chinese cabbage, tomato, dill, salad dressing | Пекинская капуста, помидор, укроп, заправка для салата | Китайська капуста, помідор, кріп, заправка для салату | mt
+valge peakapsas, porgand, salatikaste | White cabbage, carrot, salad dressing | Белокочанная капуста, морковь, заправка для салата | Білокачанна капуста, морква, заправка для салату | mt
+valge peakapsas, paprika, punane redis, õlikaste | White cabbage, bell pepper, red radish, oil dressing | Белокочанная капуста, перец, красный редис, масляная заправка | Білокачанна капуста, перець, червона редька, оливкова заправка | mt
+punane peet, hiinakapsas, salatikaste | Beetroot, Chinese cabbage, salad dressing | Свекла, китайская капуста, заправка для салата | Буряк, китайська капуста, заправка для салату | mt
+pirn, redis | Pear, radish | Груша, редис | Груша, редис | mt
+hiinakapsas, tomat, mais, salatikaste | Chinese cabbage, tomato, corn, salad dressing | Китайская капуста, помидор, кукуруза, заправка для салата | Китайська капуста, помідор, кукурудза, заправка для салату | mt
+värske kapsas, porgand, õun, salatikaste | Fresh cabbage, carrot, apple, salad dressing | Свежая капуста, морковь, яблоко, заправка для салата | Свіжа капуста, морква, яблуко, заправка для салату | mt
+värske tomat, kapsas, paprika, salatikaste | Fresh tomato, cabbage, bell pepper, salad dressing | Свежий помидор, капуста, перец, заправка для салата | Свіжий помідор, капуста, перець, заправка для салату | mt
+hiinakapsas / redis / salatikaste | Chinese cabbage / radish / salad dressing | Китайская капуста / редис / заправка для салата | Китайська капуста / редька / заправка для салату | mt
+porgand, õun | Carrot, apple | Морковь, яблоко | Морква, яблуко | mt
+õun, porgand | Apple, carrot | Яблоко, морковь | Яблуко, морква | mt
+õun, kaalikas | Apple, turnip | Яблоко, репа | Яблуко, ріпа | mt
+värske kapsas, õun | Cabbage, young | Свежая капуста, яблоко | Свіжа капуста, яблуко | mt
+porgand, apelsin | Carrot, orange | Морковь, апельсин | Морква, апельсин | mt
+valge redis, õun | White radish | Белая редька, яблоко | Біла редька, яблуко | mt
+kaalikas, pirn | Turnip, pear | Брюква, груша | Брюква, груша | mt
+apelsin, valge redis | Orange, white radish | Апельсин, белая редька | Апельсин, біла редька | mt
 
 [words]
 abaliha | shoulder meat | лопатка | лопатка
