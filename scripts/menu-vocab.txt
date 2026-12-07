@@ -1,0 +1,439 @@
+# Every dish name the canteen has used (archive/menus/), translated once: estonian | english | russian | ukrainian.
+# scripts/menu-i18n.js reads it after its own DISHES and WORDS. Plain lists of vegetables ("Kapsas, porgand, till")
+# need no line here: they're translated item by item. The menu archive run (scripts/menu-archive.js) adds names it
+# hasn't seen by machine translation, marked "| mt" at the end: worth reading through now and then.
+[dishes]
+aedvilja hautis ubadega | Vegetable stew with beans | Овощное рагу с фасолью | Овочеве рагу з квасолею
+aedviljad bešamellkastmes | Vegetables in béchamel sauce | Овощи в соусе бешамель | Овочі в соусі бешамель
+ahjus küpsetatud heigifilee koore ja juustuga | Oven-baked hake fillet with cream and cheese | Запечённое филе хека со сливками и сыром | Запечене філе хека з вершками та сиром
+ahjus küpsetatud kana kintsuliharibad | Oven-baked chicken thigh strips | Запечённые полоски куриного бедра | Запечені смужки курячого стегна
+ahjus küpsetatud kanakintsuliha | Oven-baked chicken thigh | Запечённое куриное бедро | Запечене куряче стегно
+ahjus küpsetatud valge kala filee | Oven-baked white fish fillet | Запечённое филе белой рыбы | Запечене філе білої риби
+ahjuõun moosiga | Baked apple with jam | Печёное яблоко с вареньем | Печене яблуко з варенням
+apelsini ampsud | Orange pieces | Дольки апельсина | Часточки апельсина
+apelsini mahlajook | Orange juice drink | Апельсиновый сокосодержащий напиток | Апельсиновий соковий напій
+apelsinijook | Orange drink | Апельсиновый напиток | Апельсиновий напій
+apelsinikissell vahukoorega | Orange kissel with whipped cream | Апельсиновый кисель со взбитыми сливками | Апельсиновий кисіль зі збитими вершками
+aurutatud riis | Steamed rice | Рис на пару | Рис на пару
+banaani-jogurtimagustoit | Banana yogurt dessert | Бананово-йогуртовый десерт | Бананово-йогуртовий десерт
+banaanivaht | Banana mousse | Банановый мусс | Банановий мус
+bolognese kaste | Bolognese sauce | Соус болоньезе | Соус болоньєзе
+borš hapukoorega | Borscht with sour cream | Борщ со сметаной | Борщ зі сметаною
+boršisupp | Borscht | Борщ | Борщ
+brokoli-pastaroog | Pasta with broccoli | Паста с брокколи | Паста з броколі
+brokoli-sealihasupp | Broccoli and pork soup | Суп с брокколи и свининой | Суп з броколі та свининою
+brokolisupp | Broccoli soup | Суп из брокколи | Суп із броколі
+brokolisupp sealihaga | Broccoli soup with pork | Суп из брокколи со свининой | Суп із броколі зі свининою
+dessert | Dessert | Десерт | Десерт
+frikadellisupp maitserohelisega | Meatball soup with herbs | Суп с фрикадельками и зеленью | Суп з фрикадельками та зеленню
+guljašš sealiha | Pork goulash | Гуляш из свинины | Гуляш зі свинини
+guljašš sealihaga | Pork goulash | Гуляш из свинины | Гуляш зі свинини
+hakkliha bolognese | Minced meat bolognese | Болоньезе из фарша | Болоньєзе з фаршу
+hakkliha tomatiga | Minced meat with tomato | Фарш с томатами | Фарш з томатами
+hakkliha-hapukoorekaste | Minced meat and sour cream sauce | Соус из фарша со сметаной | Соус із фаршу зі сметаною
+hakkliha-juurviljakaste | Minced meat and vegetable sauce | Соус из фарша с овощами | Соус із фаршу з овочами
+hakkliha-kartulihautis | Minced meat and potato stew | Рагу из фарша с картофелем | Рагу з фаршу з картоплею
+hakkliha-koorekaste | Minced meat in cream sauce | Фарш в сливочном соусе | Фарш у вершковому соусі
+hakkliha-köögiviljasupp | Minced meat and vegetable soup | Суп с фаршем и овощами | Суп з фаршем та овочами
+hakkliha-köögiviljavorm | Minced meat and vegetable bake | Запеканка из фарша с овощами | Запіканка з фаршу з овочами
+hakkliha-riisiroog | Minced meat and rice | Рис с фаршем | Рис із фаршем
+hakkliha-riisisupp | Minced meat and rice soup | Суп с фаршем и рисом | Суп з фаршем і рисом
+hakkliha-seenesupp | Minced meat and mushroom soup | Суп с фаршем и грибами | Суп з фаршем і грибами
+hakkliha-tatrapada | Buckwheat with minced meat | Гречка с фаршем | Гречка з фаршем
+hakkliha-tomatikaste | Minced meat tomato sauce | Томатный соус с фаршем | Томатний соус із фаршем
+hakklihapall | Meatball | Тефтеля | Тефтеля
+hakklihapilaff | Pilaf with minced meat | Плов с фаршем | Плов із фаршем
+hakklihasupp | Minced meat soup | Суп с фаршем | Суп із фаршем
+hapukapsasupp sealiha ja kruupidega | Sauerkraut soup with pork and barley | Щи из квашеной капусты со свининой и перловкой | Капусняк із квашеної капусти зі свининою та перловкою
+hapukoore-kalakaste | Fish in sour cream sauce | Рыба в сметанном соусе | Риба в сметанному соусі
+hapukoore-kanakaste | Chicken in sour cream sauce | Курица в сметанном соусе | Курка в сметанному соусі
+hapukoore-sealihakaste | Pork in sour cream sauce | Свинина в сметанном соусе | Свинина в сметанному соусі
+hapukoore-sinepimarinaadis küpsetatud valge kala filee | White fish fillet baked in a sour cream and mustard marinade | Филе белой рыбы, запечённое в сметанно-горчичном маринаде | Філе білої риби, запечене в сметанно-гірчичному маринаді
+hapukoore-tomatikaste | Sour cream and tomato sauce | Сметанно-томатный соус | Сметанно-томатний соус
+hapukoorekaste | Sour cream sauce | Сметанный соус | Сметанний соус
+hapukoorekaste tilliga | Sour cream sauce with dill | Сметанный соус с укропом | Сметанний соус із кропом
+hapuoorekaste | Sour cream sauce | Сметанный соус | Сметанний соус
+hautatud juurviljad | Braised vegetables | Тушёные овощи | Тушковані овочі
+hautatud kala juurviljadega | Braised fish with vegetables | Рыба, тушённая с овощами | Риба, тушкована з овочами
+hautatud kala tomatiga | Braised fish with tomato | Рыба, тушённая с томатами | Риба, тушкована з томатами
+hautatud kalafilee koore-juustukastmes | Fish fillet braised in cream and cheese sauce | Рыбное филе в сливочно-сырном соусе | Рибне філе у вершково-сирному соусі
+hautatud kalafilee sibulaga tomatikastmes | Fish fillet braised with onion in tomato sauce | Рыбное филе, тушённое с луком в томатном соусе | Рибне філе, тушковане з цибулею в томатному соусі
+hautatud kana kastmes | Braised chicken in sauce | Тушёная курица в соусе | Тушкована курка в соусі
+hautatud kapsas õuntega | Braised cabbage with apples | Тушёная капуста с яблоками | Тушкована капуста з яблуками
+hautatud kartul kanaliha ja köögiviljadega | Braised potatoes with chicken and vegetables | Тушёный картофель с курицей и овощами | Тушкована картопля з куркою та овочами
+hautatud köögiviljad riisiga | Braised vegetables with rice | Тушёные овощи с рисом | Тушковані овочі з рисом
+hautatud tursafilee tomatiga | Braised cod fillet with tomato | Филе трески, тушённое с томатами | Філе тріски, тушковане з томатами
+hautatud valge kala filee köögiviljadega | Braised white fish fillet with vegetables | Филе белой рыбы, тушённое с овощами | Філе білої риби, тушковане з овочами
+heigi filee kaste | Hake fillet in sauce | Филе хека в соусе | Філе хека в соусі
+heigifilee kaste | Hake fillet in sauce | Филе хека в соусе | Філе хека в соусі
+hernesupp lihata | Pea soup without meat | Гороховый суп без мяса | Гороховий суп без м'яса
+hernesupp searibi ja kruupidega | Pea soup with pork ribs and barley | Гороховый суп со свиными рёбрышками и перловкой | Гороховий суп зі свинячими реберцями та перловкою
+hiinakapsa-kurgisalat | Chinese cabbage and cucumber salad | Салат из пекинской капусты и огурца | Салат із пекінської капусти та огірка
+jogurt maasikate ja maisihelvestega | Yogurt with strawberries and cornflakes | Йогурт с клубникой и кукурузными хлопьями | Йогурт із полуницею та кукурудзяними пластівцями
+jogurti magustoit kama ja maasikaga | Yogurt dessert with kama and strawberries | Йогуртовый десерт с камой и клубникой | Йогуртовий десерт із камою та полуницею
+jogurti-magustoit | Yogurt dessert | Йогуртовый десерт | Йогуртовий десерт
+jogurtismuuti | Yogurt smoothie | Йогуртовый смузи | Йогуртовий смузі
+juurvilja hakklihapada | Minced meat and vegetable stew | Рагу из фарша с овощами | Рагу з фаршу з овочами
+juurvilja-hakklihakaste | Minced meat and vegetable sauce | Соус из фарша с овощами | Соус із фаршу з овочами
+juurvilja-kalahautis | Fish and vegetable stew | Рыбное рагу с овощами | Рибне рагу з овочами
+juurvilja-kalaroog | Fish with vegetables | Рыба с овощами | Риба з овочами
+juurvilja-kikerhernepada | Chickpea and vegetable stew | Рагу из нута с овощами | Рагу з нуту з овочами
+juurvilja-tatrapada | Buckwheat with vegetables | Гречка с овощами | Гречка з овочами
+juurvilja-ühepajatoit | Vegetable one-pot stew | Овощное рагу | Овочеве рагу
+juurviljad bešamellkastmes | Vegetables in béchamel sauce | Овощи в соусе бешамель | Овочі в соусі бешамель
+juurviljahautis | Vegetable stew | Овощное рагу | Овочеве рагу
+juurviljasupp | Vegetable soup | Овощной суп | Овочевий суп
+kaalika-porgandisalat | Swede and carrot salad | Салат из брюквы и моркови | Салат із брукви та моркви
+kaalika-õuna-porgandisalat | Swede, apple and carrot salad | Салат из брюквы, яблока и моркови | Салат із брукви, яблука та моркви
+kakaomagustoit kirsimoosiga | Cocoa pudding with cherry jam | Какао-десерт с вишнёвым вареньем | Какао-десерт із вишневим варенням
+kakaomagustoit moosiga | Cocoa pudding with jam | Какао-десерт с вареньем | Какао-десерт із варенням
+kala hakklihavorm | Fish bake | Рыбная запеканка | Рибна запіканка
+kala-juurviljasupp | Fish and vegetable soup | Рыбный суп с овощами | Рибний суп з овочами
+kala-köögiviljaroog | Fish with vegetables | Рыба с овощами | Риба з овочами
+kala-riisi-köögiviljapada | Fish, rice and vegetable stew | Рагу из рыбы, риса и овощей | Рагу з риби, рису та овочів
+kala-riisisupp | Fish and rice soup | Рыбный суп с рисом | Рибний суп з рисом
+kala-riisisupp hapukoore ja tilliga | Fish and rice soup with sour cream and dill | Рыбный суп с рисом, сметаной и укропом | Рибний суп з рисом, сметаною та кропом
+kala-tillikaste | Fish in dill sauce | Рыба в укропном соусе | Риба в кроповому соусі
+kala-tomatikaste | Fish in tomato sauce | Рыба в томатном соусе | Риба в томатному соусі
+kalafilee kaste koore ja munaga | Fish fillet in cream and egg sauce | Рыбное филе в соусе со сливками и яйцом | Рибне філе в соусі з вершками та яйцем
+kalafilee punases kastmes | Fish fillet in red sauce | Рыбное филе в красном соусе | Рибне філе в червоному соусі
+kalaguljašš | Fish goulash | Рыбный гуляш | Рибний гуляш
+kalakaste tilliga | Fish in dill sauce | Рыба в соусе с укропом | Риба в соусі з кропом
+kalakaste tilliga / tomatine kalakaste | Fish in dill sauce / fish in tomato sauce | Рыба в соусе с укропом / рыба в томатном соусе | Риба в соусі з кропом / риба в томатному соусі
+kalapada | Fish stew | Рыбное рагу | Рибне рагу
+kalapala | Fish ball | Рыбная тефтеля | Рибна тефтеля
+kalaseljanka hapukoore ja maitserohelisega | Fish solyanka with sour cream and herbs | Рыбная солянка со сметаной и зеленью | Рибна солянка зі сметаною та зеленню
+kalkunikaste | Turkey in sauce | Индейка в соусе | Індичка в соусі
+kama-jogurtimaius maasikatega | Kama and yogurt treat with strawberries | Десерт из камы и йогурта с клубникой | Десерт із ками та йогурту з полуницею
+kana toorjuustu-koorekastmes | Chicken in cream cheese sauce | Курица в сливочно-сырном соусе | Курка у вершково-сирному соусі
+kana-ananassikaste | Chicken and pineapple sauce | Курица с ананасом в соусе | Курка з ананасом у соусі
+kana-hapukoorekaste | Chicken in sour cream sauce | Курица в сметанном соусе | Курка в сметанному соусі
+kana-hapukoorekatse | Chicken in sour cream sauce | Курица в сметанном соусе | Курка в сметанному соусі
+kana-juurviljarisoto | Chicken and vegetable risotto | Ризотто с курицей и овощами | Різото з куркою та овочами
+kana-kartulihautis | Chicken and potato stew | Рагу из курицы с картофелем | Рагу з курки з картоплею
+kana-nuudlisupp | Chicken noodle soup | Куриный суп с лапшой | Курячий суп з локшиною
+kana-paprikakaste | Chicken and pepper sauce | Курица с паприкой в соусе | Курка з паприкою в соусі
+kana-paprikasupp | Chicken and pepper soup | Суп с курицей и паприкой | Суп з куркою та паприкою
+kana-pilaff | Chicken pilaf | Плов с курицей | Плов із куркою
+kana-riisisupp | Chicken and rice soup | Куриный суп с рисом | Курячий суп з рисом
+kana-riisisupp / hernesupp | Chicken and rice soup / pea soup | Куриный суп с рисом / гороховый суп | Курячий суп з рисом / гороховий суп
+kana-tomatikaste | Chicken in tomato sauce | Курица в томатном соусе | Курка в томатному соусі
+kanaliha guljašš | Chicken goulash | Куриный гуляш | Курячий гуляш
+kanaliha koorekastmes | Chicken in cream sauce | Курица в сливочном соусе | Курка у вершковому соусі
+kanaliha magus-hapus kastmes | Chicken in sweet and sour sauce | Курица в кисло-сладком соусе | Курка в кисло-солодкому соусі
+kanaliha toorjuustukastmes | Chicken in cream cheese sauce | Курица в соусе из сливочного сыра | Курка в соусі з вершкового сиру
+kanaliha-koorekaste | Chicken in cream sauce | Курица в сливочном соусе | Курка у вершковому соусі
+kanaliha, hapukoorekaste | Chicken, sour cream sauce | Курица, сметанный соус | Курка, сметанний соус
+kanalihaguljašš | Chicken goulash | Куриный гуляш | Курячий гуляш
+kanapikkpoiss | Chicken meatloaf | Куриный мясной рулет | Курячий м'ясний рулет
+kanapilaff | Chicken pilaf | Плов с курицей | Плов із куркою
+kanapoolkoib joguti marinaadis | Chicken leg in yogurt marinade | Куриный окорочок в йогуртовом маринаде | Курячий окорочок у йогуртовому маринаді
+kanastrooganov | Chicken stroganoff | Строганов из курицы | Строганов із курки
+kapsa-kartulisupp | Cabbage and potato soup | Суп с капустой и картофелем | Суп з капустою та картоплею
+kapsa-köögivilja-riisipada | Cabbage, vegetable and rice stew | Рагу из капусты, овощей и риса | Рагу з капусти, овочів і рису
+kapsa-peedi-porgandisalat | Cabbage, beetroot and carrot salad | Салат из капусты, свёклы и моркови | Салат із капусти, буряка та моркви
+kapsa-porgandi-maisisalat | Cabbage, carrot and corn salad | Салат из капусты, моркови и кукурузы | Салат із капусти, моркви та кукурудзи
+kapsas, porgand, punanae redis | Cabbage, carrot, red radish | Капуста, морковь, красный редис | Капуста, морква, червона редиска
+kapsasupp lihata | Cabbage soup without meat | Щи без мяса | Капусняк без м'яса
+karamellimagustoit marjadega | Caramel pudding with berries | Карамельный десерт с ягодами | Карамельний десерт з ягодами
+karri-kanakaste | Chicken curry | Курица карри | Курка карі
+karrikaste | Curry sauce | Соус карри | Соус карі
+karrikaste kanalihaga | Chicken curry | Курица в соусе карри | Курка в соусі карі
+kartul hautatud köögiviljadega | Potatoes with braised vegetables | Картофель с тушёными овощами | Картопля з тушкованими овочами
+kartuli-hakklihahautis | Potato and minced meat stew | Рагу из картофеля с фаршем | Рагу з картоплі з фаршем
+kartuli-hapukapsasupp lihata / riisisupp | Potato and sauerkraut soup without meat / rice soup | Суп с картофелем и квашеной капустой без мяса / рисовый суп | Суп з картоплею та квашеною капустою без м'яса / рисовий суп
+kartuli-juurviljahautis | Potato and vegetable stew | Рагу из картофеля и овощей | Рагу з картоплі та овочів
+kartuli-juurviljasupp | Potato and vegetable soup | Суп с картофелем и овощами | Суп з картоплею та овочами
+kartuli-kapsasupp | Potato and cabbage soup | Суп с картофелем и капустой | Суп з картоплею та капустою
+kartuli-kõrvitsavorm | Potato and pumpkin bake | Запеканка из картофеля и тыквы | Запіканка з картоплі та гарбуза
+kartuli-lihahautis | Potato and meat stew | Рагу из картофеля с мясом | Рагу з картоплі з м'ясом
+kartuli-läätsekotlet | Potato and lentil cutlet | Котлета из картофеля и чечевицы | Котлета з картоплі та сочевиці
+kartuli-makaronisupp | Potato and macaroni soup | Суп с картофелем и макаронами | Суп з картоплею та макаронами
+kartuli-paprikasupp | Potato and pepper soup | Суп с картофелем и паприкой | Суп з картоплею та паприкою
+kartuli-peedisupp lihata | Potato and beetroot soup without meat | Свекольный суп с картофелем без мяса | Буряковий суп з картоплею без м'яса
+kartuli-šampinjonisupp | Potato and mushroom soup | Суп с картофелем и шампиньонами | Суп з картоплею та печерицями
+kartulipuder | Mashed potatoes | Картофельное пюре | Картопляне пюре
+keedetu pasta | Boiled pasta | Отварные макароны | Варені макарони
+keedetud kartul, hirss | Boiled potatoes, millet | Отварной картофель, пшено | Варена картопля, пшоно
+keedetud kartul, nisutang | Boiled potatoes, wheat groats | Отварной картофель, пшеничная крупа | Варена картопля, пшенична крупа
+keedetud makaronid | Boiled macaroni | Отварные макароны | Варені макарони
+keedetud odrakruup | Boiled pearl barley | Отварная перловка | Варена перловка
+keedetud pasta juustuga | Boiled pasta with cheese | Отварные макароны с сыром | Варені макарони із сиром
+keedetud pasta, kuskuss | Boiled pasta, couscous | Отварные макароны, кускус | Варені макарони, кускус
+keedetud riis kurkumiga | Boiled rice with turmeric | Отварной рис с куркумой | Варений рис із куркумою
+keedetud riis, hirss | Boiled rice, millet | Отварной рис, пшено | Варений рис, пшоно
+keedetud riis, kuskuss | Boiled rice, couscous | Отварной рис, кускус | Варений рис, кускус
+keedetud riis, nisutang | Boiled rice, wheat groats | Отварной рис, пшеничная крупа | Варений рис, пшенична крупа
+keedetud riis, soe kaste | Boiled rice, warm sauce | Отварной рис, тёплый соус | Варений рис, теплий соус
+keedetud sõmer riis, odrakruup | Boiled fluffy rice, pearl barley | Отварной рассыпчатый рис, перловка | Варений розсипчастий рис, перловка
+keedetud tatar, hirss | Boiled buckwheat, millet | Отварная гречка, пшено | Варена гречка, пшоно
+keedetud tatar, lõuna-eesti tang | Boiled buckwheat, South Estonian groats | Отварная гречка, южноэстонская крупа | Варена гречка, південноестонська крупа
+keedetud tatar, nisutang | Boiled buckwheat, wheat groats | Отварная гречка, пшеничная крупа | Варена гречка, пшенична крупа
+kikerherne-porgandivorm | Chickpea and carrot bake | Запеканка из нута и моркови | Запіканка з нуту та моркви
+kirsijook | Cherry drink | Вишнёвый напиток | Вишневий напій
+kirsimahlajook | Cherry juice drink | Вишнёвый сокосодержащий напиток | Вишневий соковий напій
+kodune hakklihakaste | Homemade minced meat sauce | Домашний соус из фарша | Домашній соус із фаршу
+kodune praad sealihast | Homemade pork roast | Домашнее жаркое из свинины | Домашня печеня зі свинини
+kodune rassolnik hapukoorega | Homemade rassolnik with sour cream | Домашний рассольник со сметаной | Домашній розсольник зі сметаною
+kodunepraad | Homemade roast | Домашнее жаркое | Домашня печеня
+kodupraad | Homemade roast | Домашнее жаркое | Домашня печеня
+kohupiima-vahukoorevaht | Curd and whipped cream mousse | Творожный мусс со взбитыми сливками | Сирний мус зі збитими вершками
+kohupiimakreem marjakisselliga | Curd cream with berry kissel | Творожный крем с ягодным киселём | Сирний крем з ягідним киселем
+kohupiimamagustoit moosiga | Curd dessert with jam | Творожный десерт с вареньем | Сирний десерт із варенням
+kohupiimavorm moosiga | Curd bake with jam | Творожная запеканка с вареньем | Сирна запіканка з варенням
+koorene karrikaste | Creamy curry sauce | Сливочный соус карри | Вершковий соус карі
+koorene kaste | Cream sauce | Сливочный соус | Вершковий соус
+koorene lõhekaste | Salmon in cream sauce | Лосось в сливочном соусе | Лосось у вершковому соусі
+kuldne kalavorm köögiviljadega | Golden fish bake with vegetables | Золотистая рыбная запеканка с овощами | Золотиста рибна запіканка з овочами
+kurkumi riis, odrakruup | Turmeric rice, pearl barley | Рис с куркумой, перловка | Рис із куркумою, перловка
+kurzeme strooganov | Kurzeme stroganoff | Курземский строганов | Курземський строганов
+kõrvitsapüreesupp | Pumpkin cream soup | Тыквенный суп-пюре | Гарбузовий суп-пюре
+köögivilja-kikerherneupp | Vegetable and chickpea soup | Суп с овощами и нутом | Суп з овочами та нутом
+köögivilja-pastaroog | Pasta with vegetables | Паста с овощами | Паста з овочами
+köögivilja-riisipada | Vegetable and rice stew | Рагу из овощей и риса | Рагу з овочів і рису
+köögivilja-riisipada kanalihaga | Vegetable and rice stew with chicken | Рагу из овощей и риса с курицей | Рагу з овочів і рису з куркою
+köögivilja-ühepajatoit | Vegetable one-pot stew | Овощное рагу | Овочеве рагу
+köögiviljahautis | Vegetable stew | Овощное рагу | Овочеве рагу
+köögiviljarisotto | Vegetable risotto | Овощное ризотто | Овочеве різото
+köögiviljasupp maitserohelisega | Vegetable soup with herbs | Овощной суп с зеленью | Овочевий суп із зеленню
+külasupp | Village soup | Деревенский суп | Сільський суп
+külasupp maitserohelisega | Village soup with herbs | Деревенский суп с зеленью | Сільський суп із зеленню
+küpseatud valge kala medaljonid hapukoore- sinepimarinaadis | White fish medallions baked in a sour cream and mustard marinade | Медальоны из белой рыбы, запечённые в сметанно-горчичном маринаде | Медальйони з білої риби, запечені в сметанно-гірчичному маринаді
+küpsetatud hakklihapall | Baked meatball | Запечённая тефтеля | Запечена тефтеля
+küpsetatud hakklihavorm | Baked minced meat casserole | Мясная запеканка из фарша | М'ясна запіканка з фаршу
+küpsetatud kala | Baked fish | Запечённая рыба | Запечена риба
+küpsetatud kalafilee | Baked fish fillet | Запечённое рыбное филе | Запечене рибне філе
+küpsetatud kalafilee juustuga | Baked fish fillet with cheese | Рыбное филе, запечённое с сыром | Рибне філе, запечене із сиром
+küpsetatud kalakotlet | Baked fish cutlet | Запечённая рыбная котлета | Запечена рибна котлета
+küpsetatud kalamedaljon juustuga | Baked fish medallion with cheese | Рыбный медальон, запечённый с сыром | Рибний медальйон, запечений із сиром
+küpsetatud kalapikkpoiss | Baked fish loaf | Запечённый рыбный рулет | Запечений рибний рулет
+küpsetatud kana poolkoib | Baked chicken leg | Запечённый куриный окорочок | Запечений курячий окорочок
+küpsetatud kanakintsuliha | Baked chicken thigh | Запечённое куриное бедро | Запечене куряче стегно
+küpsetatud kotlet | Baked cutlet | Запечённая котлета | Запечена котлета
+küpsetatud valge kala filee | Baked white fish fillet | Запечённое филе белой рыбы | Запечене філе білої риби
+küpsetatud valgekalafilee | Baked white fish fillet | Запечённое филе белой рыбы | Запечене філе білої риби
+leib/sepik | Rye bread / wheat bread | Ржаной хлеб / пшеничный хлеб | Житній хліб / пшеничний хліб
+leiburi leivatoodete valik | Leibur bread selection | Ассорти хлеба Leibur | Асорті хліба Leibur
+leivatoodete valik | Bread selection | Ассорти хлеба | Асорті хліба
+lihasupp tomati ja riisiga | Meat soup with tomato and rice | Мясной суп с томатами и рисом | М'ясний суп з томатами та рисом
+lihata talupojasupp | Peasant soup without meat | Крестьянский суп без мяса | Селянський суп без м'яса
+lihata tomatisupp | Tomato soup without meat | Томатный суп без мяса | Томатний суп без м'яса
+lillkapsa-läätse karri | Cauliflower and lentil curry | Карри из цветной капусты и чечевицы | Карі з цвітної капусти та сочевиці
+lillkapsa-läätsekarri | Cauliflower and lentil curry | Карри из цветной капусты и чечевицы | Карі з цвітної капусти та сочевиці
+lillkapsa-pastaroog | Pasta with cauliflower | Паста с цветной капустой | Паста з цвітною капустою
+lillkapsa-riisisupp | Cauliflower and rice soup | Суп с цветной капустой и рисом | Суп із цвітною капустою та рисом
+lillkapsasupp | Cauliflower soup | Суп из цветной капусты | Суп із цвітної капусти
+linnuliha punases kastmes | Poultry in red sauce | Мясо птицы в красном соусе | М'ясо птиці в червоному соусі
+linnuliha-koorekaste | Poultry in cream sauce | Мясо птицы в сливочном соусе | М'ясо птиці у вершковому соусі
+linnuliha-paprikakaste | Poultry and pepper sauce | Мясо птицы с паприкой в соусе | М'ясо птиці з паприкою в соусі
+linnulihakaste | Poultry in sauce | Мясо птицы в соусе | М'ясо птиці в соусі
+lõhe koorekastmes | Salmon in cream sauce | Лосось в сливочном соусе | Лосось у вершковому соусі
+läätse bolognese | Lentil bolognese | Болоньезе из чечевицы | Болоньєзе із сочевиці
+läätse-aedviljakarri | Lentil and vegetable curry | Карри из чечевицы и овощей | Карі із сочевиці та овочів
+magus-hapu sealiha | Sweet and sour pork | Свинина в кисло-сладком соусе | Свинина в кисло-солодкому соусі
+magustoit | Dessert | Десерт | Десерт
+maisihelbed piimaga | Cornflakes with milk | Кукурузные хлопья с молоком | Кукурудзяні пластівці з молоком
+maitsestamata jogurt 2,5%, piim 2,5% | Plain yogurt 2.5%, milk 2.5% | Натуральный йогурт 2,5%, молоко 2,5% | Натуральний йогурт 2,5%, молоко 2,5%
+makaroni-hakklihapada | Macaroni with minced meat | Макароны с фаршем | Макарони з фаршем
+makaronid hakklihaga | Macaroni with minced meat | Макароны с фаршем | Макарони з фаршем
+mannavaht piimaga | Semolina mousse with milk | Манный мусс с молоком | Манний мус із молоком
+marja tee | Berry tea | Ягодный чай | Ягідний чай
+marjajook | Berry drink | Ягодный напиток | Ягідний напій
+marjatee | Berry tea | Ягодный чай | Ягідний чай
+mintaifilee koore-juustukastmes | Pollock fillet in cream and cheese sauce | Филе минтая в сливочно-сырном соусе | Філе минтаю у вершково-сирному соусі
+must tee / suhkur | Black tea / sugar | Чёрный чай / сахар | Чорний чай / цукор
+mustsõstrajook | Blackcurrant drink | Смородиновый напиток | Смородиновий напій
+mustsõstrakissell vahukoorega | Blackcurrant kissel with whipped cream | Смородиновый кисель со взбитыми сливками | Смородиновий кисіль зі збитими вершками
+mustsõstratarretis vahukoorega | Blackcurrant jelly with whipped cream | Смородиновое желе со взбитыми сливками | Смородинове желе зі збитими вершками
+nisutang | Wheat groats | Пшеничная крупа | Пшенична крупа
+oa-juurvilja pikkpoiss | Bean and vegetable loaf | Рулет из фасоли и овощей | Рулет із квасолі та овочів
+oa-juurviljapikkpoiss | Bean and vegetable loaf | Рулет из фасоли и овощей | Рулет із квасолі та овочів
+oad tomatikastmes | Beans in tomato sauce | Фасоль в томатном соусе | Квасоля в томатному соусі
+oasupp odrakruubiga | Bean soup with pearl barley | Фасолевый суп с перловкой | Квасоляний суп із перловкою
+odrakruubisupp | Pearl barley soup | Перловый суп | Перловий суп
+odrakruubisupp, seemnesegu | Pearl barley soup, seed mix | Перловый суп, смесь семян | Перловий суп, суміш насіння
+paneeritud kala | Breaded fish | Рыба в панировке | Риба в паніруванні
+paneeritud kalafilee | Breaded fish fillet | Рыбное филе в панировке | Рибне філе в паніруванні
+paneeritud kalafilee juustuga | Breaded fish fillet with cheese | Рыбное филе в панировке с сыром | Рибне філе в паніруванні із сиром
+paneeritud valge kala filee | Breaded white fish fillet | Филе белой рыбы в панировке | Філе білої риби в паніруванні
+pannkook | Pancake | Блин | Млинець
+paprika-hakklihasupp | Pepper and minced meat soup | Суп с паприкой и фаршем | Суп з паприкою та фаршем
+pasta bolognese | Pasta bolognese | Паста болоньезе | Паста болоньєзе
+pasta hakklihaga | Pasta with minced meat | Паста с фаршем | Паста з фаршем
+pasta kanaliha ja koorega | Pasta with chicken and cream | Паста с курицей и сливками | Паста з куркою та вершками
+pasta suvikõrvitsa ja ubadega | Pasta with zucchini and beans | Паста с кабачком и фасолью | Паста з кабачком і квасолею
+pasta tomatikastmes | Pasta in tomato sauce | Паста в томатном соусе | Паста в томатному соусі
+pastaroog hakkliha ja köögiviljadega | Pasta with minced meat and vegetables | Паста с фаршем и овощами | Паста з фаршем та овочами
+pastaroog juurviljadega | Pasta with vegetables | Паста с овощами | Паста з овочами
+peedi-hapukurgisalat | Beetroot and pickle salad | Салат из свёклы и солёного огурца | Салат із буряка та солоного огірка
+peedi-küüslaugusalat | Beetroot and garlic salad | Салат из свёклы с чесноком | Салат із буряка з часником
+peedi-läätsehautis | Beetroot and lentil stew | Рагу из свёклы и чечевицы | Рагу з буряка та сочевиці
+peedi-õunasalat | Beetroot and apple salad | Салат из свёклы и яблока | Салат із буряка та яблука
+peedisalat | Beetroot salad | Свекольный салат | Буряковий салат
+peedisupp hapukoore ja maitserohelisega | Beetroot soup with sour cream and herbs | Свекольный суп со сметаной и зеленью | Буряковий суп зі сметаною та зеленню
+peedisupp muna ja rohelise sibulaga | Beetroot soup with egg and spring onion | Свекольный суп с яйцом и зелёным луком | Буряковий суп з яйцем і зеленою цибулею
+piim 2,5%, maitsestamata jogurt 2,5% | Milk 2.5%, plain yogurt 2.5% | Молоко 2,5%, натуральный йогурт 2,5% | Молоко 2,5%, натуральний йогурт 2,5%
+pikkpoiss | Meatloaf | Мясной рулет | М'ясний рулет
+pilaff sealihast | Pork pilaf | Плов со свининой | Плов зі свининою
+pirni ampsud | Pear pieces | Дольки груши | Часточки груші
+porgandi-apelsinisalat mahlaga | Carrot and orange salad with juice | Салат из моркови и апельсина с соком | Салат із моркви та апельсина із соком
+porgandi-kaalikahautis hernestega | Carrot and swede stew with peas | Рагу из моркови и брюквы с горошком | Рагу з моркви та брукви з горошком
+porgandi-kaalikasalat | Carrot and swede salad | Салат из моркови и брюквы | Салат із моркви та брукви
+porgandi-kalakaste | Fish and carrot sauce | Рыба с морковью в соусе | Риба з морквою в соусі
+porgandi-kartulikotlet | Carrot and potato cutlet | Котлета из моркови и картофеля | Котлета з моркви та картоплі
+porgandi-läätsevorm | Carrot and lentil bake | Запеканка из моркови и чечевицы | Запіканка з моркви та сочевиці
+porgandi-maisisalat | Carrot and corn salad | Салат из моркови и кукурузы | Салат із моркви та кукурудзи
+porgandi-sibula-tatrapada | Buckwheat with carrot and onion | Гречка с морковью и луком | Гречка з морквою та цибулею
+porgandi-õunasalat | Carrot and apple salad | Салат из моркови и яблока | Салат із моркви та яблука
+porgandisalat | Carrot salad | Морковный салат | Морквяний салат
+porgandisalat päevalilleseemnetega | Carrot salad with sunflower seeds | Морковный салат с семечками подсолнечника | Морквяний салат із насінням соняшнику
+porgandisalat seemnetega | Carrot salad with seeds | Морковный салат с семенами | Морквяний салат із насінням
+porgandisalat õlikastmega | Carrot salad with oil dressing | Морковный салат с масляной заправкой | Морквяний салат з олійною заправкою
+puder apelsinikisselliga | Porridge with orange kissel | Каша с апельсиновым киселём | Каша з апельсиновим киселем
+punanae peet, kaalikas, salatikaste | Beetroot, swede, salad dressing | Свёкла, брюква, заправка для салата | Буряк, бруква, заправка для салату
+punane kanakaste | Chicken in red sauce | Курица в красном соусе | Курка в червоному соусі
+punapeedisalat | Beetroot salad | Свекольный салат | Буряковий салат
+punase ja valge kapsa- paprikasalat | Red and white cabbage salad with pepper | Салат из красной и белой капусты с паприкой | Салат із червоної та білої капусти з паприкою
+punase kapsa- paprikasalat | Red cabbage and pepper salad | Салат из красной капусты с паприкой | Салат із червоної капусти з паприкою
+puuvili | Fruit | Фрукт | Фрукт
+puuvilja ampsud | Fruit pieces | Кусочки фруктов | Шматочки фруктів
+puuvilja tee | Fruit tea | Фруктовый чай | Фруктовий чай
+puuvilja tee / suhkur | Fruit tea / sugar | Фруктовый чай / сахар | Фруктовий чай / цукор
+puuviljaampsud | Fruit pieces | Кусочки фруктов | Шматочки фруктів
+puuviljatee | Fruit tea | Фруктовый чай | Фруктовий чай
+rassolnik hapukoorega | Rassolnik with sour cream | Рассольник со сметаной | Розсольник зі сметаною
+rassolnik maitserohelisega | Rassolnik with herbs | Рассольник с зеленью | Розсольник із зеленню
+riis köögiviljade ja tomatikastmega | Rice with vegetables and tomato sauce | Рис с овощами и томатным соусом | Рис з овочами та томатним соусом
+riisi-kalahautis | Fish and rice stew | Рагу из рыбы с рисом | Рагу з риби з рисом
+riisi-kanaroog | Chicken with rice | Курица с рисом | Курка з рисом
+riisi-köögiviljahautis | Rice and vegetable stew | Рагу из риса и овощей | Рагу з рису та овочів
+riisi-sealihahautis | Rice and pork stew | Рагу из риса со свининой | Рагу з рису зі свининою
+riisimagustoit marjamoosiga | Rice pudding with berry jam | Рисовый десерт с ягодным вареньем | Рисовий десерт з ягідним варенням
+riisimagustoit õunamoosiga | Rice pudding with apple jam | Рисовый десерт с яблочным вареньем | Рисовий десерт з яблучним варенням
+riisiroog hakkliha ja juurviljadega | Rice with minced meat and vegetables | Рис с фаршем и овощами | Рис із фаршем та овочами
+riisiroog hakkliha ja köögiviljadega | Rice with minced meat and vegetables | Рис с фаршем и овощами | Рис із фаршем та овочами
+riisiroog sealihaga | Rice with pork | Рис со свининой | Рис зі свининою
+riivitud peet, hiinakapsas, salatikaste | Grated beetroot, Chinese cabbage, salad dressing | Тёртая свёкла, пекинская капуста, заправка для салата | Тертий буряк, пекінська капуста, заправка для салату
+risoto kanalihaga | Chicken risotto | Ризотто с курицей | Різото з куркою
+risotto kana ja juurviljadega | Risotto with chicken and vegetables | Ризотто с курицей и овощами | Різото з куркою та овочами
+roheline tee | Green tea | Зелёный чай | Зелений чай
+rohelise herne supp | Green pea soup | Суп из зелёного горошка | Суп із зеленого горошку
+roheliseherne-kapsasupp | Green pea and cabbage soup | Суп с зелёным горошком и капустой | Суп із зеленим горошком і капустою
+rõõsakoorekaste | Cream sauce | Сливочный соус | Вершковий соус
+sealiha guljašš | Pork goulash | Гуляш из свинины | Гуляш зі свинини
+sealiha juurviljadega punases kastmes | Pork with vegetables in red sauce | Свинина с овощами в красном соусе | Свинина з овочами в червоному соусі
+sealiha punases kastmes | Pork in red sauce | Свинина в красном соусе | Свинина в червоному соусі
+sealiha-hapukoorekaste | Pork in sour cream sauce | Свинина в сметанном соусе | Свинина в сметанному соусі
+sealiha-kruubisupp | Pork and barley soup | Суп со свининой и перловкой | Суп зі свининою та перловкою
+sealiha-šampinjonikaste | Pork and mushroom sauce | Свинина с шампиньонами в соусе | Свинина з печерицями в соусі
+sealiha-tatrapada | Buckwheat with pork | Гречка со свининой | Гречка зі свининою
+sealihakaste ürtidega | Pork in herb sauce | Свинина в соусе с травами | Свинина в соусі з травами
+sidruni tee | Lemon tea | Чай с лимоном | Чай із лимоном
+sidruni tee / suhkur | Lemon tea / sugar | Чай с лимоном / сахар | Чай із лимоном / цукор
+sidrunitee | Lemon tea | Чай с лимоном | Чай із лимоном
+soe tomatikaste | Warm tomato sauce | Тёплый томатный соус | Теплий томатний соус
+soe valgekaste | Warm white sauce | Тёплый белый соус | Теплий білий соус
+sooja lisandi valik | Choice of warm sides | Гарниры на выбор | Гарніри на вибір
+sooja lisandi valik, seemnesegu | Choice of warm sides, seed mix | Гарниры на выбор, смесь семян | Гарніри на вибір, суміш насіння
+soojalisandi valik, seemnesegu | Choice of warm sides, seed mix | Гарниры на выбор, смесь семян | Гарніри на вибір, суміш насіння
+strooganov sealihast | Pork stroganoff | Строганов из свинины | Строганов зі свинини
+šampinjoni-köögiviljasupp | Mushroom and vegetable soup | Суп с шампиньонами и овощами | Суп з печерицями та овочами
+šampinjonisupp | Mushroom soup | Грибной суп из шампиньонов | Грибний суп із печериць
+talupojasupp | Peasant soup | Крестьянский суп | Селянський суп
+tar-tar kaste | Tartar sauce | Соус тартар | Соус тартар
+tatar köögiviljade ja tomatikastmega | Buckwheat with vegetables and tomato sauce | Гречка с овощами и томатным соусом | Гречка з овочами та томатним соусом
+tatrapada köögiviljade ja seentega | Buckwheat stew with vegetables and mushrooms | Гречка с овощами и грибами | Гречка з овочами та грибами
+tatrapada köögiviljadega | Buckwheat stew with vegetables | Гречка с овощами | Гречка з овочами
+tee sidruniga | Tea with lemon | Чай с лимоном | Чай із лимоном
+tomati-hakklihakaste | Minced meat tomato sauce | Томатный соус с фаршем | Томатний соус із фаршем
+tomati-hapukoorekaste | Tomato and sour cream sauce | Томатно-сметанный соус | Томатно-сметанний соус
+tomati-oahautis | Tomato and bean stew | Рагу из фасоли в томате | Рагу з квасолі в томаті
+tomati-sealihakaste | Pork in tomato sauce | Свинина в томатном соусе | Свинина в томатному соусі
+tomatikaste | Tomato sauce | Томатный соус | Томатний соус
+tomatine kanakaste | Chicken in tomato sauce | Курица в томатном соусе | Курка в томатному соусі
+tomatisupp | Tomato soup | Томатный суп | Томатний суп
+tursafilee porgandiga | Cod fillet with carrot | Филе трески с морковью | Філе тріски з морквою
+tursafilee punases kastmes / kala-porgandikaste | Cod fillet in red sauce / fish and carrot sauce | Филе трески в красном соусе / рыба с морковью в соусе | Філе тріски в червоному соусі / риба з морквою в соусі
+täidetud tomat riisitäidisega | Tomato stuffed with rice | Помидор, фаршированный рисом | Помідор, фарширований рисом
+täisteraleib, sepik | Wholegrain bread, wheat bread | Цельнозерновой хлеб, пшеничный хлеб | Цільнозерновий хліб, пшеничний хліб
+valge ja punase redise ning värske kurgi salat | White and red radish and fresh cucumber salad | Салат из белого и красного редиса со свежим огурцом | Салат із білої та червоної редиски зі свіжим огірком
+valge kala filee sinepikastmes | White fish fillet in mustard sauce | Филе белой рыбы в горчичном соусе | Філе білої риби в гірчичному соусі
+valge kala filee tomatiga | White fish fillet with tomato | Филе белой рыбы с томатами | Філе білої риби з томатами
+valge kala juustukastmes | White fish in cheese sauce | Белая рыба в сырном соусе | Біла риба в сирному соусі
+valge kala kaste | White fish in sauce | Белая рыба в соусе | Біла риба в соусі
+valge kapsas | White cabbage | Белокочанная капуста | Білокачанна капуста
+valge redise ja porgandi salat | White radish and carrot salad | Салат из белого редиса и моркови | Салат із білої редиски та моркви
+valge redise, kurgi, rukola salat | White radish, cucumber and rocket salad | Салат из белого редиса, огурца и рукколы | Салат із білої редиски, огірка та руколи
+vaniljepuding marjamoosiga | Vanilla pudding with berry jam | Ванильный пудинг с ягодным вареньем | Ванільний пудинг з ягідним варенням
+vastlakukkel naturaalse vahukoorega | Shrovetide bun with whipped cream | Масленичная булочка со взбитыми сливками | Масляна булочка зі збитими вершками
+värskekapsa-hakklihahautis | Fresh cabbage and minced meat stew | Рагу из свежей капусты с фаршем | Рагу зі свіжої капусти з фаршем
+värskekapsa-läätsehautis | Fresh cabbage and lentil stew | Рагу из свежей капусты с чечевицей | Рагу зі свіжої капусти із сочевицею
+värskekapsasupp | Fresh cabbage soup | Щи из свежей капусты | Капусняк зі свіжої капусти
+õuna ampsud | Apple pieces | Дольки яблока | Часточки яблука
+õunajook | Apple drink | Яблочный напиток | Яблучний напій
+õunamahlajook | Apple juice drink | Яблочный сокосодержащий напиток | Яблучний соковий напій
+õunamoos | Apple jam | Яблочное варенье | Яблучне варення
+ühepajatoit lihata | One-pot stew without meat | Рагу без мяса | Рагу без м'яса
+ühepajatoit roheliste hernestega | One-pot stew with green peas | Рагу с зелёным горошком | Рагу із зеленим горошком
+
+[words]
+abaliha | shoulder meat | лопатка | лопатка
+ananass | pineapple | ананас | ананас
+apelsinimahl | orange juice | апельсиновый сок | апельсиновий сік
+greip | grapefruit | грейпфрут | грейпфрут
+hapu- | sour | кислый | кислий
+hapukoopr | sour cream | сметана | сметана
+hapukurk | pickled cucumber | солёный огурец | солоний огірок
+heigifilee | hake fillet | филе хека | філе хека
+juurseller | celeriac | корневой сельдерей | коренева селера
+kabahakkliha | minced chicken | куриный фарш | курячий фарш
+kalkuniliha | turkey meat | мясо индейки | м'ясо індички
+kamajahu | kama flour | мука для камы | борошно для ками
+kanapoolkoib | chicken leg | куриный окорочок | курячий окорочок
+karripulber | curry powder | порошок карри | порошок карі
+kartulitäklis | potato starch | картофельный крахмал | картопляний крохмаль
+kartulitärklis | potato starch | картофельный крахмал | картопляний крохмаль
+kikerherned | chickpeas | нут | нут
+konserveeritud | canned | консервированный | консервований
+kuivatatud | dried | сушёный | сушений
+lehtsalat | lettuce | листовой салат | листовий салат
+linnuliha | poultry | мясо птицы | м'ясо птиці
+maasikas | strawberry | клубника | полуниця
+maitserohelised | herbs | зелень | зелень
+maitsestamata | plain | натуральный | натуральний
+makaron | macaroni | макароны | макарони
+melon | melon | дыня | диня
+mintaifilee | pollock fillet | филе минтая | філе минтаю
+mixlehtsalat | mixed salad leaves | микс салатных листьев | мікс салатного листя
+mustsõstar | blackcurrant | чёрная смородина | чорна смородина
+nuudlid | noodles | лапша | локшина
+odra- | barley | ячменный | ячмінний
+poargand | carrot | морковь | морква
+punana | red | красный | червоний
+punanae | red | красный | червоний
+punased | red | красные | червоні
+purustatud | crushed | дроблёный | подрібнений
+riisihelbed | rice flakes | рисовые хлопья | рисові пластівці
+riivsai | breadcrumbs | панировочные сухари | панірувальні сухарі
+riivsaipiim | breadcrumbs, milk | сухари, молоко | сухарі, молоко
+rukola | rocket | руккола | рукола
+salatikaste | salad dressing | заправка для салата | заправка для салату
+sea | pork | свинина | свинина
+sea- | pork | свиной | свинячий
+seaabaliha | pork shoulder | свиная лопатка | свиняча лопатка
+seakaelakarbonaad | pork neck | свиная шея | свиняча шия
+sealuha | pork | свинина | свинина
+searibi | pork ribs | свиные рёбрышки | свинячі реберця
+seasuitsuribi | smoked pork ribs | копчёные свиные рёбрышки | копчені свинячі реберця
+seller | celery | сельдерей | селера
+sinep | mustard | горчица | гірчиця
+suhur | sugar | сахар | цукор
+taimne | plant-based | растительный | рослинний
+tmatipasta | tomato paste | томатная паста | томатна паста
+toidu- | cooking | пищевой | харчовий
+toorjuust | cream cheese | сливочный сыр | вершковий сир
+tursa- | cod | треска | тріска
+uba | bean | фасоль | квасоля
+veise- | beef | говяжий | яловичий
+viilud | slices | ломтики | скибочки
+želatiin | gelatine | желатин | желатин

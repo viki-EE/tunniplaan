@@ -73,6 +73,9 @@ Optional environment variables: `SCHOOL=oismae`, `PORT=3000`, `YEAR=2026`, `HOST
     scripts/menu.js           canteen menu: finds the week's PDFs on tallinn.ee, pdftotext → days
     scripts/menu-i18n.js      menu translations (built-in dictionary, et → en/ru/uk)
     scripts/menu-archive.js   keeps every week's menu PDF in archive/menus/ and reads them all again
+    scripts/menu-history.js   every dish ever served (data/menu-history.json, for a page that isn't linked)
+    scripts/menu-vocab.txt    the translation of every dish name in the archive (new ones added by machine)
+    scripts/upkeep.js         opens an issue when something needs updating by hand (news, next school year)
     seed/timetable.json       fallback copy if EduPage can't be reached
     seed/news.json            copy of the school's news list
     android/                  Android app (WebView, widgets, reminders), plain Java

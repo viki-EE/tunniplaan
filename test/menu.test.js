@@ -154,6 +154,14 @@ const { startMock, setEnv } = require('./mock');
       calls.length = 0; const m2 = await machineTranslate(mk(), { prev: m1, translate: real });
       assert.deepEqual(calls.filter((c) => !/riisipada/.test(c)), [], 'known texts are not sent again'); assert.equal(m2.weeks[0].days[0][0].tr.ru.name, '[ru] Mustikakook');
       assert.ok(!usable('Pilaff', 'MYMEMORY WARNING: YOU USED ALL AVAILABLE FREE TRANSLATIONS') && !usable('Hakklihakaste', 'Hakklihakaste') && usable('Pilaff', 'Pilaf'), 'service errors and echoes are not translations');
+      // new names from the archive go into the vocabulary file once, by machine, marked "| mt"; known ones never
+      const fs2 = require('fs'), { growVocab, readVocab } = require('../scripts/menu-i18n.js'), os = require('os'), vf = require('path').join(fs2.mkdtempSync(require('path').join(os.tmpdir(), 'vocab-')), 'v.txt');
+      fs2.writeFileSync(vf, '# test\n[dishes]\nkala | Fish | Рыба | Риба\n\n[words]\nsool | salt | соль | сіль\n');
+      const asked = [], tr = async (x, l) => { asked.push(x); return `[${l}] ${x}`; };
+      const added = await growVocab(['Hakklihakaste', 'Zzzkook', 'Zzzkook', 'Mustikazzz'], ['zzzmari', 'sool'], { translate: tr, file: vf });
+      assert.deepEqual(added, ['Zzzkook', 'Mustikazzz', 'zzzmari']); assert.ok(!asked.some((x) => /Hakklihakaste|sool/.test(x)), 'known names are not sent');
+      const V = readVocab(vf); assert.deepEqual(V.dishes.get('zzzkook'), { tr: ['[en] Zzzkook', '[ru] Zzzkook', '[uk] Zzzkook'], mt: true }); assert.ok(V.dishes.get('kala') && V.words.get('zzzmari').mt && V.words.get('sool'), 'sections kept');
+      assert.deepEqual(await growVocab(['Zzzkook'], ['zzzmari'], { translate: tr, file: vf }), [], 'added once');
     }
     console.log('PASS menu: links, dates, caterer table, rows/columns, /api/menu, blocked page → guessed PDFs');
   } catch (e) { console.error('FAIL menu', e); process.exitCode = 1; }
@@ -247,6 +255,39 @@ const { startMock, setEnv } = require('./mock');
     assert.ok(ix.length >= 68 && ix.filter((e) => e.ok).length >= 68, `${ix.length} archived`);
     console.log(`PASS menu archive: ${ix.length} menus since ${ix[ix.length - 1].from}, ${dishes} dishes, ${fixes} of the caterer's slips put right`);
   } catch (e) { console.error('FAIL menu archive', e); process.exitCode = 1; }
+  // every dish ever served (scripts/menu-history.js) and the food statistics page that shows it (public/toidud-x7q4.html)
+  try {
+    const fs = require('fs'), path = require('path'), vm = require('vm'), { build, oneMore } = require('../scripts/menu-history.js'), { BAD_TEXT } = require('./lib/page');
+    const H = build(null), ix = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'archive', 'menus', 'index.json'), 'utf8'));
+    assert.equal(H.weeks.length, ix.filter((e) => e.ok).length, 'every archived week read right is in');
+    const by = (n) => H.dishes.find((d) => d.n === n);
+    assert.ok(oneMore('keedetudpasta', 'keedetupasta') && !oneMore('kanariisisupp', 'kalariisisupp'), 'a missing letter is one dish, a changed one two');
+    assert.ok(by('Keedetud pasta') && !by('Keedetu pasta') && by('Kana-riisisupp') && by('Kala-riisisupp'), 'spellings merged, different dishes kept apart');
+    for (const d of H.dishes) {
+      assert.ok(d.n && d.s.length && d.s.every((c) => /^\d{6}[la][mvs]$/.test(c)), d.n);
+      for (const l of ['en', 'ru', 'uk']) assert.ok(d.tr[l] && d.tr[l].trim(), `${d.n}: no ${l} name`);
+    }
+    assert.ok(Object.values(H.days).every((k) => k > 200 && k < 1500), 'lunch totals');
+    // the page's own functions in a vm (no document: it doesn't start itself)
+    const src = fs.readFileSync(path.join(__dirname, '..', 'public', 'toidud-x7q4.html'), 'utf8');
+    assert.ok(/<meta name="robots" content="noindex,nofollow">/.test(src), 'not for search engines');
+    for (const f of fs.readdirSync(path.join(__dirname, '..', 'public')).filter((f) => f.endsWith('.html') || f.endsWith('.js'))) if (f !== 'toidud-x7q4.html') assert.ok(!fs.readFileSync(path.join(__dirname, '..', 'public', f), 'utf8').includes('toidud-x7q4'), `${f} links the hidden page`);
+    const ctx = vm.createContext({ Intl, Date, Math, JSON, Map, Set, String, Number, Object, Array, RegExp });
+    vm.runInContext(src.match(/<script>([\s\S]*?)<\/script>/)[1] + ';this.api = { S, prepare, pageHtml, detailHtml, allRows, facts };', ctx);
+    const api = ctx.api, P = api.prepare(JSON.parse(JSON.stringify(H))), today = '2026-12-09';
+    const F = api.facts(P, today);
+    assert.ok(F.top && F.top.n >= 3 && F.soup && F.soup.m > 100 && F.avg > 500 && F.avg < 900 && F.rep && F.rep.n > 5 && F.once.n > 0, JSON.stringify({ top: F.top && F.top.n, soup: F.soup, avg: F.avg, rep: F.rep }));
+    let pages = 0, details = 0;
+    for (const lang of ['et', 'en', 'ru', 'uk']) for (const [role, kind, sort, q] of [['m', 'both', 'count', ''], ['v', 'l', 'last', ''], ['all', 'a', 'gone', ''], ['all', 'both', 'name', 'supp'], ['m', 'l', 'kcal', 'zzzz']]) {
+      Object.assign(api.S, { lang, role, kind, sort, q, all: true, open: null });
+      const h = api.pageHtml(P, today), bad = h.replace(/<[^>]+>/g, ' ').match(BAD_TEXT); pages++;
+      assert.ok(!bad, `${lang} ${role}/${kind}/${sort}: "${bad && bad[0]}"`);
+      if (q === 'zzzz') assert.ok(h.includes('class="empty"'), 'nothing found');
+      if (lang === 'et' && role === 'm' && kind === 'both') assert.ok(h.includes(F.top.d.n) && /class="card today/.test(h), 'today + the top dish');
+      if (sort === 'name' || (role === 'all' && kind === 'a')) for (const r of api.allRows(P, today)) { const d = api.detailHtml(r, today), b2 = d.replace(/<[^>]+>/g, ' ').match(BAD_TEXT); details++; assert.ok(!b2 && d.includes('class="dates"'), `${lang} ${r.d.n}: ${b2 && b2[0]}`); }
+    }
+    console.log(`PASS menu history: ${H.weeks.length} weeks, ${H.dishes.length} dishes; the statistics page in 4 languages (${pages} pages, ${details} dish details), hidden`);
+  } catch (e) { console.error('FAIL menu history', e); process.exitCode = 1; }
   // the after-deploy check of the outside services (scripts/check-live.js): busy (429/5xx) is asked again, then only
   // a warning, since GitHub's shared runner addresses get rate-limited; a service that answers wrong still fails
   {

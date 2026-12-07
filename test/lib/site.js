@@ -30,7 +30,7 @@ function build(dir) {
   fs.mkdirSync(path.join(dir, 'data'), { recursive: true });
   const tt = JSON.parse(fs.readFileSync(process.env.TIMETABLE ? path.resolve(process.env.TIMETABLE) : path.join(ROOT, 'seed/timetable.json'), 'utf8')); tt.fetchedAt = new Date().toISOString();
   const w = (f, x) => fs.writeFileSync(path.join(dir, 'data', f), JSON.stringify(x));
-  w('timetable.json', tt); w('menu.json', menuData()); w('events.json', []); w('changes.json', []);
+  w('timetable.json', tt); w('menu.json', menuData()); w('menu-history.json', require('../../scripts/menu-history.js').build(menuData())); w('events.json', []); w('changes.json', []);
   fs.copyFileSync(path.join(ROOT, 'seed/news.json'), path.join(dir, 'data/news.json'));
   w('meta.json', { school: { lat: 59.41, lon: 24.65 }, stops: [], ttFetchedAt: tt.fetchedAt, scraped: true });
   const ix = path.join(dir, 'index.html');

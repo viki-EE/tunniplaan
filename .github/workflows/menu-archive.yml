@@ -29,12 +29,12 @@ jobs:
           node-version: 22
           package-manager-cache: false
       - run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends poppler-utils)
-      - name: Find, keep and read the menus
+      - name: Find, keep and read the menus (new dish names translated into scripts/menu-vocab.txt)
         id: run
         run: node scripts/menu-archive.js "${{ inputs.weeks || (github.event_name == 'push' && 'all') || '3' }}" || echo "bad=1" >> "$GITHUB_OUTPUT"
       - name: Save the archive (as the repo's owner)
         run: |
-          git add archive/menus
+          git add archive/menus scripts/menu-vocab.txt
           if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
           git -c user.name=viki-EE -c user.email=viki-EE@users.noreply.github.com commit -q -m "Menu archive: $(date -u +%Y-%m-%d)"
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 5; done; exit 1

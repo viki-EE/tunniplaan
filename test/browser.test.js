@@ -23,7 +23,7 @@ const { reporter, badText } = require('./lib/page');
 let chromium; try { ({ chromium } = require('playwright')); } catch (_) { console.log('SKIP browser: playwright is not installed (npm i --no-save playwright && npx playwright install chromium)'); process.exit(0); }
 
 const FULL = !!process.env.FULL;
-const PARTS = (process.env.PARTS || 'matrix,a11y,contrast,school,offline,faults,print,output,perf,shots').split(',');
+const PARTS = (process.env.PARTS || 'matrix,a11y,contrast,school,offline,faults,print,output,food,perf,shots').split(',');
 const LANGS = (process.env.LANGS || (FULL ? 'et,en,ru,uk' : 'et,ru')).split(',');
 const SHOTS = process.env.SHOTS || '';
 const NOW = '2026-12-01T09:20:00';
@@ -296,6 +296,34 @@ const { LAYOUT, A11Y, CONTRAST } = require('./lib/checks');
         await pg.evaluate(() => closeModal());
       }
       flush('output', errors);
+      await ctx.close();
+    }
+  }
+
+  // ---------- the food statistics page (public/toidud-x7q4.html, not linked) ----------
+  if (PARTS.includes('food')) {
+    for (const [width, height] of [[320, 700], [390, 844], [768, 1024], [1280, 900]]) for (const theme of ['light', 'dark']) for (const lang of LANGS) {
+      const ctx = await browser.newContext({ viewport: { width, height }, isMobile: width < 700, hasTouch: width < 700, serviceWorkers: 'block' });
+      const pg = await ctx.newPage(), errors = [], tag = `food stats ${width}px ${theme} ${lang}`;
+      pg.on('pageerror', (e) => errors.push('page error: ' + e.message));
+      pg.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text().slice(0, 140)); });
+      pg.on('response', (r) => { if (r.url().startsWith(site.url) && r.status() >= 400) errors.push('HTTP ' + r.status() + ' ' + r.url().replace(site.url, '/')); });
+      await pg.addInitScript(`localStorage.setItem('oismae.settings',JSON.stringify({lang:'${lang}',theme:'${theme}'}));`);
+      await pg.goto(site.url.replace(/\/?$/, '/') + 'toidud-x7q4.html');
+      try { await pg.waitForSelector('.row', { timeout: 15000 }); } catch (e) { R.add('food', `${tag}: no dishes shown`); await ctx.close(); continue; }
+      const check = async (what) => { for (const x of await pg.evaluate(LAYOUT)) R.add('food', `${tag} ${what}: ${x}`); count('screens'); };
+      await check('page');
+      if (width === 390 || width === 1280) {
+        for (const x of await pg.evaluate(CONTRAST)) R.add('food', `${tag} contrast: ${x}`);
+        for (const x of await pg.evaluate(`${A11Y}(${width < 700})`)) R.add('food', `${tag} a11y: ${x}`);
+      }
+      R.check(await pg.evaluate(() => document.documentElement.lang) === lang && (await pg.$$('.fact')).length >= 5, 'food', `${tag}: language or the facts`);
+      await pg.click('.row'); R.check(await pg.$('.det .dates span') !== null && await pg.getAttribute('.row', 'aria-expanded') === 'true', 'food', `${tag}: a dish opens`); await check('a dish open');
+      await pg.fill('#q', 'supp'); await pg.waitForTimeout(50);
+      R.check((await pg.$$eval('.row', (rs) => rs.length)) > 3 && await pg.evaluate(() => document.activeElement && document.activeElement.id === 'q'), 'food', `${tag}: search keeps the field and finds soups`);
+      await pg.selectOption('#sort', 'last'); await pg.click('[data-set="role"][data-v="all"]'); await pg.click('[data-set="kind"][data-v="a"]'); await check('after-school, everything');
+      await pg.fill('#q', 'zzzz'); R.check(await pg.$('.rows .empty') !== null, 'food', `${tag}: nothing found`);
+      for (const e of errors) R.add('food', `${tag}: ${e}`);
       await ctx.close();
     }
   }

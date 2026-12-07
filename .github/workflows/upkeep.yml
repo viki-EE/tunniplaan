@@ -1,0 +1,29 @@
+name: Upkeep
+# What only a person can update (scripts/upkeep.js): the school news copy, next school year's dates, menus the reader
+# couldn't read. Keeps one issue open while anything is due (GitHub e-mails the owner) and closes it when all is done.
+on:
+  schedule:
+    - cron: '41 6 * * 1'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/upkeep.js', 'seed/news.json']
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: upkeep
+  cancel-in-progress: false
+jobs:
+  upkeep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: node scripts/upkeep.js
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

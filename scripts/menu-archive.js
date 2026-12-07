@@ -104,11 +104,18 @@ async function main() {
     Object.assign(e, read(e.kind, e.from, e.to, fs.readFileSync(t, 'utf8')));
     if (!e.problems.length) e.ok = true; // read right once: test/menu.test.js keeps it that way
   }
+  // dish names and ingredient words the translations don't know yet: machine translated once, kept in scripts/menu-vocab.txt
+  let vocab = [];
+  if (process.env.MT !== 'off') {
+    const i18n = require('./menu-i18n.js'), names = [], words = new Set();
+    for (const e of index) { const t = path.join(DIR, e.file + '.txt'); const tb = fs.existsSync(t) && menu.parseTable(fs.readFileSync(t, 'utf8')); if (tb) for (const x of tb.days.flat()) { names.push(x.name); if (x.info) i18n.phrase(x.info, words); } }
+    try { vocab = await i18n.growVocab(names, [...words]); } catch (e) { console.log(`Vocabulary: ${e.message}`); }
+  }
   index.sort((a, b) => b.from.localeCompare(a.from) || a.kind.localeCompare(b.kind));
   fs.writeFileSync(INDEX, JSON.stringify(index, null, 1) + '\n');
 
   const bad = index.filter((e) => e.problems.length), alarm = bad.filter((e) => e.ok || fresh.has(e)), rows = index.map((e) => `| ${e.from} | ${e.kind} | ${e.name} | ${e.table ? 'table' : 'text'}, ${e.dishes} dishes | ${e.problems.join('; ') || 'read right'} | ${e.quirks.join('; ') || ''} |`);
-  const report = [`## Menu archive: ${index.length} PDFs (${found.length} new), ${bad.length} not read right`, '', '| week | kind | file | read as | check | what it got past |', '|---|---|---|---|---|---|', ...rows, '', missed.length ? `Not found: ${missed.join(', ')}` : ''].join('\n');
+  const report = [`## Menu archive: ${index.length} PDFs (${found.length} new), ${bad.length} not read right${vocab.length ? `; ${vocab.length} new names translated by machine (scripts/menu-vocab.txt): ${vocab.join(', ')}` : ''}`, '', '| week | kind | file | read as | check | what it got past |', '|---|---|---|---|---|---|', ...rows, '', missed.length ? `Not found: ${missed.join(', ')}` : ''].join('\n');
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, report + '\n');
   console.log(report);
   for (const e of alarm) console.log(process.env.GITHUB_ACTIONS ? `::error title=Menu archive::${e.name}: ${e.problems.join('; ')}` : `NOT READ RIGHT ${e.name}: ${e.problems.join('; ')}`);

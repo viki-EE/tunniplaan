@@ -85,5 +85,22 @@ const count = (h, re) => (h.match(re) || []).length;
     R.check(!/href="javascript:/i.test(h), 'xss', 'javascript: link');
   }
 
+  // the weekly upkeep check (scripts/upkeep.js): one issue while something needs a person, closed when nothing does
+  {
+    const U = require('../scripts/upkeep.js'), asOf = N.asOf, add = (iso, n) => new Date(Date.parse(iso + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+    R.check(!U.due(add(asOf, 20)).some((x) => /School news/.test(x)), 'upkeep', 'news fresh at 20 days');
+    R.check(U.due(add(asOf, 31)).some((x) => /School news.*31 days old/.test(x)), 'upkeep', 'news stale after 30 days');
+    R.check(!U.due('2027-04-01').some((x) => /Next school year/.test(x)) && U.due('2027-05-20').some((x) => /Next school year.*\(from 2027\)/.test(x)), 'upkeep', 'next school year asked for a month before the summer break');
+    R.check(U.due('2027-09-02').some((x) => /run out/.test(x)), 'upkeep', 'dates run out');
+    const issues = []; let n = 0;
+    const request = async (u, o) => { const p = u.replace(/^.*\/repos\/o\/r/, ''), b = o.body && JSON.parse(o.body); n++;
+      if (o.method === 'GET') return { ok: true, json: async () => issues.filter((i) => i.state === 'open') };
+      if (o.method === 'POST') { issues.push({ number: issues.length + 1, state: 'open', ...b }); return { ok: true, json: async () => ({}) }; }
+      const i = issues.find((x) => x.number === +p.split('/').pop()); Object.assign(i, b); return { ok: true, json: async () => i }; };
+    const o = { token: 'x', repo: 'o/r', api: 'https://api', request };
+    const r1 = await U.sync(['a'], o), r2 = await U.sync(['a'], o), r3 = await U.sync(['a', 'b'], o), r4 = await U.sync([], o), r5 = await U.sync([], o);
+    R.check([r1, r2, r3, r4, r5].join() === 'opened,unchanged,updated,closed,nothing due' && issues.length === 1 && issues[0].state === 'closed' && issues[0].title === U.TITLE, 'upkeep', [r1, r2, r3, r4, r5].join());
+  }
+
   R.done(`${N.items.length} items (${N.items[N.items.length - 1][0]} … ${N.items[0][0]}, copied ${N.asOf}), home + sheet + search in 4 languages, fallback, hostile data`);
 })().catch((e) => { console.error('FAIL news:', e.stack || e); process.exitCode = 1; });

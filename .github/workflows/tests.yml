@@ -118,7 +118,7 @@ jobs:
         run: npm install --no-save --no-package-lock --no-audit --no-fund playwright@1 && npx playwright install --with-deps chromium
       - name: Run
         # CI machines are slower and noisier than a phone's CPU budget assumes: give the speed check more room
-        run: FULL=1 PERF_MS=6000 SHOTS=screenshots PARTS=school,offline,faults,print,perf,shots node test/browser.test.js
+        run: FULL=1 PERF_MS=6000 SHOTS=screenshots PARTS=school,offline,faults,print,food,perf,shots node test/browser.test.js
       - name: Screenshots (open index.html)
         if: always()
         uses: actions/upload-artifact@v5

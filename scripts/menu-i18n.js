@@ -294,6 +294,21 @@ const LEGEND = {
 const LANGS = ['en', 'ru', 'uk'];
 const table = (src) => new Map(src.trim().split('\n').map((l) => l.split('|').map((x) => x.trim())).filter((r) => r.length === 4).map(([et, ...tr]) => [et.toLowerCase(), tr]));
 const DISH = table(DISHES), WORD = table(WORDS);
+// scripts/menu-vocab.txt: every dish name (and ingredient word) in the menu archive, written out once; the archive run
+// adds new ones by machine (lines ending "| mt"). DISHES above win where both have a name.
+const VOCAB = require('path').join(__dirname, 'menu-vocab.txt');
+function readVocab(file = VOCAB) {
+  const out = { dishes: new Map(), words: new Map() }; let sec = 'dishes';
+  if (!require('fs').existsSync(file)) return out;
+  for (const l of require('fs').readFileSync(file, 'utf8').split('\n')) {
+    const tl = l.trim(); if (!tl || tl.startsWith('#')) continue;
+    if (/^\[(dishes|words)\]$/.test(tl)) { sec = tl.slice(1, -1); continue; }
+    const r = tl.split('|').map((x) => x.trim()); if (r.length < 4 || r.slice(0, 4).some((x) => !x)) continue;
+    out[sec].set(r[0].toLowerCase(), { tr: r.slice(1, 4), mt: r[4] === 'mt' });
+  }
+  return out;
+}
+{ const v = readVocab(); for (const [k, x] of v.dishes) if (!DISH.has(k)) DISH.set(k, x.tr); for (const [k, x] of v.words) if (!WORD.has(k)) WORD.set(k, x.tr); }
 const STEMS = [...WORD.keys()].filter((k) => !/\s/.test(k)).sort((a, b) => b.length - a.length);
 const norm = (s) => String(s).toLowerCase().replace(/\s+/g, ' ').replace(/\s*%/g, '%').trim();
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -324,6 +339,11 @@ function phrase(text, unknown) {
   const k = norm(text);
   if (DISH.has(k)) { const [en, ru, uk] = DISH.get(k); return { en, ru, uk, ok: true }; }
   if (WORD.has(k)) { const [en, ru, uk] = WORD.get(k); return { en, ru, uk, ok: true }; }
+  // "X / Y / Z": either of them, each translated
+  if (/\s\/\s/.test(text)) {
+    const xs = text.split(/\s+\/\s+/).map((x) => phrase(x, unknown));
+    const out = { ok: xs.every((x) => x.ok) }; LANGS.forEach((l) => { out[l] = xs.map((x, i) => (i ? x[l].charAt(0).toLowerCase() + x[l].slice(1) : x[l])).join(' / '); }); return out;
+  }
   // comma lists: translate each item
   if (/,\s/.test(text)) {
     const xs = text.split(/,\s+/).map((x) => phrase(x, unknown));
@@ -434,4 +454,27 @@ async function machineTranslate(menu, { prev = null, translate = myMemory, budge
   return menu;
 }
 
-module.exports = { translateMenu, machineTranslate, phrase, usable };
+// New dish names and ingredient words (not in DISHES/WORDS/the vocabulary) → machine translated and added to
+// scripts/menu-vocab.txt with "| mt", so they're translated the same way in every later build (menu-archive.js).
+async function growVocab(names, words, { translate = myMemory, file = VOCAB, budgetMs = 240000 } = {}) {
+  const start = Date.now(), added = [], k = (x) => norm(x);
+  const need = (map, xs) => [...new Set(xs.map((x) => String(x).trim()).filter(Boolean))].filter((x) => !map.has(k(x)) && !(map === DISH && WORD.has(k(x))));
+  const one = async (src) => { const out = []; for (const l of LANGS) { const t = (await translate(src, l)).trim(); if (!usable(src, t)) return null; out.push(t); } return out; };
+  const lines = { dishes: [], words: [] };
+  for (const [sec, map, xs] of [['dishes', DISH, need(DISH, names)], ['words', WORD, need(WORD, words)]]) for (const src of xs) {
+    if (Date.now() - start > budgetMs) break;
+    let tr = null; try { tr = await one(src); } catch (e) { break; }
+    if (!tr) continue;
+    map.set(k(src), tr); lines[sec].push(`${k(src)} | ${tr.map((x) => x.replace(/\|/g, '/')).join(' | ')} | mt`); added.push(src);
+  }
+  if (added.length) {
+    const fs = require('fs'); let text = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '[dishes]\n';
+    if (!/^\[words\]$/m.test(text)) text = text.replace(/\n*$/, '\n\n[words]\n');
+    const [d, w] = text.split(/^\[words\]$/m);
+    text = `${d.replace(/\n*$/, '\n')}${lines.dishes.map((x) => x + '\n').join('')}\n[words]${w.replace(/\n*$/, '\n')}${lines.words.map((x) => x + '\n').join('')}`;
+    fs.writeFileSync(file, text);
+  }
+  return added;
+}
+
+module.exports = { translateMenu, machineTranslate, growVocab, readVocab, phrase, usable, norm };

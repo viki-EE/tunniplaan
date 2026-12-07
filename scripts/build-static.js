@@ -70,6 +70,9 @@ const note = (lvl, title, msg) => console.log(process.env.GITHUB_ACTIONS ? `::${
     menu = prev ? { ...prev, stale: true } : { fetchedAt: null, weeks: [], error: e.message };
   }
   fs.writeFileSync(path.join(OUT, 'data', 'menu.json'), JSON.stringify(menu));
+  // every dish ever served (archive/menus + this menu), for the food statistics page (public/toidud-x7q4.html)
+  try { const h = require('./menu-history.js').build(menu); fs.writeFileSync(path.join(OUT, 'data', 'menu-history.json'), JSON.stringify(h)); note('notice', 'Menu history', `${h.weeks.length} weeks, ${h.dishes.length} dishes`); }
+  catch (e) { note('warning', 'Menu history', e.message); }
   meta.menuFetchedAt = menu.fetchedAt || null; // a kept copy keeps its old time
   meta.menuWeeks = (menu.weeks || []).map((w) => [w.kind, w.from, w.to]); // scripts/needs-build.js: is this week's menu out?
   fs.writeFileSync(path.join(OUT, 'data', 'meta.json'), JSON.stringify(meta));
