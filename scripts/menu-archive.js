@@ -4,7 +4,8 @@
 // included (test/menu.test.js reads them all). Run by .github/workflows/menu-archive.yml every Monday afternoon for
 // the latest weeks, and by hand to go further back. Each PDF's report — read or not, and the person's mistakes the
 // reader had to get past (a mistyped weekday or "Kokku", allergens in lower case, ingredients without brackets…) —
-// goes to archive/menus/index.json and the run's summary.
+// goes to archive/menus/index.json and the run's summary, with the slips it put right (a forgotten decimal comma, a
+// cut-off energy cell, a day's total that's a typo) and the totals that don't match their dishes.
 //   node scripts/menu-archive.js [weeks back, default 3]
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const menu = require('./menu.js');
@@ -46,13 +47,23 @@ function quirks(text) {
     for (const g of l.matchAll(/\(([a-zõäöü]{1,2}(?:\s*,\s*[a-zõäöü]{1,2})*)\)/g)) out.add(`allergens in lower case "(${g[1]})"`);
     if (/\d\.\d/.test(l) && /\s\d+\.\d+\s/.test(' ' + l + ' ') && !/\d,\d/.test(l)) out.add('decimal points');
   }
+  if (/^\s*Kcal\s*$/m.test(text)) out.add('energy printed apart from the table');
+  if (/klass\s{2,}\d{1,2}\.\s*[-–]\s*\d{1,2}\.\s*klass/.test(text)) out.add('grades side by side (4.-9. read)');
+  if (/\s\d+(,\d+)?\/\d+(,\d+)?(\s|$)/.test(text)) out.add('two things in one cell ("50/50")');
+  if (/^\s*[•·▪●◦]/m.test(text)) out.add('legend with "•"');
+  if (/Kogus/.test(text) && !/Rasvad/.test(text)) out.add(/Kcal/.test(text) ? 'the day\'s energy only' : 'portions only');
   return [...out];
 }
 
 function read(kind, from, to, text) {
   const tb = menu.parseTable(text), w = tb ? { kind, from, to, ...tb } : { kind, from, to, ...(menu.splitDays(text) || {}) };
   const problems = menu.checkWeek(w, text), dishes = (w.days || []).reduce((a, d) => a + (d || []).length, 0);
-  return { table: !!tb, dishes, problems, quirks: quirks(text), kcal: tb ? tb.kcal : null };
+  const got = [...quirks(text), ...(tb && tb.fixed ? tb.fixed : [])];
+  if (tb) tb.days.forEach((ds, d) => { // a day's total that isn't what its dishes add up to (the caterer's arithmetic)
+    const main = ds.filter((x) => !x.alt), sum = main.reduce((a, x) => a + (x.kcal || 0), 0), k = tb.kcal[d];
+    if (k && main.every((x) => x.kcal != null) && Math.abs(sum - k) > Math.max(25, k * 0.08)) got.push(`${['Mon', 'Tue', 'Wed', 'Thu', 'Fri'][d]}: the total says ${k} kcal, the dishes add up to ${Math.round(sum)}`);
+  });
+  return { table: !!tb, dishes, problems, quirks: got, kcal: tb ? tb.kcal : null };
 }
 
 async function main() {
@@ -77,16 +88,21 @@ async function main() {
     }
   }
   // the reader may have improved since: every archived menu read again
-  for (const e of index) { const t = path.join(DIR, e.file + '.txt'); if (fs.existsSync(t)) Object.assign(e, read(e.kind, e.from, e.to, fs.readFileSync(t, 'utf8'))); }
+  const fresh = new Set(found);
+  for (const e of index) {
+    const t = path.join(DIR, e.file + '.txt'); if (!fs.existsSync(t)) continue;
+    Object.assign(e, read(e.kind, e.from, e.to, fs.readFileSync(t, 'utf8')));
+    if (!e.problems.length) e.ok = true; // read right once: test/menu.test.js keeps it that way
+  }
   index.sort((a, b) => b.from.localeCompare(a.from) || a.kind.localeCompare(b.kind));
   fs.writeFileSync(INDEX, JSON.stringify(index, null, 1) + '\n');
 
-  const bad = index.filter((e) => e.problems.length), rows = index.map((e) => `| ${e.from} | ${e.kind} | ${e.name} | ${e.table ? 'table' : 'text'}, ${e.dishes} dishes | ${e.problems.join('; ') || 'read right'} | ${e.quirks.join('; ') || ''} |`);
-  const report = [`## Menu archive: ${index.length} PDFs (${found.length} new), ${bad.length} not read right`, '', '| week | kind | file | read as | check | mistakes it got past |', '|---|---|---|---|---|---|', ...rows, '', missed.length ? `Not found: ${missed.join(', ')}` : ''].join('\n');
+  const bad = index.filter((e) => e.problems.length), alarm = bad.filter((e) => e.ok || fresh.has(e)), rows = index.map((e) => `| ${e.from} | ${e.kind} | ${e.name} | ${e.table ? 'table' : 'text'}, ${e.dishes} dishes | ${e.problems.join('; ') || 'read right'} | ${e.quirks.join('; ') || ''} |`);
+  const report = [`## Menu archive: ${index.length} PDFs (${found.length} new), ${bad.length} not read right`, '', '| week | kind | file | read as | check | what it got past |', '|---|---|---|---|---|---|', ...rows, '', missed.length ? `Not found: ${missed.join(', ')}` : ''].join('\n');
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, report + '\n');
   console.log(report);
-  for (const e of bad) console.log(process.env.GITHUB_ACTIONS ? `::error title=Menu archive::${e.name}: ${e.problems.join('; ')}` : `NOT READ RIGHT ${e.name}: ${e.problems.join('; ')}`);
-  if (bad.length) process.exitCode = 1; // a menu the reader gets wrong: the run goes red until scripts/menu.js reads it
+  for (const e of alarm) console.log(process.env.GITHUB_ACTIONS ? `::error title=Menu archive::${e.name}: ${e.problems.join('; ')}` : `NOT READ RIGHT ${e.name}: ${e.problems.join('; ')}`);
+  if (alarm.length) process.exitCode = 1; // a new menu the reader gets wrong, or one it used to read: red until scripts/menu.js reads it
 }
 if (require.main === module) main().catch((e) => { console.error(e); process.exitCode = 1; });
 module.exports = { quirks, read };

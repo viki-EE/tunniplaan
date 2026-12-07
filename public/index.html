@@ -3722,7 +3722,7 @@ function foodHtml(x, w, d) {
   if (x.info) h += `<div class="opt optcol"><div>${esc(t('m_ingr'))}<small>${esc(tx.info || x.info)}</small></div></div>`;
   if (al.length) h += `<div class="opt optcol"><div>${esc(t('m_allerg'))}<small>${al.map((c) => `<b${myAlg().includes(c) ? ' class="bad"' : ''}>${esc(c)}</b> ${esc(lg[c])}`).join(' · ')}</small></div></div>`;
   const tot = w.totals && w.totals[d];
-  if (tot && !x.alt) h += `<div class="opt optcol"><div>${esc(t('m_daytot', { d: t('d_long')[d] }))}<small>${n(tot.kcal)} kcal · ${esc(t('m_protein'))} ${n(tot.protein, ' g')} · ${esc(t('m_fat'))} ${n(tot.fat, ' g')} · ${esc(t('m_carbs'))} ${n(tot.carbs, ' g')}${x.kcal ? ` — ${esc(t('m_share', { p: Math.round(x.kcal / tot.kcal * 100) }))}` : ''}</small></div></div>`;
+  if (tot && !x.alt) h += `<div class="opt optcol"><div>${esc(t('m_daytot', { d: t('d_long')[d] }))}<small>${n(tot.kcal)} kcal · ${esc(t('m_protein'))} ${n(tot.protein, ' g')} · ${esc(t('m_fat'))} ${n(tot.fat, ' g')} · ${esc(t('m_carbs'))} ${n(tot.carbs, ' g')}${x.kcal && tot.kcal ? ` — ${esc(t('m_share', { p: Math.round(x.kcal / tot.kcal * 100) }))}` : ''}</small></div></div>`;
   return h + `<div style="margin-top:14px;display:flex"><div class="sp"></div><button class="btn pri" data-act="close">${esc(t('st_close'))}</button></div>`;
 }
 // Day view: that day's school lunch (main dish + vegetarian option), tap → Söökla.

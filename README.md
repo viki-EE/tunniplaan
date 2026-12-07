@@ -53,7 +53,7 @@ GitHub Actions builds the app from `android/` (`.github/workflows/android.yml`).
 **iPhone:** open the site in Safari → Share → *Add to Home Screen*.
 
 ## How it works
-GitHub Actions (`.github/workflows/pages.yml`) checks every hour (05–21 Tallinn time) whether the published data is older than 3 hours or the last build couldn't reach EduPage (`scripts/needs-build.js`). If so, it runs `scripts/build-static.js`, which downloads the public timetable from EduPage and the canteen menu PDFs from tallinn.ee (turned into text with `pdftotext`), and publishes `public/` plus `data/*.json` to GitHub Pages. The menu is read from the caterer's PDFs and checked (every school day has dishes, the dishes add up to each day's total); a week that can't be read right is shown as the PDF's text with a link instead, and the run fails so it gets noticed. Dishes the built-in dictionary doesn't know are machine translated (MyMemory) and remembered. Because GitHub often runs those hourly checks late, a menu watch (`.github/workflows/menu-watch.yml`) looks for the new week's menu every 10 minutes on school-day mornings and deploys as soon as it's out. Weather, address search and buses are fetched straight from the visitor's browser. Your own events and settings stay in your browser; to publish events for the whole school, commit an `events.json` to the repo root.
+GitHub Actions (`.github/workflows/pages.yml`) checks every hour (05–21 Tallinn time) whether the published data is older than 3 hours or the last build couldn't reach EduPage (`scripts/needs-build.js`). If so, it runs `scripts/build-static.js`, which downloads the public timetable from EduPage and the canteen menu PDFs from tallinn.ee (turned into text with `pdftotext`), and publishes `public/` plus `data/*.json` to GitHub Pages. The menu is read from the caterer's PDFs and checked (every school day has dishes, the dishes add up to each day's total); a week that can't be read right is shown as the PDF's text with a link instead, and the run fails so it gets noticed. Dishes the built-in dictionary doesn't know are machine translated (MyMemory) and remembered. Because GitHub often runs those hourly checks late, a menu watch (`.github/workflows/menu-watch.yml`) looks for the new week's menu every 10 minutes on school-day mornings and deploys as soon as it's out. Every menu is also kept in `archive/menus/` (the PDF, its text and what the reader made of it; `.github/workflows/menu-archive.yml`, Mondays): 68 weeks back to September 2025, in all the layouts and with all the typing slips the caterer has made, and the tests read every one of them. Weather, address search and buses are fetched straight from the visitor's browser. Your own events and settings stay in your browser; to publish events for the whole school, commit an `events.json` to the repo root.
 
 ## Run it on your own computer
 Needs Node 18+ (no `npm install`). The menu needs `pdftotext` (poppler) on the PATH; without it, Söökla just links the PDFs.
@@ -72,6 +72,7 @@ Optional environment variables: `SCHOOL=oismae`, `PORT=3000`, `YEAR=2026`, `HOST
     scripts/extras.js         timetable change history and .ics calendar files
     scripts/menu.js           canteen menu: finds the week's PDFs on tallinn.ee, pdftotext → days
     scripts/menu-i18n.js      menu translations (built-in dictionary, et → en/ru/uk)
+    scripts/menu-archive.js   keeps every week's menu PDF in archive/menus/ and reads them all again
     seed/timetable.json       fallback copy if EduPage can't be reached
     seed/news.json            copy of the school's news list
     android/                  Android app (WebView, widgets, reminders), plain Java
@@ -80,7 +81,7 @@ Optional environment variables: `SCHOOL=oismae`, `PORT=3000`, `YEAR=2026`, `HOST
 ## Tests
 Quick ones run before every deploy: `node test/<name>.test.js` for api, menu, news, out, lint, school-day, year, ics, fuzz and android, plus `node test/ui-smoke.js`. The long ones run in GitHub Actions ("Tests", in parallel and every night with the live timetable): `FULL=1` year and fuzz, `test/browser.test.js` (Playwright; `npm i --no-save playwright` first), `test/clicks.test.js` and `test/mutate.js`.
 
-- **api / menu / news**: EduPage scraping and clean-up, menu PDFs (including a blocked menu page), the news copy and its search
+- **api / menu / news**: EduPage scraping and clean-up, menu PDFs (including a blocked menu page and every archived menu), the news copy and its search
 - **ui-smoke**: every view and the main clicks on a small fake page, and a first visit opening in Estonian
 - **lint**: translations complete in 4 languages, every button wired, design rules, colour contrast, school data against the timetable, Android resources
 - **school-day / year**: the whole school (every class, teacher and room) round the clock, nights, evenings, weekends and days off included, and through every day of the school year: breaks, holidays, the 12th-grade spring break, daylight saving, app reminders

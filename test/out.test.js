@@ -14,8 +14,9 @@
 process.env.TZ = 'Europe/Tallinn';
 const crypto = require('crypto');
 const { loadPage, reporter, BAD_TEXT, RECORDER } = require('./lib/page');
-const { menuData } = require('./lib/site');
+const { menuData, archiveMenu } = require('./lib/site');
 const R = reporter('print + image');
+let archived = 0;
 
 const sp = (x) => String(x).replace(/\s+/g, ' ').trim(); // names with double spaces are drawn with one
 // a text the drawing may have shortened with "…"
@@ -280,6 +281,34 @@ const CANVAS = `(() => {
         if (r.want.lunch) R.check(all.some((x) => x.includes(P.ev(`fmt(${r.want.lunch[0]})`))), 'menu', `${tag}: the class's lunch break time missing`);
       }
     }
+    // ---- every menu the caterer has written (archive/menus/): the Söökla view, each dish's sheet, the print by week and day ----
+    if (lang === 'et') {
+      const ARCH = archiveMenu(), keep = P.ev('JSON.stringify(MENU.data)');
+      P.set('MENU.data', ARCH); P.ev(`MENU.err = null; S.settings.allergens = ['G'];`);
+      for (const w of ARCH.weeks) {
+        archived++; const tag = `archive ${w.label}`, dishes = (w.days || []).flat().filter((x) => x && typeof x === 'object');
+        R.check(!w.problems.length, 'menu', `${tag}: ${w.problems.join('; ')}`);
+        P.ev(`MENU.kind = ${JSON.stringify(w.kind)}; MENU.w = ${JSON.stringify(w.url)}; menuView();`);
+        const h = P.html('view'), txt = P.strip(h), bad = txt.match(BAD_TEXT);
+        R.check(!bad, 'menu', `${tag}: the view says "${bad && bad[0]}"`);
+        for (const x of dishes) { checks++; R.check(txt.includes(sp(x.name)), 'menu', `${tag}: "${x.name}" not in the view`); }
+        (w.kcal || []).forEach((k, d) => { if (k && (w.days[d] || []).length) R.check(txt.includes(k + ' kcal'), 'menu', `${tag}: day ${d} total ${k} kcal not shown`); });
+        w.days.forEach((ds, d) => (ds || []).forEach((x, k) => {
+          P.click({ act: 'menufood', d: String(d), k: String(k) }); const sh = P.strip(P.html('sheet')), b2 = sh.match(BAD_TEXT);
+          R.check(!b2 && sh.includes(sp(x.name)), 'menu', `${tag}: the sheet of "${x.name}" ${b2 ? 'says "' + b2[0] + '"' : 'lacks its name'}`); P.click({ act: 'close' });
+        }));
+        if (w.kind !== 'lunch') continue;
+        const ent = P.ev(`({ type: 'class', id: DATA.classes[0].id })`);
+        for (const day of [-1, 0, 1, 2, 3, 4]) {
+          if (day >= 0 && !(w.days[day] || []).length) continue;
+          const r = draw(ent, 'menu', day < 0 ? `OUT.menuMode = 'week'; OUT.menuW = ${JSON.stringify(w.url)}; OUT.menuDay = null;` : `OUT.menuMode = 'day'; OUT.menuDay = [${JSON.stringify(w.url)}, ${day}];`);
+          const t2 = `${tag} ${day < 0 ? 'week' : 'day ' + day}`, all = r.texts.map((x) => sp(x.s)); draws++;
+          common(t2, r, all);
+          for (const x of day < 0 ? dishes : w.days[day]) { checks++; R.check(all.some((s2) => s2 === sp(x.name) || cut(s2, sp(x.name)) || sp(x.name).startsWith(s2)), 'menu', `${t2}: "${x.name}" not drawn`); }
+        }
+      }
+      P.set('MENU.data', JSON.parse(keep)); P.ev(`OUT.menuMode = 'week'; OUT.menuW = null; OUT.menuDay = null; MENU.w = null; S.settings.allergens = [];`);
+    }
     // ---- the sheet, with a stand-in canvas (the vm has none): every kind, steps, print, image, lock screen ----
     P.ev(CANVAS);
     P.ev(`S.sel = { type: 'class', id: DATA.classes.find((c) => /^9/.test(c.short)).id }; S.view = 'day'; S.wk = 0; S.day = 1; render();`);
@@ -377,5 +406,5 @@ const CANVAS = `(() => {
     }
     R.check(P.errors.length === 0, 'console', `no canvas: ${P.errors.slice(0, 2).join(' | ')}`);
   }
-  R.done(`${draws} drawings (day, week, planner, mini, wallpaper, month, year, courses, menu by week and day, bells; 4 languages, classes/teachers/rooms, breaks and holidays), ${checks} lessons/events/dishes found on them, QR codes, the sheet, print and the app bridge`);
+  R.done(`${draws} drawings (day, week, planner, mini, wallpaper, month, year, courses, menu by week and day, bells; 4 languages, ${archived} archived menus, classes/teachers/rooms, breaks and holidays), ${checks} lessons/events/dishes found on them, QR codes, the sheet, print and the app bridge`);
 })().catch((e) => { console.error('FAIL print + image:', e.stack || e); process.exitCode = 1; });

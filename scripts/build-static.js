@@ -60,6 +60,7 @@ const note = (lvl, title, msg) => console.log(process.env.GITHUB_ACTIONS ? `::${
     if (menu.machine && menu.machine.length) note('notice', 'Menu translation', `machine translated (new dishes): ${menu.machine.join('; ')}`);
     if (menu.mtError) note('warning', 'Menu translation', `machine translation unavailable (${menu.mtError}); the rest word by word`);
     for (const w of menu.weeks) if (w.problems && w.problems.length) note('error', 'Menu', `${w.label}: ${w.problems.join('; ')} — published as text with the PDF link instead`);
+    else if (w.fixed) note('notice', 'Menu', `${w.label}: the caterer's slips put right: ${w.fixed.join('; ')}`);
     if (menu.untranslated.length || menu.wordByWord.length) note('warning', 'Menu translation', `${menu.wordByWord.length ? 'translated word by word (add to DISHES in scripts/menu-i18n.js): ' + menu.wordByWord.join('; ') : ''}${menu.untranslated.length ? ' · left in Estonian: ' + menu.untranslated.join(', ') : ''}`);
     for (const w of menu.weeks) if (w.raw && process.env.GITHUB_ACTIONS) console.log(`::group::Menu PDF as text: ${w.label}\n${w.raw}\n::endgroup::`); // what the parser saw
     note(menu.pdftotext ? 'notice' : 'warning', 'Menu', `${menu.via === 'guess' ? '(page blocked: ' + menu.pageError.slice(0, 80) + ' → found PDFs by name) ' : ''}${menu.weeks.length} PDFs: ${menu.weeks.map((w) => w.label + (w.days ? ' ✓' : w.error ? ' ✗ ' + w.error : ' (no days found)')).join('; ')}${menu.pdftotext ? '' : ' — pdftotext missing, links only'}`);

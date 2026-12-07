@@ -69,69 +69,178 @@ const tidy = (lines) => lines.map((l) => l.trim().replace(/\s{3,}/g, ' · ')).fi
 // over several lines with the numbers on one of them, "Kokku" (day total), then the vegetarian alternative.
 // → { days: [[{ name, info, tags, g, fat, protein, carbs, kcal, alt }]], kcal: [5], totals: [5 × { fat, protein, carbs, kcal }],
 //     grade, legend: { L: 'laktoos' }, notes: [] } or null. Numbers are per the listed portion (Kogus, g).
+const BULLET = /^[*•·▪●◦]\s*/;
 const HEAD_WORDS = /\b(kogus|rasvad|valgud|süsivesikud|susivesikud|kcal|kj|energia|g)\b/gi;
 // allergen codes: "L, G", "SL", "PT"; typed in lower case only as short codes ("l, g"), never words like "(muna)"
 const CODES = /^(?:[A-ZÕÄÖÜ]{1,4}(\s*,\s*[A-ZÕÄÖÜ]{1,4})*|[a-zõäöü]{1,2}(\s*,\s*[a-zõäöü]{1,2})*)$/;
-const num = (x) => { const n = Number(String(x).replace(',', '.')); return isFinite(n) ? n : null; };
+// "59/62": two things in one cell (tatar and nisutang, 50/50 g), counted together in the day's total
+const num = (x) => { const ps = String(x).split('/').map((p) => Number(p.replace(',', '.'))); return ps.every((n) => p0(n)) ? ps.reduce((a, b) => a + b, 0) : null; };
+const p0 = (n) => isFinite(n) && n !== null;
 function parseTable(text) {
   const lines = String(text || '').replace(/\f/g, '\n').split('\n');
   // the caterer's table: weekday headings and a "Kogus, g  Rasvad, g …" header, on the weekday's line or on its own
   if (!/Kogus/i.test(text) || !lines.some((l) => dayNear(l.trim().split(/\s+/)[0]) >= 0)) return null;
-  const days = [[], [], [], [], []], kcal = [null, null, null, null, null], totals = [null, null, null, null, null], legend = {}, notes = [];
-  let d = -1, alt = false, it = null, tail = false, grade = '';
+  const days = [[], [], [], [], []], sums = [null, null, null, null, null], legend = {}, notes = [], kblocks = [];
+  let d = -1, alt = false, it = null, tail = false, grade = '', grades = [], hasKcal = false, hasNutr = false, kb = null, held = null;
+  const dayK = [null, null, null, null, null], fixed = [], unsure = [], D = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+  const GRADE = /\d{1,2}\.\s*[-–]\s*\d{1,2}\.\s*klass\w*/gi, gnorm = (g) => g.replace(/\s+/g, ' ');
   const open = (x) => (x.match(/\(/g) || []).length > (x.match(/\)/g) || []).length;
+  const G = () => Math.max(1, grades.length), vs = (ns) => ns.map((x) => x.v).join(' ');
   for (const raw of lines) {
     const l = raw.replace(/\s+$/, ''), tl = l.trim();
-    if (!tl) continue;
-    if (/OÜ BRAMOS|Reg nr/i.test(tl)) { const g = tl.match(/(\d{1,2}\.\s*[-–]\s*\d{1,2}\.\s*klass\w*)/i); if (g) grade = g[1]; continue; }
-    if (/^\d{1,2}\.\s*[-–]\s*\d{1,2}\.\s*klass\w*$/i.test(tl)) { grade = grade || tl.replace(/\s+/g, ' '); continue; } // "4.-9. klass" above each day
-    if (/^N(ä|a)dala\s+ke\S{4,7}/i.test(tl)) { tail = true; continue; } // "Nädala keskmine" (the week's average), typos too ("keslmine")
-    if (tail || /^\*/.test(tl)) {
-      tail = true; const m = tl.match(/^\*\s*([A-ZÕÄÖÜ]{1,4})\s+[–-]\s+(.+)$/);
-      if (m) legend[m[1]] = m[2].trim(); else if (/^\*/.test(tl) || !notes.length) notes.push(tl.replace(/^\*\s*/, '')); else notes[notes.length - 1] += ' ' + tl;
+    if (!tl) { kb = null; continue; }
+    // "Kcal" as a column of its own after the table (older after-school menus): one block a day, the dishes then the total
+    if (/^kcal:?$/i.test(tl)) { kblocks.push(kb = []); continue; }
+    if (kb && /^\d[\d.,]*$/.test(tl)) { kb.push(num(tl)); continue; }
+    kb = null;
+    const gs = tl.match(GRADE);
+    // the page header ("OÜ BRAMOS …", "Koolilõuna menüü 19.-23.10.2026  4.-9. klass", repeated on every page)
+    if (/OÜ BRAMOS|Reg nr|^(Koolil(õ|o)una|Pikap(ä|a)evar(ü|u)hma)\S*\s+men/i.test(tl)) { if (gs && !grades.length) grade = gnorm(gs[0]); continue; }
+    if (gs && !tl.replace(GRADE, '').trim()) { // "4.-9. klass" above each day, or "1.-3. klass  4.-9. klass  10.-12. klass" side by side
+      if (gs.length > 1) { grades = gs.map(gnorm); grade = grades[Math.max(0, grades.findIndex((g) => /^4\./.test(g)))]; } else if (!grades.length) grade = grade || gnorm(gs[0]);
       continue;
     }
+    if (/^N(ä|a)dala\s+ke\S{4,7}|^P(õ|o)hitoitaine/i.test(tl)) { tail = true; continue; } // "Nädala keskmine" (typos too: "keslmine"), the energy split
+    if (tail || BULLET.test(tl)) { // the allergen legend ("* L – laktoos", "• G – gluteen") and the notes under it
+      tail = true; const m = tl.match(/^[*•·▪●◦]\s*([A-ZÕÄÖÜ]{1,4})\s+[–-]\s+(.+)$/);
+      if (m) legend[m[1]] = m[2].trim(); else if (BULLET.test(tl) || !notes.length) notes.push(tl.replace(BULLET, '').trim()); else notes[notes.length - 1] += ' ' + tl;
+      continue;
+    }
+    if (/\bKogus\b/i.test(tl)) { if (/\bKcal\b/i.test(tl)) hasKcal = true; if (/Rasvad|Valgud|S(ü|u)sivesik/i.test(tl)) hasNutr = true; }
     const wd = dayNear(tl.split(/\s+/)[0]), bare = (x) => x.replace(HEAD_WORDS, '').replace(/[\s,.:;|/]+/g, '');
-    if (wd >= 0 && !bare(tl.replace(/^\S+/, '').replace(/\d{1,2}\.\s*\d{1,2}\.?(\s*\d{4})?/g, ''))) { d = wd; alt = false; it = null; continue; } // "ESMASPÄEV 07.12  Kogus, g …"
+    if (wd >= 0 && !bare(tl.replace(/^\S+/, '').replace(/\d{1,2}\.\s*\d{1,2}\.?(\s*\d{4})?/g, ''))) { if (held) unsure.push(`${D[d]}: numbers "${vs(held)}" belong to no dish`); d = wd; alt = false; it = null; held = null; continue; } // "ESMASPÄEV 07.12  Kogus, g …"
     if (d < 0) continue;
     if (!bare(tl)) continue; // the column header on its own line
     if (/^Kokku\b/i.test(tl) || (near(tl.split(/\s+/)[0], 'kokku') && /\d/.test(tl))) {
-      const ns = (tl.match(/\d[\d.,]*/g) || []).map(num);
-      if (ns.length) kcal[d] = ns[ns.length - 1];
-      if (ns.length >= 4) totals[d] = { fat: ns[ns.length - 4], protein: ns[ns.length - 3], carbs: ns[ns.length - 2], kcal: ns[ns.length - 1] };
-      alt = true; it = null; continue;
+      sums[d] = tl.match(/\d[\d.,/]*|(?<=\s)[-–](?=\s|$)/g) || [];
+      alt = true; it = null; if (held) unsure.push(`${D[d]}: numbers "${vs(held)}" belong to no dish`); held = null; continue;
     }
-    const m = l.match(/^(.*?)(?:^|\s{2,})(\d[\d.,]*(?:\s+\d[\d.,]*)*)$/), t = (m ? m[1] : l).trim(), ns = m ? m[2].trim().split(/\s+/) : null;
+    // the numbers at the end of the line ("-" = not served to that grade)
+    const m = l.match(/^(.*?)(?:^|\s{2,})((?:\d[\d.,/]*|[.,]\d+|[-–])(?:\s+(?:\d[\d.,/]*|[.,]\d+|[-–]))*)$/), t = (m ? m[1] : l).trim();
+    // each number with the column it ends at: a row wrapped over lines is put back together column by column
+    let ns = m ? [...m[2].matchAll(/\S+/g)].map((x) => ({ v: x[0], at: l.length - m[2].length + x.index + x[0].length })) : null;
+    // "Kogus, g  Kcal" only: the day's energy in one merged cell, printed on one of the dish rows
+    if (ns && hasKcal && !hasNutr && (ns.length === 2 || (!t && ns.length === 1))) { dayK[d] = num(ns[ns.length - 1].v); ns = ns.length === 2 ? [ns[0]] : null; if (!ns) continue; }
+    if (t && !ns && /^[^()]*:$/.test(t) && !(it && open(it.text))) { alt = alt || /lisaks|valikus|alternatiiv/i.test(t); it = null; continue; } // "Lisaks on valikus:" (also on offer)
     if (t) {
       const cont = it && (open(it.text) || /[,(–-]$/.test(it.text) || /^[(a-zõäöüšž]/.test(t));
-      if (cont) it.text += ' ' + t; else { it = { text: t, ns: null, alt }; days[d].push(it); }
+      if (cont) it.text += ' ' + t; else { it = { text: t, ns: null, alt }; days[d].push(it); if (held) { it.ns = held; held = null; } }
+    } else if (ns && it && it.ns && it.ns.length >= (hasKcal ? 5 : 4) * G() && !ns.every((x) => /^[.,]/.test(x.v))) { if (held) unsure.push(`${D[d]}: numbers "${vs(held)}" belong to no dish`); held = ns; continue; } // numbers printed above their dish's name
+    // a row wrapped round its numbers ("60  8,09  9,35  5,84" on one line, its "134" kcal on the next) reads as one
+    if (ns && it) {
+      if (!it.ns) it.ns = [];
+      for (const x of ns) {
+        const near = /^[.,]\d+$/.test(x.v) && it.ns.filter((y) => Math.abs(y.at - x.at) <= 6 && !/[.,]/.test(y.v)).sort((a, b) => Math.abs(a.at - x.at) - Math.abs(b.at - x.at))[0]; // "11" over ",41": one cell split in two
+        if (near) near.v += x.v;
+        else if (it.ns.length < (hasKcal ? 5 : 4) * G() && !/^[.,]/.test(x.v)) it.ns.push(x);
+        else unsure.push(`${D[d]}: "${x.v}" next to "${t || it.text.slice(0, 30)}" belongs to no dish`);
+      }
+      it.ns.sort((a, b) => a.at - b.at);
     }
-    if (ns && it && !it.ns) it.ns = ns;
   }
-  const out = days.map((ds) => ds.map(({ text, ns, alt }) => {
+  const g = G(), gi = Math.max(0, grades.indexOf(grade));
+  const pick = (ns, per) => (ns && g > 1 && ns.length === per * g ? ns.slice(per * gi, per * gi + per) : ns); // the chosen grade's columns
+  const out = days.map((ds) => ds.map(({ text, ns: toks, alt }) => {
+    const all = toks && toks.length ? toks.map((x) => x.v) : null;
+    const ns = g > 1 && all ? (all.length === 5 * g ? pick(all, 5) : pick(all, 4)) : all;
+    if (ns && ns.every((x) => num(x) == null)) return null; // not served to this grade
     const groups = [...text.matchAll(/\(([^()]*)\)/g)].map((x) => x[1].trim());
-    const tags = [...new Set(groups.filter((g) => CODES.test(g)).flatMap((g) => g.toUpperCase().split(/\s*,\s*/)))];
-    let info = groups.find((g) => !CODES.test(g)) || '';
+    const tags = [...new Set(groups.filter((gr) => CODES.test(gr)).flatMap((gr) => gr.toUpperCase().split(/\s*,\s*/)))];
+    let info = groups.find((gr) => !CODES.test(gr)) || '';
     let name = text.replace(/\s*\(.*$/, '').replace(/[,\s]+$/, '').trim() || text;
     // "Tomati-oahautis punased oad, tomat, sibul, porgand, …": ingredients without brackets → the dish, then its info
-    const bare = !info && (name.match(/,/g) || []).length >= 3 && name.match(/^(\S{6,})\s+([a-zõäöüšž].*)$/);
-    if (bare) { name = bare[1]; info = bare[2]; }
-    const full = ns && ns.length >= 5; // Kogus, Rasvad, Valgud, Süsivesikud, Kcal
-    return { name, info: info.replace(/\s+/g, ' ').replace(/\s+\)/g, ')').trim(), tags, g: ns ? num(ns[0]) : null,
-      fat: full ? num(ns[1]) : null, protein: full ? num(ns[2]) : null, carbs: full ? num(ns[3]) : null, kcal: full ? num(ns[ns.length - 1]) : null, alt };
-  }));
+    // (not a salad listed as "Kapsas, paprika, till, salatikaste": the dish's own part has 3+ words before the first comma)
+    const bareN = !info && (name.match(/,\s/g) || []).length >= 3 && name.split(/,\s/)[0].split(/\s+/).length >= 3 && name.match(/^(\S{6,})\s+([a-zõäöüšž].*)$/);
+    if (bareN) { name = bareN[1]; info = bareN[2]; }
+    const n = ns ? ns.length : 0, full = n >= 5, four = n === 4; // Kogus, Rasvad, Valgud, Süsivesikud[, Kcal]
+    const x = { name, info: info.replace(/\s+/g, ' ').replace(/\s+\)/g, ')').trim(), tags, g: ns ? num(ns[0]) : null,
+      fat: full || four ? num(ns[1]) : null, protein: full || four ? num(ns[2]) : null, carbs: full || four ? num(ns[3]) : null, kcal: full ? num(ns[n - 1]) : null, alt };
+    return repair(x, (f) => { fixed.push(`${D[days.indexOf(ds)]}: ${name}: ${f}`); Object.defineProperty(x, 'repaired', { value: true }); });
+  }).filter(Boolean));
+  const kcal = [null, null, null, null, null], totals = [null, null, null, null, null];
+  sums.forEach((s, i) => {
+    if (!s) { if (dayK[i] != null) kcal[i] = dayK[i]; return; }
+    const ns = (g > 1 && s.length % g === 0 ? s.slice((s.length / g) * gi, (s.length / g) * (gi + 1)) : s).map(num), k = ns.length;
+    if (k && (hasKcal || k !== 3)) kcal[i] = ns[k - 1];
+    if (k >= 4) totals[i] = { fat: ns[k - 4], protein: ns[k - 3], carbs: ns[k - 2], kcal: ns[k - 1] };
+    else if (k === 3) totals[i] = { fat: ns[0], protein: ns[1], carbs: ns[2], kcal: null };
+  });
+  // the separate "Kcal" blocks: day by day, the dishes (in order), the day's total, then the vegetarian alternative
+  const withDishes = [0, 1, 2, 3, 4].filter((i) => out[i].length);
+  if (kblocks.length && kblocks.filter((b) => b.length > 1).length >= withDishes.length) {
+    const bs = kblocks.filter((b) => b.length > 1);
+    withDishes.forEach((i, j) => {
+      const b = bs[j], ds = out[i], main = ds.filter((x) => !x.alt), alts = ds.filter((x) => x.alt);
+      if (!b || b.length !== ds.length + 1 || ds.some((x) => x.kcal != null)) return;
+      main.forEach((x, k) => { x.kcal = b[k]; }); kcal[i] = b[main.length]; alts.forEach((x, k) => { x.kcal = b[main.length + 1 + k]; });
+      if (totals[i]) totals[i].kcal = kcal[i]; else totals[i] = { fat: null, protein: null, carbs: null, kcal: kcal[i] };
+    });
+  }
+  // a day's total whose energy doesn't fit its own fat/protein/carbs ("114" for 414): what its dishes add up to
+  totals.forEach((t, i) => {
+    if (!t || [t.fat, t.protein, t.carbs, t.kcal].some((v) => v == null)) return;
+    const est = 9 * t.fat + 4 * t.protein + 4 * t.carbs, main = out[i].filter((x) => !x.alt);
+    if (!est || (t.kcal >= est * 0.6 && t.kcal <= est * 1.6)) return;
+    const sum = main.every((x) => x.kcal != null) ? Math.round(main.reduce((a, x) => a + x.kcal, 0)) : Math.round(est);
+    fixed.push(`${D[i]}: total ${t.kcal} kcal → ${sum}`); t.kcal = kcal[i] = sum;
+  });
+  // the vegetarian alternative listed among the dishes (marked T, not counted in the total): found by the total
+  out.forEach((ds, i) => {
+    const total = kcal[i], main = ds.filter((x) => !x.alt);
+    if (!total || main.some((x) => x.kcal == null)) return;
+    const sum = main.reduce((a, x) => a + x.kcal, 0), tol = Math.max(25, total * 0.08);
+    if (Math.abs(sum - total) <= tol) return;
+    const veg = main.filter((x) => x.tags.includes('T')).slice(0, 4);
+    let best = null;
+    for (let mask = 1; mask < 1 << veg.length; mask++) {
+      const off = veg.filter((_, k) => mask & (1 << k)), left = sum - off.reduce((a, x) => a + x.kcal, 0);
+      if (off.length < main.length && Math.abs(left - total) <= tol && (!best || Math.abs(left - total) < best.e)) best = { off, e: Math.abs(left - total) };
+    }
+    if (best) best.off.forEach((x) => { x.alt = true; });
+    ds.sort((a, b) => a.alt - b.alt);
+  });
   if (!out.some((x) => x.length)) return null;
-  return { days: out, kcal, totals, grade, legend, notes };
+  const r = { days: out, kcal, totals, grade, legend, notes };
+  if (fixed.length) r.fixed = fixed; // the caterer's slips the reader put right (also in the build log)
+  if (unsure.length) r.unsure = unsure; // what it couldn't place: checkWeek fails the week
+  return r;
+}
+
+// The caterer's slips in a dish row, put right where the row itself shows what was meant (each one reported):
+// a forgotten decimal comma ("422" for 4,22 g of protein in a 50 g portion: a nutrient can't outweigh the portion,
+// so it goes to the place that fits the dish's energy, 9 kcal/g fat, 4 protein and carbs), and an energy far from
+// what its fat/protein/carbs give ("23" for 236: a cut-off cell) → the energy they give.
+function repair(x, note) {
+  if (x.g == null) return x;
+  const energy = (o) => 9 * o.fat + 4 * o.protein + 4 * o.carbs;
+  for (const k of ['fat', 'protein', 'carbs']) {
+    if (x[k] == null || x[k] <= x.g) continue;
+    const cands = [10, 100, 1000].map((f) => Math.round(x[k] / f * 1000) / 1000).filter((v) => v <= x.g);
+    if (!cands.length) continue;
+    const off = (v) => (x.kcal != null && x.fat != null && x.protein != null && x.carbs != null ? Math.abs(energy({ ...x, [k]: v }) - x.kcal) : 0);
+    const v = cands.reduce((a, b) => (off(b) < off(a) ? b : a));
+    note(`${k} ${x[k]} → ${v}`); x[k] = v;
+  }
+  if (x.kcal != null && x.fat != null && x.protein != null && x.carbs != null) {
+    const est = Math.round(energy(x));
+    if (est >= 20 && (x.kcal < est * 0.5 || x.kcal > est * 2)) { note(`${x.kcal} kcal → ${est}`); x.kcal = est; }
+  }
+  return x;
 }
 
 const isTable = (text) => /Kogus/i.test(text) && /Kcal/i.test(text);
 // What could have gone wrong reading a week (published menus must pass; the build and the nightly test check them):
 // the caterer's table not read, a school day without dishes, column headers / totals / numbers read as dishes, or
 // a day's dishes not adding up to its "Kokku" (columns read crooked). [] = fine.
+// A total that doesn't match its dishes is the caterer's arithmetic, not a misreading, when every dish was read whole
+// and its energy fits its own fat/protein/carbs (archive/menus/index.json lists those as "the caterer's total is off").
+const selfConsistent = (x) => [x.fat, x.protein, x.carbs, x.kcal].every((v) => v != null) && Math.abs(9 * x.fat + 4 * x.protein + 4 * x.carbs - x.kcal) <= Math.max(15, x.kcal * 0.25);
 function checkWeek(w, text = '') {
-  const out = [], D = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], days = w.days;
+  const out = [...(w.unsure || [])], D = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], days = w.days;
   if (isTable(text) && !(days && w.kcal)) return ['the caterer\'s table could not be read'];
   if (!days) return text && !w.error ? ['no days found'] : [];
+  const dishK = days.some((ds) => (ds || []).some((x) => x && x.kcal != null));
+  if (isTable(text) && !dishK && !(w.kcal || []).some((k) => k != null)) return ['the caterer\'s table could not be read'];
   const from = w.from || '', to = w.to || '', wd0 = from ? (new Date(from + 'T12:00:00Z').getUTCDay() + 6) % 7 : 0, wd1 = to ? (new Date(to + 'T12:00:00Z').getUTCDay() + 6) % 7 : 4;
   const junk = /^(kogus|rasvad|valgud|süsivesikud|kcal|kokku|nädala|\d{1,2}\.\s*[-–]\s*\d{1,2}\.\s*klass)|OÜ BRAMOS|REG NR/i;
   const hol = new Set(from ? require('./extras.js').holidaysOf(+from.slice(0, 4)) : []);
@@ -143,11 +252,11 @@ function checkWeek(w, text = '') {
       const name = typeof x === 'object' ? x.name : String(x);
       if (junk.test(name.trim()) || (name.match(/\d+(?:[.,]\d+)?/g) || []).length >= 4 || /^[\d\s.,·]+$/.test(name)) out.push(`${D[d]}: "${name.slice(0, 50)}" is not a dish`);
     }
-    if (items.length && w.kcal) {
+    if (items.length && w.kcal && dishK) { // per-dish numbers (old after-school menus list portions only, or the day's energy alone)
       const main = items.filter((x) => !x.alt), withK = main.filter((x) => x.kcal != null), sum = withK.reduce((a, x) => a + x.kcal, 0);
       if (!main.length) out.push(`${D[d]}: only the vegetarian option`);
       else if (withK.length < main.length * 0.6) out.push(`${D[d]}: numbers missing for ${main.length - withK.length} of ${main.length} dishes`);
-      else if (w.kcal[d] && Math.abs(sum - w.kcal[d]) > Math.max(25, w.kcal[d] * 0.08)) out.push(`${D[d]}: dishes add up to ${Math.round(sum)} kcal, the day's total says ${w.kcal[d]}`);
+      else if (w.kcal[d] && Math.abs(sum - w.kcal[d]) > Math.max(25, w.kcal[d] * 0.08) && !(withK.length === main.length && main.every((x) => selfConsistent(x) && !x.repaired))) out.push(`${D[d]}: dishes add up to ${Math.round(sum)} kcal, the day's total says ${w.kcal[d]}`);
     }
   }
   return out;
@@ -278,6 +387,7 @@ async function fetchMenu({ url = MENU_URL, today, prev } = {}) {
         const tb = parseTable(text), s = tb || isTable(text) ? null : splitDays(text); // a caterer's table is never split as plain text
         if (tb) Object.assign(w, tb); else if (s) { w.days = s.days; w.head = s.head; }
         w.problems = checkWeek(w, text);
+        delete w.unsure; // in problems
         if (w.problems.length) { w.days = null; w.head = []; for (const k of ['kcal', 'totals']) delete w[k]; } // not published half-read: the page shows the text and the PDF
         if (w.days && w.days.some((d) => d.length)) w.text = ''; // only kept as a fallback when the days couldn't be read
       }

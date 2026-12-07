@@ -51,8 +51,11 @@ const { startMock, setEnv } = require('./mock');
     }
     const t7 = rd('koolilouna-07_12-11_12_2026.txt'), wk7 = { from: '2026-12-07', to: '2026-12-11' };
     assert.deepEqual(menu.checkWeek({ ...wk7, days: menu.splitDays(t7).days }, t7), ['the caterer\'s table could not be read'], 'the table read as plain text (what went live on 7.12)');
-    const crooked = t7.replace('27,32 152', '27,32 952');
+    const crooked = t7.replace('27,32 152', '27,32 260');
     assert.ok(menu.checkWeek({ ...wk7, ...menu.parseTable(crooked) }, crooked).some((p) => /^Mon: dishes add up to/.test(p)), 'a column read crooked');
+    // the caterer's slips that the row itself shows: put right and reported, the week still reads
+    const slip = menu.parseTable(t7.replace('27,32 152', '27,32 952'));
+    assert.deepEqual(menu.checkWeek({ ...wk7, ...slip }, t7), []); assert.ok(slip.fixed.some((f) => /^Mon: .*952 kcal → 15\d$/.test(f)), String(slip.fixed));
     assert.ok(menu.checkWeek({ ...wk7, days: [['Kogus, g Rasvad, g Valgud, g', 'Supp'], ['Supp'], [], ['Supp 1 2 3,5 4,5'], ['Supp']] }).length === 3, 'header, empty day, numbers as a dish');
     assert.deepEqual(menu.checkWeek({ from: '2027-03-22', to: '2027-03-26', days: [['Supp'], ['Supp'], ['Supp'], ['Supp'], []] }), [], 'Good Friday: no lunch, not a problem');
     // the layout may shift again: each real PDF, rewritten in the ways it has changed or could (header on the weekday's line
@@ -222,5 +225,27 @@ const { startMock, setEnv } = require('./mock');
     assert.deepEqual(problems(old, new Date('2026-12-22T08:00:00Z')).out, [], 'Christmas break: no menu expected');
     console.log('PASS menu watch: school days 05–18, finds the real file names, one deploy per new menu, gives up in time');
   } catch (e) { console.error('FAIL menu watch', e); process.exitCode = 1; }
+  // every menu the caterer has published (archive/menus/, kept by scripts/menu-archive.js): one that was ever read
+  // right still is, and nothing the reader puts out is impossible (a nutrient outweighing its portion, negative energy)
+  try {
+    const fs = require('fs'), path = require('path'), menu = require('../scripts/menu.js'), { read } = require('../scripts/menu-archive.js');
+    const D = path.join(__dirname, '..', 'archive', 'menus'), ix = JSON.parse(fs.readFileSync(path.join(D, 'index.json'), 'utf8'));
+    let dishes = 0, fixes = 0;
+    for (const e of ix) {
+      assert.ok(fs.existsSync(path.join(D, e.file + '.pdf')), e.file + '.pdf');
+      const text = fs.readFileSync(path.join(D, e.file + '.txt'), 'utf8'), r = read(e.kind, e.from, e.to, text);
+      if (e.ok) assert.deepEqual(r.problems, [], `${e.name} was read right before`);
+      const tb = menu.parseTable(text); if (!tb) continue;
+      for (const x of tb.days.flat()) {
+        dishes++;
+        assert.ok(x.name && !/^[\d\s.,]+$/.test(x.name), `${e.file}: "${x.name}"`);
+        for (const k of ['fat', 'protein', 'carbs']) assert.ok(x[k] == null || x.g == null || (x[k] >= 0 && x[k] <= x.g), `${e.file}: ${x.name} ${k} ${x[k]} of ${x.g} g`);
+        assert.ok(x.kcal == null || (x.kcal >= 0 && x.kcal < 1500), `${e.file}: ${x.name} ${x.kcal} kcal`);
+      }
+      fixes += (tb.fixed || []).length;
+    }
+    assert.ok(ix.length >= 68 && ix.filter((e) => e.ok).length >= 68, `${ix.length} archived`);
+    console.log(`PASS menu archive: ${ix.length} menus since ${ix[ix.length - 1].from}, ${dishes} dishes, ${fixes} of the caterer's slips put right`);
+  } catch (e) { console.error('FAIL menu archive', e); process.exitCode = 1; }
   server.close(); m.server.close();
 })();

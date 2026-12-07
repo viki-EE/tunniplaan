@@ -21,7 +21,8 @@
    457,
    485,
    404
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -45,7 +46,8 @@
    674,
    794,
    804
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "after",
@@ -67,7 +69,8 @@
    408,
    457,
    419
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -89,7 +92,8 @@
    721,
    785,
    737
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "after",
@@ -103,23 +107,19 @@
   "archivedAt": "2026-12-07T14:44:41.597Z",
   "table": true,
   "dishes": 24,
-  "problems": [
-   "Mon: numbers missing for 4 of 4 dishes",
-   "Tue: numbers missing for 4 of 4 dishes",
-   "Wed: numbers missing for 6 of 6 dishes",
-   "Thu: numbers missing for 5 of 5 dishes",
-   "Fri: numbers missing for 5 of 5 dishes"
-  ],
+  "problems": [],
   "quirks": [
-   "average \"Nädala keslmine:\""
+   "average \"Nädala keslmine:\"",
+   "energy printed apart from the table"
   ],
   "kcal": [
-   47.27,
-   51.6,
-   64.43,
-   53.74,
-   67.43
-  ]
+   424,
+   407,
+   406,
+   475,
+   451
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -133,9 +133,7 @@
   "archivedAt": "2026-12-07T14:44:40.677Z",
   "table": true,
   "dishes": 48,
-  "problems": [
-   "Tue: dishes add up to 638 kcal, the day's total says 764"
-  ],
+  "problems": [],
   "quirks": [
    "average \"Nädala keslmine:\""
   ],
@@ -145,7 +143,8 @@
    766,
    778,
    876
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "after",
@@ -159,17 +158,18 @@
   "archivedAt": "2026-12-07T14:44:44.016Z",
   "table": true,
   "dishes": 22,
-  "problems": [
-   "Wed: dishes add up to 273 kcal, the day's total says 386"
+  "problems": [],
+  "quirks": [
+   "two things in one cell (\"50/50\")"
   ],
-  "quirks": [],
   "kcal": [
    423,
    393,
    386,
    357,
    436
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -191,7 +191,8 @@
    679,
    700,
    850
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "after",
@@ -205,20 +206,21 @@
   "archivedAt": "2026-12-07T14:44:46.021Z",
   "table": true,
   "dishes": 20,
-  "problems": [
-   "Tue: dishes add up to 453 kcal, the day's total says 418",
-   "Wed: dishes add up to 300 kcal, the day's total says 114",
-   "Thu: dishes add up to 281 kcal, the day's total says 516",
-   "Fri: dishes add up to 232 kcal, the day's total says 442"
+  "problems": [],
+  "quirks": [
+   "two things in one cell (\"50/50\")",
+   "Wed: total 114 kcal → 434",
+   "Tue: the total says 418 kcal, the dishes add up to 453",
+   "Fri: the total says 442 kcal, the dishes add up to 481"
   ],
-  "quirks": [],
   "kcal": [
    453,
    418,
-   114,
+   434,
    516,
    442
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -240,7 +242,8 @@
    742,
    777,
    809
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "after",
@@ -264,7 +267,8 @@
    427,
    469,
    439
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -288,7 +292,8 @@
    722,
    780,
    738
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "after",
@@ -303,14 +308,17 @@
   "table": true,
   "dishes": 22,
   "problems": [],
-  "quirks": [],
+  "quirks": [
+   "legend with \"•\""
+  ],
   "kcal": [
    469,
    445,
    405,
    447,
    423
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -323,11 +331,8 @@
   "sha256": "a514cbaf50470cbd2891138a96b5ce113f120091aab5a9808a0a4c1d65e30c4a",
   "archivedAt": "2026-12-07T14:45:01.841Z",
   "table": true,
-  "dishes": 54,
-  "problems": [
-   "Tue: \"Koolilõuna menüü 19.-23.10.2026               4.-9\" is not a dish",
-   "Thu: \"Koolilõuna menüü 19.-23.10.2026                 4.\" is not a dish"
-  ],
+  "dishes": 47,
+  "problems": [],
   "quirks": [],
   "kcal": [
    764,
@@ -335,7 +340,8 @@
    773,
    743,
    726
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "after",
@@ -349,18 +355,20 @@
   "archivedAt": "2026-12-07T14:45:08.332Z",
   "table": true,
   "dishes": 19,
-  "problems": [
-   "Tue: dishes add up to 461 kcal, the day's total says 423",
-   "Fri: dishes add up to 232 kcal, the day's total says 442"
+  "problems": [],
+  "quirks": [
+   "two things in one cell (\"50/50\")",
+   "Tue: the total says 423 kcal, the dishes add up to 461",
+   "Fri: the total says 442 kcal, the dishes add up to 481"
   ],
-  "quirks": [],
   "kcal": [
    453,
    423,
    398,
    440,
    442
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -382,7 +390,8 @@
    733,
    777,
    809
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -397,14 +406,17 @@
   "table": true,
   "dishes": 50,
   "problems": [],
-  "quirks": [],
+  "quirks": [
+   "Tue: Koorene karrikaste: carbs 439 → 4.39"
+  ],
   "kcal": [
    770,
    800,
    719,
    756,
    737
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -417,23 +429,20 @@
   "sha256": "175d119cf5682c55757037b079099eeb005c5f8be80e9c78ac470805a4cab5bf",
   "archivedAt": "2026-12-07T14:45:53.574Z",
   "table": true,
-  "dishes": 51,
-  "problems": [
-   "Mon: \"1.-3. klass                                      4\" is not a dish",
-   "Tue: \"1.-3. klass                                      4\" is not a dish",
-   "Wed: \"1.-3. klass                                      4\" is not a dish",
-   "Thu: \"1.-3. klass                                      4\" is not a dish"
-  ],
+  "dishes": 49,
+  "problems": [],
   "quirks": [
-   "average \"Nädala keslmine:\""
+   "average \"Nädala keslmine:\"",
+   "grades side by side (4.-9. read)"
   ],
   "kcal": [
-   833,
-   828,
-   771,
-   881,
-   835
-  ]
+   798,
+   827,
+   716,
+   746,
+   744
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -447,20 +456,18 @@
   "archivedAt": "2026-12-07T14:48:52.980Z",
   "table": true,
   "dishes": 66,
-  "problems": [
-   "Mon: dishes add up to 667 kcal, the day's total says 788",
-   "Tue: dishes add up to 479 kcal, the day's total says 700",
-   "Wed: dishes add up to 542 kcal, the day's total says 675",
-   "Thu: dishes add up to 591 kcal, the day's total says 713"
+  "problems": [],
+  "quirks": [
+   "two things in one cell (\"50/50\")"
   ],
-  "quirks": [],
   "kcal": [
    788,
    700,
    675,
    713,
    751
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "after",
@@ -474,21 +481,18 @@
   "archivedAt": "2026-12-07T14:49:01.242Z",
   "table": true,
   "dishes": 25,
-  "problems": [
-   "Mon: numbers missing for 5 of 5 dishes",
-   "Tue: numbers missing for 5 of 5 dishes",
-   "Wed: numbers missing for 4 of 4 dishes",
-   "Thu: numbers missing for 5 of 5 dishes",
-   "Fri: numbers missing for 6 of 6 dishes"
+  "problems": [],
+  "quirks": [
+   "portions only"
   ],
-  "quirks": [],
   "kcal": [
    null,
    null,
    null,
    null,
    null
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -501,21 +505,19 @@
   "sha256": "052eaeb0dd4cb4e585b27ad6a6c6d259c1d6e60196d4263e9eb2e939382678d7",
   "archivedAt": "2026-12-07T14:49:00.305Z",
   "table": true,
-  "dishes": 63,
-  "problems": [
-   "Tue: \"Koolilõuna menüü 18.-22.05.2026                   \" is not a dish",
-   "Wed: dishes add up to 609 kcal, the day's total says 728",
-   "Thu: \"Koolilõuna menüü 18.-22.05.2026                   \" is not a dish",
-   "Thu: dishes add up to 603 kcal, the day's total says 724"
+  "dishes": 61,
+  "problems": [],
+  "quirks": [
+   "two things in one cell (\"50/50\")"
   ],
-  "quirks": [],
   "kcal": [
    676,
    712,
    728,
    724,
    660
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "after",
@@ -529,21 +531,18 @@
   "archivedAt": "2026-12-07T14:49:03.240Z",
   "table": true,
   "dishes": 21,
-  "problems": [
-   "Mon: numbers missing for 5 of 5 dishes",
-   "Tue: numbers missing for 4 of 4 dishes",
-   "Wed: numbers missing for 3 of 3 dishes",
-   "Thu: numbers missing for 4 of 4 dishes",
-   "Fri: numbers missing for 5 of 5 dishes"
+  "problems": [],
+  "quirks": [
+   "portions only"
   ],
-  "quirks": [],
   "kcal": [
    null,
    null,
    null,
    null,
    null
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -557,19 +556,18 @@
   "archivedAt": "2026-12-07T14:49:02.330Z",
   "table": true,
   "dishes": 65,
-  "problems": [
-   "Mon: dishes add up to 655 kcal, the day's total says 776",
-   "Thu: dishes add up to 574 kcal, the day's total says 695",
-   "Fri: dishes add up to 687 kcal, the day's total says 804"
+  "problems": [],
+  "quirks": [
+   "two things in one cell (\"50/50\")"
   ],
-  "quirks": [],
   "kcal": [
    776,
    701,
    741,
    695,
    804
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "after",
@@ -583,21 +581,18 @@
   "archivedAt": "2026-12-07T14:49:05.260Z",
   "table": true,
   "dishes": 21,
-  "problems": [
-   "Mon: numbers missing for 4 of 4 dishes",
-   "Tue: numbers missing for 5 of 5 dishes",
-   "Wed: numbers missing for 3 of 3 dishes",
-   "Thu: numbers missing for 4 of 4 dishes",
-   "Fri: numbers missing for 5 of 5 dishes"
+  "problems": [],
+  "quirks": [
+   "portions only"
   ],
-  "quirks": [],
   "kcal": [
    null,
    null,
    null,
    null,
    null
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -611,18 +606,18 @@
   "archivedAt": "2026-12-07T14:49:04.325Z",
   "table": true,
   "dishes": 60,
-  "problems": [
-   "Mon: dishes add up to 632 kcal, the day's total says 754",
-   "Thu: dishes add up to 424 kcal, the day's total says 701"
+  "problems": [],
+  "quirks": [
+   "two things in one cell (\"50/50\")"
   ],
-  "quirks": [],
   "kcal": [
    754,
    699,
    710,
    701,
    640
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "after",
@@ -636,20 +631,18 @@
   "archivedAt": "2026-12-07T14:49:11.791Z",
   "table": true,
   "dishes": 14,
-  "problems": [
-   "Mon: numbers missing for 4 of 4 dishes",
-   "Tue: numbers missing for 4 of 4 dishes",
-   "Wed: numbers missing for 3 of 3 dishes",
-   "Thu: numbers missing for 3 of 3 dishes"
+  "problems": [],
+  "quirks": [
+   "portions only"
   ],
-  "quirks": [],
   "kcal": [
    null,
    null,
    null,
    null,
    null
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -663,18 +656,18 @@
   "archivedAt": "2026-12-07T14:49:08.875Z",
   "table": true,
   "dishes": 52,
-  "problems": [
-   "Wed: dishes add up to 650 kcal, the day's total says 769",
-   "Thu: dishes add up to 627 kcal, the day's total says 741"
+  "problems": [],
+  "quirks": [
+   "two things in one cell (\"50/50\")"
   ],
-  "quirks": [],
   "kcal": [
    678,
    683,
    769,
    741,
    null
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "after",
@@ -687,22 +680,20 @@
   "sha256": "72d26034a6d8deefb7aa62e18ba4c46cb8136a6b053cb4f9b7592b1c6dd56a79",
   "archivedAt": "2026-12-07T14:49:13.790Z",
   "table": true,
-  "dishes": 30,
-  "problems": [
-   "Mon: numbers missing for 5 of 5 dishes",
-   "Tue: numbers missing for 4 of 4 dishes",
-   "Wed: numbers missing for 4 of 4 dishes",
-   "Thu: numbers missing for 5 of 5 dishes",
-   "Fri: numbers missing for 12 of 12 dishes"
+  "dishes": 24,
+  "problems": [],
+  "quirks": [
+   "legend with \"•\"",
+   "the day's energy only"
   ],
-  "quirks": [],
   "kcal": [
-   null,
-   null,
-   null,
-   null,
-   null
-  ]
+   481,
+   475,
+   520,
+   425,
+   523
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -715,23 +706,20 @@
   "sha256": "12a36f6012e34fe8b230a9652a7e5a398717f56380780d9a641794b84a6b617e",
   "archivedAt": "2026-12-07T14:49:12.873Z",
   "table": true,
-  "dishes": 69,
-  "problems": [
-   "Tue: \"Koolilõuna menüü 20.-24.04.2026                   \" is not a dish",
-   "Tue: dishes add up to 496 kcal, the day's total says 756",
-   "Wed: dishes add up to 612 kcal, the day's total says 703",
-   "Thu: \"Koolilõuna menüü 20.-24.04.2026                   \" is not a dish",
-   "Thu: dishes add up to 569 kcal, the day's total says 693",
-   "Fri: dishes add up to 682 kcal, the day's total says 774"
+  "dishes": 67,
+  "problems": [],
+  "quirks": [
+   "two things in one cell (\"50/50\")",
+   "legend with \"•\""
   ],
-  "quirks": [],
   "kcal": [
    704,
    756,
    703,
    693,
    774
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "after",
@@ -745,21 +733,18 @@
   "archivedAt": "2026-12-07T14:49:28.729Z",
   "table": true,
   "dishes": 22,
-  "problems": [
-   "Mon: numbers missing for 5 of 5 dishes",
-   "Tue: numbers missing for 5 of 5 dishes",
-   "Wed: numbers missing for 3 of 3 dishes",
-   "Thu: numbers missing for 5 of 5 dishes",
-   "Fri: numbers missing for 4 of 4 dishes"
+  "problems": [],
+  "quirks": [
+   "the day's energy only"
   ],
-  "quirks": [],
   "kcal": [
-   null,
-   null,
-   null,
-   null,
-   null
-  ]
+   551,
+   507,
+   490,
+   418,
+   466
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -773,13 +758,11 @@
   "archivedAt": "2026-12-07T14:49:27.700Z",
   "table": true,
   "dishes": 62,
-  "problems": [
-   "Mon: dishes add up to 579 kcal, the day's total says 701",
-   "Wed: dishes add up to 418 kcal, the day's total says 752",
-   "Thu: dishes add up to 586 kcal, the day's total says 707"
-  ],
+  "problems": [],
   "quirks": [
-   "allergens in lower case \"(g)\""
+   "allergens in lower case \"(g)\"",
+   "two things in one cell (\"50/50\")",
+   "Wed: Guljašš sealihaga: 23 kcal → 236"
   ],
   "kcal": [
    701,
@@ -787,7 +770,8 @@
    752,
    707,
    690
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "after",
@@ -800,21 +784,20 @@
   "sha256": "a2756dda89b96daa774e1dd7f872b5f2c87b9b9407316e2519fb7948163d0979",
   "archivedAt": "2026-12-07T14:49:37.075Z",
   "table": true,
-  "dishes": 22,
-  "problems": [
-   "Mon: numbers missing for 4 of 4 dishes",
-   "Tue: numbers missing for 4 of 4 dishes",
-   "Wed: numbers missing for 3 of 3 dishes",
-   "Thu: numbers missing for 11 of 11 dishes"
+  "dishes": 16,
+  "problems": [],
+  "quirks": [
+   "legend with \"•\"",
+   "portions only"
   ],
-  "quirks": [],
   "kcal": [
    null,
    null,
    null,
    null,
    null
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "after",
@@ -828,21 +811,18 @@
   "archivedAt": "2026-12-07T14:49:39.205Z",
   "table": true,
   "dishes": 25,
-  "problems": [
-   "Mon: numbers missing for 5 of 5 dishes",
-   "Tue: numbers missing for 5 of 5 dishes",
-   "Wed: numbers missing for 4 of 4 dishes",
-   "Thu: numbers missing for 5 of 5 dishes",
-   "Fri: numbers missing for 6 of 6 dishes"
+  "problems": [],
+  "quirks": [
+   "portions only"
   ],
-  "quirks": [],
   "kcal": [
    null,
    null,
    null,
    null,
    null
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -855,21 +835,19 @@
   "sha256": "c5c6a08b5aab4de53fee61893c8310743aaff1587dc2b9173e5c418493b846b5",
   "archivedAt": "2026-12-07T14:49:38.293Z",
   "table": true,
-  "dishes": 63,
-  "problems": [
-   "Tue: \"Koolilõuna menüü 23.-27.03.2026                   \" is not a dish",
-   "Wed: dishes add up to 609 kcal, the day's total says 728",
-   "Thu: \"Koolilõuna menüü 23.-27.03.2026                   \" is not a dish",
-   "Thu: dishes add up to 568 kcal, the day's total says 689"
+  "dishes": 61,
+  "problems": [],
+  "quirks": [
+   "two things in one cell (\"50/50\")"
   ],
-  "quirks": [],
   "kcal": [
    676,
    712,
    728,
    689,
    660
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "after",
@@ -883,21 +861,18 @@
   "archivedAt": "2026-12-07T14:49:41.204Z",
   "table": true,
   "dishes": 21,
-  "problems": [
-   "Mon: numbers missing for 5 of 5 dishes",
-   "Tue: numbers missing for 4 of 4 dishes",
-   "Wed: numbers missing for 3 of 3 dishes",
-   "Thu: numbers missing for 4 of 4 dishes",
-   "Fri: numbers missing for 5 of 5 dishes"
+  "problems": [],
+  "quirks": [
+   "portions only"
   ],
-  "quirks": [],
   "kcal": [
    null,
    null,
    null,
    null,
    null
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -911,19 +886,18 @@
   "archivedAt": "2026-12-07T14:49:40.281Z",
   "table": true,
   "dishes": 67,
-  "problems": [
-   "Mon: dishes add up to 655 kcal, the day's total says 776",
-   "Thu: dishes add up to 618 kcal, the day's total says 739",
-   "Fri: dishes add up to 687 kcal, the day's total says 804"
+  "problems": [],
+  "quirks": [
+   "two things in one cell (\"50/50\")"
   ],
-  "quirks": [],
   "kcal": [
    776,
    701,
    726,
    739,
    804
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "after",
@@ -937,21 +911,18 @@
   "archivedAt": "2026-12-07T14:49:49.657Z",
   "table": true,
   "dishes": 19,
-  "problems": [
-   "Mon: numbers missing for 4 of 4 dishes",
-   "Tue: numbers missing for 4 of 4 dishes",
-   "Wed: numbers missing for 3 of 3 dishes",
-   "Thu: numbers missing for 4 of 4 dishes",
-   "Fri: numbers missing for 4 of 4 dishes"
+  "problems": [],
+  "quirks": [
+   "portions only"
   ],
-  "quirks": [],
   "kcal": [
    null,
    null,
    null,
    null,
    null
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "after",
@@ -965,21 +936,18 @@
   "archivedAt": "2026-12-07T14:49:51.642Z",
   "table": true,
   "dishes": 21,
-  "problems": [
-   "Mon: numbers missing for 5 of 5 dishes",
-   "Tue: numbers missing for 4 of 4 dishes",
-   "Wed: numbers missing for 3 of 3 dishes",
-   "Thu: numbers missing for 4 of 4 dishes",
-   "Fri: numbers missing for 5 of 5 dishes"
+  "problems": [],
+  "quirks": [
+   "portions only"
   ],
-  "quirks": [],
   "kcal": [
    null,
    null,
    null,
    null,
    null
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -993,20 +961,18 @@
   "archivedAt": "2026-12-07T14:49:50.742Z",
   "table": true,
   "dishes": 66,
-  "problems": [
-   "Mon: dishes add up to 671 kcal, the day's total says 792",
-   "Tue: dishes add up to 510 kcal, the day's total says 731",
-   "Wed: dishes add up to 542 kcal, the day's total says 675",
-   "Thu: dishes add up to 591 kcal, the day's total says 713"
+  "problems": [],
+  "quirks": [
+   "two things in one cell (\"50/50\")"
   ],
-  "quirks": [],
   "kcal": [
    792,
    731,
    675,
    713,
    727
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "after",
@@ -1020,21 +986,18 @@
   "archivedAt": "2026-12-07T14:50:06.498Z",
   "table": true,
   "dishes": 20,
-  "problems": [
-   "Mon: numbers missing for 4 of 4 dishes",
-   "Tue: numbers missing for 4 of 4 dishes",
-   "Wed: numbers missing for 4 of 4 dishes",
-   "Thu: numbers missing for 4 of 4 dishes",
-   "Fri: numbers missing for 4 of 4 dishes"
+  "problems": [],
+  "quirks": [
+   "portions only"
   ],
-  "quirks": [],
   "kcal": [
    null,
    null,
    null,
    null,
    null
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -1048,19 +1011,18 @@
   "archivedAt": "2026-12-07T14:50:05.591Z",
   "table": true,
   "dishes": 59,
-  "problems": [
-   "Mon: dishes add up to 636 kcal, the day's total says 758",
-   "Thu: dishes add up to 658 kcal, the day's total says 752",
-   "Fri: dishes add up to 596 kcal, the day's total says 717"
+  "problems": [],
+  "quirks": [
+   "two things in one cell (\"50/50\")"
   ],
-  "quirks": [],
   "kcal": [
    758,
    836,
    725,
    752,
    717
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "after",
@@ -1074,21 +1036,18 @@
   "archivedAt": "2026-12-07T14:50:08.466Z",
   "table": true,
   "dishes": 19,
-  "problems": [
-   "Mon: numbers missing for 4 of 4 dishes",
-   "Tue: numbers missing for 4 of 4 dishes",
-   "Wed: numbers missing for 3 of 3 dishes",
-   "Thu: numbers missing for 4 of 4 dishes",
-   "Fri: numbers missing for 4 of 4 dishes"
+  "problems": [],
+  "quirks": [
+   "portions only"
   ],
-  "quirks": [],
   "kcal": [
    null,
    null,
    null,
    null,
    null
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -1102,19 +1061,18 @@
   "archivedAt": "2026-12-07T14:50:07.544Z",
   "table": true,
   "dishes": 68,
-  "problems": [
-   "Wed: dishes add up to 650 kcal, the day's total says 769",
-   "Thu: dishes add up to 604 kcal, the day's total says 718",
-   "Fri: dishes add up to 606 kcal, the day's total says 706"
+  "problems": [],
+  "quirks": [
+   "two things in one cell (\"50/50\")"
   ],
-  "quirks": [],
   "kcal": [
    678,
    683,
    769,
    718,
    706
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "after",
@@ -1128,21 +1086,18 @@
   "archivedAt": "2026-12-07T14:50:10.641Z",
   "table": true,
   "dishes": 22,
-  "problems": [
-   "Mon: numbers missing for 5 of 5 dishes",
-   "Tue: numbers missing for 5 of 5 dishes",
-   "Wed: numbers missing for 3 of 3 dishes",
-   "Thu: numbers missing for 5 of 5 dishes",
-   "Fri: numbers missing for 4 of 4 dishes"
+  "problems": [],
+  "quirks": [
+   "the day's energy only"
   ],
-  "quirks": [],
   "kcal": [
-   null,
-   null,
-   null,
-   null,
-   null
-  ]
+   551,
+   507,
+   490,
+   418,
+   466
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -1156,13 +1111,11 @@
   "archivedAt": "2026-12-07T14:50:09.696Z",
   "table": true,
   "dishes": 62,
-  "problems": [
-   "Mon: dishes add up to 579 kcal, the day's total says 701",
-   "Wed: dishes add up to 418 kcal, the day's total says 752",
-   "Thu: dishes add up to 586 kcal, the day's total says 707"
-  ],
+  "problems": [],
   "quirks": [
-   "allergens in lower case \"(g)\""
+   "allergens in lower case \"(g)\"",
+   "two things in one cell (\"50/50\")",
+   "Wed: Guljašš sealihaga: 23 kcal → 236"
   ],
   "kcal": [
    701,
@@ -1170,7 +1123,8 @@
    752,
    707,
    690
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "after",
@@ -1183,22 +1137,20 @@
   "sha256": "016d4ee93fcd6dff4748f982c4c08a26cb904dbe710168251c69407857bf6b96",
   "archivedAt": "2026-12-07T14:50:12.624Z",
   "table": true,
-  "dishes": 30,
-  "problems": [
-   "Mon: numbers missing for 5 of 5 dishes",
-   "Tue: numbers missing for 4 of 4 dishes",
-   "Wed: numbers missing for 4 of 4 dishes",
-   "Thu: numbers missing for 5 of 5 dishes",
-   "Fri: numbers missing for 12 of 12 dishes"
+  "dishes": 24,
+  "problems": [],
+  "quirks": [
+   "legend with \"•\"",
+   "the day's energy only"
   ],
-  "quirks": [],
   "kcal": [
-   null,
-   null,
-   null,
-   null,
-   null
-  ]
+   481,
+   475,
+   520,
+   425,
+   523
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -1211,23 +1163,20 @@
   "sha256": "623100c5db93c44c1759e566c508dfec79c614262c526001f1ec7d4814216e51",
   "archivedAt": "2026-12-07T14:50:11.698Z",
   "table": true,
-  "dishes": 70,
-  "problems": [
-   "Tue: \"Koolilõuna menüü 26.-30.01.2026                   \" is not a dish",
-   "Tue: dishes add up to 452 kcal, the day's total says 689",
-   "Wed: dishes add up to 589 kcal, the day's total says 680",
-   "Thu: \"Koolilõuna menüü 26.-30.01.2026                   \" is not a dish",
-   "Thu: dishes add up to 613 kcal, the day's total says 737",
-   "Fri: dishes add up to 682 kcal, the day's total says 774"
+  "dishes": 68,
+  "problems": [],
+  "quirks": [
+   "two things in one cell (\"50/50\")",
+   "legend with \"•\""
   ],
-  "quirks": [],
   "kcal": [
    748,
    689,
    680,
    737,
    774
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "after",
@@ -1241,21 +1190,18 @@
   "archivedAt": "2026-12-07T14:50:14.661Z",
   "table": true,
   "dishes": 25,
-  "problems": [
-   "Mon: numbers missing for 5 of 5 dishes",
-   "Tue: numbers missing for 5 of 5 dishes",
-   "Wed: numbers missing for 4 of 4 dishes",
-   "Thu: numbers missing for 5 of 5 dishes",
-   "Fri: numbers missing for 6 of 6 dishes"
+  "problems": [],
+  "quirks": [
+   "portions only"
   ],
-  "quirks": [],
   "kcal": [
    null,
    null,
    null,
    null,
    null
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -1268,21 +1214,19 @@
   "sha256": "95358dc1d6f8b44b5e982163d093ad2d160130b185487cd47b04069fc513e7a3",
   "archivedAt": "2026-12-07T14:50:13.719Z",
   "table": true,
-  "dishes": 63,
-  "problems": [
-   "Tue: \"Koolilõuna menüü 19.-23.01.2026                   \" is not a dish",
-   "Wed: dishes add up to 609 kcal, the day's total says 728",
-   "Thu: \"Koolilõuna menüü 19.-23.01.2026                   \" is not a dish",
-   "Thu: dishes add up to 568 kcal, the day's total says 689"
+  "dishes": 61,
+  "problems": [],
+  "quirks": [
+   "two things in one cell (\"50/50\")"
   ],
-  "quirks": [],
   "kcal": [
    676,
    712,
    728,
    689,
    660
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "after",
@@ -1296,21 +1240,18 @@
   "archivedAt": "2026-12-07T14:50:16.808Z",
   "table": true,
   "dishes": 21,
-  "problems": [
-   "Mon: numbers missing for 5 of 5 dishes",
-   "Tue: numbers missing for 4 of 4 dishes",
-   "Wed: numbers missing for 3 of 3 dishes",
-   "Thu: numbers missing for 4 of 4 dishes",
-   "Fri: numbers missing for 5 of 5 dishes"
+  "problems": [],
+  "quirks": [
+   "portions only"
   ],
-  "quirks": [],
   "kcal": [
    null,
    null,
    null,
    null,
    null
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -1324,19 +1265,18 @@
   "archivedAt": "2026-12-07T14:50:15.868Z",
   "table": true,
   "dishes": 67,
-  "problems": [
-   "Mon: dishes add up to 655 kcal, the day's total says 776",
-   "Thu: dishes add up to 618 kcal, the day's total says 739",
-   "Fri: dishes add up to 619 kcal, the day's total says 736"
+  "problems": [],
+  "quirks": [
+   "two things in one cell (\"50/50\")"
   ],
-  "quirks": [],
   "kcal": [
    776,
    701,
    726,
    739,
    736
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "after",
@@ -1350,21 +1290,18 @@
   "archivedAt": "2026-12-07T14:51:08.508Z",
   "table": true,
   "dishes": 21,
-  "problems": [
-   "Mon: numbers missing for 5 of 5 dishes",
-   "Tue: numbers missing for 4 of 4 dishes",
-   "Wed: numbers missing for 3 of 3 dishes",
-   "Thu: numbers missing for 4 of 4 dishes",
-   "Fri: numbers missing for 5 of 5 dishes"
+  "problems": [],
+  "quirks": [
+   "portions only"
   ],
-  "quirks": [],
   "kcal": [
    null,
    null,
    null,
    null,
    null
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -1378,20 +1315,18 @@
   "archivedAt": "2026-12-07T14:51:07.563Z",
   "table": true,
   "dishes": 65,
-  "problems": [
-   "Mon: dishes add up to 671 kcal, the day's total says 792",
-   "Tue: dishes add up to 510 kcal, the day's total says 731",
-   "Wed: dishes add up to 542 kcal, the day's total says 675",
-   "Thu: dishes add up to 591 kcal, the day's total says 713"
+  "problems": [],
+  "quirks": [
+   "two things in one cell (\"50/50\")"
   ],
-  "quirks": [],
   "kcal": [
    792,
    731,
    675,
    713,
    727
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "after",
@@ -1405,21 +1340,18 @@
   "archivedAt": "2026-12-07T14:51:10.523Z",
   "table": true,
   "dishes": 21,
-  "problems": [
-   "Mon: numbers missing for 4 of 4 dishes",
-   "Tue: numbers missing for 5 of 5 dishes",
-   "Wed: numbers missing for 3 of 3 dishes",
-   "Thu: numbers missing for 4 of 4 dishes",
-   "Fri: numbers missing for 5 of 5 dishes"
+  "problems": [],
+  "quirks": [
+   "portions only"
   ],
-  "quirks": [],
   "kcal": [
    null,
    null,
    null,
    null,
    null
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -1433,18 +1365,18 @@
   "archivedAt": "2026-12-07T14:51:09.604Z",
   "table": true,
   "dishes": 61,
-  "problems": [
-   "Mon: dishes add up to 632 kcal, the day's total says 754",
-   "Thu: dishes add up to 585 kcal, the day's total says 704"
+  "problems": [],
+  "quirks": [
+   "two things in one cell (\"50/50\")"
   ],
-  "quirks": [],
   "kcal": [
    754,
    699,
    710,
    704,
    640
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "after",
@@ -1458,21 +1390,18 @@
   "archivedAt": "2026-12-07T14:51:12.585Z",
   "table": true,
   "dishes": 21,
-  "problems": [
-   "Mon: numbers missing for 5 of 5 dishes",
-   "Tue: numbers missing for 4 of 4 dishes",
-   "Wed: numbers missing for 3 of 3 dishes",
-   "Thu: numbers missing for 5 of 5 dishes",
-   "Fri: numbers missing for 4 of 4 dishes"
+  "problems": [],
+  "quirks": [
+   "portions only"
   ],
-  "quirks": [],
   "kcal": [
    null,
    null,
    null,
    null,
    null
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -1486,19 +1415,18 @@
   "archivedAt": "2026-12-07T14:51:11.621Z",
   "table": true,
   "dishes": 67,
-  "problems": [
-   "Wed: dishes add up to 690 kcal, the day's total says 809",
-   "Thu: dishes add up to 604 kcal, the day's total says 718",
-   "Fri: dishes add up to 583 kcal, the day's total says 683"
+  "problems": [],
+  "quirks": [
+   "two things in one cell (\"50/50\")"
   ],
-  "quirks": [],
   "kcal": [
    678,
    683,
    809,
    718,
    683
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "after",
@@ -1512,21 +1440,18 @@
   "archivedAt": "2026-12-07T14:51:14.704Z",
   "table": true,
   "dishes": 22,
-  "problems": [
-   "Mon: numbers missing for 5 of 5 dishes",
-   "Tue: numbers missing for 5 of 5 dishes",
-   "Wed: numbers missing for 3 of 3 dishes",
-   "Thu: numbers missing for 5 of 5 dishes",
-   "Fri: numbers missing for 4 of 4 dishes"
+  "problems": [],
+  "quirks": [
+   "the day's energy only"
   ],
-  "quirks": [],
   "kcal": [
-   null,
-   null,
-   null,
-   null,
-   null
-  ]
+   551,
+   507,
+   490,
+   418,
+   466
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -1540,13 +1465,11 @@
   "archivedAt": "2026-12-07T14:51:13.692Z",
   "table": true,
   "dishes": 63,
-  "problems": [
-   "Mon: dishes add up to 579 kcal, the day's total says 701",
-   "Wed: dishes add up to 418 kcal, the day's total says 752",
-   "Thu: dishes add up to 586 kcal, the day's total says 707"
-  ],
+  "problems": [],
   "quirks": [
-   "allergens in lower case \"(g)\""
+   "allergens in lower case \"(g)\"",
+   "two things in one cell (\"50/50\")",
+   "Wed: Guljašš sealihaga: 23 kcal → 236"
   ],
   "kcal": [
    701,
@@ -1554,7 +1477,8 @@
    752,
    707,
    690
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "after",
@@ -1567,22 +1491,20 @@
   "sha256": "a28879cd34b6f8cfd36c927a9333b6ba861c784a7486a42635bc8c5de671ad40",
   "archivedAt": "2026-12-07T14:51:16.653Z",
   "table": true,
-  "dishes": 30,
-  "problems": [
-   "Mon: numbers missing for 5 of 5 dishes",
-   "Tue: numbers missing for 4 of 4 dishes",
-   "Wed: numbers missing for 4 of 4 dishes",
-   "Thu: numbers missing for 5 of 5 dishes",
-   "Fri: numbers missing for 12 of 12 dishes"
+  "dishes": 24,
+  "problems": [],
+  "quirks": [
+   "legend with \"•\"",
+   "the day's energy only"
   ],
-  "quirks": [],
   "kcal": [
-   null,
-   null,
-   null,
-   null,
-   null
-  ]
+   481,
+   475,
+   520,
+   425,
+   523
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -1595,23 +1517,20 @@
   "sha256": "07d8e363cdf65d63d9db7d508ebfd02f2caeb48831955aba42396a9f9354be2b",
   "archivedAt": "2026-12-07T14:51:15.750Z",
   "table": true,
-  "dishes": 70,
-  "problems": [
-   "Tue: \"Koolilõuna menüü 10.-14.11.2025                   \" is not a dish",
-   "Tue: dishes add up to 452 kcal, the day's total says 689",
-   "Wed: dishes add up to 589 kcal, the day's total says 680",
-   "Thu: \"Koolilõuna menüü 10.-14.11.2025                   \" is not a dish",
-   "Thu: dishes add up to 613 kcal, the day's total says 737",
-   "Fri: dishes add up to 682 kcal, the day's total says 774"
+  "dishes": 68,
+  "problems": [],
+  "quirks": [
+   "two things in one cell (\"50/50\")",
+   "legend with \"•\""
   ],
-  "quirks": [],
   "kcal": [
    748,
    689,
    680,
    737,
    774
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -1624,21 +1543,19 @@
   "sha256": "11e5128c6514cd42b3a8c03e3d5891252188dd4cb9de102755592b909a67f5ee",
   "archivedAt": "2026-12-07T14:51:17.751Z",
   "table": true,
-  "dishes": 63,
-  "problems": [
-   "Tue: \"Koolilõuna menüü 03.-07.11.2025                   \" is not a dish",
-   "Wed: dishes add up to 609 kcal, the day's total says 728",
-   "Thu: \"Koolilõuna menüü 03.-07.11.2025                   \" is not a dish",
-   "Thu: dishes add up to 605 kcal, the day's total says 726"
+  "dishes": 61,
+  "problems": [],
+  "quirks": [
+   "two things in one cell (\"50/50\")"
   ],
-  "quirks": [],
   "kcal": [
    676,
    761,
    728,
    726,
    743
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "after",
@@ -1652,21 +1569,18 @@
   "archivedAt": "2026-12-07T14:51:26.032Z",
   "table": true,
   "dishes": 21,
-  "problems": [
-   "Mon: numbers missing for 5 of 5 dishes",
-   "Tue: numbers missing for 4 of 4 dishes",
-   "Wed: numbers missing for 3 of 3 dishes",
-   "Thu: numbers missing for 4 of 4 dishes",
-   "Fri: numbers missing for 5 of 5 dishes"
+  "problems": [],
+  "quirks": [
+   "portions only"
   ],
-  "quirks": [],
   "kcal": [
    null,
    null,
    null,
    null,
    null
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -1680,19 +1594,18 @@
   "archivedAt": "2026-12-07T14:51:25.081Z",
   "table": true,
   "dishes": 67,
-  "problems": [
-   "Mon: dishes add up to 655 kcal, the day's total says 776",
-   "Thu: dishes add up to 618 kcal, the day's total says 739",
-   "Fri: dishes add up to 619 kcal, the day's total says 736"
+  "problems": [],
+  "quirks": [
+   "two things in one cell (\"50/50\")"
   ],
-  "quirks": [],
   "kcal": [
    776,
    701,
    726,
    739,
    736
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "after",
@@ -1705,22 +1618,20 @@
   "sha256": "20c95c08867d5df9a0d924f2bcd134982057f272bfc692f3f8d93795231e438a",
   "archivedAt": "2026-12-07T14:51:41.841Z",
   "table": true,
-  "dishes": 27,
-  "problems": [
-   "Mon: numbers missing for 5 of 5 dishes",
-   "Tue: numbers missing for 5 of 5 dishes",
-   "Wed: numbers missing for 3 of 3 dishes",
-   "Thu: numbers missing for 4 of 4 dishes",
-   "Fri: numbers missing for 10 of 10 dishes"
+  "dishes": 21,
+  "problems": [],
+  "quirks": [
+   "legend with \"•\"",
+   "portions only"
   ],
-  "quirks": [],
   "kcal": [
    null,
    null,
    null,
    null,
    null
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -1734,19 +1645,19 @@
   "archivedAt": "2026-12-07T14:51:40.109Z",
   "table": true,
   "dishes": 66,
-  "problems": [
-   "Mon: dishes add up to 562 kcal, the day's total says 716",
-   "Wed: dishes add up to 606 kcal, the day's total says 727",
-   "Thu: dishes add up to 588 kcal, the day's total says 741"
+  "problems": [],
+  "quirks": [
+   "two things in one cell (\"50/50\")",
+   "legend with \"•\""
   ],
-  "quirks": [],
   "kcal": [
    716,
    704,
    727,
    741,
    681
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "after",
@@ -1760,21 +1671,18 @@
   "archivedAt": "2026-12-07T14:51:56.970Z",
   "table": true,
   "dishes": 21,
-  "problems": [
-   "Mon: numbers missing for 4 of 4 dishes",
-   "Tue: numbers missing for 5 of 5 dishes",
-   "Wed: numbers missing for 3 of 3 dishes",
-   "Thu: numbers missing for 4 of 4 dishes",
-   "Fri: numbers missing for 5 of 5 dishes"
+  "problems": [],
+  "quirks": [
+   "portions only"
   ],
-  "quirks": [],
   "kcal": [
    null,
    null,
    null,
    null,
    null
-  ]
+  ],
+  "ok": true
  },
  {
   "kind": "lunch",
@@ -1788,17 +1696,17 @@
   "archivedAt": "2026-12-07T14:51:55.996Z",
   "table": true,
   "dishes": 64,
-  "problems": [
-   "Mon: dishes add up to 588 kcal, the day's total says 742",
-   "Thu: dishes add up to 639 kcal, the day's total says 758"
+  "problems": [],
+  "quirks": [
+   "two things in one cell (\"50/50\")"
   ],
-  "quirks": [],
   "kcal": [
    742,
    741,
    747,
    758,
    654
-  ]
+  ],
+  "ok": true
  }
 ]

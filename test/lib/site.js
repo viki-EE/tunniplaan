@@ -12,6 +12,18 @@ function menuData() {
   return data;
 }
 
+// every menu in archive/menus/ (scripts/menu-archive.js) as the build would publish it, each with its own PDF link
+function archiveMenu() {
+  const m = require('../../scripts/menu.js'), tr = require('../../scripts/menu-i18n.js'), D = path.join(ROOT, 'archive/menus');
+  const weeks = JSON.parse(fs.readFileSync(path.join(D, 'index.json'), 'utf8')).map((e) => {
+    const text = fs.readFileSync(path.join(D, e.file + '.txt'), 'utf8'), tb = m.parseTable(text), w = { kind: e.kind, label: e.name, url: 'https://files.tallinn.ee/' + e.file + '.pdf', from: e.from, to: e.to, head: [], text: '' };
+    Object.assign(w, tb || m.splitDays(text) || { days: null, text });
+    w.problems = m.checkWeek(w, text); delete w.unsure;
+    return w;
+  });
+  return tr.translateMenu({ fetchedAt: '2026-12-07T10:00:00Z', source: m.MENU_URL, weeks });
+}
+
 function build(dir) {
   dir = dir || fs.mkdtempSync(path.join(os.tmpdir(), 'tp-site-'));
   fs.cpSync(path.join(ROOT, 'public'), dir, { recursive: true });
@@ -41,4 +53,4 @@ function serve(dir, port = 0) {
   return new Promise((ok) => srv.listen(port, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${srv.address().port}/`, close: () => new Promise((r) => srv.close(r)), hits, dir })));
 }
 
-module.exports = { build, serve, menuData };
+module.exports = { build, serve, menuData, archiveMenu };

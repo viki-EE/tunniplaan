@@ -147,7 +147,8 @@ function rawSchool(r) {
   }
   // ---------- the canteen menu parser: real PDF text, randomly damaged ----------
   const menu = require('../scripts/menu.js'), tr = require('../scripts/menu-i18n.js'), fs = require('fs'), path = require('path');
-  const fx = fs.readdirSync(path.join(__dirname, 'fixtures')).map((f) => fs.readFileSync(path.join(__dirname, 'fixtures', f), 'utf8'));
+  const AR = path.join(__dirname, '..', 'archive', 'menus'); // plus every menu the caterer has written (all its layouts)
+  const fx = [...fs.readdirSync(path.join(__dirname, 'fixtures')).map((f) => path.join(__dirname, 'fixtures', f)), ...fs.readdirSync(AR).filter((f) => f.endsWith('.txt')).map((f) => path.join(AR, f))].map((f) => fs.readFileSync(f, 'utf8'));
   let menus = 0;
   for (let k = 0; k < (process.env.FULL ? 3000 : 400); k++) {
     const r = rng(SEED0 * 7 + k), lines = r.pick(fx).split('\n');
