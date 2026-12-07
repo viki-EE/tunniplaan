@@ -254,7 +254,7 @@ a.brand{color:inherit;text-decoration:none;border-radius:10px;margin:-4px;paddin
 .menu li.fd:hover,.menu li.fd:focus-visible{background:var(--surface2);outline:none}
 .menu .tg{font-size:11px;font-weight:600;color:var(--faint);margin-left:5px;letter-spacing:.02em}
 .menu .veg{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
-.menu .veg>b{display:flex;gap:5px;align-items:center;font-size:13px;font-weight:500;color:var(--ok);margin-bottom:2px}.menu .veg>b .i{width:15px;height:15px}
+.menu .veg>b{display:flex;gap:5px;align-items:center;font-size:13px;font-weight:500;color:var(--ok);margin-bottom:2px}.menu .veg.also>b{color:var(--mute)}.menu .veg>b .i{width:15px;height:15px}
 .menu pre{white-space:pre-wrap;font:13px/1.45 ui-monospace,monospace;margin:0}
 .kpis.nut{grid-template-columns:repeat(auto-fit,minmax(min(92px,100%),1fr));margin:6px 0 12px}.kpis.nut .kpi{padding:10px 12px}.kpis.nut .kpi b{font-size:21px}
 .macro{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--line)}.macro i{display:block}
@@ -1776,10 +1776,10 @@ Object.assign(I18N.en, {"out_d_wall_pc":"Sized for a phone screen ({s} pixels), 
 Object.assign(I18N.et, {"out_d_wall_pc":"Telefoni ekraani suuruses ({s} pikslit), kellale jääb ruumi. Täpselt sinu telefoni suuruse saad, kui avad selle lehe telefonis.","out_show":"Näita","out_o_rooms":"Ruumid","out_o_teachers":"Õpetajad","out_o_classes":"Klassid","out_o_both":"Klassid ja õpetajad","out_o_events":"Sündmused","out_o_lunch":"Söögivahetund","out_o_qr":"QR-kood"});
 Object.assign(I18N.ru, {"out_d_wall_pc":"По размеру экрана телефона ({s} пикселей), с местом для часов. Откройте эту страницу на телефоне — будет точно по его размеру.","out_show":"Показать","out_o_rooms":"Кабинеты","out_o_teachers":"Учителя","out_o_classes":"Классы","out_o_both":"Классы и учителя","out_o_events":"События","out_o_lunch":"Обед","out_o_qr":"QR-код"});
 Object.assign(I18N.uk, {"out_d_wall_pc":"За розміром екрана телефона ({s} пікселів), з місцем для годинника. Відкрийте цю сторінку на телефоні — буде точно за його розміром.","out_show":"Показати","out_o_rooms":"Кабінети","out_o_teachers":"Вчителі","out_o_classes":"Класи","out_o_both":"Класи й вчителі","out_o_events":"Події","out_o_lunch":"Обід","out_o_qr":"QR-код"});
-Object.assign(I18N.en, { out_d_school: 'For the whole school: no class, its lunch break or class teacher, and none of your own events or allergens.', out_school: 'Whole school', out_gr: 'gr. {g}', out_gr_x: 'not gr. {g}', out_lunch_all: 'Lunch: {t}' });
-Object.assign(I18N.et, { out_d_school: 'Kogu koolile: ilma klassi, selle söögivahetunni ja klassijuhatajata ning sinu enda sündmuste ja allergeenideta.', out_school: 'Kogu kool', out_gr: '{g} kl', out_gr_x: 'v.a {g} kl', out_lunch_all: 'Söögivahetund: {t}' });
-Object.assign(I18N.ru, { out_d_school: 'Для всей школы: без класса, его обеда и классного руководителя, без ваших событий и аллергенов.', out_school: 'Вся школа', out_gr: '{g} кл.', out_gr_x: 'кроме {g} кл.', out_lunch_all: 'Обед: {t}' });
-Object.assign(I18N.uk, { out_d_school: 'Для всієї школи: без класу, його обіду та класного керівника, без ваших подій і алергенів.', out_school: 'Уся школа', out_gr: '{g} кл.', out_gr_x: 'крім {g} кл.', out_lunch_all: 'Обід: {t}' });
+Object.assign(I18N.en, { m_also: 'Also on offer', m_portion_for: 'Portions and calories as the caterer lists them for grades {g}', out_d_school: 'For the whole school: no class, its lunch break or class teacher, and none of your own events or allergens.', out_school: 'Whole school', out_gr: 'gr. {g}', out_gr_x: 'not gr. {g}', out_lunch_all: 'Lunch: {t}' });
+Object.assign(I18N.et, { m_also: 'Lisaks valikus', m_portion_for: 'Kogused ja kalorid toitlustaja {g}. klassi portsjoni järgi', out_d_school: 'Kogu koolile: ilma klassi, selle söögivahetunni ja klassijuhatajata ning sinu enda sündmuste ja allergeenideta.', out_school: 'Kogu kool', out_gr: '{g} kl', out_gr_x: 'v.a {g} kl', out_lunch_all: 'Söögivahetund: {t}' });
+Object.assign(I18N.ru, { m_also: 'Также на выбор', m_portion_for: 'Порции и калории — как у поставщика для {g} классов', out_d_school: 'Для всей школы: без класса, его обеда и классного руководителя, без ваших событий и аллергенов.', out_school: 'Вся школа', out_gr: '{g} кл.', out_gr_x: 'кроме {g} кл.', out_lunch_all: 'Обед: {t}' });
+Object.assign(I18N.uk, { m_also: 'Також на вибір', m_portion_for: 'Порції та калорії — як у постачальника для {g} класів', out_d_school: 'Для всієї школи: без класу, його обіду та класного керівника, без ваших подій і алергенів.', out_school: 'Уся школа', out_gr: '{g} кл.', out_gr_x: 'крім {g} кл.', out_lunch_all: 'Обід: {t}' });
 Object.assign(I18N.en, {"out_plan":"Planner","out_mini":"Mini","out_wall":"Wallpaper","out_month":"Month","out_what":"What to make","out_before":"Previous","out_after":"Next","out_regular":"The usual week, without dates, days off or events.","out_d_plan":"Lines under every lesson for homework and notes.","out_d_mini":"Four small copies on one A4 page: cut one out and glue it into a notebook.","out_d_wall":"Sized for this screen, with room for the clock.","out_d_wall_save":"Save it and set it as your lock screen wallpaper.","out_d_month":"School breaks, holidays, exams and school dates, plus anything you added in Events.","out_d_menu":"The week’s school lunch with ingredients and allergens.","out_d_menu_alg":"The allergens you marked stand out.","out_lock":"Set as lock screen","out_lock_ok":"Lock screen wallpaper set","out_scan":"Scan the code to see it online, always up to date.","out_lunch":"Lunch","out_notes":"Notes","out_crs":"Course ends: {s}","out_lunch_t":"Lunch break for {c}: {t}","out_tt":"Timetable"});
 Object.assign(I18N.et, {"out_plan":"Planeerija","out_mini":"Vihikusse","out_wall":"Taustapilt","out_month":"Kuu","out_what":"Mida teha","out_before":"Eelmine","out_after":"Järgmine","out_regular":"Tavaline nädal, ilma kuupäevade, vabade päevade ja sündmusteta.","out_d_plan":"Iga tunni all on read kodutööde ja märkmete jaoks.","out_d_mini":"Neli väikest koopiat ühel A4 lehel: lõika üks välja ja kleebi vihikusse.","out_d_wall":"Selle ekraani suuruses, kellale jääb ruumi.","out_d_wall_save":"Salvesta see ja pane lukustuskuva taustaks.","out_d_month":"Koolivaheajad, pühad, eksamid ja kooli tähtpäevad ning kõik, mille oled ise sündmustesse lisanud.","out_d_menu":"Nädala koolilõuna koos koostise ja allergeenidega.","out_d_menu_alg":"Sinu märgitud allergeenid on esile tõstetud.","out_lock":"Pane lukustuskuvale","out_lock_ok":"Lukustuskuva taust on vahetatud","out_scan":"Skanni kood, et näha seda veebis alati värskena.","out_lunch":"Lõuna","out_notes":"Märkmed","out_crs":"Kursus lõpeb: {s}","out_lunch_t":"{c} söögivahetund: {t}","out_tt":"Tunniplaan"});
 Object.assign(I18N.ru, {"out_plan":"Планер","out_mini":"Мини","out_wall":"Обои","out_month":"Месяц","out_what":"Что сделать","out_before":"Назад","out_after":"Вперёд","out_regular":"Обычная неделя — без дат, выходных и событий.","out_d_plan":"Под каждым уроком — строки для домашних заданий и заметок.","out_d_mini":"Четыре маленькие копии на одном листе A4: вырежьте одну и вклейте в тетрадь.","out_d_wall":"По размеру этого экрана, с местом для часов.","out_d_wall_save":"Сохраните и поставьте обоями на экран блокировки.","out_d_month":"Каникулы, праздники, экзамены и школьные даты, а также всё, что вы добавили в события.","out_d_menu":"Школьный обед на неделю с составом и аллергенами.","out_d_menu_alg":"Отмеченные вами аллергены выделены.","out_lock":"На экран блокировки","out_lock_ok":"Обои экрана блокировки установлены","out_scan":"Отсканируйте код — актуальная версия онлайн.","out_lunch":"Обед","out_notes":"Заметки","out_crs":"Конец курса: {s}","out_lunch_t":"Обед {c}: {t}","out_tt":"Расписание"});
@@ -2529,7 +2529,7 @@ function drawMenu(ctx, o) {
     txt(ctx, t('d_long')[i], pad, y + 26, { w: 600, px: 16, max: 140 }); txt(ctx, fmtD(d, { day: 'numeric', month: 'long' }), pad, y + 45, { px: 13, c: PAL.mute, max: 140 });
     if (w.kcal && w.kcal[i]) txt(ctx, `${w.kcal[i]} kcal`, pad, y + 63, { px: 12, c: PAL.faint, max: 140 });
     if (!items.length) { txt(ctx, '—', lx, ly, { px: 15, c: PAL.mute }); ly += 22; }
-    const strs = items.filter((x) => typeof x === 'string'), objs = items.filter((x) => typeof x === 'object'), main = objs.filter((x) => !x.alt), veg = objs.filter((x) => x.alt);
+    const strs = items.filter((x) => typeof x === 'string'), objs = items.filter((x) => typeof x === 'object'), main = objs.filter((x) => !x.alt), veg = objs.filter(isVeg), more = objs.filter((x) => x.alt && !isVeg(x));
     for (const x of strs) for (const ln of wrapText((ctx.font = font(400, 14), ctx), x, lw, 2)) { txt(ctx, ln, lx, ly, { px: 14 }); ly += 20; }
     if (main.length) {
       const x = main[0], cs = tags(x), nw = txt(ctx, mtr(x).name, lx, ly, { w: 600, px: 15.5, max: lw - tagsW(cs) - 6 });
@@ -2540,6 +2540,7 @@ function drawMenu(ctx, o) {
       else ly += 4;
     }
     if (veg.length) { const vw = txt(ctx, t('m_veg') + ':', lx, ly + 2, { w: 600, px: 12.5, c: o.bw ? PAL.ink : PAL.veg, max: lw / 2 }); ly = flow(veg, lx, ly + 2, lw, vw + 8) + 21; }
+    if (more.length) { const vw = txt(ctx, t('m_also') + ':', lx, ly + 2, { w: 600, px: 12.5, c: PAL.mute, max: lw / 2 }); ly = flow(more, lx, ly + 2, lw, vw + 8) + 21; }
     y = Math.max(ly + 4, top + 78); rule(ctx, pad, y, W - pad);
   }
   y += 22;
@@ -2595,9 +2596,10 @@ function drawMenuDay(ctx, o) {
     if (has) cols.forEach(([, k, u], c) => txt(ctx, num(x[k], u), xr(c), top + 22, { w: c === 1 ? 600 : 400, px: 13.5, c: c === 1 ? PAL.ink : PAL.mute, align: 'right' }));
     y = Math.max(yy, top + 34) + 4; rule(ctx, pad, y, W - pad);
   };
-  const main = items.filter((x) => !x.alt), veg = items.filter((x) => x.alt);
+  const main = items.filter((x) => !x.alt), veg = items.filter(isVeg), more = items.filter((x) => x.alt && !isVeg(x));
   main.forEach((x, k) => row(x, k === 0));
   if (veg.length) { y += 24; txt(ctx, t('m_veg'), pad, y, { w: 600, px: 13.5, c: o.bw ? PAL.ink : PAL.veg }); y += 6; rule(ctx, pad, y, W - pad, PAL.line2); veg.forEach((x, k) => row(x, k === 0)); }
+  if (more.length) { y += 24; txt(ctx, t('m_also'), pad, y, { w: 600, px: 13.5, c: PAL.mute }); y += 6; rule(ctx, pad, y, W - pad, PAL.line2); more.forEach((x, k) => row(x, k === 0)); }
   // the day in total (the PDF's own sum for the main menu), and how its energy splits
   const tot = w.totals && w.totals[di];
   if (tot && tot.kcal) {
@@ -3705,13 +3707,13 @@ function menuView() {
       const isT = date && iso(date) === today;
       const lg = wtr(w).legend || w.legend || {}, tags = (x) => (x.tags || []).filter((c) => isAlg(c, lg)).map((c) => `<span class="tg${myAlg().includes(c) ? ' bad' : ''}" title="${esc(lg[c])}">${esc(c)}</span>`).join('');
       const li = (x, k) => typeof x === 'string' ? `<li>${esc(x)}</li>` : `<li class="fd" role="button" tabindex="0" data-act="menufood" data-d="${i}" data-k="${lines.indexOf(x)}">${k === 0 ? `<b>${esc(mtr(x).name)}</b>` : esc(mtr(x).name)}${tags(x)}${x.info && (k === 0 || x.alt) ? `<small>${esc(mtr(x).info || x.info)}</small>` : ''}</li>`;
-      const main = lines.filter((x) => !x.alt), veg = lines.filter((x) => x.alt);
+      const main = lines.filter((x) => !x.alt), veg = lines.filter(isVeg), more = lines.filter((x) => x && x.alt && !isVeg(x));
       const sub = [date ? fmtD(date) : '', w.kcal && w.kcal[i] ? w.kcal[i] + ' kcal' : ''].filter(Boolean).join(' · ');
-      return `<div class="card${isT ? ' today' : ''}"><h2><span>${esc(t('d_long')[i])}</span>${isT ? ` <span class="pill">${esc(t('m_today'))}</span>` : ''}</h2>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}${lines.length ? `<ul>${main.map(li).join('')}</ul>${veg.length ? `<div class="veg"><b>${ic('leaf')}${esc(t('m_veg'))}</b><ul>${veg.map((x) => li(x, 0)).join('')}</ul></div>` : ''}` : '<span style="color:var(--mute)">—</span>'}</div>`;
+      return `<div class="card${isT ? ' today' : ''}"><h2><span>${esc(t('d_long')[i])}</span>${isT ? ` <span class="pill">${esc(t('m_today'))}</span>` : ''}</h2>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}${lines.length ? `<ul>${main.map(li).join('')}</ul>${veg.length ? `<div class="veg"><b>${ic('leaf')}${esc(t('m_veg'))}</b><ul>${veg.map((x) => li(x, 0)).join('')}</ul></div>` : ''}${more.length ? `<div class="veg also"><b>${esc(t('m_also'))}</b><ul>${more.map((x) => li(x, 1)).join('')}</ul></div>` : ''}` : '<span style="color:var(--mute)">—</span>'}</div>`;
     }).join('') + '</div>';
   } else if (w.text) h += `<div class="note">${esc(t('m_raw'))}</div><div class="card menu" style="display:block"><pre>${esc(w.text)}</pre></div>`;
   else h += `<div class="empty">${esc(t('m_link'))}</div>`;
-  if (w.days && w.days.some((d) => d && d.some((x) => x && x.kcal != null))) h += `<div class="note">${ic('info')}${esc(t('m_tap'))}</div>`;
+  if (w.days && w.days.some((d) => d && d.some((x) => x && x.kcal != null))) h += `<div class="note">${ic('info')}${esc(t('m_tap'))}${gradeSpan(w.grade) ? ' ' + esc(t('m_portion_for', { g: gradeSpan(w.grade) })) + '.' : ''}</div>`;
   if (w.head && w.head.length) h += `<div class="note">${w.head.map(esc).join(' · ')}</div>`;
   const wt = wtr(w);
   if (w.legend && Object.keys(w.legend).length) h += `<div class="note">${Object.entries(wt.legend || w.legend).map(([k, v]) => `<b>${esc(k)}</b> ${esc(v)}`).join(' · ')}</div>`;
@@ -3731,6 +3733,7 @@ function foodHtml(x, w, d) {
     const e = [[x.protein * 4, 'm_protein', 'var(--acc)'], [x.fat * 9, 'm_fat', '#c2860a'], [x.carbs * 4, 'm_carbs', '#0e9384']], sum = e.reduce((a, [v]) => a + v, 0);
     if (sum > 0) h += `<div class="macro">${e.map(([v, , c]) => `<i style="width:${(v / sum * 100).toFixed(1)}%;background:${c}"></i>`).join('')}</div>
       <div class="macrol">${e.map(([v, k, c]) => `<span><i style="background:${c}"></i>${esc(t(k))} ${Math.round(v / sum * 100)}%</span>`).join('')}<small>${esc(t('m_energy'))}</small></div>`;
+    if (gradeSpan(w.grade)) h += `<div class="note">${esc(t('m_portion_for', { g: gradeSpan(w.grade) }))}</div>`;
   } else h += `<div class="note">${esc(t(x.g != null ? 'm_nodata_g' : 'm_nodata', { g: n(x.g) }))}</div>`;
   if (x.info) h += `<div class="opt optcol"><div>${esc(t('m_ingr'))}<small>${esc(tx.info || x.info)}</small></div></div>`;
   if (al.length) h += `<div class="opt optcol"><div>${esc(t('m_allerg'))}<small>${al.map((c) => `<b${myAlg().includes(c) ? ' class="bad"' : ''}>${esc(c)}</b> ${esc(lg[c])}`).join(' · ')}</small></div></div>`;
@@ -3743,13 +3746,18 @@ function foodHtml(x, w, d) {
 // PR / PRIA the EU school milk and fruit scheme. Never offered as an allergen, shown by a dish or warned about.
 const NOT_ALG = /^(T|PT|PR|PRIA)$/, NOT_ALG_TEXT = /taimetoit|portsjon|koolikava|PRIA|vegetarian|portion|school scheme/i;
 const isAlg = (c, lg) => !!(lg && lg[c]) && !NOT_ALG.test(c) && !NOT_ALG_TEXT.test(lg[c]);
+// The caterer's vegetarian dish is the alternative it marks T (taimetoit). Older menus listed meat and fish dishes as
+// alternatives too ("Lisaks on valikus"), so an alternative without T is only "also on offer", never called vegetarian.
+// "4.-9. klass" → "4–9": the grades the PDF's portions are for
+const gradeSpan = (g) => { const m = String(g || '').match(/(\d{1,2})\.?\s*[-–]\s*(\d{1,2})/); return m ? `${m[1]}–${m[2]}` : ''; };
+const isVeg = (x) => !!(x && x.alt && (x.tags || []).includes('T'));
 const myAlg = () => (Array.isArray(S.settings.allergens) ? S.settings.allergens : []).filter((c) => !NOT_ALG.test(c));
 function lunchHtml(dIso, day) {
   loadMenu();
   const w = MENU.data && (MENU.data.weeks || []).find((x) => x.kind === 'lunch' && x.from && x.from <= dIso && dIso <= x.to);
   const items = w && w.days && w.days[day];
   if (!items || !items.length || typeof items[0] !== 'object') return '';
-  const main = items.find((x) => !x.alt), veg = items.find((x) => x.alt), kc = w.kcal && w.kcal[day], cid = selClassId(), lu = cid ? lunchOf(cid, day) : null;
+  const main = items.find((x) => !x.alt), veg = items.find(isVeg), kc = w.kcal && w.kcal[day], cid = selClassId(), lu = cid ? lunchOf(cid, day) : null;
   const lg = wtr(w).legend || w.legend || {}, has = (x) => (x && x.tags || []).filter((c) => myAlg().includes(c)).map((c) => lg[c] || c);
   const warn = has(main || items[0]), warnHtml = warn.length ? `<span class="algw">${ic('alert')}${esc(t('m_has', { a: warn.join(', ') }))}</span>` : '';
   return `<button class="card lunch" data-act="view" data-v="menu"><span class="lic">${ic('food')}</span><span class="lt"><small>${esc(t('m_lunch'))}${lu ? ' · ' + fmt(lu[0]) + '\u2060–\u2060' + fmt(lu[1]) : ''}${kc ? ' · ' + kc + ' kcal' : ''}</small><b>${esc(mtr(main || items[0]).name)}</b>${warnHtml}${veg ? `<span>${ic('leaf')}${esc(mtr(veg).name)}</span>` : ''}</span><span class="chev">${ic('chev')}</span></button>`;

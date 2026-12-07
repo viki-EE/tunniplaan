@@ -310,6 +310,14 @@ const CANVAS = `(() => {
         const notAlg = h.match(/data-act="allerg" data-v="(T|PT|PR|PRIA)"|<span class="tg[^"]*"[^>]*>(T|PT|PR|PRIA)<\/span>/);
         R.check(!notAlg, 'menu', `${tag}: "${notAlg && (notAlg[1] || notAlg[2])}" offered or shown as an allergen`);
         if (w.legend && w.legend.PT) { checks++; R.check(/data-act="allerg" data-v="G"/.test(h), 'menu', `${tag}: real allergens still offered`); }
+        // only what the caterer marks T is called vegetarian; other alternatives (older menus: meat, fish) are "also on offer"
+        const vegHtml = (h.match(/<div class="veg"><b>[\s\S]*?<\/ul><\/div>/g) || []).join(' '), alsoHtml = (h.match(/<div class="veg also">[\s\S]*?<\/ul><\/div>/g) || []).join(' ');
+        const n = (hh, nm) => hh.split(`>${nm}<`).length - 1;
+        for (const name of new Set(dishes.filter((d) => d.alt).map((d) => d.name))) {
+          const nm = P.ev(`esc(${JSON.stringify(name)})`), alts = dishes.filter((d) => d.alt && d.name === name), T = alts.filter((d) => (d.tags || []).includes('T')).length; checks++;
+          R.check(n(vegHtml, nm) === T && n(alsoHtml, nm) === alts.length - T, 'menu', `${tag}: "${name}" ${n(vegHtml, nm)}× under vegetarian (marked T ${T}×), ${n(alsoHtml, nm)}× also on offer`);
+        }
+        if (w.grade && dishes.some((d) => d.kcal != null)) R.check(txt.includes(P.ev(`t('m_portion_for', { g: gradeSpan(${JSON.stringify(w.grade)}) })`)), 'menu', `${tag}: whose portions the numbers are`);
         for (const x of dishes) { checks++; R.check(txt.includes(sp(x.name)), 'menu', `${tag}: "${x.name}" not in the view`); }
         (w.kcal || []).forEach((k, d) => { if (k && (w.days[d] || []).length) R.check(txt.includes(k + ' kcal'), 'menu', `${tag}: day ${d} total ${k} kcal not shown`); });
         w.days.forEach((ds, d) => (ds || []).forEach((x, k) => {

@@ -251,6 +251,9 @@ const { startMock, setEnv } = require('./mock');
         assert.ok(x.kcal == null || (x.kcal >= 0 && x.kcal < 1500), `${e.file}: ${x.name} ${x.kcal} kcal`);
       }
       fixes += (tb.fixed || []).length;
+      // the legend and notes read whole: no note that's the end of another sentence, no note glued to an allergen's name
+      for (const n of tb.notes) assert.ok(/^[A-ZÕÄÖÜ*]/.test(n), `${e.file}: note "${n.slice(0, 40)}" starts mid-sentence`);
+      for (const [c, v] of Object.entries(tb.legend)) assert.ok(c === 'PR' ? /õpilastele\.?$/.test(v) : v.split(/\s+/).length <= 3, `${e.file}: legend ${c} = "${v.slice(0, 60)}"`);
     }
     assert.ok(ix.length >= 68 && ix.filter((e) => e.ok).length >= 68, `${ix.length} archived`);
     console.log(`PASS menu archive: ${ix.length} menus since ${ix[ix.length - 1].from}, ${dishes} dishes, ${fixes} of the caterer's slips put right`);

@@ -81,7 +81,7 @@ function parseTable(text) {
   // the caterer's table: weekday headings and a "Kogus, g  Rasvad, g …" header, on the weekday's line or on its own
   if (!/Kogus/i.test(text) || !lines.some((l) => dayNear(l.trim().split(/\s+/)[0]) >= 0)) return null;
   const days = [[], [], [], [], []], sums = [null, null, null, null, null], legend = {}, notes = [], kblocks = [];
-  let d = -1, alt = false, it = null, tail = false, grade = '', grades = [], hasKcal = false, hasNutr = false, kb = null, held = null;
+  let d = -1, alt = false, it = null, tail = false, grade = '', grades = [], hasKcal = false, hasNutr = false, kb = null, held = null, lastLeg = null;
   const dayK = [null, null, null, null, null], fixed = [], unsure = [], D = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
   const GRADE = /\d{1,2}\.\s*[-–]\s*\d{1,2}\.\s*klass\w*/gi, gnorm = (g) => g.replace(/\s+/g, ' ');
   const open = (x) => (x.match(/\(/g) || []).length > (x.match(/\)/g) || []).length;
@@ -105,9 +105,16 @@ function parseTable(text) {
       tail = true;
       // "* L – laktoos     * SL – seller": two entries on one line (the legend in two columns)
       const parts = tl.split(/\s{2,}(?=[*•·▪●◦]\s*[A-ZÕÄÖÜ]{1,4}\s+[–-]\s)/);
-      for (const part of parts) {
+      for (let part of parts) {
         const m = part.match(/^[*•·▪●◦]\s*([A-ZÕÄÖÜ]{1,4})\s+[–-]\s+(.+)$/);
-        if (m) legend[m[1]] = m[2].trim(); else if (BULLET.test(part) || !notes.length) notes.push(part.replace(BULLET, '').trim()); else notes[notes.length - 1] += ' ' + part;
+        if (m) { legend[m[1]] = m[2].trim(); lastLeg = m[1]; continue; }
+        // a legend entry wrapped onto the next line ("… 1.-9. klassi õpilastele ning" / "puu- ja köögiviljad 1.-6. …"): its sentence goes on
+        if (lastLeg && !BULLET.test(part) && legend[lastLeg].split(/\s+/).length >= 4 && !/(?<!\d)[.!?]$/.test(legend[lastLeg])) {
+          const end = part.search(/(?<!\d)[.!?](?=\s+[A-ZÕÄÖÜ]|$)/), head = end < 0 ? part : part.slice(0, end + 1), rest = end < 0 ? '' : part.slice(end + 1).trim();
+          legend[lastLeg] += ' ' + head.trim(); part = rest; if (!part) continue;
+        }
+        lastLeg = null;
+        if (BULLET.test(part) || !notes.length) notes.push(part.replace(BULLET, '').trim()); else notes[notes.length - 1] += ' ' + part;
       }
       continue;
     }

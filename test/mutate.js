@@ -23,6 +23,7 @@ const M = [
   ['allergens not sent to the app', 'alg: myAlg(), chg:', 'alg: [], chg:', ['android']],
   ['whole-school month names the class', "o.school ? t('out_school') : ename(o.e), capFirst(fmtD(first", "ename(o.e), capFirst(fmtD(first", ['out']],
   ['whole-school menu shows my allergens', "const mine = o.school ? [] : myAlg().filter((c) => isAlg(c, lg));", "const mine = myAlg().filter((c) => isAlg(c, lg));", ['out']],
+  ['an alternative without T called vegetarian', "const isVeg = (x) => !!(x && x.alt && (x.tags || []).includes('T'));", "const isVeg = (x) => !!(x && x.alt);", ['out']],
   ['portion product offered as an allergen', "const NOT_ALG = /^(T|PT|PR|PRIA)$/,", "const NOT_ALG = /^(T)$/,", ['out']],
   ['reminders an hour off', 'items.push({ s: base + c.start * 6e4,', 'items.push({ s: base + c.start * 6e4 + 36e5,', ['year', 'android']],
   ['a "|" in an id breaks links', "let m = (location.hash || '').slice(1).split('|').map(dec);", "let m = dec((location.hash || '').slice(1)).split('|');", ['fuzz']],

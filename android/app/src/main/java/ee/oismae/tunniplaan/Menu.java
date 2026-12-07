@@ -158,7 +158,8 @@ final class Menu {
                     JSONObject x = items.optJSONObject(j);
                     if (x == null) continue;
                     String name = text(x, "name", lang);
-                    if (x.optBoolean("alt")) { if (out.veg.isEmpty()) out.veg = name; }
+                    // the vegetarian dish is the alternative marked T; other alternatives (older menus) aren't shown as one
+                    if (x.optBoolean("alt")) { if (out.veg.isEmpty() && hasTag(x, "T")) out.veg = name; }
                     else if (out.main.isEmpty()) { out.main = name; out.info = text(x, "info", lang); out.warn = warn(w, x, lang, alg); }
                     else if (!BORING.matcher(x.optString("name", "")).find()) { if (sides.length() > 0) sides.append(" · "); sides.append(name); }
                 }
@@ -167,5 +168,10 @@ final class Menu {
             }
         }
         return null;
+    }
+    private static boolean hasTag(JSONObject x, String tag) {
+        JSONArray t = x.optJSONArray("tags");
+        if (t != null) for (int i = 0; i < t.length(); i++) if (tag.equals(t.optString(i))) return true;
+        return false;
     }
 }
