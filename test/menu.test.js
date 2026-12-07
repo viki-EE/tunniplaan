@@ -247,5 +247,21 @@ const { startMock, setEnv } = require('./mock');
     assert.ok(ix.length >= 68 && ix.filter((e) => e.ok).length >= 68, `${ix.length} archived`);
     console.log(`PASS menu archive: ${ix.length} menus since ${ix[ix.length - 1].from}, ${dishes} dishes, ${fixes} of the caterer's slips put right`);
   } catch (e) { console.error('FAIL menu archive', e); process.exitCode = 1; }
+  // the after-deploy check of the outside services (scripts/check-live.js): busy (429/5xx) is asked again, then only
+  // a warning, since GitHub's shared runner addresses get rate-limited; a service that answers wrong still fails
+  try {
+    const http = require('http'), real = global.fetch; let st = 429, n = 0;
+    const srv = http.createServer((q, r) => { n++; r.writeHead(st, { 'access-control-allow-origin': '*', 'content-type': 'application/json' }); r.end(st === 200 ? '{"data":{"stops":[]}}' : '{}'); });
+    await new Promise((ok) => srv.listen(0, ok));
+    global.fetch = (u, i) => real(String(u).replace(/^https?:\/\/[^/]+/, 'http://127.0.0.1:' + srv.address().port), i);
+    process.env.CHECK_WAITS = '0,0';
+    const { main } = require('../scripts/check-live.js'), log = console.log, run = async () => { const out = []; console.log = (...a) => out.push(a.join(' ')); const ec = process.exitCode; process.exitCode = 0; try { await main(); } finally { console.log = log; } const r = { out, code: process.exitCode }; process.exitCode = ec; return r; };
+    let r = await run();
+    assert.ok(r.out.filter((x) => /^BUSY /.test(x)).length >= 4 && n >= 12, r.out.join('\n')); assert.ok(r.out.some((x) => /^BUSY Open-Meteo.*asked 3 times/.test(x)), 'asked three times');
+    st = 200; r = await run();
+    assert.ok(r.out.some((x) => /^FAIL peatus\.ee.*no stop/.test(x)) && r.code === 1, 'a wrong answer still fails: ' + r.out.join('\n'));
+    global.fetch = real; srv.close(); delete process.env.CHECK_WAITS;
+    console.log('PASS check-live: busy services asked again, then only warned about; wrong answers fail');
+  } catch (e) { console.error('FAIL check-live', e); process.exitCode = 1; }
   server.close(); m.server.close();
 })();
