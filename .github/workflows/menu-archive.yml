@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       weeks:
-        description: How many weeks back to look
+        description: How many weeks back to look ("all" = until a school year has no menus)
         default: '3'
   push:
     branches: [main]
@@ -21,7 +21,7 @@ concurrency:
 jobs:
   archive:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -31,7 +31,7 @@ jobs:
       - run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends poppler-utils)
       - name: Find, keep and read the menus
         id: run
-        run: node scripts/menu-archive.js "${{ inputs.weeks || '3' }}" || echo "bad=1" >> "$GITHUB_OUTPUT"
+        run: node scripts/menu-archive.js "${{ inputs.weeks || (github.event_name == 'push' && 'all') || '3' }}" || echo "bad=1" >> "$GITHUB_OUTPUT"
       - name: Save the archive (as the repo's owner)
         run: |
           git add archive/menus

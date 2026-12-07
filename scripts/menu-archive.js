@@ -12,18 +12,21 @@ const menu = require('./menu.js');
 
 const DIR = path.join(__dirname, '..', 'archive', 'menus'), INDEX = path.join(DIR, 'index.json');
 const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-// more spellings than the build tries (older files may be named differently); found ones are reported
-const EXTRA = { lunch: ['_TOG_1', '_1', '_2', '_TOG (2)', ' (2)'], after: ['_TOG (1)', '_1', '_2', ' (2)', '_TOG_0'] };
+// more spellings than the build tries (older files may be named differently); found ones are reported. Files saved on
+// a Mac carry decomposed letters ("o" + a combining tilde): the same name in NFD is tried too, after the usual ones.
+const EXTRA = { lunch: ['_TOG_1', '_1', '_2', '_TOG (2)', ' (2)', '_TOG_TOG', '-0'], after: ['_TOG (1)', '_1', '_2', ' (2)', '_TOG_0', '-0'] };
 function names(kind, mon) {
-  const seen = new Set(), out = [];
-  for (const c of menu.candidates(kind, mon)) if (!seen.has(c.url)) { seen.add(c.url); out.push(c); }
-  const k = menu.KINDS[kind];
-  for (const end of [addDays(mon, 4), addDays(mon, 3)]) for (const start of [mon, addDays(mon, 1), addDays(mon, 2)]) for (const suf of EXTRA[kind]) {
-    const url = menu.fileUrl(`${k.prefix}${start.slice(8)}_${start.slice(5, 7)}-${end.slice(8)}_${end.slice(5, 7)}_${end.slice(0, 4)}${suf}.pdf`);
-    if (!seen.has(url)) { seen.add(url); out.push({ url, from: start, to: end }); }
-  }
+  const seen = new Set(), out = [], add = (c) => { if (!seen.has(c.url)) { seen.add(c.url); out.push(c); } };
+  menu.candidates(kind, mon).forEach(add);
+  const k = menu.KINDS[kind], spans = [];
+  for (const end of [addDays(mon, 4), addDays(mon, 3)]) for (const start of [mon, addDays(mon, 1), addDays(mon, 2)]) spans.push([start, end]);
+  const name = (prefix, [start, end], suf) => `${prefix}${start.slice(8)}_${start.slice(5, 7)}-${end.slice(8)}_${end.slice(5, 7)}_${end.slice(0, 4)}${suf}.pdf`;
+  for (const sp of spans) for (const suf of EXTRA[kind]) add({ url: menu.fileUrl(name(k.prefix, sp, suf)), from: sp[0], to: sp[1] });
+  for (const sp of spans) for (const suf of [...k.suffixes, ...EXTRA[kind]]) add({ url: menu.fileUrl(name(k.prefix, sp, suf).normalize('NFD')), from: sp[0], to: sp[1] });
   return out;
 }
+// no school from mid-June to the end of August: those weeks aren't looked for
+const summer = (mon) => { const md = mon.slice(5); return md >= '06-15' && md <= '08-24'; };
 async function head(url) {
   try { const r = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(15000) }); return r.ok && /pdf|octet/i.test(r.headers.get('content-type') || ''); } catch { return false; }
 }
@@ -67,17 +70,23 @@ function read(kind, from, to, text) {
 }
 
 async function main() {
-  const back = Math.max(0, Math.min(150, Number(process.argv[2] || 3)));
+  // a number: that many weeks back; "all": back until 12 school weeks in a row have no menu (older than the archive)
+  const all = process.argv[2] === 'all', back = all ? 520 : Math.max(0, Math.min(520, Number(process.argv[2] || 3)));
   fs.mkdirSync(DIR, { recursive: true });
   const index = fs.existsSync(INDEX) ? JSON.parse(fs.readFileSync(INDEX, 'utf8')) : [];
   const has = (kind, mon) => index.some((e) => e.kind === kind && e.from >= mon && e.from <= addDays(mon, 4));
-  const mon0 = menu.weekMondays(menu.isoToday())[0], found = [], missed = [];
+  const mon0 = menu.weekMondays(menu.isoToday())[0], found = [], missed = [], oldest = index.reduce((a, e) => (e.from < a ? e.from : a), mon0);
+  let dry = 0;
   for (let k = 0; k <= back; k++) {
     const mon = addDays(mon0, -7 * k);
+    if (summer(mon)) continue;
+    if (all && mon < oldest && dry >= 12) { console.log(`No menus for 12 school weeks before ${addDays(mon, 7)}: stopped there.`); break; }
+    let any = index.some((e) => e.from >= mon && e.from <= addDays(mon, 4));
     for (const kind of ['lunch', 'after']) {
       if (has(kind, mon)) continue;
       const c = await find(kind, mon);
       if (!c) { missed.push(`${kind} ${mon}`); continue; }
+      any = true;
       const r = await fetch(c.url, { signal: AbortSignal.timeout(60000) });
       if (!r.ok) { missed.push(`${kind} ${mon} (HTTP ${r.status})`); continue; }
       const buf = Buffer.from(await r.arrayBuffer()), base = `${kind}-${c.from}`, text = menu.pdfToText(buf) || '';
@@ -86,6 +95,7 @@ async function main() {
       const e = { kind, from: c.from, to: c.to, file: base, url: c.url, name: decodeURIComponent(c.url.split('/').pop()), bytes: buf.length, sha256: crypto.createHash('sha256').update(buf).digest('hex'), archivedAt: new Date().toISOString(), ...read(kind, c.from, c.to, text) };
       index.push(e); found.push(e);
     }
+    dry = any ? 0 : dry + 1;
   }
   // the reader may have improved since: every archived menu read again
   const fresh = new Set(found);
@@ -105,4 +115,4 @@ async function main() {
   if (alarm.length) process.exitCode = 1; // a new menu the reader gets wrong, or one it used to read: red until scripts/menu.js reads it
 }
 if (require.main === module) main().catch((e) => { console.error(e); process.exitCode = 1; });
-module.exports = { quirks, read };
+module.exports = { quirks, read, names, summer };
