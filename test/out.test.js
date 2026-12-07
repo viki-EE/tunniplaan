@@ -281,6 +281,21 @@ const CANVAS = `(() => {
         if (r.want.lunch) R.check(all.some((x) => x.includes(P.ev(`fmt(${r.want.lunch[0]})`))), 'menu', `${tag}: the class's lunch break time missing`);
       }
     }
+    // ---- the whole school's version (menu, bells, month, year): nothing of the class on screen, its lunch, teacher, own events or allergens ----
+    for (const ent of P.ev(`DATA.classes.filter((c, i) => i % 9 === 0).map((x) => ({ type: 'class', id: x.id }))`)) {
+      P.ev(`S.settings.allergens = ['G']; OUT.school = true; OUT.month = { y: 2026, m: 11 };`);
+      const me = P.ev(`(() => { S.sel = ${JSON.stringify(ent)}; const e = outEnt(); return { name: ename(e), short: e.short || '', kj: kjText(e), lunch: lunchAll() }; })()`);
+      for (const [what, set] of [['menu', `OUT.menuMode = 'week'; OUT.menuW = null;`], ['menu', `OUT.menuMode = 'day'; OUT.menuDay = null;`], ['bells', ''], ['month', ''], ['year', '']]) {
+        const r = draw(ent, what, set + ' S.wk = 0; S.day = 1;'), all = r.texts.map((x) => sp(x.s)), tag = `${lang} whole school ${what} (${me.name})`; draws++;
+        common(tag, r, all);
+        const leak = all.find((x) => x === me.name || x === me.short || (me.kj && x.includes(me.kj)) || EVENTS.some((e) => x.includes(e.title.slice(0, 12))) || x.includes(P.ev(`t('out_myalg', { a: '' })`).trim().slice(0, 6)));
+        R.check(!leak, 'school', `${tag}: "${leak}" on the whole school's version`); checks++;
+        if (what === 'menu') R.check(all.some((x) => x.includes(sp(me.lunch).slice(0, 12))), 'school', `${tag}: every grade's lunch missing`);
+        if (what === 'year') R.check(all.some((x) => x.includes(P.ev(`t('out_gr', { g: '12' })`))), 'school', `${tag}: the exams don't say whose`);
+      }
+      R.check(P.ev(`outLink('menu', true)`) === 'https://viki-ee.github.io/tunniplaan/#|menu' && P.ev(`outName('month')`).startsWith('tunniplaan-oismae-') && P.ev(`(() => { const w = OUT.what; OUT.what = 'month'; const x = outTitle(); OUT.what = w; return x; })()`) === 'Õismäe Gümnaasium', 'school', `${lang}: QR, file name or title of the whole school's version`);
+      P.ev(`OUT.school = false; S.settings.allergens = []; OUT.month = null;`);
+    }
     // ---- every menu the caterer has written (archive/menus/): the Söökla view, each dish's sheet, the print by week and day ----
     if (lang === 'et') {
       const ARCH = archiveMenu(), keep = P.ev('JSON.stringify(MENU.data)');
