@@ -8,6 +8,18 @@ const MENU_URL = process.env.MENU_URL || 'https://www.tallinn.ee/et/oismae-gumna
 const pad2 = (n) => String(n).padStart(2, '0');
 const DAYS = [/esmasp(ä|a)ev/i, /teisip(ä|a)ev/i, /kolmap(ä|a)ev/i, /neljap(ä|a)ev/i, /reede/i];
 const dayOf = (s) => DAYS.findIndex((re) => re.test(s));
+// A person types these PDFs: a weekday or "Kokku" with a letter missing, wrong or doubled ("Kolmapäv", "Neljapöev",
+// "Kokkku") still counts. Letters compared without diacritics; one edit for short words, two for the weekdays.
+const fold = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, '');
+function edits(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+const near = (word, target) => { const w = fold(word); return !!w && edits(w, target) <= (target.length >= 8 ? 2 : 1); };
+const WEEKDAYS = ['esmaspaev', 'teisipaev', 'kolmapaev', 'neljapaev', 'reede'];
+const dayNear = (s) => { const i = dayOf(s); return i >= 0 ? i : WEEKDAYS.findIndex((w) => near(s, w)); };
 const decodeEnt = (s) => String(s).replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n));
 
 // "30-04.12.2026", "23.-27.11.2026", "30.11-04.12.2026", or from a file name "30_11-04_12_2026" → { from, to } (ISO dates)
@@ -58,12 +70,13 @@ const tidy = (lines) => lines.map((l) => l.trim().replace(/\s{3,}/g, ' · ')).fi
 // → { days: [[{ name, info, tags, g, fat, protein, carbs, kcal, alt }]], kcal: [5], totals: [5 × { fat, protein, carbs, kcal }],
 //     grade, legend: { L: 'laktoos' }, notes: [] } or null. Numbers are per the listed portion (Kogus, g).
 const HEAD_WORDS = /\b(kogus|rasvad|valgud|süsivesikud|susivesikud|kcal|kj|energia|g)\b/gi;
-const CODES = /^[A-ZÕÄÖÜ]{1,4}(\s*,\s*[A-ZÕÄÖÜ]{1,4})*$/;
+// allergen codes: "L, G", "SL", "PT"; typed in lower case only as short codes ("l, g"), never words like "(muna)"
+const CODES = /^(?:[A-ZÕÄÖÜ]{1,4}(\s*,\s*[A-ZÕÄÖÜ]{1,4})*|[a-zõäöü]{1,2}(\s*,\s*[a-zõäöü]{1,2})*)$/;
 const num = (x) => { const n = Number(String(x).replace(',', '.')); return isFinite(n) ? n : null; };
 function parseTable(text) {
   const lines = String(text || '').replace(/\f/g, '\n').split('\n');
   // the caterer's table: weekday headings and a "Kogus, g  Rasvad, g …" header, on the weekday's line or on its own
-  if (!/Kogus/i.test(text) || !lines.some((l) => dayOf(l.trim().split(/\s+/)[0]) >= 0)) return null;
+  if (!/Kogus/i.test(text) || !lines.some((l) => dayNear(l.trim().split(/\s+/)[0]) >= 0)) return null;
   const days = [[], [], [], [], []], kcal = [null, null, null, null, null], totals = [null, null, null, null, null], legend = {}, notes = [];
   let d = -1, alt = false, it = null, tail = false, grade = '';
   const open = (x) => (x.match(/\(/g) || []).length > (x.match(/\)/g) || []).length;
@@ -78,11 +91,11 @@ function parseTable(text) {
       if (m) legend[m[1]] = m[2].trim(); else if (/^\*/.test(tl) || !notes.length) notes.push(tl.replace(/^\*\s*/, '')); else notes[notes.length - 1] += ' ' + tl;
       continue;
     }
-    const wd = dayOf(tl.split(/\s+/)[0]), bare = (x) => x.replace(HEAD_WORDS, '').replace(/[\s,.:;|/]+/g, '');
+    const wd = dayNear(tl.split(/\s+/)[0]), bare = (x) => x.replace(HEAD_WORDS, '').replace(/[\s,.:;|/]+/g, '');
     if (wd >= 0 && !bare(tl.replace(/^\S+/, '').replace(/\d{1,2}\.\s*\d{1,2}\.?(\s*\d{4})?/g, ''))) { d = wd; alt = false; it = null; continue; } // "ESMASPÄEV 07.12  Kogus, g …"
     if (d < 0) continue;
     if (!bare(tl)) continue; // the column header on its own line
-    if (/^Kokku\b/i.test(tl)) {
+    if (/^Kokku\b/i.test(tl) || (near(tl.split(/\s+/)[0], 'kokku') && /\d/.test(tl))) {
       const ns = (tl.match(/\d[\d.,]*/g) || []).map(num);
       if (ns.length) kcal[d] = ns[ns.length - 1];
       if (ns.length >= 4) totals[d] = { fat: ns[ns.length - 4], protein: ns[ns.length - 3], carbs: ns[ns.length - 2], kcal: ns[ns.length - 1] };
@@ -97,7 +110,7 @@ function parseTable(text) {
   }
   const out = days.map((ds) => ds.map(({ text, ns, alt }) => {
     const groups = [...text.matchAll(/\(([^()]*)\)/g)].map((x) => x[1].trim());
-    const tags = [...new Set(groups.filter((g) => CODES.test(g)).flatMap((g) => g.split(/\s*,\s*/)))];
+    const tags = [...new Set(groups.filter((g) => CODES.test(g)).flatMap((g) => g.toUpperCase().split(/\s*,\s*/)))];
     let info = groups.find((g) => !CODES.test(g)) || '';
     let name = text.replace(/\s*\(.*$/, '').replace(/[,\s]+$/, '').trim() || text;
     // "Tomati-oahautis punased oad, tomat, sibul, porgand, …": ingredients without brackets → the dish, then its info

@@ -82,6 +82,23 @@ const { startMock, setEnv } = require('./mock');
         for (const [name, fn] of Object.entries(V)) { const v = fn(t); if (v === t) continue; n++; assert.equal(sig(menu.parseTable(v)), base, `${f}: ${name}`); }
       }
       assert.ok(n >= 40, `${n} layout variants`);
+      // a person types them: a weekday or "Kokku" mistyped, "KOKKU", allergens in lower case, trailing spaces → read the same;
+      // decimal points instead of commas → the same numbers; a day's total left out → still every dish, nothing flagged
+      const once = (re, f) => (t) => { let done = false; return t.replace(re, (...a) => (done ? a[0] : ((done = true), f(...a)))); };
+      const H = {
+        'weekday without ä': (t) => t.replace(/päev\b/gi, 'paev'), 'weekday typo (Kolmapäv)': once(/Kolmapäev/i, () => 'Kolmapäv'), 'weekday typo (Neljapöev)': once(/Neljapäev/i, () => 'Neljapöev'),
+        'weekday typo (Reedee)': once(/\bReede\b/i, () => 'Reedee'), 'Kokku typo (Kokkku)': once(/^(\s*)Kokku/m, (a, sp) => sp + 'Kokkku'), 'Kokku in capitals': (t) => t.replace(/^(\s*)Kokku/gm, '$1KOKKU'),
+        'allergens in lower case': (t) => t.replace(/\(([LMG](?:, ?(?:L|M|G|SL|SN|PT|T))*)\)/g, (a, x) => '(' + x.toLowerCase() + ')'), 'trailing spaces': (t) => t.replace(/\n/g, '   \n'),
+      };
+      const lax = (r) => r && JSON.stringify(r.days.map((d) => d.map((x) => [x.alt, x.kcal, x.g])));
+      for (const [f, from, to] of [['koolilouna-30_11-04_12_2026.txt', '2026-11-30', '2026-12-04'], ['pikapaev-01_12-04_12_2026.txt', '2026-12-01', '2026-12-04'], ['koolilouna-07_12-11_12_2026.txt', '2026-12-07', '2026-12-11'], ['pikapaev-07_12-11_12_2026.txt', '2026-12-07', '2026-12-11']]) {
+        const t = rd(f), b = menu.parseTable(t);
+        for (const [name, fn] of Object.entries(H)) { const v = fn(t); if (v === t) continue; n++; assert.equal(sig(menu.parseTable(v)), sig(b), `${f}: ${name}`); }
+        const dp = t.replace(/(\d),(\d)/g, '$1.$2'), rdp = menu.parseTable(dp);
+        assert.equal(lax(rdp), lax(b), `${f}: decimal points`); assert.deepEqual(menu.checkWeek({ ...rdp, from, to }, dp), [], `${f}: decimal points`);
+        const nt = once(/^\s*Kokku.*\n/m, () => '')(t), rnt = menu.parseTable(nt);
+        assert.deepEqual(rnt.days.map((d) => d.map((x) => x.name)), b.days.map((d) => d.map((x) => x.name)), `${f}: a total left out`); assert.deepEqual(menu.checkWeek({ ...rnt, from, to }, nt), [], `${f}: a total left out`);
+      }
     }
     // the caterer's typo in the week's average row ("Nädala keslmine:", 07–11.12.2026) is not a dish
     const typo = menu.parseTable(require('fs').readFileSync(require('path').join(__dirname, 'fixtures/pikapaev-01_12-04_12_2026.txt'), 'utf8').replace('Nädala keskmine:', 'Nädala keslmine:'));
