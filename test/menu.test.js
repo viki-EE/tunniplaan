@@ -263,6 +263,10 @@ const { startMock, setEnv } = require('./mock');
     const by = (n) => H.dishes.find((d) => d.n === n);
     assert.ok(oneMore('keedetudpasta', 'keedetupasta') && !oneMore('kanariisisupp', 'kalariisisupp'), 'a missing letter is one dish, a changed one two');
     assert.ok(by('Keedetud pasta') && !by('Keedetu pasta') && by('Kana-riisisupp') && by('Kala-riisisupp'), 'spellings merged, different dishes kept apart');
+    // the same dish in other words is one dish (same translation, or "Ahjus" in front): never listed twice
+    const of = (n) => H.dishes.find((d) => d.n === n || (d.a || []).includes(n));
+    for (const [x, y] of [['Köögiviljasupp', 'Juurviljasupp'], ['Ahjus küpsetatud kanakintsuliha', 'Küpsetatud kanakintsuliha'], ['Kala-tillikaste', 'Kalakaste tilliga'], ['Kodune praad', 'Kodupraad']]) assert.ok(of(x) && of(x) === of(y), `${x} = ${y}`);
+    for (const l of ['en', 'ru', 'uk']) { const seen = new Map(); for (const d of H.dishes) { const k = d.tr[l].toLowerCase(); assert.ok(!seen.has(k) || !d.s.some((c) => c[7] !== 's') || !seen.get(k).s.some((c) => c[7] !== 's'), `two dishes called "${d.tr[l]}" in ${l}: ${seen.get(k) && seen.get(k).n} / ${d.n}`); seen.set(k, d); } }
     for (const d of H.dishes) {
       assert.ok(d.n && d.s.length && d.s.every((c) => /^\d{6}[la][mvs]$/.test(c)), d.n);
       for (const l of ['en', 'ru', 'uk']) assert.ok(d.tr[l] && d.tr[l].trim(), `${d.n}: no ${l} name`);
@@ -276,14 +280,16 @@ const { startMock, setEnv } = require('./mock');
     vm.runInContext(src.match(/<script>([\s\S]*?)<\/script>/)[1] + ';this.api = { S, prepare, pageHtml, detailHtml, allRows, facts };', ctx);
     const api = ctx.api, P = api.prepare(JSON.parse(JSON.stringify(H))), today = '2026-12-09';
     const F = api.facts(P, today);
-    assert.ok(F.top && F.top.n >= 3 && F.soup && F.soup.m > 100 && F.avg > 500 && F.avg < 900 && F.rep && F.rep.n > 5 && F.once.n > 0, JSON.stringify({ top: F.top && F.top.n, soup: F.soup, avg: F.avg, rep: F.rep }));
+    assert.ok(F.variety && F.variety.m > 200 && F.variety.once > 0 && F.back && F.back.n > 30 && F.soup && F.soup.m > 100 && F.avg > 500 && F.avg < 900 && F.rep && F.rep.n > 5, JSON.stringify({ variety: F.variety, back: F.back && F.back.n, soup: F.soup, avg: F.avg, rep: F.rep }));
+    // the facts agree with the lists: the most served dish on the page is listed once, today's dish isn't "first time" when it was served before under another spelling
+    const tod = P.lunchMain.get('2026-12-07'); assert.ok(tod && tod.occ.filter((o) => o.iso < '2026-12-07' && o.role !== 's').length > 0, `today's ${tod && tod.n} was served before`);
     let pages = 0, details = 0;
     for (const lang of ['et', 'en', 'ru', 'uk']) for (const [role, kind, sort, q] of [['m', 'both', 'count', ''], ['v', 'l', 'last', ''], ['all', 'a', 'gone', ''], ['all', 'both', 'name', 'supp'], ['m', 'l', 'kcal', 'zzzz']]) {
       Object.assign(api.S, { lang, role, kind, sort, q, all: true, open: null });
       const h = api.pageHtml(P, today), bad = h.replace(/<[^>]+>/g, ' ').match(BAD_TEXT); pages++;
       assert.ok(!bad, `${lang} ${role}/${kind}/${sort}: "${bad && bad[0]}"`);
       if (q === 'zzzz') assert.ok(h.includes('class="empty"'), 'nothing found');
-      if (lang === 'et' && role === 'm' && kind === 'both') assert.ok(h.includes(F.top.d.n) && /class="card today/.test(h), 'today + the top dish');
+      if (lang === 'et' && role === 'm' && kind === 'both') assert.ok(/class="card today/.test(h) && !h.includes('esimest korda'), 'today, served before');
       if (sort === 'name' || (role === 'all' && kind === 'a')) for (const r of api.allRows(P, today)) { const d = api.detailHtml(r, today), b2 = d.replace(/<[^>]+>/g, ' ').match(BAD_TEXT); details++; assert.ok(!b2 && d.includes('class="dates"'), `${lang} ${r.d.n}: ${b2 && b2[0]}`); }
     }
     console.log(`PASS menu history: ${H.weeks.length} weeks, ${H.dishes.length} dishes; the statistics page in 4 languages (${pages} pages, ${details} dish details), hidden`);

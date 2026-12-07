@@ -84,8 +84,8 @@ ol.list .cnt,ol.list .when{color:var(--mute);white-space:nowrap}
 const L = {
   et: { title: 'Söökla statistika', sub: '{w} nädala menüüd · {a}–{b} · {n} toitu', back: 'Tunniplaan', loading: 'Laen…', err: 'Andmeid ei õnnestunud laadida.',
     today: 'Täna', last_lunch: 'Viimane lõuna', served: '{n}. kord', prev: 'eelmine kord {d}, {n} päeva varem', first: 'esimest korda',
-    f_top: 'Kõige sagedasem lõunapraad', f_soup: 'Supipäevi', f_soup_d: '{n} lõunat {m}-st', f_rep: 'Korduvaid nädalaid', f_rep_d: 'tavaliselt sama menüü nagu {n} nädalat varem',
-    f_avg: 'Keskmine lõuna', f_max: 'Kõige toitvam lõuna', f_min: 'Kõige kergem lõuna', f_fish: 'Kalapäev', f_fish_d: '{p}% kalaroogadest', f_once: 'Ainult üks kord', f_once_d: 'toitu {m}-st', times: '{n} korda',
+    f_var: 'Erinevaid toite', f_var_d: '{n} neist ainult üks kord', f_back: 'Pikim paus', f_back_d: 'tagasi {n} päeva pärast ({d})', d_alt: 'Ka nii kirjas', f_soup: 'Supipäevi', f_soup_d: '{n} lõunat {m}-st', f_rep: 'Korduvaid nädalaid', f_rep_d: 'tavaliselt sama menüü nagu {n} nädalat varem',
+    f_avg: 'Keskmine lõuna', f_max: 'Kõige toitvam lõuna', f_min: 'Kõige kergem lõuna', f_fish: 'Kalapäev', f_fish_d: '{p}% kalaroogadest', times: '{n} korda',
     h_top: 'Kõige sagedamini', h_gone: 'Ammu pole olnud', h_new: 'Uued sel õppeaastal', h_all: 'Kõik toidud', none_new: 'Sel õppeaastal pole veel uusi toite.',
     search: 'Otsi toitu', r_m: 'Praed', r_v: 'Valikud', r_all: 'Kõik', k_l: 'Koolilõuna', k_a: 'Pikapäevarühm', k_both: 'Mõlemad', sort: 'Järjesta',
     s_count: 'Kõige sagedamini', s_last: 'Viimati', s_gone: 'Kõige ammu', s_name: 'Nimi', s_kcal: 'Kalorid', nothing: 'Ei leitud.', show_all: 'Näita kõiki ({n})',
@@ -96,8 +96,8 @@ const L = {
     tags: { L: 'laktoos', M: 'muna', G: 'gluteen', SL: 'seller', SN: 'sinep', T: 'taimetoit', PT: 'kala', PR: 'koolikava toetus', PRIA: 'koolikava toetus' } },
   en: { title: 'Canteen statistics', sub: '{w} weeks of menus · {a}–{b} · {n} dishes', back: 'Timetable', loading: 'Loading…', err: 'Couldn\'t load the data.',
     today: 'Today', last_lunch: 'Last lunch', served: 'time {n}', prev: 'previous time {d}, {n} days before', first: 'first time ever',
-    f_top: 'Most served lunch main course', f_soup: 'Soup days', f_soup_d: '{n} lunches of {m}', f_rep: 'Weeks repeated', f_rep_d: 'usually the same menu as {n} weeks before',
-    f_avg: 'Average lunch', f_max: 'Biggest lunch', f_min: 'Lightest lunch', f_fish: 'Fish day', f_fish_d: '{p}% of fish dishes', f_once: 'Served only once', f_once_d: 'dishes of {m}', times: '{n} times',
+    f_var: 'Different dishes', f_var_d: '{n} of them served only once', f_back: 'Longest comeback', f_back_d: 'back after {n} days ({d})', d_alt: 'Also written', f_soup: 'Soup days', f_soup_d: '{n} lunches of {m}', f_rep: 'Weeks repeated', f_rep_d: 'usually the same menu as {n} weeks before',
+    f_avg: 'Average lunch', f_max: 'Biggest lunch', f_min: 'Lightest lunch', f_fish: 'Fish day', f_fish_d: '{p}% of fish dishes', times: '{n} times',
     h_top: 'Most often', h_gone: 'Not served for a while', h_new: 'New this school year', h_all: 'All dishes', none_new: 'No new dishes this school year yet.',
     search: 'Search dishes', r_m: 'Main courses', r_v: 'Alternatives', r_all: 'Everything', k_l: 'School lunch', k_a: 'After-school group', k_both: 'Both', sort: 'Sort',
     s_count: 'Most often', s_last: 'Most recent', s_gone: 'Longest ago', s_name: 'Name', s_kcal: 'Calories', nothing: 'Nothing found.', show_all: 'Show all ({n})',
@@ -108,8 +108,8 @@ const L = {
     tags: { L: 'lactose', M: 'egg', G: 'gluten', SL: 'celery', SN: 'mustard', T: 'vegetarian', PT: 'fish', PR: 'EU school scheme', PRIA: 'EU school scheme' } },
   ru: { title: 'Статистика столовой', sub: 'Меню за {w} нед. · {a}–{b} · {n} блюд', back: 'Расписание', loading: 'Загрузка…', err: 'Не удалось загрузить данные.',
     today: 'Сегодня', last_lunch: 'Последний обед', served: '{n}-й раз', prev: 'прошлый раз {d}, на {n} дн. раньше', first: 'впервые',
-    f_top: 'Самое частое основное блюдо на обед', f_soup: 'Дни с супом', f_soup_d: '{n} обедов из {m}', f_rep: 'Повторённых недель', f_rep_d: 'обычно то же меню, что {n} нед. назад',
-    f_avg: 'Средний обед', f_max: 'Самый сытный обед', f_min: 'Самый лёгкий обед', f_fish: 'Рыбный день', f_fish_d: '{p}% рыбных блюд', f_once: 'Только один раз', f_once_d: 'блюд из {m}', times: '{n} раз',
+    f_var: 'Разных блюд', f_var_d: '{n} из них — только один раз', f_back: 'Дольше всего ждали', f_back_d: 'вернулось через {n} дн. ({d})', d_alt: 'Также пишется', f_soup: 'Дни с супом', f_soup_d: '{n} обедов из {m}', f_rep: 'Повторённых недель', f_rep_d: 'обычно то же меню, что {n} нед. назад',
+    f_avg: 'Средний обед', f_max: 'Самый сытный обед', f_min: 'Самый лёгкий обед', f_fish: 'Рыбный день', f_fish_d: '{p}% рыбных блюд', times: '{n} раз',
     h_top: 'Чаще всего', h_gone: 'Давно не было', h_new: 'Новые в этом учебном году', h_all: 'Все блюда', none_new: 'В этом учебном году новых блюд пока нет.',
     search: 'Поиск блюда', r_m: 'Основные', r_v: 'На выбор', r_all: 'Всё', k_l: 'Школьный обед', k_a: 'Группа продлённого дня', k_both: 'Оба', sort: 'Сортировка',
     s_count: 'Чаще всего', s_last: 'Недавние', s_gone: 'Давно', s_name: 'Название', s_kcal: 'Калории', nothing: 'Ничего не найдено.', show_all: 'Показать все ({n})',
@@ -120,8 +120,8 @@ const L = {
     tags: { L: 'лактоза', M: 'яйцо', G: 'глютен', SL: 'сельдерей', SN: 'горчица', T: 'вегетарианское', PT: 'рыба', PR: 'школьная программа ЕС', PRIA: 'школьная программа ЕС' } },
   uk: { title: 'Статистика їдальні', sub: 'Меню за {w} тиж. · {a}–{b} · {n} страв', back: 'Розклад', loading: 'Завантаження…', err: 'Не вдалося завантажити дані.',
     today: 'Сьогодні', last_lunch: 'Останній обід', served: '{n}-й раз', prev: 'минулого разу {d}, на {n} дн. раніше', first: 'уперше',
-    f_top: 'Найчастіша основна страва на обід', f_soup: 'Дні із супом', f_soup_d: '{n} обідів із {m}', f_rep: 'Повторених тижнів', f_rep_d: 'зазвичай те саме меню, що {n} тиж. тому',
-    f_avg: 'Середній обід', f_max: 'Найситніший обід', f_min: 'Найлегший обід', f_fish: 'Рибний день', f_fish_d: '{p}% рибних страв', f_once: 'Лише один раз', f_once_d: 'страв із {m}', times: '{n} разів',
+    f_var: 'Різних страв', f_var_d: '{n} з них — лише один раз', f_back: 'Найдовше чекали', f_back_d: 'повернулася через {n} дн. ({d})', d_alt: 'Також пишеться', f_soup: 'Дні із супом', f_soup_d: '{n} обідів із {m}', f_rep: 'Повторених тижнів', f_rep_d: 'зазвичай те саме меню, що {n} тиж. тому',
+    f_avg: 'Середній обід', f_max: 'Найситніший обід', f_min: 'Найлегший обід', f_fish: 'Рибний день', f_fish_d: '{p}% рибних страв', times: '{n} разів',
     h_top: 'Найчастіше', h_gone: 'Давно не було', h_new: 'Нові цього навчального року', h_all: 'Усі страви', none_new: 'Цього навчального року нових страв ще немає.',
     search: 'Пошук страви', r_m: 'Основні', r_v: 'На вибір', r_all: 'Усе', k_l: 'Шкільний обід', k_a: 'Група подовженого дня', k_both: 'Обидва', sort: 'Сортування',
     s_count: 'Найчастіше', s_last: 'Нещодавні', s_gone: 'Давно', s_name: 'Назва', s_kcal: 'Калорії', nothing: 'Нічого не знайдено.', show_all: 'Показати всі ({n})',
@@ -147,7 +147,7 @@ const fold = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,
 
 // The history, each dish with its servings: [{ iso, kind: 'l'|'a', role: 'm'|'v'|'s' }]
 function prepare(H) {
-  const dishes = H.dishes.map((d, i) => ({ ...d, id: i, occ: d.s.map((c) => ({ iso: isoOf(c), kind: c[6], role: c[7] })), f: fold(d.n + ' ' + Object.values(d.tr || {}).join(' ')) }));
+  const dishes = H.dishes.map((d, i) => ({ ...d, id: i, occ: d.s.map((c) => ({ iso: isoOf(c), kind: c[6], role: c[7] })), f: fold([d.n, ...(d.a || []), ...Object.values(d.tr || {})].join(' ')) }));
   const lunchMain = new Map(); // date → the day's main course
   for (const d of dishes) for (const o of d.occ) if (o.kind === 'l' && o.role === 'm') lunchMain.set(o.iso, d);
   return { ...H, dishes, lunchMain };
@@ -158,9 +158,6 @@ const pick = (d) => d.occ.filter((o) => (S.kind === 'both' || o.kind === S.kind)
 // The fun facts, from lunch only (the after-school group's menu is a snack)
 function facts(P, today) {
   const out = {}, mains = [...P.lunchMain.entries()].filter(([iso]) => iso <= today).sort((a, b) => a[0].localeCompare(b[0]));
-  const count = new Map(); mains.forEach(([, d]) => count.set(d, (count.get(d) || 0) + 1));
-  const top = [...count.entries()].sort((a, b) => b[1] - a[1] || a[0].n.localeCompare(b[0].n))[0];
-  if (top) out.top = { d: top[0], n: top[1] };
   const days = [...new Set(P.dishes.flatMap((d) => d.occ.filter((o) => o.kind === 'l' && o.iso <= today).map((o) => o.iso)))];
   const soupDays = days.filter((iso) => P.dishes.some((d) => SOUP.test(d.n) && d.occ.some((o) => o.iso === iso && o.kind === 'l' && o.role === 'm')));
   if (days.length) out.soup = { n: soupDays.length, m: days.length, p: Math.round(soupDays.length / days.length * 100) };
@@ -175,7 +172,16 @@ function facts(P, today) {
   const fi = fish.indexOf(Math.max(...fish)), fs = fish.reduce((a, b) => a + b, 0);
   if (fs) out.fish = { wd: fi, p: Math.round(fish[fi] / fs * 100) };
   const served = P.dishes.filter((d) => d.occ.some((o) => o.role !== 's'));
-  out.once = { n: served.filter((d) => new Set(d.occ.filter((o) => o.role !== 's').map((o) => o.iso)).size === 1).length, m: served.length };
+  out.variety = { m: served.length, once: served.filter((d) => new Set(d.occ.filter((o) => o.role !== 's').map((o) => o.iso)).size === 1).length };
+  // the longest wait for a dish to come back (not counting a summer holiday)
+  for (const d of served) {
+    const ds = [...new Set(d.occ.filter((o) => o.role !== 's' && o.iso <= today).map((o) => o.iso))].sort();
+    for (let i = 1; i < ds.length; i++) {
+      const gap = dayN(ds[i]) - dayN(ds[i - 1]);
+      if ([+ds[i - 1].slice(0, 4), +ds[i].slice(0, 4)].some((y) => `${y}-07-01` > ds[i - 1] && `${y}-07-01` < ds[i])) continue;
+      if (!out.back || gap > out.back.n) out.back = { d, n: gap, iso: ds[i] };
+    }
+  }
   // weeks whose main courses are an earlier week's again (all, or all but one day): how many, how many weeks apart (most often)
   const sig = (from) => [0, 1, 2, 3, 4].map((k) => { const iso = new Date(Date.parse(from + 'T12:00:00Z') + k * 864e5).toISOString().slice(0, 10), d = P.lunchMain.get(iso); return d ? d.id : '-'; });
   const lw = P.weeks.filter((w) => w[0] === 'lunch' && w[1] <= today).map((w) => { const mon = new Date(Date.parse(w[1] + 'T12:00:00Z') - wdOf(w[1]) * 864e5).toISOString().slice(0, 10); return { mon, s: sig(mon) }; });
@@ -202,14 +208,14 @@ function todayHtml(P, today) {
 function factsHtml(F) {
   const card = (k, v, d) => `<div class="card fact"><div class="k">${esc(k)}</div><div class="v">${v}</div>${d ? `<div class="d">${d}</div>` : ''}</div>`;
   const out = [];
-  if (F.top) out.push(card(t('f_top'), esc(nameOf(F.top.d)), esc(t('times', { n: F.top.n }))));
   if (F.soup) out.push(card(t('f_soup'), `<span class="num">${F.soup.p}%</span>`, esc(t('f_soup_d', { n: F.soup.n, m: F.soup.m }))));
   if (F.rep && F.rep.n) out.push(card(t('f_rep'), `<span class="num">${F.rep.n} / ${F.rep.m}</span>`, F.rep.gap ? esc(t('f_rep_d', { n: F.rep.gap[0] })) : ''));
   if (F.avg) out.push(card(t('f_avg'), `<span class="num">${fmtN(F.avg)} kcal</span>`, ''));
   if (F.max) out.push(card(t('f_max'), `<span class="num">${fmtN(F.max[1])} kcal</span>`, esc(fmt(F.max[0]))));
   if (F.min) out.push(card(t('f_min'), `<span class="num">${fmtN(F.min[1])} kcal</span>`, esc(fmt(F.min[0]))));
   if (F.fish) out.push(card(t('f_fish'), esc(t('wdl')[F.fish.wd]), esc(t('f_fish_d', { p: F.fish.p }))));
-  if (F.once) out.push(card(t('f_once'), `<span class="num">${F.once.n}</span>`, esc(t('f_once_d', { m: F.once.m }))));
+  if (F.variety) out.unshift(card(t('f_var'), `<span class="num">${F.variety.m}</span>`, esc(t('f_var_d', { n: F.variety.once }))));
+  if (F.back) out.push(card(t('f_back'), esc(nameOf(F.back.d)), esc(t('f_back_d', { n: F.back.n, d: fmt(F.back.iso) }))));
   return out.length ? `<div class="facts">${out.join('')}</div>` : '';
 }
 
@@ -235,11 +241,11 @@ function allRows(P, today) {
 function ago(iso, today) { const n = dayN(today) - dayN(iso); return n === 0 ? t('ago0') : n > 0 ? t('ago', { n }) : t('ahead', { n: -n }); }
 function detailHtml(r, today) {
   const d = r.d, all = d.occ.filter((o) => o.iso <= today), next = d.occ.find((o) => o.iso > today), n = all.length, wd = [0, 0, 0, 0, 0]; all.forEach((o) => { const k = wdOf(o.iso); if (k < 5) wd[k]++; });
-  const mx = Math.max(1, ...wd), as = ['l', 'a'].filter((k) => all.some((o) => o.kind === k)).map((k) => `${t('k_' + k + '2')}: ${['m', 'v', 's'].filter((r) => all.some((o) => o.kind === k && o.role === r)).map((r) => t('as_' + r)).join(', ')}`);
+  const mx = Math.max(1, ...wd), as = ['l', 'a'].filter((k) => all.some((o) => o.kind === k)).map((k) => `${t('k_' + k + '2')}: ${['m', 'v', 's'].map((r) => [r, all.filter((o) => o.kind === k && o.role === r).length]).filter(([, c]) => c).map(([r, c]) => `${t('as_' + r)} ${c}×`).join(', ')}`);
   const tags = (d.t || []).map((c) => `${c} – ${(t('tags')[c]) || c}`);
   const years = new Map(); for (const o of all) { const y = +o.iso.slice(0, 4) - (o.iso.slice(5, 7) < '08' ? 1 : 0); if (!years.has(y)) years.set(y, []); years.get(y).push(o); }
   const dl = [[t('d_times'), String(new Set(all.map((o) => o.iso)).size)], [t('d_first'), fmt(all[0].iso)], [t('d_last'), `${fmt(all[n - 1].iso)} · ${ago(all[n - 1].iso, today)}`], [t('d_as'), as.join(' · ')], ...(next ? [[t('d_next'), `${fmt(next.iso)} · ${ago(next.iso, today)}`]] : []),
-    ...(d.g ? [[t('d_portion'), `${fmtN(d.g)} g`]] : []), ...(d.k ? [[t('d_kcal'), `${fmtN(d.k)} kcal`]] : []), ...(tags.length ? [[t('d_tags'), tags.join(', ')]] : []), ...(S.lang !== 'et' ? [[t('d_orig'), d.n]] : [])];
+    ...(d.g ? [[t('d_portion'), `${fmtN(d.g)} g`]] : []), ...(d.k ? [[t('d_kcal'), `${fmtN(d.k)} kcal`]] : []), ...(tags.length ? [[t('d_tags'), tags.join(', ')]] : []), ...(S.lang !== 'et' ? [[t('d_orig'), d.n]] : []), ...(d.a && d.a.length ? [[t('d_alt'), d.a.join(', ')]] : [])];
   return `<div class="det" id="det-${d.id}"><dl>${dl.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
     <div class="yr">${esc(t('d_wd'))}</div><div class="bars">${wd.map((c, k) => `<span>${esc(t('wd')[k])}</span><span class="tr"><i style="width:${(c / mx * 100).toFixed(0)}%"></i></span><span class="num">${c}</span>`).join('')}</div>
     <div class="yr">${esc(t('d_dates'))}</div>${[...years.entries()].sort((a, b) => b[0] - a[0]).map(([y, os]) => `<div class="yr">${y}/${String(y + 1).slice(2)}</div><div class="dates">${os.slice().reverse().map((o) => `<span class="${o.kind}${o.role}" title="${esc(t('k_' + o.kind + '2') + ': ' + t('as_' + o.role))}">${esc(fmt(o.iso))}</span>`).join('')}</div>`).join('')}</div>`;
@@ -259,7 +265,7 @@ function allHtml(P, today) {
 function pageHtml(P, today) {
   const w = P.weeks, first = w.length ? w[0][1] : today, last = w.length ? w[w.length - 1][2] : today;
   return `<header><div class="t"><a class="back" href="./">← ${esc(t('back'))}</a><h1>${esc(t('title'))}</h1>
-      <p class="sub">${esc(t('sub', { w: new Set(w.map((x) => dayN(x[1]) - wdOf(x[1]))).size, a: fmt(first), b: fmt(last), n: P.dishes.length }))}</p></div>
+      <p class="sub">${esc(t('sub', { w: new Set(w.map((x) => dayN(x[1]) - wdOf(x[1]))).size, a: fmt(first), b: fmt(last), n: P.dishes.filter((d) => d.occ.some((o) => o.role !== 's')).length }))}</p></div>
     <div class="seg" role="group" aria-label="Keel / Language">${LANGS.map((l) => `<button data-lang="${l}" lang="${l}" class="${S.lang === l ? 'on' : ''}" aria-pressed="${S.lang === l}">${LABEL[l]}</button>`).join('')}</div></header>
     ${todayHtml(P, today)}${factsHtml(facts(P, today))}${listsHtml(P, today)}${allHtml(P, today)}
     <p class="note">${esc(t('note', { d: fmt(first) }))}</p>`;

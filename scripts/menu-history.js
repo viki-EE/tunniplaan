@@ -3,12 +3,15 @@
 // built from the menu archive (archive/menus/, every week since the first PDF found) plus the weeks on the site now.
 // → data/menu-history.json: { builtAt, weeks: [[kind, from, to]], days: { "2026-12-07": kcal }, dishes: [{ n, tr, t, g, k, s }] }
 //   s = when it was served: "261207lm" = 2026-12-07, l(unch)/a(fter-school group), m(ain)/v(alternative)/s(ide).
-// Spellings of one dish ("Kodune praad", "Kodunepraad", "Keedetu pasta") are one dish under its most used spelling.
+// Spellings of one dish ("Kodune praad", "Kodunepraad", "Keedetu pasta") are one dish under its latest spelling.
 const fs = require('fs'), path = require('path');
 const menu = require('./menu.js'), i18n = require('./menu-i18n.js');
 
 const ROOT = path.join(__dirname, '..'), DIR = path.join(ROOT, 'archive', 'menus');
-const fold = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9%]/g, '');
+const fold = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9%]/g, '');
+// the key a dish is known by: its name folded, without "Ahjus" (in the oven): "Ahjus küpsetatud kanakintsuliha" is
+// "Küpsetatud kanakintsuliha"
+const keyOf = (name) => fold(String(name).replace(/^\s*ahjus\s+/i, ''));
 // one letter more or less in a long name, same start ("Hapuoorekaste" → "Hapukoorekaste"); never a changed letter
 // ("Kana-riisisupp" and "Kala-riisisupp" are two dishes)
 function oneMore(a, b) {
@@ -50,32 +53,41 @@ function build(current) {
       const side = (x) => (withK && x.kcal == null) || /\bvalik\b|salatikaste|seemnesegu/i.test(x.name);
       ds.forEach((x, i) => {
         if (!x || typeof x !== 'object' || !x.name) return;
-        const key = fold(x.name); if (!key) return;
+        const key = keyOf(x.name); if (!key) return;
         let e = byKey.get(key);
-        if (!e) byKey.set(key, (e = { key, names: {}, tr: [], t: new Set(), g: [], k: [], s: [] }));
-        e.names[x.name] = (e.names[x.name] || 0) + 1;
+        if (!e) byKey.set(key, (e = { key, names: {}, last: {}, tr: [], t: new Set(), g: [], k: [], s: [] }));
+        e.names[x.name] = (e.names[x.name] || 0) + 1; if (!(e.last[x.name] >= date)) e.last[x.name] = date;
         if (x.tr) e.tr.push(x.tr); (x.tags || []).forEach((c) => e.t.add(c)); e.g.push(x.g); e.k.push(x.kcal);
         e.s.push(date.slice(2).replace(/-/g, '') + (w.kind === 'lunch' ? 'l' : 'a') + (x.alt ? (side(x) ? 's' : 'v') : i === mainAt ? 'm' : 's'));
       });
     });
   }
-  // one dish under its spellings: one letter more or less in a long name joins the more served one
+  // one dish under its spellings: one letter more or less in a long name, or the same dish in other words (its
+  // translation is the same in English, or in both Russian and Ukrainian: "Köögiviljasupp" and "Juurviljasupp",
+  // "Kala-tillikaste" and "Kalakaste tilliga") joins
+  // the more served one
   const all = [...byKey.values()].sort((a, b) => b.s.length - a.s.length);
+  const tr = (e, l) => { const t = e.tr.find((x) => x && x[l] && x[l].name); const v = t ? t[l].name.toLowerCase().replace(/[^\p{L}\p{N}%]/gu, '') : ''; return v && v !== e.key ? v : ''; };
+  const one = (o, e, l) => !!tr(o, l) && tr(o, l) === tr(e, l);
+  const same = (o, e) => oneMore(o.key, e.key) || one(o, e, 'en') || (one(o, e, 'ru') && one(o, e, 'uk'));
   for (let i = all.length - 1; i >= 0; i--) {
-    const j = all.findIndex((o, k) => k !== i && o.s.length >= all[i].s.length && oneMore(o.key, all[i].key));
+    const j = all.findIndex((o, k) => k < i && same(o, all[i]));
     if (j < 0) continue;
     const o = all[j], e = all[i];
-    for (const [n, c] of Object.entries(e.names)) o.names[n] = (o.names[n] || 0) + c;
+    for (const [n, c] of Object.entries(e.names)) { o.names[n] = (o.names[n] || 0) + c; if (!(o.last[n] >= e.last[n])) o.last[n] = e.last[n]; }
     o.tr.push(...e.tr); e.t.forEach((c) => o.t.add(c)); o.g.push(...e.g); o.k.push(...e.k); o.s.push(...e.s);
     all.splice(i, 1);
   }
   const dishes = all.map((e) => {
-    const n = Object.entries(e.names).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0];
+    // shown under the spelling the caterer used last (what today's menu says), the others listed
+    const sp = Object.entries(e.names).sort((a, b) => b[0] in e.last && a[0] in e.last && e.last[b[0]] !== e.last[a[0]] ? e.last[b[0]].localeCompare(e.last[a[0]]) : b[1] - a[1] || a[0].localeCompare(b[0])), n = sp[0][0];
     const tr = e.tr[e.tr.length - 1] || {};
-    return { n, tr: Object.fromEntries(Object.entries(tr).map(([l, v]) => [l, v.name])), t: [...e.t].sort(), g: median(e.g), k: median(e.k), s: [...new Set(e.s)].sort() };
+    const o = { n, tr: Object.fromEntries(Object.entries(tr).map(([l, v]) => [l, v.name])), t: [...e.t].sort(), g: median(e.g), k: median(e.k), s: [...new Set(e.s)].sort() };
+    const other = sp.slice(1).map(([x]) => x).slice(0, 6); if (other.length) o.a = other; // its other spellings
+    return o;
   }).sort((a, b) => b.s.length - a.s.length || a.n.localeCompare(b.n, 'et'));
   return { builtAt: new Date().toISOString(), weeks: ws.map((w) => [w.kind, w.from, w.to]), days, dishes };
 }
 
-module.exports = { build, fold, oneMore };
+module.exports = { build, fold, keyOf, oneMore };
 if (require.main === module) { const h = build(null); console.log(`${h.weeks.length} weeks, ${Object.keys(h.days).length} lunch days, ${h.dishes.length} dishes`); }
