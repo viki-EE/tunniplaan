@@ -77,14 +77,13 @@ function genR() {
     const start = new Date(t0);
     for (let k = 0; k < 8; k++) {
       const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + k), dIso = isoOf(d), wd = (d.getDay() + 6) % 7;
-      if (wd > 4) continue;
-      for (let m = 7 * 60; m <= 17 * 60 + 30; m += 10) {
+      for (let m = 0; m < 24 * 60; m += 10) { // round the clock, weekends too: nights and evenings must not show a lesson as now
         const tm = `${dIso}T${pad(Math.floor(m / 60))}:${pad(m % 60)}:00`, at = new Date(tm).getTime();
         if (at < start.getTime()) continue;
         A.at(tm);
         const p = A.probe();
         const msOf = (mm) => (mm == null ? 0 : new Date(d.getFullYear(), d.getMonth(), d.getDate(), Math.floor(mm / 60), mm % 60).getTime());
-        if (!p.off && (p.live || p.title)) c.probes.push({ t: tm, at, live: p.live, title: p.title, then: p.then, endAt: msOf(p.end), cendAt: msOf(p.cend), nextAt: msOf(p.next) });
+        c.probes.push({ t: tm, at, live: p.live, title: p.title, then: p.then, endAt: msOf(p.end), cendAt: msOf(p.cend), nextAt: msOf(p.next) });
         // whole-day widget at 07:00 and after school
         if (m === 7 * 60 || m === 16 * 60 + 30) {
           // the day of the next lesson that hasn't ended: today if one is still to come, else the next school day with lessons

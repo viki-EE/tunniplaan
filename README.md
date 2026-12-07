@@ -82,11 +82,11 @@ Quick ones run before every deploy: `node test/<name>.test.js` for api, menu, ne
 - **api / menu / news**: EduPage scraping and clean-up, menu PDFs (including a blocked menu page), the news copy and its search
 - **ui-smoke**: every view and the main clicks on a small fake page, and a first visit opening in Estonian
 - **lint**: translations complete in 4 languages, every button wired, design rules, colour contrast, school data against the timetable, Android resources
-- **school-day / year**: the whole school (every class, teacher and room) through a day and through every day of the school year: breaks, holidays, the 12th-grade spring break, daylight saving, app reminders
+- **school-day / year**: the whole school (every class, teacher and room) round the clock, nights, evenings, weekends and days off included, and through every day of the school year: breaks, holidays, the 12th-grade spring break, daylight saving, app reminders
 - **ics**: calendar files checked against the calendar standard and, date by date, against what the page shows
 - **fuzz**: hundreds of random (and hostile) schools and damaged menu PDFs; nothing breaks, nothing is left unescaped
 - **out**: every print and image for every class, teacher and room in 4 languages: every lesson, date and dish on it, nothing outside the picture, readable QR codes
-- **android**: the app's widgets on a plain JVM, fed with the page's real data, must show what the page shows
+- **android**: the app's widgets on a plain JVM, fed with the page's real data, must show what the page shows, every 10 minutes round the clock
 - **browser**: every view and sheet at 280–1920 px, 100–160 %, light and dark, website and app; accessibility, contrast, offline, printing, speed
 - **clicks**: a simulated visitor presses every button on every screen (phone, computer and app), then presses at random
 - **mutate**: deliberate bugs that the tests must catch

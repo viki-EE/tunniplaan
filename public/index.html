@@ -1504,7 +1504,7 @@ function weekView(ls) {
 function liveTarget() {
   const P = DATA.periods, { day, min } = nowInfo();
   if (S.live.day !== null && S.live.period !== null) return { day: S.live.day, period: S.live.period, auto: false, closed: false };
-  if (day < 5 && !offOn(iso(nowDate()))) {
+  if (day < 5 && !schoolShut(iso(nowDate()))) {
     // the night before: closed, today's first period (it's "next" only from half an hour before it starts)
     if (P.length && min < mins(P[0].start) - 30) return { day, period: 0, auto: true, closed: true };
     const idx = P.findIndex((p) => min < mins(p.end)); // current period, or next one during a break
@@ -1523,10 +1523,10 @@ function wholeBusy(classId, ls) {
   }
   return parts.size >= 2;
 }
-function occupancy(type, day, period) {
-  const k = KEY[type], map = new Map();
+function occupancy(type, day, period, date) { // date: today's, for "now" (breaks and holidays); without it the usual week
+  const k = KEY[type], map = new Map(), D = date ? schoolDay(date) : null;
   for (const l of DATA.lessons) {
-    if (!visible(l) || l.d !== day || period < l.p || period >= l.p + l.n) continue;
+    if (l.d !== day || period < l.p || period >= l.p + l.n || !(D ? visW(l) && lessonOnDay(l, D) : visible(l))) continue;
     for (const id of l[k]) { if (!map.has(id)) map.set(id, []); map.get(id).push(l); }
   }
   return map;
@@ -1548,7 +1548,7 @@ function liveView() {
   renderLiveList();
 }
 function renderLiveList() {
-  const tg = liveTarget(), L = S.live, occ = occupancy(L.type, tg.day, tg.period), q = fold(L.q);
+  const tg = liveTarget(), L = S.live, occ = occupancy(L.type, tg.day, tg.period, tg.auto && !tg.closed ? iso(nowDate()) : null), q = fold(L.q);
   const list = DATA[L.type === 'class' ? 'classes' : L.type + 's'].filter((x) => !q || fold(x.short + ' ' + x.name).includes(q));
   let busy = 0, free = 0, h = '';
   for (const x of list) {
@@ -3165,18 +3165,20 @@ function eventsView() {
 
 /* ---- staff ---- */
 function staffBody() {
-  const st = nowInfo(), td = st.day, q = fold(S.staffQ), P = DATA.periods;
+  const st = nowInfo(), td = st.day, q = fold(S.staffQ), P = DATA.periods, dIso = iso(st.date), shut = td < 5 ? schoolShut(dIso) : null; // a holiday or a break for everyone
   const by = new Map(DATA.teachers.map((x) => [x.id, { t: x, days: [[], [], [], [], []] }]));
   for (const l of DATA.lessons) { if (!visible(l)) continue; for (const id of l.t) { const r = by.get(id); if (r) r.days[l.d].push(l); } }
+  const D = schoolDay(dIso), todayLs = td < 5 ? DATA.lessons.filter((l) => l.d === td && visW(l) && lessonOnDay(l, D)) : []; // today: during a break only the grades that have school
   const rows = [...by.values()].map((r) => {
-    const L = td < 5 ? r.days[td] : [], cur = L.find((l) => { const [s, e] = lspan(l); return st.min >= s && st.min < e; });
-    return { ...r, cur, state: td > 4 ? 'weekend' : !L.length ? 'off' : cur ? 'busy' : 'present' };
+    const L = todayLs.filter((l) => l.t.includes(r.t.id)), cur = L.find((l) => { const [s, e] = lspan(l); return st.min >= s && st.min < e; });
+    const a = L.length ? Math.min(...L.map((l) => lspan(l)[0])) : 0, z = L.length ? Math.max(...L.map((l) => lspan(l)[1])) : 0;
+    return { ...r, cur, a, z, state: td > 4 ? 'weekend' : shut ? 'shut' : !L.length ? 'off' : cur ? 'busy' : 'present' };
   });
-  const cnt = (f) => rows.filter(f).length, present = cnt((r) => r.state === 'present' || r.state === 'busy'), off = cnt((r) => r.state === 'off'), busy = cnt((r) => r.state === 'busy');
-  const f = S.staffF, shown = rows.filter((r) => (!q || fold(r.t.name + ' ' + r.t.short).includes(q)) && (f === 'all' || (f === 'present' && (r.state === 'present' || r.state === 'busy')) || (f === 'off' && r.state === 'off') || (f === 'busy' && r.state === 'busy')));
+  const cnt = (f) => rows.filter(f).length, present = cnt((r) => r.state === 'present' || r.state === 'busy'), off = cnt((r) => r.state !== 'present' && r.state !== 'busy') /* weekends and days off: nobody has lessons */, busy = cnt((r) => r.state === 'busy');
+  const f = S.staffF, shown = rows.filter((r) => (!q || fold(r.t.name + ' ' + r.t.short).includes(q)) && (f === 'all' || (f === 'present' && (r.state === 'present' || r.state === 'busy')) || (f === 'off' && r.state !== 'present' && r.state !== 'busy') || (f === 'busy' && r.state === 'busy')));
   const kpi = (n, l) => `<div class="kpi"><b>${n}</b><span>${esc(l)}</span></div>`;
   const cell = (L, d) => { if (!L.length) return `<td class="off ${d === td ? 'today' : ''}">—</td>`; const a = Math.min(...L.map((l) => lspan(l)[0])), b = Math.max(...L.map((l) => lspan(l)[1])); return `<td class="${d === td ? 'today' : ''}"><span class="nw">${fmt(a)}–${fmt(b)}</span> <span class="nw">· ${L.reduce((x, l) => x + l.n, 0)}</span></td>`; };
-  const now = (r) => r.state === 'busy' ? `<span class="nowdot"></span>${esc(t('st_in', { r: r.cur.r.map((id) => IDX.room[id] && IDX.room[id].short).filter(Boolean).join(', ') || '?', c: r.cur.c.map((id) => IDX.class[id] && IDX.class[id].short).filter(Boolean).join(', ') || '' }))}` : r.state === 'present' ? esc(t('st_idle')) : r.state === 'off' ? esc(t('st_noday')) : esc(t('st_weekend'));
+  const now = (r) => r.state === 'busy' ? `<span class="nowdot"></span>${esc(t('st_in', { r: r.cur.r.map((id) => IDX.room[id] && IDX.room[id].short).filter(Boolean).join(', ') || '?', c: r.cur.c.map((id) => IDX.class[id] && IDX.class[id].short).filter(Boolean).join(', ') || '' }))}` : r.state === 'present' ? esc(st.min < r.a ? t('bus_first', { t: fmt(r.a) }) : st.min >= r.z ? t('pill_day_done') : t('st_idle')) : r.state === 'off' ? esc(t('st_noday')) : r.state === 'shut' ? esc(shut.title) : esc(t('st_weekend'));
   return `<div class="kpis" style="margin-bottom:12px">${kpi(rows.length, t('st_k_total'))}${kpi(present, t('st_k_present'))}${kpi(off, t('st_k_off'))}${kpi(busy, t('st_k_busy'))}</div>
     <div class="card" style="padding:8px 12px;overflow:auto"><table class="stt"><tr><th>${esc(t('type_teacher'))}</th>${[0, 1, 2, 3, 4].map((d) => `<th class="${d === td && S.wk === 0 ? 'today' : ''}">${esc(t('d_short')[d])}</th>`).join('')}<th>${esc(t('st_now'))}</th></tr>
     ${shown.map((r) => `<tr class="row" data-go="teacher:${esc(r.t.id)}"><td><b><a class="lk" href="#teacher:${esc(r.t.id)}">${esc(ename({ type: 'teacher', ...r.t }))}</a></b></td>${r.days.map(cell.bind(null)).join('')}<td>${now(r)}</td></tr>`).join('')}</table></div>`;
@@ -3412,7 +3414,7 @@ function bagHtml(items, dIso, gym) {
     ${due.length ? `<div class="due"><b>${esc(t('bag_due'))}:</b> ${due.map((e) => `<span class="pill">${evIcon(e)} ${esc(e.title)}</span>`).join('')}</div>` : ''}<div class="note" style="margin-top:8px">${esc(t('bag_tip'))}</div></div>`;
 }
 function bellsHtml() {
-  const P = DATA.periods, { min } = nowInfo();
+  const P = DATA.periods, { min: now, day, date } = nowInfo(), min = day < 5 && !schoolShut(iso(date)) ? now : -1; // no period is on at weekends and on days off
   let rows = '', prev = null;
   P.forEach((p, i) => {
     const a = mins(p.start), b = mins(p.end), on = min >= a && min < b;
@@ -3776,6 +3778,16 @@ function withSel(sel, fn) { const o = S.sel; S.sel = sel; try { return fn(); } f
 function isoWeek(d) { const x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), n = x.getUTCDay() || 7; x.setUTCDate(x.getUTCDate() + 4 - n); return Math.ceil(((x - Date.UTC(x.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7); }
 // school-wide: a holiday or break today (a break with exceptions still counts here; the note says who has school)
 function schoolOff(d) { const wd = new Date(d + 'T12:00:00').getDay(); if (wd === 0 || wd === 6) return null; return allEvents().find((e) => (e.type === 'holiday' || e.type === 'break') && e.date <= d && d <= (e.end || e.date)) || null; }
+// The whole school on date d, whatever is selected (Live, Teachers, bells, "the school right now"): the public holiday or
+// break that closes it (weekends: null, callers check the weekday), and whether lesson l is on: during a break only the
+// grades it leaves out have lessons (12th grade in the spring break). Own events don't close the school.
+function schoolDay(d) {
+  const ev = allEvents().filter((e) => !EV.includes(e) && (e.type === 'holiday' || e.type === 'break') && e.date <= d && d <= (e.end || e.date));
+  const part = ev.find((e) => e.except);
+  return { shut: ev.find((e) => !e.except) || null, only: part ? part.except : null };
+}
+const schoolShut = (d) => schoolDay(d).shut;
+const lessonOnDay = (l, D) => !D.shut && (!D.only || l.c.some((id) => D.only.includes(gradeOfClass(id))));
 function bellState() {
   const P = DATA.periods, { day, min } = nowInfo(), d = iso(nowDate()), off = day > 4 ? { weekend: true } : schoolOff(d);
   const sp = P.map((p, i) => ({ i, name: p.name || String(i), a: mins(p.start), b: mins(p.end) }));
@@ -3874,8 +3886,8 @@ function homeCoursesHtml() {
 function homeSchoolHtml() {
   const tg = liveTarget(); if (tg.closed || !tg.auto) return '';
   const p = DATA.periods[tg.period], { min } = nowInfo(), on = min >= mins(p.start);
-  const busy = (type) => occupancy(type, tg.day, tg.period).size;
-  const c = [...occupancy('class', tg.day, tg.period)].filter(([id, ls]) => wholeBusy(id, ls)).length, r = DATA.rooms.length - busy('room'), te = busy('teacher');
+  const today = iso(nowDate()), busy = (type) => occupancy(type, tg.day, tg.period, today).size;
+  const c = [...occupancy('class', tg.day, tg.period, today)].filter(([id, ls]) => wholeBusy(id, ls)).length, r = DATA.rooms.length - busy('room'), te = busy('teacher');
   if (!c) return ''; // late periods that only a few groups have
   const k = (n, l) => `<span class="hk"><b>${n}</b><small>${esc(l)}</small></span>`;
   return `<h2 class="hh">${ic('live', 's')}${esc(t('home_school'))}</h2><button class="card hschool" data-act="homelive"><small>${on ? '' : esc(t('h_then')) + ' · '}${esc(t('home_period', { n: p.name || tg.period }))} · ${fmt(mins(p.start))}–${fmt(mins(p.end))}</small><span class="hks">${k(c + '/' + DATA.classes.length, t('home_busy_c'))}${k(r, t('home_free_r'))}${k(te, t('home_busy_t'))}</span></button>`;

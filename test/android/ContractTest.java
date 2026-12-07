@@ -80,6 +80,14 @@ public class ContractTest {
                     ok(p.optString("title").equals(title) && lbl.startsWith(Schedule.load(ctx).str("now", "Now")), name + " " + at + ": now \"" + title + "\" (" + lbl + "), page \"" + p.optString("title") + "\"");
                 } else if (p.optString("title").length() > 0) {
                     ok(p.optString("title").equals(title) && !lbl.startsWith(d.str("now", "Now")), name + " " + at + ": next \"" + title + "\" (" + lbl + "), page \"" + p.optString("title") + "\"");
+                } else {
+                    // nothing more today on the page (night, after school, weekend, a day off): no widget says "now", and no bell counts down
+                    RemoteViews nv0 = NextWidget.build(ctx), bv0 = BellWidget.build(ctx);
+                    String nl0 = nv0.get(R.id.nlbl);
+                    ok((lbl == null || !lbl.startsWith(d.str("now", "Now"))) && (nl0 == null || !nl0.startsWith(d.str("now", "Now"))),
+                            name + " " + at + ": a widget says now (\"" + lbl + "\" / \"" + nl0 + "\") while the page has nothing on");
+                    ok(bv0.vis.getOrDefault(R.id.btimer, 0) == 8, name + " " + at + ": the bell counts down while the page has nothing more today");
+                    continue;
                 }
                 // small "where next" widget: the same lesson, its room big (or the subject when the rooms are long)
                 RemoteViews nv = NextWidget.build(ctx);

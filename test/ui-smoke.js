@@ -177,7 +177,7 @@ async function run(name, env, fn) {
     assert.ok(E.get('busline').innerHTML.includes('33'), 'day view bus line picks latest on-time departure');
     // staff
     E.click('act', { act: 'view', v: 'staff' }); assert.ok(view().includes('stt') && view().includes('Rea Lillemets'), 'staff table');
-    assert.ok(view().includes(E.ev("t('st_idle')")) && view().includes('nowdot'), 'present / in-lesson states');
+    assert.ok((view().includes(E.ev("t('st_idle')")) || view().includes(E.ev("t('bus_first', { t: '' })").trim())) && view().includes('nowdot'), 'present (between lessons or first lesson later) / in-lesson states');
     E.click('act', { act: 'stafff', f: 'off' }); assert.ok(!view().includes('Mari Tamm'), 'Mari has lessons today');
     // events + holidays
     assert.ok(E.ev("allEvents().some(e=>e.date==='2026-12-24'&&e.type==='holiday')") && E.ev("allEvents().some(e=>e.date==='2027-03-26')"), 'holidays incl. Good Friday 2027 (Easter 28 Mar)');
