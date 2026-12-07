@@ -55,6 +55,34 @@ const { startMock, setEnv } = require('./mock');
     assert.ok(menu.checkWeek({ ...wk7, ...menu.parseTable(crooked) }, crooked).some((p) => /^Mon: dishes add up to/.test(p)), 'a column read crooked');
     assert.ok(menu.checkWeek({ ...wk7, days: [['Kogus, g Rasvad, g Valgud, g', 'Supp'], ['Supp'], [], ['Supp 1 2 3,5 4,5'], ['Supp']] }).length === 3, 'header, empty day, numbers as a dish');
     assert.deepEqual(menu.checkWeek({ from: '2027-03-22', to: '2027-03-26', days: [['Supp'], ['Supp'], ['Supp'], ['Supp'], []] }), [], 'Good Friday: no lunch, not a problem');
+    // the layout may shift again: each real PDF, rewritten in the ways it has changed or could (header on the weekday's line
+    // or its own, capitals, dates, "Kokku:" or "Kokku", page breaks, wider/tabbed columns, grade lines or none, CRLF),
+    // must read exactly the same
+    {
+      const WD = /^(\s*)(Esmaspäev|Teisipäev|Kolmapäev|Neljapäev|Reede)\b(.*)$/i, HEAD = 'Kogus, g      Rasvad, g     Valgud, g     Süsivesikud, g     Kcal';
+      const sig = (r) => r && JSON.stringify({ k: r.kcal, d: r.days.map((d) => d.map((x) => [x.name, x.alt, x.kcal, x.g, x.tags])) });
+      const V = {
+        'header on the weekday line': (t) => t.split('\n').filter((l) => !(/Kogus/.test(l) && !WD.test(l))).map((l) => (WD.test(l) && !/Kogus/.test(l) ? l.replace(/\s*$/, '   ' + HEAD) : l)).join('\n'),
+        'header on its own line': (t) => t.split('\n').map((l) => { const x = l.match(WD); return x && /Kogus/.test(l) ? x[1] + x[2] + '\n' + ' '.repeat(40) + HEAD : l; }).join('\n'),
+        'weekdays in capitals': (t) => t.replace(/^(\s*)(Esmaspäev|Teisipäev|Kolmapäev|Neljapäev|Reede)\b/gim, (a, sp, w) => sp + w.toUpperCase()),
+        'weekdays with dates': (t) => { let i = 0; return t.replace(/^(\s*)(Esmaspäev|Teisipäev|Kolmapäev|Neljapäev|Reede)\b/gim, (a, sp, w) => `${sp}${w} ${7 + i++}.12`); },
+        '"Kokku" without a colon': (t) => t.replace(/^(\s*)Kokku:/gm, '$1Kokku'),
+        '"Kokku:" with a colon': (t) => t.replace(/^(\s*)Kokku(\s)/gm, '$1Kokku:$2'),
+        'a page break before each day': (t) => t.replace(/^(\s*)(Teisipäev|Kolmapäev|Neljapäev|Reede)\b/gim, '\f$1$2'),
+        'blank lines doubled': (t) => t.replace(/\n\n/g, '\n\n\n'),
+        'columns spaced wider': (t) => t.replace(/ {3,}/g, (x) => x + '    '),
+        'tabs for spaces': (t) => t.replace(/ {6,}/g, '\t\t'),
+        'a grade line above each day': (t) => t.replace(/^(\s*)(Esmaspäev|Teisipäev|Kolmapäev|Neljapäev|Reede)\b/gim, '                         4.-9. klass\n$1$2'),
+        'no grade lines': (t) => t.split('\n').filter((l) => !/^\s*\d{1,2}\.\s*-\s*\d{1,2}\.\s*klass\s*$/i.test(l)).join('\n'),
+        'Windows line ends': (t) => t.replace(/\n/g, '\r\n'),
+      };
+      let n = 0;
+      for (const f of ['koolilouna-30_11-04_12_2026.txt', 'pikapaev-01_12-04_12_2026.txt', 'koolilouna-07_12-11_12_2026.txt', 'pikapaev-07_12-11_12_2026.txt']) {
+        const t = rd(f), base = sig(menu.parseTable(t));
+        for (const [name, fn] of Object.entries(V)) { const v = fn(t); if (v === t) continue; n++; assert.equal(sig(menu.parseTable(v)), base, `${f}: ${name}`); }
+      }
+      assert.ok(n >= 40, `${n} layout variants`);
+    }
     // the caterer's typo in the week's average row ("Nädala keslmine:", 07–11.12.2026) is not a dish
     const typo = menu.parseTable(require('fs').readFileSync(require('path').join(__dirname, 'fixtures/pikapaev-01_12-04_12_2026.txt'), 'utf8').replace('Nädala keskmine:', 'Nädala keslmine:'));
     assert.deepEqual(typo, pk, '"Nädala keslmine" read like "Nädala keskmine"');
