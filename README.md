@@ -16,7 +16,7 @@ A faster, friendlier way to read the [Õismäe Gümnaasium EduPage timetable](ht
 - **Meet**: compare classes and teachers to find common free time.
 - **Söökla**: this week's school lunch and after-school group menu, day by day, read from the PDFs on the [school's menu page](https://www.tallinn.ee/et/oismae-gumnaasium/sookla-menuu) and translated to English, Russian and Ukrainian. Tap a dish for kcal, protein, fat, carbs and allergens. Mark your allergens and dishes that contain them are flagged (on the page and in the app's menu widget).
 - **Events**: school breaks, public holidays, national exams (9th and 12th grade) and trimester ends are built in. You can add your own tests, homework or trips; they stay on your device, and you can send one to classmates as a link.
-- **Bus**: routes from your address to the first lesson and back, and live departures from Kullerkupu, Meelespea and Rukkilille (via peatus.ee).
+- **Bus**: the best bus from your address (typed, or your phone's location) to arrive in time for the first lesson, or home after the last one, with other options and a Google Maps link; live departures from Kullerkupu, Meelespea and Rukkilille, nearest stop first (via peatus.ee).
 - **Weather** for the trip to school and back, with what-to-wear tips.
 - **Courses** (grades 10–12): when each subject's course ends, from the school's 2026/27 table and the class's lessons a week.
 - **School info**: the class teacher and their room under a class's name; a sheet with library and nurse hours, the canteen, the after-school group and contacts.

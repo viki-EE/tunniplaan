@@ -239,18 +239,28 @@ async function getJson(url, init = {}) {
   return json;
 }
 
+// "Õismäe tee 12, Väike-Õismäe, Tallinn" from OpenStreetMap's address parts (its display_name starts "12, Õismäe tee, …")
+function addrLabel(r) {
+  const a = r.address || {}, street = a.road || a.pedestrian || a.footway || a.path || a.square || '', area = a.suburb || a.quarter || a.neighbourhood || a.city_district || a.village || '';
+  const first = street ? street + (a.house_number ? ' ' + a.house_number : '') : r.name || '', city = a.city || a.town || a.municipality || '';
+  const parts = [first, area, city].filter((x, i, xs) => x && xs.indexOf(x) === i);
+  return parts.length ? parts.join(', ') : String(r.display_name || '').split(',').slice(0, 3).join(',').trim();
+}
+async function reverseGeocode(lat, lon) {
+  const r = await getJson(`${GEOCODE_BASE}/reverse?lat=${lat}&lon=${lon}&format=jsonv2&addressdetails=1&zoom=18&accept-language=et`);
+  return r && !r.error ? [{ label: addrLabel(r), lat, lon }] : [];
+}
 const geoCache = new Map();
 let geoChain = Promise.resolve();
 function geocode(q) {
   const key = q.trim().toLowerCase();
   if (geoCache.has(key)) return Promise.resolve(geoCache.get(key));
-  const url = `${GEOCODE_BASE}/search?q=${encodeURIComponent(q)}&format=jsonv2&limit=6&countrycodes=ee&accept-language=et&viewbox=24.45,59.55,25.05,59.30`;
+  const url = `${GEOCODE_BASE}/search?q=${encodeURIComponent(q)}&format=jsonv2&addressdetails=1&limit=6&countrycodes=ee&accept-language=et&viewbox=24.45,59.55,25.05,59.30`;
   const run = geoChain.then(async () => { const r = await getJson(url); await sleep(GEO_GAP); return r; });
   geoChain = run.catch(() => {});
   return run.then((rows) => {
-    const out = (Array.isArray(rows) ? rows : []).map((r) => ({
-      label: String(r.display_name || '').split(',').slice(0, 3).join(',').trim(), lat: Number(r.lat), lon: Number(r.lon),
-    })).filter((r) => Number.isFinite(r.lat) && Number.isFinite(r.lon));
+    const out = (Array.isArray(rows) ? rows : []).map((r) => ({ label: addrLabel(r), lat: Number(r.lat), lon: Number(r.lon) }))
+      .filter((r, i, xs) => Number.isFinite(r.lat) && Number.isFinite(r.lon) && xs.findIndex((y) => y.label === r.label) === i);
     geoCache.set(key, out);
     return out;
   });
@@ -386,6 +396,7 @@ const sendJson = (res, code, obj) => { res.writeHead(code, { 'Content-Type': 'ap
 async function handleApi(url, res) {
   try {
     if (url.pathname === '/api/geocode') {
+      if (url.searchParams.has('lat')) { const lat = Number(url.searchParams.get('lat')), lon = Number(url.searchParams.get('lon')); if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return sendJson(res, 400, { error: 'bad coordinates' }); return sendJson(res, 200, await reverseGeocode(lat, lon)); }
       const q = (url.searchParams.get('q') || '').trim();
       if (q.length < 3 || q.length > 200) return sendJson(res, 400, { error: 'query too short' });
       return sendJson(res, 200, await geocode(q));

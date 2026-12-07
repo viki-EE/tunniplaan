@@ -176,9 +176,19 @@ const SIM = `window.__sim = (() => {
     const CHANGES = JSON.stringify([{ at: ago(3), big: true }, { at: ago(1), added: [lesson('101')], removed: [lesson('204')] }]);
     const menu = JSON.parse(fs.readFileSync(path.join(dir, 'data', 'menu.json'), 'utf8')), lunch = menu.weeks.find((w) => w.kind === 'lunch');
     if (lunch) menu.weeks.push({ ...lunch, url: lunch.url.replace(/\.pdf$/, '-2.pdf'), from: '2026-12-07', to: '2026-12-11' });
+    // peatus.ee: trips (one on time, one late) and departures at the school's stops, so every bus control shows up
+    const OTPF = (body) => {
+      const t0 = Date.parse(NOW + '+02:00'), leg = (mode, route, from, to, s, e, hs) => ({ mode, startTime: t0 + s * 6e4, endTime: t0 + e * 6e4, duration: (e - s) * 60, distance: 300, from: { name: from }, to: { name: to }, trip: hs ? { tripHeadsign: hs } : null, route: route ? { shortName: route } : null });
+      if (/plan\(/.test(body)) return { data: { plan: { itineraries: [0, 15, 30].map((k) => ({ startTime: t0 + k * 6e4, endTime: t0 + (k + 24) * 6e4, duration: 1440, walkDistance: 500, legs: [leg('WALK', '', 'Kodu', 'Haabersti', k, k + 5), leg('BUS', k ? '36' : '21B', 'Haabersti', 'Kullerkupu', k + 5, k + 19, 'Väike-Õismäe'), leg('WALK', '', 'Kullerkupu', 'Kool', k + 19, k + 24)] })) } } };
+      const day = Math.floor(Date.parse(NOW.slice(0, 10) + 'T00:00:00+02:00') / 1000), sec = Date.parse(NOW + '+02:00') / 1000 - day, d = {};
+      for (const m of body.matchAll(/s(\d+):stop\(/g)) d['s' + m[1]] = { stoptimesWithoutPatterns: [4, 12, 25].map((k, i) => ({ scheduledDeparture: sec + k * 60, realtimeDeparture: sec + k * 60, realtime: i === 0, serviceDay: day, headsign: 'Balti jaam', trip: { route: { shortName: '36', mode: 'BUS' } } })) };
+      return { data: d };
+    };
     await ctx.route((u) => !u.href.startsWith(site.url), (r) => (/nominatim/.test(r.request().url())
-      ? r.fulfill({ contentType: 'application/json', body: JSON.stringify([{ display_name: 'Õismäe tee 12, Haabersti, Tallinn', lat: '59.413', lon: '24.646' }, { display_name: 'Õismäe tee 120, Haabersti, Tallinn', lat: '59.410', lon: '24.640' }]) })
+      ? r.fulfill({ contentType: 'application/json', body: JSON.stringify(/reverse/.test(r.request().url()) ? { address: { road: 'Kullerkupu', house_number: '7', suburb: 'Väike-Õismäe', city: 'Tallinn' } } : [{ display_name: '12, Õismäe tee, Väike-Õismäe, Haabersti linnaosa, Tallinn', address: { road: 'Õismäe tee', house_number: '12', suburb: 'Väike-Õismäe', city: 'Tallinn' }, lat: '59.413', lon: '24.646' }, { display_name: 'Õismäe tee 120, Haabersti, Tallinn', lat: '59.410', lon: '24.640' }]) })
+      : /peatus/.test(r.request().url()) ? r.fulfill({ contentType: 'application/json', body: JSON.stringify(OTPF(r.request().postData() || '')) })
       : r.abort()));
+    await ctx.route(/\/data\/meta\.json/, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ school: { lat: 59.41, lon: 24.65 }, stops: [['Kullerkupu', '01401-1', 180], ['Kullerkupu', '01701-1', 210], ['Meelespea', '01001-1', 320], ['Rukkilille', '01103-1', 450]].map(([name, code, dist]) => ({ id: 'estonia:' + code, name, code, lat: 59.41, lon: 24.65, dist })) }) }));
     await ctx.route(/\/data\/(changes|menu|timetable)\.json/, (r) => {
       const u = r.request().url();
       if (/changes/.test(u)) return r.fulfill({ contentType: 'application/json', body: CHANGES });

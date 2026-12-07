@@ -465,7 +465,25 @@ input[type=range]{accent-color:var(--acc);width:150px;height:28px}
 .leg .i{width:16px;height:16px}
 .leg.tr{background:color-mix(in srgb,var(--acc) 12%,var(--surface));color:var(--acc)}
 .legs i{font-style:normal;color:var(--faint)}
+.legs .hs{color:var(--mute);font-size:13px;margin-left:-2px}
 .stops{color:var(--mute);font-size:13px;margin-top:8px;line-height:1.5;display:flex;gap:5px;align-items:center}
+.busc h2{margin:0 0 12px}.busc h2 small{margin-left:auto;color:var(--mute);font-weight:500;font-size:13.5px;text-align:right}
+.busc .home{display:flex;gap:10px;align-items:center;padding:8px 8px 8px 12px;border-radius:var(--r-s);background:var(--surface2);font-weight:600;font-size:15px}
+.busc .home>.i{color:var(--mute);flex:none}.busc .home span{flex:1;min-width:0;overflow-wrap:anywhere}
+.busc .bustrip{margin:12px 0 0}.busc .bustrip .sel{flex:0 1 260px;min-width:0}
+.tripline{margin:10px 0 0;font-variant-numeric:tabular-nums;color:var(--mute);display:flex;gap:6px;align-items:center;flex-wrap:wrap}.tripline b{color:var(--text);font-weight:600}
+.busgrid{display:grid;gap:12px;margin-top:12px;align-items:start}.busres>.it:first-child{margin-top:0}
+@media (min-width:900px){.busgrid:has(>.busres):has(>.depc){grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+.it .tag{font-size:12.5px;font-weight:600;margin-bottom:4px}
+.it .sub{margin-top:3px;color:var(--mute);font-size:13.5px;font-variant-numeric:tabular-nums}.it .sub small{font-size:inherit;margin-left:4px;color:var(--ok)}.it .sub small.bad{color:var(--bad)}
+.it.alt{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;padding:10px 14px;margin-top:6px}
+.it.alt b{font-variant-numeric:tabular-nums;font-size:15.5px;font-weight:600}.it.alt .legs{margin:0;flex:1 1 auto}.it.alt>small{color:var(--mute);font-size:13px}.it.alt>small.bad{color:var(--bad)}
+.itmore{margin-top:4px}.itmore summary{cursor:pointer;list-style:none;display:flex;gap:6px;align-items:center;padding:10px 2px 2px;color:var(--mute);font-weight:600;font-size:14px}
+.itmore summary::-webkit-details-marker{display:none}.itmore summary .i{transition:transform .15s}.itmore[open] summary .i{transform:rotate(90deg)}.itmore .n{font-variant-numeric:tabular-nums}
+.maps{margin:10px 2px 0}.maps .lk{display:inline-flex;gap:6px;align-items:center}
+.depc .controls{margin:0 0 10px}.depc h2{margin:0}.stopseg{margin:0 0 6px}
+.depmeta{margin:2px 2px 4px;display:flex;gap:5px;align-items:center}
+.busnote{margin-top:14px;font-size:12.5px}
 .addr{display:flex;gap:8px;flex-wrap:wrap}
 .addr .txt{flex:1;min-width:min(220px,100%)}
 .controls .txt{flex:1 1 140px}
@@ -989,7 +1007,7 @@ const I18N = {
 };
 /* ---- v3 translations (new keys; ru/uk full) ---- */
 Object.assign(I18N.en, {
-  ev_t_break: 'School break', ev_t_hw: 'Homework', no_school: 'No school', hw_add: 'Add homework / test', dep_h: 'Next buses from school', dep_now: 'Now', dep_after: 'After last lesson ({t})', dep_in: '{n} min', dep_live: 'live', dep_none: 'No departures found', dep_err: 'Departures unavailable',
+  ev_t_break: 'School break', ev_t_hw: 'Homework', no_school: 'No school', hw_add: 'Add homework / test', dep_h: 'Next buses from school', dep_now: 'Now', dep_after: 'After school {t}', dep_in: '{n} min', dep_live: 'live', dep_none: 'No departures found', dep_err: 'Departures unavailable',
   staff: 'Staff', events: 'Events', bus: 'Bus', type_group: 'Group', brand_sub: 'Timetable',
   wk_prev: 'Previous week', wk_next: 'Next week', x_periods: '{n} periods in a row', t_off: 'Probably not at school that day.', off_days: 'No lessons: {d}', brk_lunch: '{n} min break',
   grp_h: 'My groups', grp_all: 'Everyone',
@@ -1009,7 +1027,7 @@ Object.assign(I18N.en, {
   k_weeks: 'Previous / next week', k_more: 'Events · Bus · Staff', k_zoom: 'Smaller / larger interface',
 });
 Object.assign(I18N.et, {
-  ev_t_break: 'Koolivaheaeg', ev_t_hw: 'Kodutöö', no_school: 'Koolivaba päev', hw_add: 'Lisa kodutöö / kontrolltöö', dep_h: 'Järgmised bussid koolist', dep_now: 'Praegu', dep_after: 'Pärast viimast tundi ({t})', dep_in: '{n} min', dep_live: 'reaalajas', dep_none: 'Väljumisi ei leitud', dep_err: 'Väljumised pole saadaval',
+  ev_t_break: 'Koolivaheaeg', ev_t_hw: 'Kodutöö', no_school: 'Koolivaba päev', hw_add: 'Lisa kodutöö / kontrolltöö', dep_h: 'Järgmised bussid koolist', dep_now: 'Praegu', dep_after: 'Pärast kooli {t}', dep_in: '{n} min', dep_live: 'reaalajas', dep_none: 'Väljumisi ei leitud', dep_err: 'Väljumised pole saadaval',
   staff: 'Õpetajad', events: 'Sündmused', bus: 'Buss', type_group: 'Grupp', brand_sub: 'Tunniplaan',
   wk_prev: 'Eelmine nädal', wk_next: 'Järgmine nädal', x_periods: '{n} tundi järjest', t_off: 'Tõenäoliselt pole sel päeval koolis.', off_days: 'Tunde pole: {d}', brk_lunch: '{n} min vahetund',
   grp_h: 'Minu grupid', grp_all: 'Kõik',
@@ -1029,7 +1047,7 @@ Object.assign(I18N.et, {
   k_weeks: 'Eelmine / järgmine nädal', k_more: 'Sündmused · Buss · Õpetajad', k_zoom: 'Väiksem / suurem liides',
 });
 I18N.ru = {
-  ev_t_break: 'Каникулы', ev_t_hw: 'Домашнее задание', no_school: 'Нет занятий', hw_add: 'Добавить ДЗ / контрольную', dep_h: 'Ближайшие автобусы от школы', dep_now: 'Сейчас', dep_after: 'После последнего урока ({t})', dep_in: '{n} мин', dep_live: 'онлайн', dep_none: 'Отправлений нет', dep_err: 'Отправления недоступны',
+  ev_t_break: 'Каникулы', ev_t_hw: 'Домашнее задание', no_school: 'Нет занятий', hw_add: 'Добавить ДЗ / контрольную', dep_h: 'Ближайшие автобусы от школы', dep_now: 'Сейчас', dep_after: 'После уроков {t}', dep_in: '{n} мин', dep_live: 'онлайн', dep_none: 'Отправлений нет', dep_err: 'Отправления недоступны',
   brand_sub: 'Расписание', search_ph: 'Класс, учитель, кабинет или предмет…', day: 'День', week: 'Неделя', live: 'Сейчас', stats: 'Статистика', meet: 'Встреча', staff: 'Учителя', events: 'События', bus: 'Автобус',
   d_short: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт'], d_long: ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница'],
   type_class: 'Класс', type_teacher: 'Учитель', type_room: 'Кабинет', type_subject: 'Предмет', type_group: 'Группа', t_classes: 'Классы', t_teachers: 'Учителя', t_rooms: 'Кабинеты',
@@ -1059,7 +1077,7 @@ I18N.ru = {
   st_scale: 'Размер интерфейса', st_wide: 'На всю ширину', st_wide_d: 'Использовать весь экран', st_print: 'Цвета печати', st_print_c: 'Цветная', st_print_bw: 'Чёрно-белая', st_pal: 'Цвета предметов', pal_vivid: 'Яркие', pal_pastel: 'Пастельные', pal_cb: 'Для дальтоников', pal_mono: 'Моно',
 };
 I18N.uk = {
-  ev_t_break: 'Канікули', ev_t_hw: 'Домашнє завдання', no_school: 'Немає занять', hw_add: 'Додати ДЗ / контрольну', dep_h: 'Найближчі автобуси від школи', dep_now: 'Зараз', dep_after: 'Після останнього уроку ({t})', dep_in: '{n} хв', dep_live: 'наживо', dep_none: 'Відправлень немає', dep_err: 'Відправлення недоступні',
+  ev_t_break: 'Канікули', ev_t_hw: 'Домашнє завдання', no_school: 'Немає занять', hw_add: 'Додати ДЗ / контрольну', dep_h: 'Найближчі автобуси від школи', dep_now: 'Зараз', dep_after: 'Після уроків {t}', dep_in: '{n} хв', dep_live: 'наживо', dep_none: 'Відправлень немає', dep_err: 'Відправлення недоступні',
   brand_sub: 'Розклад', search_ph: 'Клас, вчитель, кабінет або предмет…', day: 'День', week: 'Тиждень', live: 'Зараз', stats: 'Статистика', meet: 'Зустріч', staff: 'Вчителі', events: 'Події', bus: 'Автобус',
   d_short: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт'], d_long: ['Понеділок', 'Вівторок', 'Середа', 'Четвер', 'П’ятниця'],
   type_class: 'Клас', type_teacher: 'Вчитель', type_room: 'Кабінет', type_subject: 'Предмет', type_group: 'Група', t_classes: 'Класи', t_teachers: 'Вчителі', t_rooms: 'Кабінети',
@@ -2905,7 +2923,7 @@ function demo() {
 /* ============ v3: weeks, merged lessons, weather, events, staff, bus ============ */
 Object.assign(S, {
   wk: 0, mine: LS.get('mine', {}), home: LS.get('home', null), evView: LS.get('evView', 'list'), evType: 'all', evMine: false, evPast: false, evMonth: null,
-  staffF: 'all', staffQ: '', bus: { dir: LS.get('busDir', 'to'), buf: LS.get('busBuf', 5), geo: null, geoErr: '', k: '', depAt: 'now' },
+  staffF: 'all', staffQ: '', bus: { dir: null, buf: LS.get('busBuf', 5), geo: null, geoErr: '', k: '', depAt: 'now', stop: null, more: false },
 });
 let WX = null, EV = LS.get('events', []);
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -3190,6 +3208,13 @@ function staffView() {
 }
 
 /* ---- bus ---- */
+Object.assign(I18N.en, {"bus_h_home":"Getting home","bus_change":"Change address","bus_here":"My location","bus_here_err":"Couldn't get your location. Allow location for this site, or type your address.","bus_others":"Other options","bus_maps":"Open in Google Maps","bus_walk_m":"{n} m from school","bus_nomatch":"No address found. Try with the city, e.g. \"Õismäe tee 12, Tallinn\".","bus_searching":"Searching…","bus_locating":"Finding your location…","bus_geo_err":"Address search failed"});
+Object.assign(I18N.et, {"bus_h_home":"Koju jõudmine","bus_change":"Muuda aadressi","bus_here":"Minu asukoht","bus_here_err":"Asukohta ei õnnestunud saada. Luba sellel lehel asukoht või kirjuta aadress.","bus_others":"Teised võimalused","bus_maps":"Ava Google Mapsis","bus_walk_m":"{n} m koolist","bus_nomatch":"Aadressi ei leitud. Proovi koos linnaga, nt „Õismäe tee 12, Tallinn“.","bus_searching":"Otsin…","bus_locating":"Otsin asukohta…","bus_geo_err":"Aadressi otsing ebaõnnestus"});
+Object.assign(I18N.ru, {"bus_h_home":"Дорога домой","bus_change":"Изменить адрес","bus_here":"Моё местоположение","bus_here_err":"Не удалось определить местоположение. Разрешите доступ к геопозиции для этого сайта или введите адрес.","bus_others":"Другие варианты","bus_maps":"Открыть в Google Картах","bus_walk_m":"{n} м от школы","bus_nomatch":"Адрес не найден. Попробуйте с городом, например «Õismäe tee 12, Tallinn».","bus_searching":"Ищу…","bus_locating":"Определяю местоположение…","bus_geo_err":"Поиск адреса не удался"});
+Object.assign(I18N.uk, {"bus_h_home":"Дорога додому","bus_change":"Змінити адресу","bus_here":"Моє місцезнаходження","bus_here_err":"Не вдалося визначити місцезнаходження. Дозвольте доступ до геолокації для цього сайту або введіть адресу.","bus_others":"Інші варіанти","bus_maps":"Відкрити в Google Картах","bus_walk_m":"{n} м від школи","bus_nomatch":"Адресу не знайдено. Спробуйте з містом, наприклад «Õismäe tee 12, Tallinn».","bus_searching":"Шукаю…","bus_locating":"Визначаю місцезнаходження…","bus_geo_err":"Пошук адреси не вдався"});
+// Getting to school and home: the trip for the day on screen (from the address to the first lesson, or from the last
+// one home) via peatus.ee, the next buses at the stops by the school, and the weather on the way. The address is
+// typed (OpenStreetMap search) or taken from the phone's location, and stays in this browser.
 const BUSC = new Map(), MODE = { WALK: ic('walk'), BUS: ic('bus'), TRAM: ic('tram'), TROLLEYBUS: ic('bus'), RAIL: ic('tram'), TRAIN: ic('tram'), SUBWAY: ic('tram'), FERRY: ic('ferry') };
 async function busQuery(dir, d, target) {
   const h = S.home, key = `${dir}|${d}|${target}|${h.lat},${h.lon}`;
@@ -3199,12 +3224,25 @@ async function busQuery(dir, d, target) {
   BUSC.set(key, j); return j;
 }
 const NEAR_STOPS = ['Kullerkupu', 'Meelespea', 'Rukkilille'];
-function depBoardHtml(d, last) {
+// the day's lessons for the trip: none on a day off
+function busDay(ls) {
+  const d = iso(dateOfDay(S.day)), off = noSchool(d), items = off ? [] : ls.filter((l) => l.d === S.day);
+  const first = items.length ? Math.min(...items.map((l) => lspan(l)[0])) : null, last = items.length ? Math.max(...items.map((l) => lspan(l)[1])) : null;
+  return { d, off, items, first, last, today: d === iso(nowDate()) };
+}
+// To school or home: what the visitor picked, else by the clock (home once today's first lesson has begun)
+function busDir(B) {
+  if (S.bus.dir) return S.bus.dir;
+  return B.today && B.first !== null && nowInfo().min >= B.first ? 'from' : 'to';
+}
+function depBoardHtml(d, last, dir) {
   const today = d === iso(nowDate());
   const opts = [today ? ['now', t('dep_now')] : null, last !== null ? ['last', t('dep_after', { t: fmt(last) })] : null].filter(Boolean);
   if (!opts.length) return '';
-  if (!opts.some(([v]) => v === S.bus.depAt)) S.bus.depAt = opts[0][0];
-  return `<div class="card" style="margin-bottom:12px"><div class="controls" style="margin:0 0 10px"><h2 style="margin:0">${ic('stop')}${esc(t('dep_h'))}</h2><div class="sp"></div>${opts.length > 1 ? `<div class="seg">${opts.map(([v, l]) => `<button data-act="depat" data-v="${v}" class="${S.bus.depAt === v ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>` : `<span class="pill">${esc(opts[0][1])}</span>`}</div><div id="deps" class="depgrid"><div class="note">${esc(t('bus_loading'))}</div></div></div>`;
+  // what was picked, else: going home before school's out → the buses after it; otherwise now
+  S.bus.depAt = opts.some(([v]) => v === S.bus.depPick) ? S.bus.depPick : dir === 'from' && last !== null && !(today && nowInfo().min >= last - 15) ? 'last' : opts[0][0];
+  return `<div class="card depc"><div class="controls"><h2>${ic('stop')}${esc(t('dep_h'))}</h2><div class="sp"></div>${opts.length > 1 ? `<div class="seg">${opts.map(([v, l]) => `<button data-act="depat" data-v="${v}" class="${S.bus.depAt === v ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>` : `<span class="pill">${esc(opts[0][1])}</span>`}</div>
+    <div id="deps"><div class="note">${esc(t('bus_loading'))}</div></div></div>`;
 }
 const DEPC = new Map();
 async function fillDeps(d, last) {
@@ -3216,63 +3254,105 @@ async function fillDeps(d, last) {
     if (!j) { const r = await fetch('/api/departures' + (at ? '?at=' + at : '')); j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); DEPC.set(key, { t: Date.now(), j }); }
   } catch (e) { const el = $('#deps'); if (el) el.innerHTML = `<div class="note bad">${esc(t('dep_err'))}: ${esc(e.message)}</div>`; return; }
   const el = $('#deps'); if (!el) return;
-  const now = nowDate().getTime(), base = at ? at * 1000 : now;
-  const row = (x) => { const n = Math.round((x.at - now) / 60e3); return `<div class="dr"><span class="leg tr">${MODE[x.mode] || MODE.BUS}${esc(x.route)}</span><span class="hs" title="${esc(x.headsign)}">→ ${esc(x.headsign)}</span><span class="tt"><b>${x.live ? `<i class="ok" title="${esc(t('dep_live'))}">●</i> ` : ''}${tm(x.at)}</b>${n >= 0 && n <= 90 ? `<small class="${n <= 5 ? 'bad' : ''}">${esc(t('dep_in', { n }))}</small>` : ''}</span></div>`; };
-  const stops = (j.stops || []).map((s) => ({ ...s, deps: s.deps.filter((x) => x.at >= base - 60e3).slice(0, 5) })).filter((s) => s.deps.length);
-  el.innerHTML = stops.length ? stops.map((s) => `<div class="dep"><div class="dh2"><b>${esc(s.name)}</b>${s.code ? ` <small>${esc(s.code)}</small>` : ''}<small> · ${s.dist} m</small></div>${s.deps.map(row).join('')}</div>`).join('') : `<div class="note">${esc(t('dep_none'))}</div>`;
+  S.bus.deps = { j, at }; el.innerHTML = depsHtml(j, at);
+}
+// One stop at a time (both sides of the street together), nearest first: its next departures in time order.
+function depsHtml(j, at) {
+  const now = nowDate().getTime(), base = at ? at * 1000 : now, by = new Map();
+  for (const s of j.stops || []) {
+    const g = by.get(s.name) || { name: s.name, dist: s.dist, deps: [] };
+    g.dist = Math.min(g.dist, s.dist);
+    for (const x of s.deps || []) if (x.at >= base - 60e3 && !g.deps.some((y) => y.at === x.at && y.route === x.route && y.headsign === x.headsign)) g.deps.push(x);
+    by.set(s.name, g);
+  }
+  const stops = [...by.values()].sort((a, b) => a.dist - b.dist);
+  if (!stops.length) return `<div class="note">${esc(t('dep_none'))}</div>`;
+  const cur = stops.find((s) => s.name === S.bus.stop) || stops[0];
+  const row = (x) => { const n = Math.round((x.at - now) / 60e3); return `<div class="dr"><span class="leg tr">${MODE[x.mode] || MODE.BUS}${esc(x.route)}</span><span class="hs" title="${esc(x.headsign)}">→ ${esc(x.headsign)}</span><span class="tt"><b>${x.live ? `<i class="ok" title="${esc(t('dep_live'))}">●</i> ` : ''}${tm(x.at)}</b>${!at && n >= 0 && n <= 90 ? `<small class="${n <= 5 ? 'bad' : ''}">${esc(t('dep_in', { n }))}</small>` : ''}</span></div>`; };
+  const list = cur.deps.sort((a, b) => a.at - b.at).slice(0, 8);
+  return `${stops.length > 1 ? `<div class="seg stopseg">${stops.map((s) => `<button data-act="busstop" data-v="${esc(s.name)}" class="${s === cur ? 'on' : ''}">${esc(s.name)}</button>`).join('')}</div>` : ''}
+    <div class="note depmeta">${ic('walk', 's')}${esc(t('bus_walk_m', { n: cur.dist }))}</div>
+    ${list.length ? list.map(row).join('') : `<div class="note">${esc(t('dep_none'))}</div>`}`;
 }
 
 const nearStop = (n) => NEAR_STOPS.find((x) => fold(n || '').includes(fold(x)));
-const legsHtml = (it) => `<div class="legs">${it.legs.map((l, i) => `${i ? '<i>›</i>' : ''}<span class="leg ${l.mode === 'WALK' ? '' : 'tr'}">${MODE[l.mode] || MODE.BUS}${l.mode === 'WALK' ? l.min + ' min' : esc(l.route || l.mode)}</span>`).join('')}</div>`;
+const legsHtml = (it, hs) => `<div class="legs">${it.legs.map((l, i) => `${i ? '<i>›</i>' : ''}<span class="leg ${l.mode === 'WALK' ? '' : 'tr'}"${l.headsign ? ` title="→ ${esc(l.headsign)}"` : ''}>${MODE[l.mode] || MODE.BUS}${l.mode === 'WALK' ? l.min + ' min' : esc(l.route || l.mode)}</span>${hs && l.mode !== 'WALK' && l.headsign ? `<small class="hs">→ ${esc(l.headsign)}</small>` : ''}`).join('')}</div>`;
+// To school: the latest trip that's there in time comes first (then the earlier ones, then the late ones);
+// home: the first trip after the last lesson. The best one in full, the others one line each.
 function busResHtml(j, dir, target) {
-  const its = j.itineraries || []; if (!its.length) return `<div class="empty">${esc(t('bus_none'))}</div>`;
-  const best = dir === 'to' ? its.findIndex((it) => mins(tm(it.end)) <= target) : 0;
-  const order = its.map((it, i) => i); if (best > 0) { order.splice(best, 1); order.unshift(best); }
-  return order.map((i) => {
-    const it = its[i];
-    const diff = target - mins(tm(it.end)), tr = it.legs.filter((l) => l.mode !== 'WALK'), a = tr[0], z = tr[tr.length - 1];
-    return `<div class="it ${i === best ? 'best' : ''}"><div class="hd"><span>${esc(t('bus_leave'))} ${tm(it.start)} → ${esc(t('bus_arr'))} ${tm(it.end)}</span><small>${it.min} min · ${esc(t('bus_walk', { n: it.walkMin }))}${it.transfers ? ' · ' + esc(t('bus_tr', { n: it.transfers })) : ''}</small>
-      ${dir === 'to' ? (diff >= 0 ? `<small class="ok">${esc(t('bus_early', { n: diff }))}</small>` : `<small class="bad">${esc(t('bus_late', { n: -diff }))}</small>`) : ''}${i === best ? `<small class="ok">${esc(t('bus_best'))}</small>` : ''}</div>${legsHtml(it)}
-      ${(() => { const ns = z && nearStop(z.to); return ns ? `<div class="stops ok">${ic('stop', 's')}${esc(ns)}</div>` : ''; })()}
-      ${a ? `<div class="stops">${esc(a.from)} ${tm(a.start)}${a.headsign ? ' → ' + esc(a.headsign) : ''}${z && z !== a ? ' · … ' + esc(z.to) + ' ' + tm(z.end) : a.to ? ' · ' + esc(a.to) + ' ' + tm(a.end) : ''}</div>` : ''}</div>`;
-  }).join('');
+  const its = (j.itineraries || []).slice();
+  if (!its.length) return `<div class="empty">${esc(t('bus_none'))}</div>`;
+  const arr = (it) => mins(tm(it.end)), dep = (it) => mins(tm(it.start));
+  if (dir === 'to') {
+    const ok = its.filter((it) => arr(it) <= target).sort((a, b) => dep(b) - dep(a)), late = its.filter((it) => arr(it) > target).sort((a, b) => arr(a) - arr(b));
+    its.splice(0, its.length, ...ok, ...late);
+  } else its.sort((a, b) => dep(a) - dep(b));
+  const when = (it) => { if (dir !== 'to') return ''; const diff = target - arr(it); return diff >= 0 ? `<small>${esc(t('bus_early', { n: diff }))}</small>` : `<small class="bad">${esc(t('bus_late', { n: -diff }))}</small>`; };
+  const best = its[0], tr = best.legs.filter((l) => l.mode !== 'WALK'), a = tr[0], z = tr[tr.length - 1];
+  const stop = (name) => (nearStop(name) ? `<b class="ok">${esc(name)}</b>` : esc(name)); // the school's stop stands out
+  const late = dir === 'to' && arr(best) > target;
+  let h = `<div class="it ${late ? '' : 'best'}">${late ? '' : `<div class="tag ok">${esc(t('bus_best'))}</div>`}<div class="hd"><span>${esc(t('bus_leave'))} ${tm(best.start)} → ${esc(t('bus_arr'))} ${tm(best.end)}</span></div>
+    <div class="sub">${best.min} min · ${esc(t('bus_walk', { n: best.walkMin }))}${best.transfers ? ' · ' + esc(t('bus_tr', { n: best.transfers })) : ''} ${when(best)}</div>${legsHtml(best, true)}
+    ${a ? `<div class="stops">${ic('stop', 's')}<span>${stop(a.from)} ${tm(a.start)} → ${stop(z.to)} ${tm(z.end)}</span></div>` : ''}</div>`;
+  const rest = its.slice(1, 6);
+  if (rest.length) h += `<details class="itmore"${S.bus.more ? ' open' : ''}><summary>${ic('chev')}${esc(t('bus_others'))} <span class="n">${rest.length}</span></summary>${rest.map((it) => `<div class="it alt"><b>${tm(it.start)} → ${tm(it.end)}</b>${legsHtml(it)}${when(it)}</div>`).join('')}</details>`;
+  const sc = j.school, home = S.home;
+  if (sc && home) { const o = dir === 'to' ? home : sc, de = dir === 'to' ? sc : home; h += `<p class="note maps"><a class="lk" href="https://www.google.com/maps/dir/?api=1&amp;origin=${o.lat},${o.lon}&amp;destination=${de.lat},${de.lon}&amp;travelmode=transit" target="_blank" rel="noopener">${ic('pin', 's')}${esc(t('bus_maps'))}</a></p>`; }
+  return h;
 }
 async function fillBusLine(d, first) {
   const key = d + '|' + first + '|' + S.bus.buf; S.bus.lk = key;
   try {
     const j = await busQuery('to', d, first - S.bus.buf), its = j.itineraries || [], el = $('#busline');
     if (!el || S.bus.lk !== key) return;
-    const ok = its.find((it) => mins(tm(it.end)) <= first - S.bus.buf) || its[0];
-    el.innerHTML = ok ? `${ic('bus')}<span>${esc(t('bus_leave'))} ${tm(ok.start)} → ${esc(t('bus_arr'))} ${tm(ok.end)} · ${ok.legs.filter((l) => l.mode !== 'WALK').map((l) => esc(l.route)).join(' › ') || esc(t('bus_walk') || '')}</span>` : '';
+    const ok = its.filter((it) => mins(tm(it.end)) <= first - S.bus.buf).sort((a, b) => mins(tm(b.start)) - mins(tm(a.start)))[0] || its[0];
+    el.innerHTML = ok ? `${ic('bus')}<span>${esc(t('bus_leave'))} ${tm(ok.start)} → ${esc(t('bus_arr'))} ${tm(ok.end)} · ${ok.legs.filter((l) => l.mode !== 'WALK').map((l) => esc(l.route)).join(' › ') || esc(t('bus_walk', { n: ok.walkMin }))}</span>` : '';
   } catch { const el = $('#busline'); if (el && S.bus.lk === key) el.innerHTML = ''; }
 }
 function busView(ls) {
-  const d = iso(dateOfDay(S.day)), items = ls.filter((l) => l.d === S.day), first = items.length ? Math.min(...items.map((l) => lspan(l)[0])) : null, last = items.length ? Math.max(...items.map((l) => lspan(l)[1])) : null;
-  const dir = S.bus.dir, target = dir === 'to' ? (first === null ? null : first - S.bus.buf) : last;
-  const gym = items.some((l) => /kehal|liikum|sport|physical|\bpe\b/i.test(subj(l).name));
-  let h = `<div class="card" style="margin-bottom:12px"><h2>${ic('bus')}${esc(t('bus_h'))}</h2>`;
-  h += S.home ? `<div class="mchips" style="margin:0"><span class="mchip">${ic('pin', 's')}${esc(S.home.label)}<button data-act="buschange" aria-label="${esc(t('ev_edit'))}">${ic('note')}</button></span></div>`
-    : `<div class="note" style="margin:0 0 10px">${esc(t('bus_noaddr'))}</div><div class="addr"><input class="txt" id="busq" placeholder="${esc(t('bus_ph'))}" autocomplete="off"><button class="btn pri" data-act="busgeo">${esc(t('bus_find'))}</button></div><div class="geo" id="busgeo">${geoHtml()}</div>`;
-  h += `<div class="controls" style="margin:12px 0 0"><div class="seg">${[['to', t('bus_to')], ['from', t('bus_home')]].map(([v, l]) => `<button data-act="busdir" data-v="${v}" class="${dir === v ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>
-    ${dir === 'to' ? `<select class="sel" data-bus="buf">${[0, 5, 10, 15, 20, 30].map((n) => `<option value="${n}" ${S.bus.buf === n ? 'selected' : ''}>${esc(t('bus_buf'))}: ${esc(t('bus_buf_n', { n }))}</option>`).join('')}</select>` : ''}
-    <span class="pill">${first === null ? esc(t('bus_nolesson')) : dir === 'to' ? esc(t('bus_first', { t: fmt(first) })) + ' · ' + esc(t('bus_arrive', { t: fmt(target) })) : esc(t('bus_last', { t: fmt(last) }))}</span></div>
-    <div class="note">${ic('stop')}${esc(t('bus_school'))}: ${NEAR_STOPS.join(' · ')}</div><div class="note">${esc(t(window.STATIC ? 'bus_priv_s' : 'bus_priv'))}</div></div>
-    ${depBoardHtml(d, last)}${wxHtml(d, first, last, gym)}<div id="busres"></div>`;
+  const B = busDay(ls), dir = busDir(B), target = dir === 'to' ? (B.first === null ? null : B.first - S.bus.buf) : B.last;
+  const gym = B.items.some((l) => /kehal|liikum|sport|physical|\bpe\b/i.test(subj(l).name));
+  const day = capFirst(fmtD(dateOfDay(S.day), { weekday: 'long', day: 'numeric', month: 'long' }));
+  const trip = B.off ? `${ic('palm', 's')}${esc(B.off.title)}` : B.first === null ? esc(t('bus_nolesson')) : dir === 'to' ? `${esc(t('bus_first', { t: fmt(B.first) }))} · <b>${esc(t('bus_arrive', { t: fmt(target) }))}</b>` : `<b>${esc(t('bus_last', { t: fmt(B.last) }))}</b>`;
+  let h = `<div class="card busc"><h2>${ic('bus')}${esc(t(dir === 'to' ? 'bus_h' : 'bus_h_home'))}<small>${esc(day)}</small></h2>`;
+  h += S.home ? `<div class="home">${ic('pin')}<span>${esc(S.home.label)}</span><button class="ib" data-act="buschange" aria-label="${esc(t('bus_change'))}" title="${esc(t('bus_change'))}">${ic('note')}</button></div>`
+    : `<p class="note">${esc(t('bus_noaddr'))}</p><div class="addr"><input class="txt" id="busq" placeholder="${esc(t('bus_ph'))}" autocomplete="street-address" enterkeyhint="search"><button class="btn pri" data-act="busgeo">${esc(t('bus_find'))}</button>${canLocate() ? `<button class="btn" data-act="busgps">${ic('pin', 's')}${esc(t('bus_here'))}</button>` : ''}</div><div class="geo" id="busgeo">${geoHtml()}</div>`;
+  h += `<div class="controls bustrip"><div class="seg">${[['to', t('bus_to')], ['from', t('bus_home')]].map(([v, l]) => `<button data-act="busdir" data-v="${v}" class="${dir === v ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>
+    ${dir === 'to' && B.first !== null ? `<select class="sel" data-bus="buf" aria-label="${esc(t('bus_buf'))}">${[0, 5, 10, 15, 20, 30].map((n) => `<option value="${n}" ${S.bus.buf === n ? 'selected' : ''}>${esc(t('bus_buf'))}: ${esc(t('bus_buf_n', { n }))}</option>`).join('')}</select>` : ''}</div>
+    <p class="tripline">${trip}</p></div>`;
+  const res = S.home && target !== null ? '<div id="busres" class="busres" aria-live="polite"></div>' : '', deps = depBoardHtml(B.d, B.last, dir);
+  h += `<div class="busgrid">${dir === 'from' ? deps + res : res + deps}</div>`; // going home: the buses outside the school first
+  h += wxHtml(B.d, B.first, B.last, gym);
+  h += `<p class="note busnote">${esc(t('bus_school'))}: ${NEAR_STOPS.join(' · ')}. ${esc(t(window.STATIC ? 'bus_priv_s' : 'bus_priv'))}</p>`;
   $('#view').innerHTML = h;
-  fillDeps(d, last);
-  if (!S.home || target === null) return;
-  const key = `${dir}|${d}|${target}|${S.home.lat},${S.home.lon}`; S.bus.k = key;
+  fillDeps(B.d, B.last);
+  if (!res) return;
+  const key = `${dir}|${B.d}|${target}|${S.home.lat},${S.home.lon}`; S.bus.k = key;
   $('#busres').innerHTML = `<div class="empty">${esc(t('bus_loading'))}</div>`;
-  busQuery(dir, d, target).then((j) => { if (S.bus.k === key && $('#busres')) $('#busres').innerHTML = busResHtml(j, dir, target); })
+  busQuery(dir, B.d, target).then((j) => { if (S.bus.k === key && $('#busres')) $('#busres').innerHTML = busResHtml(j, dir, target); })
     .catch((e) => { if (S.bus.k === key && $('#busres')) $('#busres').innerHTML = `<div class="err"><b>${esc(t('bus_err'))}</b><br>${esc(e.message)}</div>`; });
 }
-const geoHtml = () => (S.bus.geoErr ? `<div class="bad">${esc(S.bus.geoErr)}</div>` : S.bus.geo ? (S.bus.geo.length ? `<div class="note" style="margin:0">${esc(t('bus_pick'))}</div>` + S.bus.geo.map((g, i) => `<button data-act="buspick" data-i="${i}">${ic('pin', 's')}${esc(g.label)}</button>`).join('') : `<div class="note">${esc(t('bus_none'))}</div>`) : '');
+const canLocate = () => typeof navigator !== 'undefined' && !!navigator.geolocation && !window.TunniplaanApp; // the app's WebView has no location permission
+const geoHtml = () => (S.bus.geoErr ? `<div class="note bad">${esc(S.bus.geoErr)}</div>` : S.bus.geo ? (S.bus.geo.length ? `<div class="note" style="margin:0">${esc(t('bus_pick'))}</div>` + S.bus.geo.map((g, i) => `<button data-act="buspick" data-i="${i}">${ic('pin', 's')}${esc(g.label)}</button>`).join('') : `<div class="note">${esc(t('bus_nomatch'))}</div>`) : '');
 async function busGeo() {
   const q = ($('#busq').value || '').trim();
   if (q.length < 3) { $('#busq').focus(); $('#busgeo').innerHTML = `<div class="note">${esc(t('bus_short'))}</div>`; return; }
-  S.bus.geo = null; S.bus.geoErr = ''; $('#busgeo').innerHTML = `<div class="note">${esc(t('bus_loading'))}</div>`;
-  try { const r = await fetch('/api/geocode?q=' + encodeURIComponent(q)), j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); S.bus.geo = j; } catch (e) { S.bus.geoErr = e.message; }
+  S.bus.geo = null; S.bus.geoErr = ''; $('#busgeo').innerHTML = `<div class="note">${esc(t('bus_searching'))}</div>`;
+  try { const r = await fetch('/api/geocode?q=' + encodeURIComponent(q)), j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); S.bus.geo = j; } catch (e) { S.bus.geoErr = t('bus_geo_err') + ' (' + e.message + ')'; }
   if ($('#busgeo')) $('#busgeo').innerHTML = geoHtml();
+}
+// the phone's location → the nearest address (OpenStreetMap), saved like a typed one
+function busGps() {
+  S.bus.geo = null; S.bus.geoErr = ''; if ($('#busgeo')) $('#busgeo').innerHTML = `<div class="note">${esc(t('bus_locating'))}</div>`;
+  const fail = () => { S.bus.geoErr = t('bus_here_err'); if ($('#busgeo')) $('#busgeo').innerHTML = geoHtml(); };
+  try {
+    navigator.geolocation.getCurrentPosition(async (p) => {
+      const lat = Math.round(p.coords.latitude * 1e5) / 1e5, lon = Math.round(p.coords.longitude * 1e5) / 1e5;
+      let label = t('bus_here');
+      try { const r = await fetch(`/api/geocode?lat=${lat}&lon=${lon}`), j = await r.json(); if (r.ok && j[0] && j[0].label) label = j[0].label; } catch { /* the coordinates are enough */ }
+      S.home = { label, lat, lon }; LS.set('home', S.home); BUSC.clear(); render();
+    }, fail, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+  } catch { fail(); }
 }
 
 /* ---- header bits ---- */
@@ -3305,8 +3385,10 @@ Object.assign(actions, {
   busgeo: busGeo,
   buspick(a) { const g = S.bus.geo[Number(a.dataset.i)]; if (g) { S.home = { label: g.label, lat: g.lat, lon: g.lon }; LS.set('home', S.home); S.bus.geo = null; BUSC.clear(); render(); } },
   buschange() { S.home = null; LS.set('home', null); render(); },
-  busdir(a) { S.bus.dir = a.dataset.v; LS.set('busDir', S.bus.dir); render(); },
-  depat(a) { S.bus.depAt = a.dataset.v; render(); },
+  busdir(a) { S.bus.dir = a.dataset.v; S.bus.depPick = null; render(); }, // for this visit; otherwise by the clock
+  busstop(a) { S.bus.stop = a.dataset.v; const el = $('#deps'); if (S.bus.deps && el) el.innerHTML = depsHtml(S.bus.deps.j, S.bus.deps.at); else render(); },
+  busgps: busGps,
+  depat(a) { S.bus.depPick = a.dataset.v; render(); },
   evquick(a) { const c = a.dataset.c || (S.sel.type === 'class' ? S.sel.id : ''); openModal(evForm(null, a.dataset.date, { type: 'hw', title: a.dataset.s + ': ', target: c ? { type: 'class', id: c } : null })); },
 });
 document.addEventListener('change', (ev) => {

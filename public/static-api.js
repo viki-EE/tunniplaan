@@ -17,6 +17,14 @@
     return (j && j.data) || {};
   }
   const num = (x) => Number(x) || 0;
+  // "Õismäe tee 12, Väike-Õismäe, Tallinn" from OpenStreetMap's address parts (its display_name starts "12, Õismäe tee, …")
+  function addrLabel(r) {
+    const a = r.address || {}, street = a.road || a.pedestrian || a.footway || a.path || a.square || '', area = a.suburb || a.quarter || a.neighbourhood || a.city_district || a.village || '';
+    const first = street ? street + (a.house_number ? ' ' + a.house_number : '') : r.name || '', city = a.city || a.town || a.municipality || '';
+    const parts = [first, area, city].filter((x, i, xs) => x && xs.indexOf(x) === i);
+    return parts.length ? parts.join(', ') : String(r.display_name || '').split(',').slice(0, 3).join(',').trim();
+  }
+  const uniqAddr = (xs) => xs.filter((x, i) => xs.findIndex((y) => y.label === x.label) === i);
   function normItin(it) {
     const legs = (it.legs || []).map((l) => ({ mode: String(l.mode || ''), route: (l.route && l.route.shortName) || '', headsign: (l.trip && l.trip.tripHeadsign) || '', from: (l.from && l.from.name) || '', to: (l.to && l.to.name) || '', start: num(l.startTime), end: num(l.endTime), min: Math.max(1, Math.round(num(l.duration) / 60)), dist: Math.round(num(l.distance)) }));
     const transit = legs.filter((l) => l.mode !== 'WALK');
@@ -32,10 +40,16 @@
     async news() { const r = await realFetch('data/news.json', { cache: 'no-cache' }); return r.ok ? json(await r.json()) : json({ error: 'news not built yet' }, 404); },
     async lan() { return json({ shared: false, static: true, urls: [] }); },
     async changes() { try { const r = await realFetch('data/changes.json', { cache: 'no-cache' }); return json(r.ok ? await r.json() : []); } catch (_) { return json([]); } },
-    async geocode(u) {
+    async geocode(u) { // ?q=address (search) or ?lat=&lon= (the phone's location → the nearest address)
+      const NOM = 'https://nominatim.openstreetmap.org/', lat = Number(u.searchParams.get('lat')), lon = Number(u.searchParams.get('lon'));
+      if (u.searchParams.has('lat')) {
+        if (!isFinite(lat) || !isFinite(lon)) return json({ error: 'bad coordinates' }, 400);
+        const r = await getJson(`${NOM}reverse?lat=${lat}&lon=${lon}&format=jsonv2&addressdetails=1&zoom=18&accept-language=et`);
+        return json(r && !r.error ? [{ label: addrLabel(r), lat, lon }] : []);
+      }
       const q = (u.searchParams.get('q') || '').trim(); if (q.length < 3) return json({ error: 'query too short' }, 400);
-      const rows = await getJson('https://nominatim.openstreetmap.org/search?q=' + encodeURIComponent(q) + '&format=jsonv2&limit=6&countrycodes=ee&accept-language=et&viewbox=24.45,59.55,25.05,59.30');
-      return json((rows || []).map((r) => ({ label: String(r.display_name || '').split(',').slice(0, 3).join(',').trim(), lat: Number(r.lat), lon: Number(r.lon) })).filter((r) => isFinite(r.lat) && isFinite(r.lon)));
+      const rows = await getJson(NOM + 'search?q=' + encodeURIComponent(q) + '&format=jsonv2&addressdetails=1&limit=6&countrycodes=ee&accept-language=et&viewbox=24.45,59.55,25.05,59.30');
+      return json(uniqAddr((rows || []).map((r) => ({ label: addrLabel(r), lat: Number(r.lat), lon: Number(r.lon) })).filter((r) => isFinite(r.lat) && isFinite(r.lon))));
     },
     async weather() {
       const s = (await meta()).school;

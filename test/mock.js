@@ -58,7 +58,8 @@ function startMock() {
           { tt_num: '12', text: 'Future', datefrom: '2027-01-01' }] } } }));
       }
       if (req.url.includes('regularttGetData')) return res.end(JSON.stringify({ r: { dbiAccessorRes: { tables } } }));
-      if (req.url.startsWith('/search')) { res.end(JSON.stringify([{ display_name: 'Õismäe tee 12, Haabersti, Tallinn, Estonia', lat: '59.41', lon: '24.65' }])); return; }
+      if (req.url.startsWith('/search')) { res.end(JSON.stringify([{ display_name: '12, Õismäe tee, Väike-Õismäe, Haabersti linnaosa, Tallinn, Harju maakond, 13512, Eesti', address: { house_number: '12', road: 'Õismäe tee', suburb: 'Väike-Õismäe', city_district: 'Haabersti linnaosa', city: 'Tallinn' }, lat: '59.41', lon: '24.65' }, { display_name: 'Õismäe tee 12, Haabersti, Tallinn, Estonia', lat: '59.41', lon: '24.65' }])); return; }
+      if (req.url.startsWith('/reverse')) { res.end(JSON.stringify({ display_name: '7, Kullerkupu, Väike-Õismäe, Tallinn', address: { house_number: '7', road: 'Kullerkupu', suburb: 'Väike-Õismäe', city: 'Tallinn' } })); return; }
       if (req.url.startsWith('/otp')) {
         const q = String(parsed.query || '');
         if (q.includes('stops(name:')) { // stop search: one nearby + one far away with the same name

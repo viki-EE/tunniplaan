@@ -9,6 +9,14 @@ const ORIGIN = process.env.SITE_ORIGIN || 'https://viki-ee.github.io';
 const OTP = 'https://api.peatus.ee/routing/v1/routers/estonia/index/graphql';
 const UA = { 'user-agent': 'tunniplaan-check (github.com/viki-EE/tunniplaan)' };
 
+// public/static-api.js in a stand-in window: its fetch answers /api/* like on the site, data/*.json from the live site
+function siteApi() {
+  const vm = require('vm'), fs = require('fs'), path = require('path');
+  const SITE = process.env.SITE_URL || 'https://viki-ee.github.io/tunniplaan/';
+  const win = { fetch: (u, init) => fetch(/^https?:/.test(u) ? u : SITE + String(u).replace(/^\//, ''), { ...init, headers: { ...UA, ...((init && init.headers) || {}) } }) };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'public', 'static-api.js'), 'utf8'), { window: win, Response, URL, fetch, console, AbortSignal, encodeURIComponent, Number, JSON, String, Math, Date, isFinite });
+  return async (u) => { const r = await win.fetch(u), j = await r.json(); if (!r.ok) throw new Error(`${u} → ${r.status} ${j.error || ''}`); return j; };
+}
 const allows = (h) => { const a = h.get('access-control-allow-origin'); return a === '*' || a === ORIGIN; };
 async function check(name, fn) {
   try { const msg = await fn(); console.log(`PASS ${name}: ${msg}`); return true; }
@@ -40,6 +48,33 @@ async function main() {
     if (!allows(r.headers)) throw new Error(`no Access-Control-Allow-Origin for ${ORIGIN}`);
     const j = await r.json(); if (!(j.hourly && j.hourly.time && j.hourly.time.length)) throw new Error('no hourly forecast');
     return `${j.hourly.time.length} hours`;
+  }));
+  // the site's own queries (public/static-api.js, as the browser runs them) against the real services: a trip to
+  // school for the next school day, the departures at the school's stops, an address search and the phone's location
+  const api = siteApi();
+  const next = (() => { const d = new Date(); do d.setDate(d.getDate() + 1); while (d.getDay() === 0 || d.getDay() === 6); return d.toISOString().slice(0, 10); })();
+  res.push(await check('Bus trip to school (the page\'s query)', async () => {
+    const j = await api(`/api/route?lat=59.4246&lon=24.6455&dir=to&date=${next}&time=08:55`);
+    const its = j.itineraries || [];
+    if (!its.length) throw new Error('no trips from Õismäe tee 12 ' + JSON.stringify(j).slice(0, 200));
+    if (!its.every((it) => it.legs.length && it.start < it.end && it.legs.every((l) => l.mode && l.start && l.end))) throw new Error('a trip without times or legs: ' + JSON.stringify(its[0]).slice(0, 300));
+    if (!its.some((it) => it.legs.some((l) => l.mode !== 'WALK' && l.route))) throw new Error('no bus in any trip');
+    return `${its.length} trips, e.g. ${its[0].legs.map((l) => l.mode === 'WALK' ? l.min + ' min walk' : l.route + ' → ' + l.headsign).join(' › ')}`;
+  }));
+  res.push(await check('Departures at the school\'s stops (the page\'s query)', async () => {
+    const j = await api('/api/departures'), stops = j.stops || [];
+    if (!stops.length) throw new Error('no stops in data/meta.json');
+    const n = stops.reduce((a, s) => a + s.deps.length, 0);
+    if (!n) throw new Error('no departures at ' + stops.map((s) => s.name).join(', '));
+    if (!stops.every((s) => s.deps.every((x) => x.at > 1e12 && x.route))) throw new Error('a departure without a time or a route');
+    return `${n} departures at ${[...new Set(stops.map((s) => s.name))].join(', ')}`;
+  }));
+  res.push(await check('Address search and the phone\'s location (the page\'s queries)', async () => {
+    const a = await api('/api/geocode?q=' + encodeURIComponent('Õismäe tee 12'));
+    if (!a.length || !/Õismäe tee 12\b/.test(a[0].label)) throw new Error('search: ' + JSON.stringify(a).slice(0, 200));
+    const b = await api('/api/geocode?lat=59.4246&lon=24.6455');
+    if (!b.length || !/\D \d+/.test(b[0].label)) throw new Error('reverse: ' + JSON.stringify(b).slice(0, 200));
+    return `"${a[0].label}" · here: "${b[0].label}"`;
   }));
   if (res.includes(false)) process.exitCode = 1;
 }
