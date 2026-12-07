@@ -1505,10 +1505,23 @@ function liveTarget() {
   const P = DATA.periods, { day, min } = nowInfo();
   if (S.live.day !== null && S.live.period !== null) return { day: S.live.day, period: S.live.period, auto: false, closed: false };
   if (day < 5 && !offOn(iso(nowDate()))) {
+    // the night before: closed, today's first period (it's "next" only from half an hour before it starts)
+    if (P.length && min < mins(P[0].start) - 30) return { day, period: 0, auto: true, closed: true };
     const idx = P.findIndex((p) => min < mins(p.end)); // current period, or next one during a break
     if (idx >= 0) return { day, period: idx, auto: true, closed: false };
   }
   return { day: day >= 4 || day < 0 ? 0 : (day + 1) % 5, period: 0, auto: true, closed: true };
+}
+// All of a class is in a lesson: a whole-class lesson, or two or more of its groups at once (girls and boys,
+// 1st and 2nd group). One group alone, like the girls' choir or the after-school group, leaves the rest of the class free.
+function wholeBusy(classId, ls) {
+  const parts = new Set();
+  for (const l of ls) {
+    const own = l.g.map((id) => IDX.group[id]).filter((g) => g && g.classId === classId);
+    if (!own.length || own.some((g) => g.whole)) return true;
+    own.forEach((g) => parts.add(g.id));
+  }
+  return parts.size >= 2;
 }
 function occupancy(type, day, period) {
   const k = KEY[type], map = new Map();
@@ -1539,15 +1552,16 @@ function renderLiveList() {
   const list = DATA[L.type === 'class' ? 'classes' : L.type + 's'].filter((x) => !q || fold(x.short + ' ' + x.name).includes(q));
   let busy = 0, free = 0, h = '';
   for (const x of list) {
-    const ls = occ.get(x.id);
-    if (ls) busy++; else free++;
-    if (L.free && ls) continue;
+    const ls = occ.get(x.id), on = !!ls && (L.type !== 'class' || wholeBusy(x.id, ls));
+    if (on) busy++; else free++;
+    if (L.free && on) continue;
     const e = { type: L.type, ...x };
     if (!ls) { h += `<button class="tile free" data-go="${L.type}:${esc(x.id)}"><b>${esc(ename(e))}</b><span class="s fr">${esc(t('free'))}</span></button>`; continue; }
     const lines = [];
     const bySub = new Map();
     for (const l of ls) { const n = subj(l).name; if (!bySub.has(n)) bySub.set(n, new Set()); groupLabels(l, { type: 'class', id: x.id }).forEach((g) => bySub.get(n).add(g)); }
     for (const [n, gs] of bySub) { const g = [...gs].filter((x) => !fold(x).startsWith(fold(n).slice(0, 5))); lines.push(L.type === 'class' && gs.size > 1 && !g.length ? `${n} ×${gs.size}` : L.type === 'class' && g.length ? `${n} (${g.join(', ')})` : n); }
+    if (!on) { h += `<button class="tile free" data-go="${L.type}:${esc(x.id)}"><b>${esc(ename(e))}</b><span class="s fr">${esc(t('free'))}</span><span class="s">${lines.slice(0, 2).map(esc).join('<br>')}</span></button>`; continue; } // only a group is in a lesson
     h += `<button class="tile" style="--c:${lcolor(ls[0])}" data-go="${L.type}:${esc(x.id)}"><b>${esc(ename(e))}</b><span class="s">${lines.slice(0, 3).map(esc).join('<br>')}${lines.length > 3 ? '<br>…' : ''}<br>${esc(liveSub(ls[0], L.type))}</span></button>`;
   }
   $('#livelist').innerHTML = h || `<div class="empty" style="grid-column:1/-1">${esc(t('none'))}</div>`;
@@ -3861,7 +3875,7 @@ function homeSchoolHtml() {
   const tg = liveTarget(); if (tg.closed || !tg.auto) return '';
   const p = DATA.periods[tg.period], { min } = nowInfo(), on = min >= mins(p.start);
   const busy = (type) => occupancy(type, tg.day, tg.period).size;
-  const c = busy('class'), r = DATA.rooms.length - busy('room'), te = busy('teacher');
+  const c = [...occupancy('class', tg.day, tg.period)].filter(([id, ls]) => wholeBusy(id, ls)).length, r = DATA.rooms.length - busy('room'), te = busy('teacher');
   if (!c) return ''; // late periods that only a few groups have
   const k = (n, l) => `<span class="hk"><b>${n}</b><small>${esc(l)}</small></span>`;
   return `<h2 class="hh">${ic('live', 's')}${esc(t('home_school'))}</h2><button class="card hschool" data-act="homelive"><small>${on ? '' : esc(t('h_then')) + ' · '}${esc(t('home_period', { n: p.name || tg.period }))} · ${fmt(mins(p.start))}–${fmt(mins(p.end))}</small><span class="hks">${k(c + '/' + DATA.classes.length, t('home_busy_c'))}${k(r, t('home_free_r'))}${k(te, t('home_busy_t'))}</span></button>`;
