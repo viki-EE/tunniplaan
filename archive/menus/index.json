@@ -1,0 +1,1804 @@
+[
+ {
+  "kind": "after",
+  "from": "2026-12-07",
+  "to": "2026-12-11",
+  "file": "after-2026-12-07",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_07_12-11_12_2026.pdf",
+  "name": "Pikapäevarühma_menüü_07_12-11_12_2026.pdf",
+  "bytes": 51099,
+  "sha256": "ebd9288720416348ee673da5699c331809c819d8442900074e3497a3e1909359",
+  "archivedAt": "2026-12-07T14:44:37.470Z",
+  "table": true,
+  "dishes": 20,
+  "problems": [],
+  "quirks": [
+   "average \"Nädala keslmine:\""
+  ],
+  "kcal": [
+   424,
+   420,
+   457,
+   485,
+   404
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2026-12-07",
+  "to": "2026-12-11",
+  "file": "lunch-2026-12-07",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_07_12-11_12_2026_TOG.pdf",
+  "name": "Koolilõuna_menüü_07_12-11_12_2026_TOG.pdf",
+  "bytes": 55076,
+  "sha256": "0da954d105ea770528337fd428011082576c48281d409c06e8f6703fb302f4d2",
+  "archivedAt": "2026-12-07T14:44:36.534Z",
+  "table": true,
+  "dishes": 49,
+  "problems": [],
+  "quirks": [
+   "average \"Nädala keslmine:\""
+  ],
+  "kcal": [
+   784,
+   743,
+   674,
+   794,
+   804
+  ]
+ },
+ {
+  "kind": "after",
+  "from": "2026-12-01",
+  "to": "2026-12-04",
+  "file": "after-2026-12-01",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_01_12-04_12_2026%20%281%29.pdf",
+  "name": "Pikapäevarühma_menüü_01_12-04_12_2026 (1).pdf",
+  "bytes": 254881,
+  "sha256": "56ff3c461e97a534aecb2e98512621964ad35f92bb7d868528c9f47a4ae1e230",
+  "archivedAt": "2026-12-07T14:44:39.891Z",
+  "table": true,
+  "dishes": 16,
+  "problems": [],
+  "quirks": [],
+  "kcal": [
+   null,
+   397,
+   408,
+   457,
+   419
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2026-11-30",
+  "to": "2026-12-04",
+  "file": "lunch-2026-11-30",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_30_11-04_12_2026_TOG.pdf",
+  "name": "Koolilõuna_menüü_30_11-04_12_2026_TOG.pdf",
+  "bytes": 306408,
+  "sha256": "2a2d03cc94c1875e2e96442ce389ce79b003fec810c542a99e6a3c71bad92851",
+  "archivedAt": "2026-12-07T14:44:38.826Z",
+  "table": true,
+  "dishes": 46,
+  "problems": [],
+  "quirks": [],
+  "kcal": [
+   748,
+   744,
+   721,
+   785,
+   737
+  ]
+ },
+ {
+  "kind": "after",
+  "from": "2026-11-23",
+  "to": "2026-11-27",
+  "file": "after-2026-11-23",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_23_11-27_11_2026.pdf",
+  "name": "Pikapäevarühma_menüü_23_11-27_11_2026.pdf",
+  "bytes": 52357,
+  "sha256": "a4430054d6e9275ea060fef942f460fe6146d9652ca55ce5f06531aa0db44c08",
+  "archivedAt": "2026-12-07T14:44:41.597Z",
+  "table": true,
+  "dishes": 24,
+  "problems": [
+   "Mon: numbers missing for 4 of 4 dishes",
+   "Tue: numbers missing for 4 of 4 dishes",
+   "Wed: numbers missing for 6 of 6 dishes",
+   "Thu: numbers missing for 5 of 5 dishes",
+   "Fri: numbers missing for 5 of 5 dishes"
+  ],
+  "quirks": [
+   "average \"Nädala keslmine:\""
+  ],
+  "kcal": [
+   47.27,
+   51.6,
+   64.43,
+   53.74,
+   67.43
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2026-11-23",
+  "to": "2026-11-27",
+  "file": "lunch-2026-11-23",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_23_11-27_11_2026_TOG.pdf",
+  "name": "Koolilõuna_menüü_23_11-27_11_2026_TOG.pdf",
+  "bytes": 54960,
+  "sha256": "ef933836872ff34695c53b656ab69d5bc8e9e87642018e9b47b39853e67a54eb",
+  "archivedAt": "2026-12-07T14:44:40.677Z",
+  "table": true,
+  "dishes": 48,
+  "problems": [
+   "Tue: dishes add up to 638 kcal, the day's total says 764"
+  ],
+  "quirks": [
+   "average \"Nädala keslmine:\""
+  ],
+  "kcal": [
+   779,
+   764,
+   766,
+   778,
+   876
+  ]
+ },
+ {
+  "kind": "after",
+  "from": "2026-11-16",
+  "to": "2026-11-20",
+  "file": "after-2026-11-16",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_16_11-20_11_2026.pdf",
+  "name": "Pikapäevarühma_menüü_16_11-20_11_2026.pdf",
+  "bytes": 274032,
+  "sha256": "b204d2d474074430a4032f0ec04ddc307294377cbf111abdf18c350d6ba3a34d",
+  "archivedAt": "2026-12-07T14:44:44.016Z",
+  "table": true,
+  "dishes": 22,
+  "problems": [
+   "Wed: dishes add up to 273 kcal, the day's total says 386"
+  ],
+  "quirks": [],
+  "kcal": [
+   423,
+   393,
+   386,
+   357,
+   436
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2026-11-16",
+  "to": "2026-11-20",
+  "file": "lunch-2026-11-16",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_16_11-20_11_2026_TOG.pdf",
+  "name": "Koolilõuna_menüü_16_11-20_11_2026_TOG.pdf",
+  "bytes": 314915,
+  "sha256": "7c123ed1b1d6bafd94ca268d40ef2f477e30ba1d9651b3c6a5aa633e294f37a3",
+  "archivedAt": "2026-12-07T14:44:42.950Z",
+  "table": true,
+  "dishes": 46,
+  "problems": [],
+  "quirks": [],
+  "kcal": [
+   840,
+   741,
+   679,
+   700,
+   850
+  ]
+ },
+ {
+  "kind": "after",
+  "from": "2026-11-09",
+  "to": "2026-11-13",
+  "file": "after-2026-11-09",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_09_11-13_11_2026.pdf",
+  "name": "Pikapäevarühma_menüü_09_11-13_11_2026.pdf",
+  "bytes": 273355,
+  "sha256": "058967383c47457531950c867b30ca6a5012c183cf88a66cd5269f1439011e0c",
+  "archivedAt": "2026-12-07T14:44:46.021Z",
+  "table": true,
+  "dishes": 20,
+  "problems": [
+   "Tue: dishes add up to 453 kcal, the day's total says 418",
+   "Wed: dishes add up to 300 kcal, the day's total says 114",
+   "Thu: dishes add up to 281 kcal, the day's total says 516",
+   "Fri: dishes add up to 232 kcal, the day's total says 442"
+  ],
+  "quirks": [],
+  "kcal": [
+   453,
+   418,
+   114,
+   516,
+   442
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2026-11-09",
+  "to": "2026-11-13",
+  "file": "lunch-2026-11-09",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_09_11-13_11_2026_TOG.pdf",
+  "name": "Koolilõuna_menüü_09_11-13_11_2026_TOG.pdf",
+  "bytes": 322739,
+  "sha256": "66736548890f7aa5f35e67a2a6e220b67a7fc95a39d08b0bde36c8fe9293f8f5",
+  "archivedAt": "2026-12-07T14:44:45.086Z",
+  "table": true,
+  "dishes": 51,
+  "problems": [],
+  "quirks": [],
+  "kcal": [
+   787,
+   803,
+   742,
+   777,
+   809
+  ]
+ },
+ {
+  "kind": "after",
+  "from": "2026-11-02",
+  "to": "2026-11-06",
+  "file": "after-2026-11-02",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_02_11-06_11_2026_TOG.pdf",
+  "name": "Pikapäevarühma_menüü_02_11-06_11_2026_TOG.pdf",
+  "bytes": 80112,
+  "sha256": "577a682a6cd060ca49530c6e80d3a68ab4ec25d0972ce824185899959a12d3b6",
+  "archivedAt": "2026-12-07T14:44:47.725Z",
+  "table": true,
+  "dishes": 28,
+  "problems": [],
+  "quirks": [
+   "average \"Nädala keslmine:\""
+  ],
+  "kcal": [
+   401,
+   416,
+   427,
+   469,
+   439
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2026-11-02",
+  "to": "2026-11-06",
+  "file": "lunch-2026-11-02",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_02_11-06_11_2026_TOG.pdf",
+  "name": "Koolilõuna_menüü_02_11-06_11_2026_TOG.pdf",
+  "bytes": 82558,
+  "sha256": "16d1a71e0b4b70c24ffaf66abfcb72bea9be11cfbca504309fed26854c1e29f8",
+  "archivedAt": "2026-12-07T14:44:46.801Z",
+  "table": true,
+  "dishes": 47,
+  "problems": [],
+  "quirks": [
+   "average \"Nädala keslmine:\""
+  ],
+  "kcal": [
+   785,
+   784,
+   722,
+   780,
+   738
+  ]
+ },
+ {
+  "kind": "after",
+  "from": "2026-10-19",
+  "to": "2026-10-23",
+  "file": "after-2026-10-19",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_19_10-23_10_2026%20%281%29.pdf",
+  "name": "Pikapäevarühma_menüü_19_10-23_10_2026 (1).pdf",
+  "bytes": 269821,
+  "sha256": "7e6077003a4078d24e9cf76fd6ff37b6286b33974009263a4a4b53b1dd8b88a8",
+  "archivedAt": "2026-12-07T14:45:02.910Z",
+  "table": true,
+  "dishes": 22,
+  "problems": [],
+  "quirks": [],
+  "kcal": [
+   469,
+   445,
+   405,
+   447,
+   423
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2026-10-19",
+  "to": "2026-10-23",
+  "file": "lunch-2026-10-19",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_19_10-23_10_2026%20%281%29.pdf",
+  "name": "Koolilõuna_menüü_19_10-23_10_2026 (1).pdf",
+  "bytes": 293581,
+  "sha256": "a514cbaf50470cbd2891138a96b5ce113f120091aab5a9808a0a4c1d65e30c4a",
+  "archivedAt": "2026-12-07T14:45:01.841Z",
+  "table": true,
+  "dishes": 54,
+  "problems": [
+   "Tue: \"Koolilõuna menüü 19.-23.10.2026               4.-9\" is not a dish",
+   "Thu: \"Koolilõuna menüü 19.-23.10.2026                 4.\" is not a dish"
+  ],
+  "quirks": [],
+  "kcal": [
+   764,
+   785,
+   773,
+   743,
+   726
+  ]
+ },
+ {
+  "kind": "after",
+  "from": "2026-10-12",
+  "to": "2026-10-16",
+  "file": "after-2026-10-12",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_12_10-16_10_2026_TOG%20%281%29.pdf",
+  "name": "Pikapäevarühma_menüü_12_10-16_10_2026_TOG (1).pdf",
+  "bytes": 272274,
+  "sha256": "a72da6481721ee6024be1d9b8f9cd2b6e59dc58cef454ca5e6c4ab6e36ff195d",
+  "archivedAt": "2026-12-07T14:45:08.332Z",
+  "table": true,
+  "dishes": 19,
+  "problems": [
+   "Tue: dishes add up to 461 kcal, the day's total says 423",
+   "Fri: dishes add up to 232 kcal, the day's total says 442"
+  ],
+  "quirks": [],
+  "kcal": [
+   453,
+   423,
+   398,
+   440,
+   442
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2026-10-12",
+  "to": "2026-10-16",
+  "file": "lunch-2026-10-12",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_12_10-16_10_2026_TOG.pdf",
+  "name": "Koolilõuna_menüü_12_10-16_10_2026_TOG.pdf",
+  "bytes": 323268,
+  "sha256": "b6f77edd820abcba313e33c86f94c5abcb61ebf119c73fb18d6089fe710b689b",
+  "archivedAt": "2026-12-07T14:45:03.995Z",
+  "table": true,
+  "dishes": 51,
+  "problems": [],
+  "quirks": [],
+  "kcal": [
+   750,
+   811,
+   733,
+   777,
+   809
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2026-10-05",
+  "to": "2026-10-09",
+  "file": "lunch-2026-10-05",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_05_10-09_10_2026_TOG.pdf",
+  "name": "Koolilõuna_menüü_05_10-09_10_2026_TOG.pdf",
+  "bytes": 309467,
+  "sha256": "3a14004c0c080c5105f21536ded82740a82cdea98ceecbac3b44237d60f71d3a",
+  "archivedAt": "2026-12-07T14:45:09.438Z",
+  "table": true,
+  "dishes": 50,
+  "problems": [],
+  "quirks": [],
+  "kcal": [
+   770,
+   800,
+   719,
+   756,
+   737
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2026-09-07",
+  "to": "2026-09-11",
+  "file": "lunch-2026-09-07",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_07_09-11_09_2026.pdf",
+  "name": "Koolilõuna_menüü_07_09-11_09_2026.pdf",
+  "bytes": 131561,
+  "sha256": "175d119cf5682c55757037b079099eeb005c5f8be80e9c78ac470805a4cab5bf",
+  "archivedAt": "2026-12-07T14:45:53.574Z",
+  "table": true,
+  "dishes": 51,
+  "problems": [
+   "Mon: \"1.-3. klass                                      4\" is not a dish",
+   "Tue: \"1.-3. klass                                      4\" is not a dish",
+   "Wed: \"1.-3. klass                                      4\" is not a dish",
+   "Thu: \"1.-3. klass                                      4\" is not a dish"
+  ],
+  "quirks": [
+   "average \"Nädala keslmine:\""
+  ],
+  "kcal": [
+   833,
+   828,
+   771,
+   881,
+   835
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2026-05-25",
+  "to": "2026-05-29",
+  "file": "lunch-2026-05-25",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_25_05-29_05_2026.pdf",
+  "name": "Koolilõuna_menüü_25_05-29_05_2026.pdf",
+  "bytes": 317167,
+  "sha256": "b3731579ee971a1e43387fc5b4801671d6aa0e5db57881ba6cdefcab886c406c",
+  "archivedAt": "2026-12-07T14:48:52.980Z",
+  "table": true,
+  "dishes": 66,
+  "problems": [
+   "Mon: dishes add up to 667 kcal, the day's total says 788",
+   "Tue: dishes add up to 479 kcal, the day's total says 700",
+   "Wed: dishes add up to 542 kcal, the day's total says 675",
+   "Thu: dishes add up to 591 kcal, the day's total says 713"
+  ],
+  "quirks": [],
+  "kcal": [
+   788,
+   700,
+   675,
+   713,
+   751
+  ]
+ },
+ {
+  "kind": "after",
+  "from": "2026-05-18",
+  "to": "2026-05-22",
+  "file": "after-2026-05-18",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_18_05-22_05_2026.pdf",
+  "name": "Pikapäevarühma_menüü_18_05-22_05_2026.pdf",
+  "bytes": 221027,
+  "sha256": "5e4d61959a8d64187556a8af8b8cadda7fd9e820115aeaab09c714592e2c39c8",
+  "archivedAt": "2026-12-07T14:49:01.242Z",
+  "table": true,
+  "dishes": 25,
+  "problems": [
+   "Mon: numbers missing for 5 of 5 dishes",
+   "Tue: numbers missing for 5 of 5 dishes",
+   "Wed: numbers missing for 4 of 4 dishes",
+   "Thu: numbers missing for 5 of 5 dishes",
+   "Fri: numbers missing for 6 of 6 dishes"
+  ],
+  "quirks": [],
+  "kcal": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2026-05-18",
+  "to": "2026-05-22",
+  "file": "lunch-2026-05-18",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_18_05-22_05_2026.pdf",
+  "name": "Koolilõuna_menüü_18_05-22_05_2026.pdf",
+  "bytes": 295755,
+  "sha256": "052eaeb0dd4cb4e585b27ad6a6c6d259c1d6e60196d4263e9eb2e939382678d7",
+  "archivedAt": "2026-12-07T14:49:00.305Z",
+  "table": true,
+  "dishes": 63,
+  "problems": [
+   "Tue: \"Koolilõuna menüü 18.-22.05.2026                   \" is not a dish",
+   "Wed: dishes add up to 609 kcal, the day's total says 728",
+   "Thu: \"Koolilõuna menüü 18.-22.05.2026                   \" is not a dish",
+   "Thu: dishes add up to 603 kcal, the day's total says 724"
+  ],
+  "quirks": [],
+  "kcal": [
+   676,
+   712,
+   728,
+   724,
+   660
+  ]
+ },
+ {
+  "kind": "after",
+  "from": "2026-05-11",
+  "to": "2026-05-15",
+  "file": "after-2026-05-11",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_11_05-15_05_2026.pdf",
+  "name": "Pikapäevarühma_menüü_11_05-15_05_2026.pdf",
+  "bytes": 217383,
+  "sha256": "d23cbfbb2755938d832aec9cbde1c59d45557545203a13c05d4615eb343ef36a",
+  "archivedAt": "2026-12-07T14:49:03.240Z",
+  "table": true,
+  "dishes": 21,
+  "problems": [
+   "Mon: numbers missing for 5 of 5 dishes",
+   "Tue: numbers missing for 4 of 4 dishes",
+   "Wed: numbers missing for 3 of 3 dishes",
+   "Thu: numbers missing for 4 of 4 dishes",
+   "Fri: numbers missing for 5 of 5 dishes"
+  ],
+  "quirks": [],
+  "kcal": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2026-05-11",
+  "to": "2026-05-15",
+  "file": "lunch-2026-05-11",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_11_05-15_05_2026.pdf",
+  "name": "Koolilõuna_menüü_11_05-15_05_2026.pdf",
+  "bytes": 320435,
+  "sha256": "6cde55f02e100924e0c6d7a80e950c8ea3c9ff67062e9ddf90fb0598cafb0ee3",
+  "archivedAt": "2026-12-07T14:49:02.330Z",
+  "table": true,
+  "dishes": 65,
+  "problems": [
+   "Mon: dishes add up to 655 kcal, the day's total says 776",
+   "Thu: dishes add up to 574 kcal, the day's total says 695",
+   "Fri: dishes add up to 687 kcal, the day's total says 804"
+  ],
+  "quirks": [],
+  "kcal": [
+   776,
+   701,
+   741,
+   695,
+   804
+  ]
+ },
+ {
+  "kind": "after",
+  "from": "2026-05-04",
+  "to": "2026-05-08",
+  "file": "after-2026-05-04",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_04_05-08_05_2026_TOG.pdf",
+  "name": "Pikapäevarühma_menüü_04_05-08_05_2026_TOG.pdf",
+  "bytes": 140455,
+  "sha256": "17db8e09a3d1b2310694295036934a7dbb8a3e4c61ad2cc6df64a2fcb5057e02",
+  "archivedAt": "2026-12-07T14:49:05.260Z",
+  "table": true,
+  "dishes": 21,
+  "problems": [
+   "Mon: numbers missing for 4 of 4 dishes",
+   "Tue: numbers missing for 5 of 5 dishes",
+   "Wed: numbers missing for 3 of 3 dishes",
+   "Thu: numbers missing for 4 of 4 dishes",
+   "Fri: numbers missing for 5 of 5 dishes"
+  ],
+  "quirks": [],
+  "kcal": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2026-05-04",
+  "to": "2026-05-08",
+  "file": "lunch-2026-05-04",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_04_05-08_05_2026_TOG.pdf",
+  "name": "Koolilõuna_menüü_04_05-08_05_2026_TOG.pdf",
+  "bytes": 231582,
+  "sha256": "0119bb62ede11d3dd7b83b44cfd08b62a6b74886e3bf4b18d2ffb2e1517349f9",
+  "archivedAt": "2026-12-07T14:49:04.325Z",
+  "table": true,
+  "dishes": 60,
+  "problems": [
+   "Mon: dishes add up to 632 kcal, the day's total says 754",
+   "Thu: dishes add up to 424 kcal, the day's total says 701"
+  ],
+  "quirks": [],
+  "kcal": [
+   754,
+   699,
+   710,
+   701,
+   640
+  ]
+ },
+ {
+  "kind": "after",
+  "from": "2026-04-27",
+  "to": "2026-04-30",
+  "file": "after-2026-04-27",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_27_04-30_04_2026_TOG.pdf",
+  "name": "Pikapäevarühma_menüü_27_04-30_04_2026_TOG.pdf",
+  "bytes": 135568,
+  "sha256": "2e822c8470ef8ca85560a08f53061970cdcfc8abeb859f366d414cb879fc70f2",
+  "archivedAt": "2026-12-07T14:49:11.791Z",
+  "table": true,
+  "dishes": 14,
+  "problems": [
+   "Mon: numbers missing for 4 of 4 dishes",
+   "Tue: numbers missing for 4 of 4 dishes",
+   "Wed: numbers missing for 3 of 3 dishes",
+   "Thu: numbers missing for 3 of 3 dishes"
+  ],
+  "quirks": [],
+  "kcal": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2026-04-27",
+  "to": "2026-04-30",
+  "file": "lunch-2026-04-27",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_27_04-30_04_2026_TOG.pdf",
+  "name": "Koolilõuna_menüü_27_04-30_04_2026_TOG.pdf",
+  "bytes": 210221,
+  "sha256": "c3b4486a64cd2b32d12038a0b7132b4b554953bef35cf950bfd6efc1aae262bf",
+  "archivedAt": "2026-12-07T14:49:08.875Z",
+  "table": true,
+  "dishes": 52,
+  "problems": [
+   "Wed: dishes add up to 650 kcal, the day's total says 769",
+   "Thu: dishes add up to 627 kcal, the day's total says 741"
+  ],
+  "quirks": [],
+  "kcal": [
+   678,
+   683,
+   769,
+   741,
+   null
+  ]
+ },
+ {
+  "kind": "after",
+  "from": "2026-04-20",
+  "to": "2026-04-24",
+  "file": "after-2026-04-20",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_20_04-24_04_2026_TOG.pdf",
+  "name": "Pikapäevarühma_menüü_20_04-24_04_2026_TOG.pdf",
+  "bytes": 153224,
+  "sha256": "72d26034a6d8deefb7aa62e18ba4c46cb8136a6b053cb4f9b7592b1c6dd56a79",
+  "archivedAt": "2026-12-07T14:49:13.790Z",
+  "table": true,
+  "dishes": 30,
+  "problems": [
+   "Mon: numbers missing for 5 of 5 dishes",
+   "Tue: numbers missing for 4 of 4 dishes",
+   "Wed: numbers missing for 4 of 4 dishes",
+   "Thu: numbers missing for 5 of 5 dishes",
+   "Fri: numbers missing for 12 of 12 dishes"
+  ],
+  "quirks": [],
+  "kcal": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2026-04-20",
+  "to": "2026-04-24",
+  "file": "lunch-2026-04-20",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_20_04-24_04_2026_TOG.pdf",
+  "name": "Koolilõuna_menüü_20_04-24_04_2026_TOG.pdf",
+  "bytes": 228323,
+  "sha256": "12a36f6012e34fe8b230a9652a7e5a398717f56380780d9a641794b84a6b617e",
+  "archivedAt": "2026-12-07T14:49:12.873Z",
+  "table": true,
+  "dishes": 69,
+  "problems": [
+   "Tue: \"Koolilõuna menüü 20.-24.04.2026                   \" is not a dish",
+   "Tue: dishes add up to 496 kcal, the day's total says 756",
+   "Wed: dishes add up to 612 kcal, the day's total says 703",
+   "Thu: \"Koolilõuna menüü 20.-24.04.2026                   \" is not a dish",
+   "Thu: dishes add up to 569 kcal, the day's total says 693",
+   "Fri: dishes add up to 682 kcal, the day's total says 774"
+  ],
+  "quirks": [],
+  "kcal": [
+   704,
+   756,
+   703,
+   693,
+   774
+  ]
+ },
+ {
+  "kind": "after",
+  "from": "2026-04-06",
+  "to": "2026-04-10",
+  "file": "after-2026-04-06",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_06_04-10_04_2026.pdf",
+  "name": "Pikapäevarühma_menüü_06_04-10_04_2026.pdf",
+  "bytes": 146508,
+  "sha256": "2d1ccbe9570d26ec4f9fe0a3a123da1fdd46e61251d80e397d02735ce38506bf",
+  "archivedAt": "2026-12-07T14:49:28.729Z",
+  "table": true,
+  "dishes": 22,
+  "problems": [
+   "Mon: numbers missing for 5 of 5 dishes",
+   "Tue: numbers missing for 5 of 5 dishes",
+   "Wed: numbers missing for 3 of 3 dishes",
+   "Thu: numbers missing for 5 of 5 dishes",
+   "Fri: numbers missing for 4 of 4 dishes"
+  ],
+  "quirks": [],
+  "kcal": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2026-04-06",
+  "to": "2026-04-10",
+  "file": "lunch-2026-04-06",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_06_04-10_04_2026.pdf",
+  "name": "Koolilõuna_menüü_06_04-10_04_2026.pdf",
+  "bytes": 235078,
+  "sha256": "de7590b95498caa956f16dbf5af8e28f2fccee2e7d151739eb83a3a447959d3e",
+  "archivedAt": "2026-12-07T14:49:27.700Z",
+  "table": true,
+  "dishes": 62,
+  "problems": [
+   "Mon: dishes add up to 579 kcal, the day's total says 701",
+   "Wed: dishes add up to 418 kcal, the day's total says 752",
+   "Thu: dishes add up to 586 kcal, the day's total says 707"
+  ],
+  "quirks": [
+   "allergens in lower case \"(g)\""
+  ],
+  "kcal": [
+   701,
+   696,
+   752,
+   707,
+   690
+  ]
+ },
+ {
+  "kind": "after",
+  "from": "2026-03-30",
+  "to": "2026-04-03",
+  "file": "after-2026-03-30",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_30_03-03_04_2026.pdf",
+  "name": "Pikapäevarühma_menüü_30_03-03_04_2026.pdf",
+  "bytes": 142849,
+  "sha256": "a2756dda89b96daa774e1dd7f872b5f2c87b9b9407316e2519fb7948163d0979",
+  "archivedAt": "2026-12-07T14:49:37.075Z",
+  "table": true,
+  "dishes": 22,
+  "problems": [
+   "Mon: numbers missing for 4 of 4 dishes",
+   "Tue: numbers missing for 4 of 4 dishes",
+   "Wed: numbers missing for 3 of 3 dishes",
+   "Thu: numbers missing for 11 of 11 dishes"
+  ],
+  "quirks": [],
+  "kcal": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "kind": "after",
+  "from": "2026-03-23",
+  "to": "2026-03-27",
+  "file": "after-2026-03-23",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_23_03-27_03_2026.pdf",
+  "name": "Pikapäevarühma_menüü_23_03-27_03_2026.pdf",
+  "bytes": 220074,
+  "sha256": "ec634b8578ef4d71de4b8cb18a950ce75d31f06d6a2d0669b2d4fd6f39cfe5ab",
+  "archivedAt": "2026-12-07T14:49:39.205Z",
+  "table": true,
+  "dishes": 25,
+  "problems": [
+   "Mon: numbers missing for 5 of 5 dishes",
+   "Tue: numbers missing for 5 of 5 dishes",
+   "Wed: numbers missing for 4 of 4 dishes",
+   "Thu: numbers missing for 5 of 5 dishes",
+   "Fri: numbers missing for 6 of 6 dishes"
+  ],
+  "quirks": [],
+  "kcal": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2026-03-23",
+  "to": "2026-03-27",
+  "file": "lunch-2026-03-23",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_23_03-27_03_2026.pdf",
+  "name": "Koolilõuna_menüü_23_03-27_03_2026.pdf",
+  "bytes": 286896,
+  "sha256": "c5c6a08b5aab4de53fee61893c8310743aaff1587dc2b9173e5c418493b846b5",
+  "archivedAt": "2026-12-07T14:49:38.293Z",
+  "table": true,
+  "dishes": 63,
+  "problems": [
+   "Tue: \"Koolilõuna menüü 23.-27.03.2026                   \" is not a dish",
+   "Wed: dishes add up to 609 kcal, the day's total says 728",
+   "Thu: \"Koolilõuna menüü 23.-27.03.2026                   \" is not a dish",
+   "Thu: dishes add up to 568 kcal, the day's total says 689"
+  ],
+  "quirks": [],
+  "kcal": [
+   676,
+   712,
+   728,
+   689,
+   660
+  ]
+ },
+ {
+  "kind": "after",
+  "from": "2026-03-16",
+  "to": "2026-03-20",
+  "file": "after-2026-03-16",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_16_03-20_03_2026.pdf",
+  "name": "Pikapäevarühma_menüü_16_03-20_03_2026.pdf",
+  "bytes": 217361,
+  "sha256": "095d26bc2e385f36817701e5c37f876f52b6cf6d831cc2cb2a6d6b4cf2b34737",
+  "archivedAt": "2026-12-07T14:49:41.204Z",
+  "table": true,
+  "dishes": 21,
+  "problems": [
+   "Mon: numbers missing for 5 of 5 dishes",
+   "Tue: numbers missing for 4 of 4 dishes",
+   "Wed: numbers missing for 3 of 3 dishes",
+   "Thu: numbers missing for 4 of 4 dishes",
+   "Fri: numbers missing for 5 of 5 dishes"
+  ],
+  "quirks": [],
+  "kcal": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2026-03-16",
+  "to": "2026-03-20",
+  "file": "lunch-2026-03-16",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_16_03-20_03_2026.pdf",
+  "name": "Koolilõuna_menüü_16_03-20_03_2026.pdf",
+  "bytes": 322343,
+  "sha256": "86465a999737fb42e34df1bb0b695d4f3aa20f823e5ebd63d965802bc924fdd9",
+  "archivedAt": "2026-12-07T14:49:40.281Z",
+  "table": true,
+  "dishes": 67,
+  "problems": [
+   "Mon: dishes add up to 655 kcal, the day's total says 776",
+   "Thu: dishes add up to 618 kcal, the day's total says 739",
+   "Fri: dishes add up to 687 kcal, the day's total says 804"
+  ],
+  "quirks": [],
+  "kcal": [
+   776,
+   701,
+   726,
+   739,
+   804
+  ]
+ },
+ {
+  "kind": "after",
+  "from": "2026-03-09",
+  "to": "2026-03-13",
+  "file": "after-2026-03-09",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_09_03-13_03_2026.pdf",
+  "name": "Pikapäevarühma_menüü_09_03-13_03_2026.pdf",
+  "bytes": 220111,
+  "sha256": "3c0b0f0d52d53a687d7788240375572fdf408bacfd1911fd0097ad4f5d03f211",
+  "archivedAt": "2026-12-07T14:49:49.657Z",
+  "table": true,
+  "dishes": 19,
+  "problems": [
+   "Mon: numbers missing for 4 of 4 dishes",
+   "Tue: numbers missing for 4 of 4 dishes",
+   "Wed: numbers missing for 3 of 3 dishes",
+   "Thu: numbers missing for 4 of 4 dishes",
+   "Fri: numbers missing for 4 of 4 dishes"
+  ],
+  "quirks": [],
+  "kcal": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "kind": "after",
+  "from": "2026-03-02",
+  "to": "2026-03-06",
+  "file": "after-2026-03-02",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_02_03-06_03_2026.pdf",
+  "name": "Pikapäevarühma_menüü_02_03-06_03_2026.pdf",
+  "bytes": 136407,
+  "sha256": "a01dd364932040bdc1f6634ee68b259ae3546df04bfdaabcc87e652fff30c123",
+  "archivedAt": "2026-12-07T14:49:51.642Z",
+  "table": true,
+  "dishes": 21,
+  "problems": [
+   "Mon: numbers missing for 5 of 5 dishes",
+   "Tue: numbers missing for 4 of 4 dishes",
+   "Wed: numbers missing for 3 of 3 dishes",
+   "Thu: numbers missing for 4 of 4 dishes",
+   "Fri: numbers missing for 5 of 5 dishes"
+  ],
+  "quirks": [],
+  "kcal": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2026-03-02",
+  "to": "2026-03-06",
+  "file": "lunch-2026-03-02",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_02_03-06_03_2026.pdf",
+  "name": "Koolilõuna_menüü_02_03-06_03_2026.pdf",
+  "bytes": 236344,
+  "sha256": "425c4b1c7082d8bd37d0f74742897f189b21b98131cf754edacbb542c483342d",
+  "archivedAt": "2026-12-07T14:49:50.742Z",
+  "table": true,
+  "dishes": 66,
+  "problems": [
+   "Mon: dishes add up to 671 kcal, the day's total says 792",
+   "Tue: dishes add up to 510 kcal, the day's total says 731",
+   "Wed: dishes add up to 542 kcal, the day's total says 675",
+   "Thu: dishes add up to 591 kcal, the day's total says 713"
+  ],
+  "quirks": [],
+  "kcal": [
+   792,
+   731,
+   675,
+   713,
+   727
+  ]
+ },
+ {
+  "kind": "after",
+  "from": "2026-02-16",
+  "to": "2026-02-20",
+  "file": "after-2026-02-16",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_16_02-20_02_2026_TOG.pdf",
+  "name": "Pikapäevarühma_menüü_16_02-20_02_2026_TOG.pdf",
+  "bytes": 138604,
+  "sha256": "735be3390b2b35c98f23b458b1bc4fe2596abb21e2029c2b58b2926dc9cc5864",
+  "archivedAt": "2026-12-07T14:50:06.498Z",
+  "table": true,
+  "dishes": 20,
+  "problems": [
+   "Mon: numbers missing for 4 of 4 dishes",
+   "Tue: numbers missing for 4 of 4 dishes",
+   "Wed: numbers missing for 4 of 4 dishes",
+   "Thu: numbers missing for 4 of 4 dishes",
+   "Fri: numbers missing for 4 of 4 dishes"
+  ],
+  "quirks": [],
+  "kcal": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2026-02-16",
+  "to": "2026-02-20",
+  "file": "lunch-2026-02-16",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_16_02-20_02_2026_TOG.pdf",
+  "name": "Koolilõuna_menüü_16_02-20_02_2026_TOG.pdf",
+  "bytes": 228204,
+  "sha256": "a4078efde3cd1c072d5f0c099b21e2b486c41443a8cb65ec913c8f0f0b74caea",
+  "archivedAt": "2026-12-07T14:50:05.591Z",
+  "table": true,
+  "dishes": 59,
+  "problems": [
+   "Mon: dishes add up to 636 kcal, the day's total says 758",
+   "Thu: dishes add up to 658 kcal, the day's total says 752",
+   "Fri: dishes add up to 596 kcal, the day's total says 717"
+  ],
+  "quirks": [],
+  "kcal": [
+   758,
+   836,
+   725,
+   752,
+   717
+  ]
+ },
+ {
+  "kind": "after",
+  "from": "2026-02-09",
+  "to": "2026-02-13",
+  "file": "after-2026-02-09",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_09_02-13_02_2026.pdf",
+  "name": "Pikapäevarühma_menüü_09_02-13_02_2026.pdf",
+  "bytes": 137927,
+  "sha256": "22137a84a3b771c4ca78527081daf7ca7484eac743b77ddcb0c60f2e9673f829",
+  "archivedAt": "2026-12-07T14:50:08.466Z",
+  "table": true,
+  "dishes": 19,
+  "problems": [
+   "Mon: numbers missing for 4 of 4 dishes",
+   "Tue: numbers missing for 4 of 4 dishes",
+   "Wed: numbers missing for 3 of 3 dishes",
+   "Thu: numbers missing for 4 of 4 dishes",
+   "Fri: numbers missing for 4 of 4 dishes"
+  ],
+  "quirks": [],
+  "kcal": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2026-02-09",
+  "to": "2026-02-13",
+  "file": "lunch-2026-02-09",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_09_02-13_02_2026.pdf",
+  "name": "Koolilõuna_menüü_09_02-13_02_2026.pdf",
+  "bytes": 227965,
+  "sha256": "1a1d60627caff3a9009eee3beb23cf352071a3d7e39d33ada9b7b982fe0b8d86",
+  "archivedAt": "2026-12-07T14:50:07.544Z",
+  "table": true,
+  "dishes": 68,
+  "problems": [
+   "Wed: dishes add up to 650 kcal, the day's total says 769",
+   "Thu: dishes add up to 604 kcal, the day's total says 718",
+   "Fri: dishes add up to 606 kcal, the day's total says 706"
+  ],
+  "quirks": [],
+  "kcal": [
+   678,
+   683,
+   769,
+   718,
+   706
+  ]
+ },
+ {
+  "kind": "after",
+  "from": "2026-02-02",
+  "to": "2026-02-06",
+  "file": "after-2026-02-02",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_02_02-06_02_2026.pdf",
+  "name": "Pikapäevarühma_menüü_02_02-06_02_2026.pdf",
+  "bytes": 174017,
+  "sha256": "4bd288aebd01c614c571dd85f505ad760ab13ef0fb2d6f2d7ac6ba7ad3e1684d",
+  "archivedAt": "2026-12-07T14:50:10.641Z",
+  "table": true,
+  "dishes": 22,
+  "problems": [
+   "Mon: numbers missing for 5 of 5 dishes",
+   "Tue: numbers missing for 5 of 5 dishes",
+   "Wed: numbers missing for 3 of 3 dishes",
+   "Thu: numbers missing for 5 of 5 dishes",
+   "Fri: numbers missing for 4 of 4 dishes"
+  ],
+  "quirks": [],
+  "kcal": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2026-02-02",
+  "to": "2026-02-06",
+  "file": "lunch-2026-02-02",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_02_02-06_02_2026.pdf",
+  "name": "Koolilõuna_menüü_02_02-06_02_2026.pdf",
+  "bytes": 346258,
+  "sha256": "6498c1df47c31aadc4bfba29eb40ebf216142b1132081d02e0dffc76c121a9c3",
+  "archivedAt": "2026-12-07T14:50:09.696Z",
+  "table": true,
+  "dishes": 62,
+  "problems": [
+   "Mon: dishes add up to 579 kcal, the day's total says 701",
+   "Wed: dishes add up to 418 kcal, the day's total says 752",
+   "Thu: dishes add up to 586 kcal, the day's total says 707"
+  ],
+  "quirks": [
+   "allergens in lower case \"(g)\""
+  ],
+  "kcal": [
+   701,
+   696,
+   752,
+   707,
+   690
+  ]
+ },
+ {
+  "kind": "after",
+  "from": "2026-01-26",
+  "to": "2026-01-30",
+  "file": "after-2026-01-26",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_26_01-30_01_2026.pdf",
+  "name": "Pikapäevarühma_menüü_26_01-30_01_2026.pdf",
+  "bytes": 153310,
+  "sha256": "016d4ee93fcd6dff4748f982c4c08a26cb904dbe710168251c69407857bf6b96",
+  "archivedAt": "2026-12-07T14:50:12.624Z",
+  "table": true,
+  "dishes": 30,
+  "problems": [
+   "Mon: numbers missing for 5 of 5 dishes",
+   "Tue: numbers missing for 4 of 4 dishes",
+   "Wed: numbers missing for 4 of 4 dishes",
+   "Thu: numbers missing for 5 of 5 dishes",
+   "Fri: numbers missing for 12 of 12 dishes"
+  ],
+  "quirks": [],
+  "kcal": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2026-01-26",
+  "to": "2026-01-30",
+  "file": "lunch-2026-01-26",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_26_01-30_01_2026.pdf",
+  "name": "Koolilõuna_menüü_26_01-30_01_2026.pdf",
+  "bytes": 228699,
+  "sha256": "623100c5db93c44c1759e566c508dfec79c614262c526001f1ec7d4814216e51",
+  "archivedAt": "2026-12-07T14:50:11.698Z",
+  "table": true,
+  "dishes": 70,
+  "problems": [
+   "Tue: \"Koolilõuna menüü 26.-30.01.2026                   \" is not a dish",
+   "Tue: dishes add up to 452 kcal, the day's total says 689",
+   "Wed: dishes add up to 589 kcal, the day's total says 680",
+   "Thu: \"Koolilõuna menüü 26.-30.01.2026                   \" is not a dish",
+   "Thu: dishes add up to 613 kcal, the day's total says 737",
+   "Fri: dishes add up to 682 kcal, the day's total says 774"
+  ],
+  "quirks": [],
+  "kcal": [
+   748,
+   689,
+   680,
+   737,
+   774
+  ]
+ },
+ {
+  "kind": "after",
+  "from": "2026-01-19",
+  "to": "2026-01-23",
+  "file": "after-2026-01-19",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_19_01-23_01_2026.pdf",
+  "name": "Pikapäevarühma_menüü_19_01-23_01_2026.pdf",
+  "bytes": 165100,
+  "sha256": "1fb0c49187afa505fcc7234e132a54172108334c4d8c758fad852b0ec367fbf6",
+  "archivedAt": "2026-12-07T14:50:14.661Z",
+  "table": true,
+  "dishes": 25,
+  "problems": [
+   "Mon: numbers missing for 5 of 5 dishes",
+   "Tue: numbers missing for 5 of 5 dishes",
+   "Wed: numbers missing for 4 of 4 dishes",
+   "Thu: numbers missing for 5 of 5 dishes",
+   "Fri: numbers missing for 6 of 6 dishes"
+  ],
+  "quirks": [],
+  "kcal": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2026-01-19",
+  "to": "2026-01-23",
+  "file": "lunch-2026-01-19",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_19_01-23_01_2026.pdf",
+  "name": "Koolilõuna_menüü_19_01-23_01_2026.pdf",
+  "bytes": 310232,
+  "sha256": "95358dc1d6f8b44b5e982163d093ad2d160130b185487cd47b04069fc513e7a3",
+  "archivedAt": "2026-12-07T14:50:13.719Z",
+  "table": true,
+  "dishes": 63,
+  "problems": [
+   "Tue: \"Koolilõuna menüü 19.-23.01.2026                   \" is not a dish",
+   "Wed: dishes add up to 609 kcal, the day's total says 728",
+   "Thu: \"Koolilõuna menüü 19.-23.01.2026                   \" is not a dish",
+   "Thu: dishes add up to 568 kcal, the day's total says 689"
+  ],
+  "quirks": [],
+  "kcal": [
+   676,
+   712,
+   728,
+   689,
+   660
+  ]
+ },
+ {
+  "kind": "after",
+  "from": "2026-01-12",
+  "to": "2026-01-16",
+  "file": "after-2026-01-12",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_12_01-16_01_2026.pdf",
+  "name": "Pikapäevarühma_menüü_12_01-16_01_2026.pdf",
+  "bytes": 160460,
+  "sha256": "44c07719ab736654e00e886e2c6af1fef8ca350deca98ab0b4eced9a88525858",
+  "archivedAt": "2026-12-07T14:50:16.808Z",
+  "table": true,
+  "dishes": 21,
+  "problems": [
+   "Mon: numbers missing for 5 of 5 dishes",
+   "Tue: numbers missing for 4 of 4 dishes",
+   "Wed: numbers missing for 3 of 3 dishes",
+   "Thu: numbers missing for 4 of 4 dishes",
+   "Fri: numbers missing for 5 of 5 dishes"
+  ],
+  "quirks": [],
+  "kcal": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2026-01-12",
+  "to": "2026-01-16",
+  "file": "lunch-2026-01-12",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_12_01-16_01_2026.pdf",
+  "name": "Koolilõuna_menüü_12_01-16_01_2026.pdf",
+  "bytes": 359842,
+  "sha256": "3b9e9cc9195c7cf52a8cbf4422ea3d40601631555b370b1f76316f2001ef5d81",
+  "archivedAt": "2026-12-07T14:50:15.868Z",
+  "table": true,
+  "dishes": 67,
+  "problems": [
+   "Mon: dishes add up to 655 kcal, the day's total says 776",
+   "Thu: dishes add up to 618 kcal, the day's total says 739",
+   "Fri: dishes add up to 619 kcal, the day's total says 736"
+  ],
+  "quirks": [],
+  "kcal": [
+   776,
+   701,
+   726,
+   739,
+   736
+  ]
+ },
+ {
+  "kind": "after",
+  "from": "2025-12-08",
+  "to": "2025-12-12",
+  "file": "after-2025-12-08",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_08_12-12_12_2025.pdf",
+  "name": "Pikapäevarühma_menüü_08_12-12_12_2025.pdf",
+  "bytes": 162648,
+  "sha256": "ceb53be238020627a3e8ba6e6d693b5b3a3dc1fac151b7344b55a25f320aaac0",
+  "archivedAt": "2026-12-07T14:51:08.508Z",
+  "table": true,
+  "dishes": 21,
+  "problems": [
+   "Mon: numbers missing for 5 of 5 dishes",
+   "Tue: numbers missing for 4 of 4 dishes",
+   "Wed: numbers missing for 3 of 3 dishes",
+   "Thu: numbers missing for 4 of 4 dishes",
+   "Fri: numbers missing for 5 of 5 dishes"
+  ],
+  "quirks": [],
+  "kcal": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2025-12-08",
+  "to": "2025-12-12",
+  "file": "lunch-2025-12-08",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_08_12-12_12_2025.pdf",
+  "name": "Koolilõuna_menüü_08_12-12_12_2025.pdf",
+  "bytes": 339947,
+  "sha256": "d35b367bb5395906c794341e7e8fa84b09a29ab01ef390f2e12f59f5a300d929",
+  "archivedAt": "2026-12-07T14:51:07.563Z",
+  "table": true,
+  "dishes": 65,
+  "problems": [
+   "Mon: dishes add up to 671 kcal, the day's total says 792",
+   "Tue: dishes add up to 510 kcal, the day's total says 731",
+   "Wed: dishes add up to 542 kcal, the day's total says 675",
+   "Thu: dishes add up to 591 kcal, the day's total says 713"
+  ],
+  "quirks": [],
+  "kcal": [
+   792,
+   731,
+   675,
+   713,
+   727
+  ]
+ },
+ {
+  "kind": "after",
+  "from": "2025-12-01",
+  "to": "2025-12-05",
+  "file": "after-2025-12-01",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_01_12-05_12_2025.pdf",
+  "name": "Pikapäevarühma_menüü_01_12-05_12_2025.pdf",
+  "bytes": 161599,
+  "sha256": "1a875b356794b2d87e19c79b6c20f656991d0d26aba6fc0039135fae6fbbebe2",
+  "archivedAt": "2026-12-07T14:51:10.523Z",
+  "table": true,
+  "dishes": 21,
+  "problems": [
+   "Mon: numbers missing for 4 of 4 dishes",
+   "Tue: numbers missing for 5 of 5 dishes",
+   "Wed: numbers missing for 3 of 3 dishes",
+   "Thu: numbers missing for 4 of 4 dishes",
+   "Fri: numbers missing for 5 of 5 dishes"
+  ],
+  "quirks": [],
+  "kcal": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2025-12-01",
+  "to": "2025-12-05",
+  "file": "lunch-2025-12-01",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_01_12-05_12_2025.pdf",
+  "name": "Koolilõuna_menüü_01_12-05_12_2025.pdf",
+  "bytes": 337310,
+  "sha256": "96887686af1a216051fa70e597628f88dfe53ab83912cc46e75cf7061363fba3",
+  "archivedAt": "2026-12-07T14:51:09.604Z",
+  "table": true,
+  "dishes": 61,
+  "problems": [
+   "Mon: dishes add up to 632 kcal, the day's total says 754",
+   "Thu: dishes add up to 585 kcal, the day's total says 704"
+  ],
+  "quirks": [],
+  "kcal": [
+   754,
+   699,
+   710,
+   704,
+   640
+  ]
+ },
+ {
+  "kind": "after",
+  "from": "2025-11-24",
+  "to": "2025-11-28",
+  "file": "after-2025-11-24",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_24_11-28_11_2025.pdf",
+  "name": "Pikapäevarühma_menüü_24_11-28_11_2025.pdf",
+  "bytes": 164285,
+  "sha256": "12bdea2c02b13ad309b63645693090b590c52d3f1589dd9075e893a1988b0caf",
+  "archivedAt": "2026-12-07T14:51:12.585Z",
+  "table": true,
+  "dishes": 21,
+  "problems": [
+   "Mon: numbers missing for 5 of 5 dishes",
+   "Tue: numbers missing for 4 of 4 dishes",
+   "Wed: numbers missing for 3 of 3 dishes",
+   "Thu: numbers missing for 5 of 5 dishes",
+   "Fri: numbers missing for 4 of 4 dishes"
+  ],
+  "quirks": [],
+  "kcal": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2025-11-24",
+  "to": "2025-11-28",
+  "file": "lunch-2025-11-24",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_24_11-28_11_2025.pdf",
+  "name": "Koolilõuna_menüü_24_11-28_11_2025.pdf",
+  "bytes": 319666,
+  "sha256": "544539dbe81ba9c4adf6fa82aa2294850da27b832265d6f42c21690008823d9c",
+  "archivedAt": "2026-12-07T14:51:11.621Z",
+  "table": true,
+  "dishes": 67,
+  "problems": [
+   "Wed: dishes add up to 690 kcal, the day's total says 809",
+   "Thu: dishes add up to 604 kcal, the day's total says 718",
+   "Fri: dishes add up to 583 kcal, the day's total says 683"
+  ],
+  "quirks": [],
+  "kcal": [
+   678,
+   683,
+   809,
+   718,
+   683
+  ]
+ },
+ {
+  "kind": "after",
+  "from": "2025-11-17",
+  "to": "2025-11-21",
+  "file": "after-2025-11-17",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_17_11-21_11_2025.pdf",
+  "name": "Pikapäevarühma_menüü_17_11-21_11_2025.pdf",
+  "bytes": 174462,
+  "sha256": "d030b456d459702e589ada4c3e2e7fb44a7f8f4df83e745b782d19e26472155b",
+  "archivedAt": "2026-12-07T14:51:14.704Z",
+  "table": true,
+  "dishes": 22,
+  "problems": [
+   "Mon: numbers missing for 5 of 5 dishes",
+   "Tue: numbers missing for 5 of 5 dishes",
+   "Wed: numbers missing for 3 of 3 dishes",
+   "Thu: numbers missing for 5 of 5 dishes",
+   "Fri: numbers missing for 4 of 4 dishes"
+  ],
+  "quirks": [],
+  "kcal": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2025-11-17",
+  "to": "2025-11-21",
+  "file": "lunch-2025-11-17",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_17_11-21_11_2025.pdf",
+  "name": "Koolilõuna_menüü_17_11-21_11_2025.pdf",
+  "bytes": 302429,
+  "sha256": "c90abe892f6d5110c799dfb0f1ba99be30c9823740b568a0c7058aae22e5339b",
+  "archivedAt": "2026-12-07T14:51:13.692Z",
+  "table": true,
+  "dishes": 63,
+  "problems": [
+   "Mon: dishes add up to 579 kcal, the day's total says 701",
+   "Wed: dishes add up to 418 kcal, the day's total says 752",
+   "Thu: dishes add up to 586 kcal, the day's total says 707"
+  ],
+  "quirks": [
+   "allergens in lower case \"(g)\""
+  ],
+  "kcal": [
+   701,
+   696,
+   752,
+   707,
+   690
+  ]
+ },
+ {
+  "kind": "after",
+  "from": "2025-11-10",
+  "to": "2025-11-14",
+  "file": "after-2025-11-10",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_10_11-14_11_2025.pdf",
+  "name": "Pikapäevarühma_menüü_10_11-14_11_2025.pdf",
+  "bytes": 156888,
+  "sha256": "a28879cd34b6f8cfd36c927a9333b6ba861c784a7486a42635bc8c5de671ad40",
+  "archivedAt": "2026-12-07T14:51:16.653Z",
+  "table": true,
+  "dishes": 30,
+  "problems": [
+   "Mon: numbers missing for 5 of 5 dishes",
+   "Tue: numbers missing for 4 of 4 dishes",
+   "Wed: numbers missing for 4 of 4 dishes",
+   "Thu: numbers missing for 5 of 5 dishes",
+   "Fri: numbers missing for 12 of 12 dishes"
+  ],
+  "quirks": [],
+  "kcal": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2025-11-10",
+  "to": "2025-11-14",
+  "file": "lunch-2025-11-10",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_10_11-14_11_2025.pdf",
+  "name": "Koolilõuna_menüü_10_11-14_11_2025.pdf",
+  "bytes": 227837,
+  "sha256": "07d8e363cdf65d63d9db7d508ebfd02f2caeb48831955aba42396a9f9354be2b",
+  "archivedAt": "2026-12-07T14:51:15.750Z",
+  "table": true,
+  "dishes": 70,
+  "problems": [
+   "Tue: \"Koolilõuna menüü 10.-14.11.2025                   \" is not a dish",
+   "Tue: dishes add up to 452 kcal, the day's total says 689",
+   "Wed: dishes add up to 589 kcal, the day's total says 680",
+   "Thu: \"Koolilõuna menüü 10.-14.11.2025                   \" is not a dish",
+   "Thu: dishes add up to 613 kcal, the day's total says 737",
+   "Fri: dishes add up to 682 kcal, the day's total says 774"
+  ],
+  "quirks": [],
+  "kcal": [
+   748,
+   689,
+   680,
+   737,
+   774
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2025-11-03",
+  "to": "2025-11-07",
+  "file": "lunch-2025-11-03",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_03_11-07_11_2025.pdf",
+  "name": "Koolilõuna_menüü_03_11-07_11_2025.pdf",
+  "bytes": 309815,
+  "sha256": "11e5128c6514cd42b3a8c03e3d5891252188dd4cb9de102755592b909a67f5ee",
+  "archivedAt": "2026-12-07T14:51:17.751Z",
+  "table": true,
+  "dishes": 63,
+  "problems": [
+   "Tue: \"Koolilõuna menüü 03.-07.11.2025                   \" is not a dish",
+   "Wed: dishes add up to 609 kcal, the day's total says 728",
+   "Thu: \"Koolilõuna menüü 03.-07.11.2025                   \" is not a dish",
+   "Thu: dishes add up to 605 kcal, the day's total says 726"
+  ],
+  "quirks": [],
+  "kcal": [
+   676,
+   761,
+   728,
+   726,
+   743
+  ]
+ },
+ {
+  "kind": "after",
+  "from": "2025-10-27",
+  "to": "2025-10-31",
+  "file": "after-2025-10-27",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_27_10-31_10_2025.pdf",
+  "name": "Pikapäevarühma_menüü_27_10-31_10_2025.pdf",
+  "bytes": 161411,
+  "sha256": "e55a104d5b1ff0080fdcf5b1f56900b508e574781976005527edc24d2cc3602c",
+  "archivedAt": "2026-12-07T14:51:26.032Z",
+  "table": true,
+  "dishes": 21,
+  "problems": [
+   "Mon: numbers missing for 5 of 5 dishes",
+   "Tue: numbers missing for 4 of 4 dishes",
+   "Wed: numbers missing for 3 of 3 dishes",
+   "Thu: numbers missing for 4 of 4 dishes",
+   "Fri: numbers missing for 5 of 5 dishes"
+  ],
+  "quirks": [],
+  "kcal": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2025-10-27",
+  "to": "2025-10-31",
+  "file": "lunch-2025-10-27",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_27_10-31_10_2025.pdf",
+  "name": "Koolilõuna_menüü_27_10-31_10_2025.pdf",
+  "bytes": 359945,
+  "sha256": "1c42a4a9d34c881dde90cf59f99ff0324d926d560b2583d08c21e3327616eb1e",
+  "archivedAt": "2026-12-07T14:51:25.081Z",
+  "table": true,
+  "dishes": 67,
+  "problems": [
+   "Mon: dishes add up to 655 kcal, the day's total says 776",
+   "Thu: dishes add up to 618 kcal, the day's total says 739",
+   "Fri: dishes add up to 619 kcal, the day's total says 736"
+  ],
+  "quirks": [],
+  "kcal": [
+   776,
+   701,
+   726,
+   739,
+   736
+  ]
+ },
+ {
+  "kind": "after",
+  "from": "2025-10-13",
+  "to": "2025-10-17",
+  "file": "after-2025-10-13",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_13_10-17_10_2025.pdf",
+  "name": "Pikapäevarühma_menüü_13_10-17_10_2025.pdf",
+  "bytes": 148275,
+  "sha256": "20c95c08867d5df9a0d924f2bcd134982057f272bfc692f3f8d93795231e438a",
+  "archivedAt": "2026-12-07T14:51:41.841Z",
+  "table": true,
+  "dishes": 27,
+  "problems": [
+   "Mon: numbers missing for 5 of 5 dishes",
+   "Tue: numbers missing for 5 of 5 dishes",
+   "Wed: numbers missing for 3 of 3 dishes",
+   "Thu: numbers missing for 4 of 4 dishes",
+   "Fri: numbers missing for 10 of 10 dishes"
+  ],
+  "quirks": [],
+  "kcal": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2025-10-13",
+  "to": "2025-10-17",
+  "file": "lunch-2025-10-13",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_13_10-17_10_2025.pdf",
+  "name": "Koolilõuna_menüü_13_10-17_10_2025.pdf",
+  "bytes": 249464,
+  "sha256": "8bad140a88ba266b28a622f3ebcb239c38d3e759629a0e799604553546f98067",
+  "archivedAt": "2026-12-07T14:51:40.109Z",
+  "table": true,
+  "dishes": 66,
+  "problems": [
+   "Mon: dishes add up to 562 kcal, the day's total says 716",
+   "Wed: dishes add up to 606 kcal, the day's total says 727",
+   "Thu: dishes add up to 588 kcal, the day's total says 741"
+  ],
+  "quirks": [],
+  "kcal": [
+   716,
+   704,
+   727,
+   741,
+   681
+  ]
+ },
+ {
+  "kind": "after",
+  "from": "2025-09-29",
+  "to": "2025-10-03",
+  "file": "after-2025-09-29",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_29_09-03_10_2025.pdf",
+  "name": "Pikapäevarühma_menüü_29_09-03_10_2025.pdf",
+  "bytes": 163834,
+  "sha256": "37ffa0e2ec04c2e2c9c73e5f35d59cb9291a13b988a00fce9096bbfa52201095",
+  "archivedAt": "2026-12-07T14:51:56.970Z",
+  "table": true,
+  "dishes": 21,
+  "problems": [
+   "Mon: numbers missing for 4 of 4 dishes",
+   "Tue: numbers missing for 5 of 5 dishes",
+   "Wed: numbers missing for 3 of 3 dishes",
+   "Thu: numbers missing for 4 of 4 dishes",
+   "Fri: numbers missing for 5 of 5 dishes"
+  ],
+  "quirks": [],
+  "kcal": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "kind": "lunch",
+  "from": "2025-09-29",
+  "to": "2025-10-03",
+  "file": "lunch-2025-09-29",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_29_09-03_10_2025.pdf",
+  "name": "Koolilõuna_menüü_29_09-03_10_2025.pdf",
+  "bytes": 338614,
+  "sha256": "a986c70c5a1b702722fe836a85af133814cfa786160f2adbb557e15816adfb23",
+  "archivedAt": "2026-12-07T14:51:55.996Z",
+  "table": true,
+  "dishes": 64,
+  "problems": [
+   "Mon: dishes add up to 588 kcal, the day's total says 742",
+   "Thu: dishes add up to 639 kcal, the day's total says 758"
+  ],
+  "quirks": [],
+  "kcal": [
+   742,
+   741,
+   747,
+   758,
+   654
+  ]
+ }
+]
