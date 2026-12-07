@@ -72,7 +72,7 @@ async function main() {
   res.push(await check('Address search and the phone\'s location (the page\'s queries)', async () => {
     const a = await api('/api/geocode?q=' + encodeURIComponent('Õismäe tee 12'));
     if (!a.length || !/Õismäe tee 12\b/.test(a[0].label)) throw new Error('search: ' + JSON.stringify(a).slice(0, 200));
-    const b = await api('/api/geocode?lat=59.4246&lon=24.6455');
+    const b = await api(`/api/geocode?lat=${a[0].lat}&lon=${a[0].lon}`); // where that address is: a street and a number back
     if (!b.length || !/\D \d+/.test(b[0].label)) throw new Error('reverse: ' + JSON.stringify(b).slice(0, 200));
     return `"${a[0].label}" · here: "${b[0].label}"`;
   }));

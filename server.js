@@ -243,7 +243,7 @@ async function getJson(url, init = {}) {
 function addrLabel(r) {
   const a = r.address || {}, street = a.road || a.pedestrian || a.footway || a.path || a.square || '', area = a.suburb || a.quarter || a.neighbourhood || a.city_district || a.village || '';
   const first = street ? street + (a.house_number ? ' ' + a.house_number : '') : r.name || '', city = a.city || a.town || a.municipality || '';
-  const parts = [first, area, city].filter((x, i, xs) => x && xs.indexOf(x) === i);
+  const parts = [first, area, city].filter((x, i, xs) => x && !xs.some((y, j) => j < i && y && (y.includes(x) || x.includes(y)))); // no "Haabersti, Haabersti linnaosa"
   return parts.length ? parts.join(', ') : String(r.display_name || '').split(',').slice(0, 3).join(',').trim();
 }
 async function reverseGeocode(lat, lon) {
