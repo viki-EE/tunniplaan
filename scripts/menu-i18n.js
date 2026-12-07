@@ -378,4 +378,60 @@ function translateMenu(menu) {
   return menu;
 }
 
-module.exports = { translateMenu, phrase };
+// Dishes the dictionary doesn't know get a machine translation, so a new week needs no one to add words by hand:
+// every dish name that isn't in DISHES, and ingredient lists with unknown words. MyMemory's free API (no key;
+// MT_EMAIL raises the daily quota), one request per text and language, and each text only once: translations are
+// kept in menu.json (`mt`) and reused by the next build. Anything that fails keeps the word-by-word version.
+const MT_URL = () => process.env.MT_URL || 'https://api.mymemory.translated.net/get';
+async function myMemory(text, lang) {
+  const u = `${MT_URL()}?q=${encodeURIComponent(text)}&langpair=et|${lang}${process.env.MT_EMAIL ? '&de=' + encodeURIComponent(process.env.MT_EMAIL) : ''}`;
+  const r = await fetch(u, { headers: { 'user-agent': 'tunniplaan-build (github.com/viki-EE/tunniplaan)' }, signal: AbortSignal.timeout(10000) });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const j = await r.json();
+  if (j.quotaFinished || Number(j.responseStatus) !== 200) throw new Error(`quota/status ${j.responseStatus}: ${String(j.responseDetails || '').slice(0, 80)}`);
+  return String((j.responseData && j.responseData.translatedText) || '');
+}
+// A usable translation: some text, not an error message from the service, not just the Estonian back.
+const usable = (src, out) => !!out && out.length < src.length * 4 + 20 && !/MYMEMORY|QUERY LENGTH|INVALID|LIMIT|PLEASE SELECT/i.test(out) && (out.toLowerCase() !== src.toLowerCase() || (src.length <= 6 && !/[^\x00-\x7f]/.test(src))); // "Melon" may stay "Melon"
+async function machineTranslate(menu, { prev = null, translate = myMemory, budgetMs = 90000 } = {}) {
+  const cache = Object.assign({}, (prev && prev.mt) || {}), used = {}, done = [], start = Date.now();
+  let broken = null;
+  const get = async (src) => {
+    const k = norm(src);
+    if (cache[k] && LANGS.every((l) => cache[k][l])) return (used[k] = cache[k]);
+    if (broken || Date.now() - start > budgetMs) return null;
+    const out = {};
+    for (const l of LANGS) {
+      try { const t = (await translate(src, l)).trim(); if (!usable(src, t)) return null; out[l] = t; }
+      catch (e) { broken = e.message; return null; }
+    }
+    done.push(src);
+    return (used[k] = cache[k] = out);
+  };
+  const left = new Set(), byWord = new Set(); // words still in Estonian, dishes still word by word
+  for (const w of (menu && menu.weeks) || []) for (const day of w.days || []) for (const x of day || []) {
+    if (!x || typeof x !== 'object' || !x.tr) continue;
+    const k = norm(x.name);
+    let nameOk = DISH.has(k) || WORD.has(k);
+    if (!nameOk) {
+      const t = await get(x.name);
+      if (t) { LANGS.forEach((l) => { x.tr[l].name = cap(t[l]); }); x.mt = true; nameOk = true; }
+      else { byWord.add(x.name); nameOk = phrase(x.name, left).ok; }
+    }
+    let infoOk = true;
+    if (x.info && !phrase(x.info, new Set()).ok) {
+      const t = await get(x.info);
+      if (t) { LANGS.forEach((l) => { x.tr[l].info = t[l].charAt(0).toLowerCase() + t[l].slice(1); }); x.mt = true; }
+      else { phrase(x.info, left); infoOk = false; }
+    }
+    if (nameOk && infoOk) delete x.approx; else x.approx = true;
+  }
+  menu.mt = used; // only what this menu uses, so the file doesn't grow forever
+  menu.machine = done; // translated by machine in this build
+  if (broken) menu.mtError = broken;
+  menu.untranslated = [...left].sort();
+  menu.wordByWord = [...byWord].sort();
+  return menu;
+}
+
+module.exports = { translateMenu, machineTranslate, phrase, usable };

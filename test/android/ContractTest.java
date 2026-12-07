@@ -56,6 +56,73 @@ public class ContractTest {
     static void ok(boolean c, String m) { checks++; if (!c && fails.size() < 40) fails.add(m); }
     static String hm(long ms) { return Schedule.hm(ms); }
 
+    // ---- the app updates itself from GitHub Releases (Updater, UpdateReceiver) ----
+    static final List<Intent> started = new ArrayList<>();
+    static void updater() throws Exception {
+        final java.io.File dir = Files.createTempDirectory("upd").toFile();
+        final android.content.pm.PackageManager pm = new android.content.pm.PackageManager() {
+            public android.content.pm.PackageInfo getPackageInfo(String p, int f) { android.content.pm.PackageInfo i = new android.content.pm.PackageInfo(); i.packageName = p; i.versionCode = 50; return i; }
+            public android.content.pm.PackageInfo getPackageArchiveInfo(String path, int f) { // a downloaded APK: package and version from the file name
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("(other-)?update-(\\d+)\\.apk$").matcher(path);
+                if (!m.find()) return null;
+                android.content.pm.PackageInfo i = new android.content.pm.PackageInfo(); i.packageName = m.group(1) != null ? "com.evil" : "ee.oismae.tunniplaan"; i.versionCode = Integer.parseInt(m.group(2)); return i; }
+            public android.content.pm.PackageInstaller getPackageInstaller() { return new android.content.pm.PackageInstaller(); }
+        };
+        final android.app.NotificationManager nm = new android.app.NotificationManager();
+        Context c = new Context() {
+            public String getPackageName() { return "ee.oismae.tunniplaan"; }
+            public String getString(int id) { return "@" + id + (id == R.string.update_text ? " %1$s" : ""); }
+            public SharedPreferences getSharedPreferences(String n, int m) { return prefs; }
+            public Object getSystemService(String n) { return Context.NOTIFICATION_SERVICE.equals(n) ? nm : null; }
+            public Context getApplicationContext() { return this; }
+            public void startActivity(Intent i) { started.add(i); }
+            public android.content.pm.PackageManager getPackageManager() { return pm; }
+            public int checkSelfPermission(String p) { return 0; }
+            public java.io.File getCacheDir() { return dir; }
+        };
+        String rel = "{\"tag_name\":\"app-1.%d\",\"draft\":%s,\"prerelease\":false,\"assets\":[{\"name\":\"%s\",\"browser_download_url\":\"%s\"}]}";
+        String url = Updater.DOWNLOADS + "app-1.51/tunniplaan.apk";
+        Updater.Release r = Updater.newer(String.format(rel, 51, "false", "tunniplaan.apk", url), 50);
+        ok(r != null && r.code == 51 && r.url.equals(url), "updater: a newer release is found");
+        ok(Updater.newer(String.format(rel, 50, "false", "tunniplaan.apk", url), 50) == null, "updater: the same version is not an update");
+        ok(Updater.newer(String.format(rel, 49, "false", "tunniplaan.apk", url), 50) == null, "updater: an older version is not an update");
+        ok(Updater.newer(String.format(rel, 51, "true", "tunniplaan.apk", url), 50) == null, "updater: a draft is not an update");
+        ok(Updater.newer(String.format(rel, 51, "false", "other.apk", url), 50) == null, "updater: without tunniplaan.apk nothing to install");
+        ok(Updater.newer(String.format(rel, 51, "false", "tunniplaan.apk", "https://evil.example/tunniplaan.apk"), 50) == null, "updater: only from this repo's releases");
+        ok(Updater.newer("{\"tag_name\":\"v2\",\"assets\":[]}", 50) == null, "updater: another tag scheme is ignored");
+        ok(Updater.current(c) == 50, "updater: the app's version");
+        // a download is this app at that version (the system checks the signature too)
+        java.io.File f = Updater.apk(c, 51);
+        Files.write(f.toPath(), "fake apk bytes".getBytes(StandardCharsets.UTF_8));
+        ok(Updater.valid(c, f, 51) && !Updater.valid(c, f, 52) && !Updater.valid(c, new java.io.File(dir, "other-update-51.apk"), 51), "updater: package and version of the download");
+        // install: one session for this package, no prompt asked for (Android 12+), the bytes written, committed back to UpdateReceiver
+        android.content.pm.PackageInstaller.log.clear();
+        Updater.install(c, f, 51);
+        List<String> log = android.content.pm.PackageInstaller.log;
+        ok(log.contains("package ee.oismae.tunniplaan") && log.contains("userAction 2") && log.contains("write tunniplaan.apk " + f.length()) && log.contains("fsync") && log.contains("commit true") && log.contains("close") && !log.contains("abandon"),
+                "updater: install session " + log);
+        ok(new String(android.content.pm.PackageInstaller.written.toByteArray(), StandardCharsets.UTF_8).equals("fake apk bytes"), "updater: the APK's bytes go to the installer");
+        ok(Integer.valueOf(51).equals(M.get("updWaiting")), "updater: remembers the update until it's in");
+        // the system wants an OK: on screen → its prompt at once; in the background → a notification
+        Intent confirm = new Intent("confirm"), st = new Intent(c, UpdateReceiver.class).putExtra("code", 51).putExtra(android.content.pm.PackageInstaller.EXTRA_STATUS, android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION).putExtra(Intent.EXTRA_INTENT, confirm);
+        MainActivity.onScreen = true; started.clear(); android.app.NotificationManager.posted.clear();
+        new UpdateReceiver().onReceive(c, st);
+        ok(started.size() == 1 && started.get(0) == confirm && (confirm.flags & Intent.FLAG_ACTIVITY_NEW_TASK) != 0 && android.app.NotificationManager.posted.isEmpty(), "updater: on screen, the install prompt opens");
+        MainActivity.onScreen = false; started.clear();
+        new UpdateReceiver().onReceive(c, st);
+        ok(started.isEmpty() && android.app.NotificationManager.posted.contains(Updater.NOTE_ID), "updater: in the background, a notification");
+        // failed: the download goes, the next check starts over
+        new UpdateReceiver().onReceive(c, new Intent(c, UpdateReceiver.class).putExtra("code", 51).putExtra(android.content.pm.PackageInstaller.EXTRA_STATUS, android.content.pm.PackageInstaller.STATUS_FAILURE));
+        ok(!f.exists() && Integer.valueOf(0).equals(M.get("updWaiting")), "updater: a failed install is cleaned up");
+        // old and half downloads are cleaned up, a newer one stays
+        for (String n : new String[] {"update-49.apk", "update-50.apk", "update-53.apk.part", "update-53.apk"}) Files.write(new java.io.File(dir, n).toPath(), new byte[] {1});
+        Updater.clean(c, 50);
+        ok(!new java.io.File(dir, "update-49.apk").exists() && !new java.io.File(dir, "update-50.apk").exists() && !new java.io.File(dir, "update-53.apk.part").exists() && new java.io.File(dir, "update-53.apk").exists(), "updater: old downloads go");
+        // how often: every 6 hours
+        M.put("updCheckedAt", System.currentTimeMillis() - 5 * 3600_000L); ok(!Updater.due(c), "updater: not again within 6 h");
+        M.put("updCheckedAt", System.currentTimeMillis() - 7 * 3600_000L); ok(Updater.due(c), "updater: again after 6 h");
+    }
+
     public static void main(String[] args) throws Exception {
         TimeZone.setDefault(TimeZone.getTimeZone("Europe/Tallinn"));
         JSONArray cases = new JSONArray(new String(Files.readAllBytes(Paths.get(args[0], "cases.json")), StandardCharsets.UTF_8));
@@ -168,6 +235,7 @@ public class ContractTest {
                 ok(M.get("chgSeen") != null, name + ": baseline stored");
             }
         }
+        updater();
         if (!fails.isEmpty()) {
             System.out.println("FAIL android contract: " + fails.size() + " of " + checks + " checks\n  " + String.join("\n  ", fails));
             System.exit(1);

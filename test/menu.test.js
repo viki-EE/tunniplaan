@@ -33,6 +33,28 @@ const { startMock, setEnv } = require('./mock');
     assert.deepEqual(real.totals[0], { fat: 26.83, protein: 26.91, carbs: 99.76, kcal: 748 }); assert.equal(real.days[1].find((x) => x.name === 'Seemnesegu').carbs, 1.01, '"1.01" with a dot');
     assert.deepEqual(real.days[0].find((x) => x.name === 'Hibiskuse tee'), { name: 'Hibiskuse tee', info: '', tags: [], g: 200, fat: null, protein: null, carbs: null, kcal: null, alt: false });
     const pk = menu.parseTable(require('fs').readFileSync(require('path').join(__dirname, 'fixtures/pikapaev-01_12-04_12_2026.txt'), 'utf8'));
+    // 07.–11.12.2026: the weekday and the column header on lines of their own, "4.-9. klass" above each day, wrapped rows
+    const rd = (f) => require('fs').readFileSync(require('path').join(__dirname, 'fixtures', f), 'utf8');
+    const L7 = menu.parseTable(rd('koolilouna-07_12-11_12_2026.txt')), A7 = menu.parseTable(rd('pikapaev-07_12-11_12_2026.txt'));
+    assert.equal(L7.grade, '4.-9. klass'); assert.deepEqual(L7.kcal, [784, 743, 674, 794, 804]); assert.deepEqual(L7.totals[4], { fat: 30.34, protein: 26.7, carbs: 105.94, kcal: 804 });
+    assert.deepEqual(L7.days[0].filter((x) => !x.alt).map((x) => x.name), ['Ahjus küpsetatud kanakintsuliha', 'Keedetud pasta', 'Keedetud riis', 'Koorekaste', 'Kapsas, valge redis, punane redis', 'Salatikaste', 'Seemnesegu', 'Rukkileiva ja sepikutoodete valik', 'Marjatee', 'Piim 2,5%']);
+    assert.deepEqual(L7.days.map((d) => d.filter((x) => x.alt).map((x) => x.name)), [['Tomati-oahautis'], ['Lillkapsa-läätse karri'], ['Juurviljasupp'], ['Kartuli-läätsekotlet'], ['Porgandi-kaalikahautis hernestega']], 'one vegetarian option a day');
+    assert.equal(L7.days[0].find((x) => x.alt).info, 'punased oad, tomat, sibul, porgand, tomatipasta, toiduõli', 'ingredients without brackets');
+    assert.deepEqual(L7.days[3].find((x) => x.alt).tags, ['G', 'PT', 'T']); assert.equal(L7.days[0][6].info, 'päevalilleseemned, kõrvitsaseemned, seedemänniseemned', 'a row wrapped round its numbers');
+    assert.deepEqual([L7.days[0][0].g, L7.days[0][0].fat, L7.days[0][0].kcal], [60, 4.59, 91]);
+    assert.deepEqual(A7.kcal, [424, 420, 457, 485, 404]); assert.deepEqual(A7.days[0].map((x) => x.name), ['Pilaff', 'Kurgi-tomatisalat', 'Rukkileib, sepik', 'Õun']); assert.equal(A7.days[0][1].kcal, 21.5);
+    // the checks every published week must pass (the build and the nightly test run them)
+    for (const [w, t, from, to] of [[L7, 'koolilouna-07_12-11_12_2026.txt', '2026-12-07', '2026-12-11'], [A7, 'pikapaev-07_12-11_12_2026.txt', '2026-12-07', '2026-12-11'], [real, 'koolilouna-30_11-04_12_2026.txt', '2026-11-30', '2026-12-04'], [pk, 'pikapaev-01_12-04_12_2026.txt', '2026-12-01', '2026-12-04']]) {
+      assert.deepEqual(menu.checkWeek({ ...w, from, to }, rd(t)), [], t);
+      const empty = { ...w, from, to, days: w.days.map((d, i) => (i === 2 ? [] : d)) };
+      assert.deepEqual(menu.checkWeek(empty, rd(t)), ['Wed: no dishes'], t + ': a day without dishes is noticed');
+    }
+    const t7 = rd('koolilouna-07_12-11_12_2026.txt'), wk7 = { from: '2026-12-07', to: '2026-12-11' };
+    assert.deepEqual(menu.checkWeek({ ...wk7, days: menu.splitDays(t7).days }, t7), ['the caterer\'s table could not be read'], 'the table read as plain text (what went live on 7.12)');
+    const crooked = t7.replace('27,32 152', '27,32 952');
+    assert.ok(menu.checkWeek({ ...wk7, ...menu.parseTable(crooked) }, crooked).some((p) => /^Mon: dishes add up to/.test(p)), 'a column read crooked');
+    assert.ok(menu.checkWeek({ ...wk7, days: [['Kogus, g Rasvad, g Valgud, g', 'Supp'], ['Supp'], [], ['Supp 1 2 3,5 4,5'], ['Supp']] }).length === 3, 'header, empty day, numbers as a dish');
+    assert.deepEqual(menu.checkWeek({ from: '2027-03-22', to: '2027-03-26', days: [['Supp'], ['Supp'], ['Supp'], ['Supp'], []] }), [], 'Good Friday: no lunch, not a problem');
     // the caterer's typo in the week's average row ("Nädala keslmine:", 07–11.12.2026) is not a dish
     const typo = menu.parseTable(require('fs').readFileSync(require('path').join(__dirname, 'fixtures/pikapaev-01_12-04_12_2026.txt'), 'utf8').replace('Nädala keskmine:', 'Nädala keslmine:'));
     assert.deepEqual(typo, pk, '"Nädala keslmine" read like "Nädala keskmine"');
@@ -44,7 +66,7 @@ const { startMock, setEnv } = require('./mock');
     assert.equal(j.weeks.length, 2); assert.deepEqual(j.weeks.map((w) => w.kind).sort(), ['after', 'lunch']);
     if (j.pdftotext) {
       const L = j.weeks.find((w) => w.kind === 'lunch'), A = j.weeks.find((w) => w.kind === 'after');
-      assert.deepEqual(L.days[0].map((x) => [x.name, x.alt]), [['Hakklihakaste', false], ['Piim 2,5%', false], ['Pasta tomatiga', true]]); assert.equal(L.kcal[0], 748); assert.equal(L.legend.L, 'laktoos');
+      assert.deepEqual(L.days[0].map((x) => [x.name, x.alt]), [['Hakklihakaste', false], ['Piim 2,5%', false], ['Pasta tomatiga', true]]); assert.equal(L.kcal[0], 251); assert.deepEqual(L.problems, []); assert.equal(L.legend.L, 'laktoos');
       assert.deepEqual(A.days[0], ['Hakklihakaste, kartul', 'Kapsasalat']); assert.deepEqual(A.days[4], ['Pannkoogid moosiga']);
     }
     else console.log('(pdftotext not installed: PDF → text part skipped)');
@@ -71,6 +93,20 @@ const { startMock, setEnv } = require('./mock');
     assert.equal(phrase('Brokoli-juustusupp', u).en, 'Broccoli cheese soup'); assert.equal(phrase('Brokoli-juustusupp', u).ru, 'Суп (брокколи, сыр)');
     const p2 = phrase('Kanakoivad ahjukartuliga xyzkaste', u); assert.equal(p2.ok, false); assert.ok(u.has('xyzkaste'), 'unknown words are reported');
     assert.deepEqual(menu.weekMondays('2026-12-05'), ['2026-11-30', '2026-12-07'], 'on Saturday: this week + next');
+    // new dishes: a machine translation (mock MyMemory), each text once, reused from the last build, word by word if it fails
+    {
+      const { translateMenu: trM, machineTranslate, usable } = require('../scripts/menu-i18n.js');
+      const mk = () => trM({ weeks: [{ kind: 'lunch', days: [[{ name: 'Mustikakook', info: '', tags: [] }, { name: 'Hakklihakaste', info: 'xyzliha, sibul', tags: [] }, { name: 'Seene-riisipada', info: '', tags: [] }], [], [], [], []] }] });
+      const calls = [], real = async (q, l) => { calls.push(q + '|' + l); const r = await fetch(`${process.env.MT_URL}?q=${encodeURIComponent(q)}&langpair=et|${l}`); const j = await r.json(); if (j.quotaFinished) throw new Error('quota'); return j.responseData.translatedText; };
+      const m1 = await machineTranslate(mk(), { translate: real }), d = m1.weeks[0].days[0];
+      assert.equal(d[0].tr.en.name, '[en] Mustikakook'); assert.equal(d[0].tr.uk.name, '[uk] Mustikakook'); assert.ok(d[0].mt && !d[0].approx, 'a new dish: machine translated');
+      assert.equal(d[1].tr.en.name, 'Minced meat sauce', 'a dish in the dictionary keeps its own translation'); assert.equal(d[1].tr.ru.info, '[ru] xyzliha, sibul', 'ingredients with unknown words');
+      assert.ok(!d[2].mt && m1.mtError && m1.wordByWord.includes('Seene-riisipada') && d[2].tr.en.name, 'quota gone: word by word, noted');
+      assert.deepEqual(Object.keys(m1.mt).sort(), ['mustikakook', 'xyzliha, sibul']);
+      calls.length = 0; const m2 = await machineTranslate(mk(), { prev: m1, translate: real });
+      assert.deepEqual(calls.filter((c) => !/riisipada/.test(c)), [], 'known texts are not sent again'); assert.equal(m2.weeks[0].days[0][0].tr.ru.name, '[ru] Mustikakook');
+      assert.ok(!usable('Pilaff', 'MYMEMORY WARNING: YOU USED ALL AVAILABLE FREE TRANSLATIONS') && !usable('Hakklihakaste', 'Hakklihakaste') && usable('Pilaff', 'Pilaf'), 'service errors and echoes are not translations');
+    }
     console.log('PASS menu: links, dates, caterer table, rows/columns, /api/menu, blocked page → guessed PDFs');
   } catch (e) { console.error('FAIL menu', e); process.exitCode = 1; }
   // the menu watch (scripts/menu-watch.js): a new week's menu goes live within one poll of appearing on files.tallinn.ee
@@ -124,6 +160,21 @@ const { startMock, setEnv } = require('./mock');
     const { decide } = require('../scripts/needs-build.js'), now = Date.parse('2026-12-07T08:45:00Z'), ago = (h) => new Date(now - h * 36e5).toISOString();
     assert.equal(decide({ ttFetchedAt: ago(1), menuFetchedAt: ago(1), scraped: true, menuWeeks: [['lunch', '2026-11-30', '2026-12-04']] }, now).go, true, 'Monday, last week\'s menu → rebuild');
     assert.equal(decide({ ttFetchedAt: ago(1), menuFetchedAt: ago(1), scraped: true, menuWeeks: [['lunch', '2026-12-07', '2026-12-11']] }, now).go, false, 'this week\'s menu → no rebuild');
+    // what runs after every deploy and every night on the published menu (scripts/check-menu.js)
+    const { problems } = require('../scripts/check-menu.js'), { translateMenu: trM2 } = require('../scripts/menu-i18n.js');
+    const rd7 = (f) => require('fs').readFileSync(require('path').join(__dirname, 'fixtures', f), 'utf8');
+    const pub = () => trM2({ weeks: [{ kind: 'lunch', label: 'Koolilõuna 07.12', from: '2026-12-07', to: '2026-12-11', ...menu.parseTable(rd7('koolilouna-07_12-11_12_2026.txt')) }, { kind: 'after', label: 'Pikapäev 07.12', from: '2026-12-07', to: '2026-12-11', ...menu.parseTable(rd7('pikapaev-07_12-11_12_2026.txt')) }] });
+    const tue = new Date('2026-12-08T08:00:00Z'), mon = new Date('2026-12-07T08:00:00Z');
+    assert.deepEqual(problems(pub(), tue).out, [], 'this week, read right and translated');
+    const half = pub(); half.weeks[0].problems = ['the caterer\'s table could not be read']; half.weeks[0].days = null;
+    assert.ok(problems(half, tue).out.some((p) => /published as text/.test(p)), 'a week the build could not read');
+    const junk = pub(); junk.weeks[1].days[2].unshift({ name: 'Kogus, g Rasvad, g', tr: { en: { name: 'x' }, ru: { name: 'x' }, uk: { name: 'x' } } });
+    assert.ok(problems(junk, tue).out.some((p) => /is not a dish/.test(p)), 'a header read as a dish');
+    const notr = pub(); delete notr.weeks[1].days[0][0].tr.uk;
+    assert.ok(problems(notr, tue).out.some((p) => /has no uk name/.test(p)), 'a dish without a Ukrainian name');
+    const old = { weeks: [{ kind: 'lunch', from: '2026-11-30', to: '2026-12-04', days: [['Supp'], ['Supp'], ['Supp'], ['Supp'], ['Supp']] }] };
+    assert.deepEqual(problems(old, mon).out, [], 'Monday: the watch is still looking'); assert.ok(problems(old, tue).out.some((p) => /not on the site/.test(p)), 'Tuesday: missing');
+    assert.deepEqual(problems(old, new Date('2026-12-22T08:00:00Z')).out, [], 'Christmas break: no menu expected');
     console.log('PASS menu watch: school days 05–18, finds the real file names, one deploy per new menu, gives up in time');
   } catch (e) { console.error('FAIL menu watch', e); process.exitCode = 1; }
   server.close(); m.server.close();

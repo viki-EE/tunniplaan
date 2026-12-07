@@ -29,13 +29,14 @@ public class AlarmReceiver extends BroadcastReceiver {
         if (d.evening) eveningDue(c, d, now);
         Widgets.updateAll(c);
         scheduleNext(c);
-        boolean menu = Menu.stale(c) && MenuWidget.any(c), chg = Changes.due(c);
-        if (menu || chg) {
+        boolean menu = Menu.stale(c) && MenuWidget.any(c), chg = Changes.due(c), upd = Updater.due(c);
+        if (menu || chg || upd) {
             final PendingResult pr = goAsync();
-            final int[] left = {(menu ? 1 : 0) + (chg ? 1 : 0)};
+            final int[] left = {(menu ? 1 : 0) + (chg ? 1 : 0) + (upd ? 1 : 0)};
             Runnable done = () -> { synchronized (left) { if (--left[0] == 0) { MenuWidget.updateAll(c); pr.finish(); } } };
             if (menu) Menu.refresh(c, done);
             if (chg) Changes.check(c, done);
+            if (upd) Updater.check(c, done); // a newer version on GitHub Releases installs itself
         }
     }
 

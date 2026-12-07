@@ -45,6 +45,7 @@ import java.io.FileOutputStream;
 
 /** A full-screen WebView around the live site, plus a small bridge for the widget, reminders and sharing. */
 public class MainActivity extends Activity {
+    static volatile boolean onScreen; // UpdateReceiver: show the system's install prompt at once
     static final String HOST = "viki-ee.github.io";
     static final String HOME = "https://" + HOST + "/tunniplaan/";
 
@@ -219,12 +220,15 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        onScreen = true;
         web.onResume();
+        Updater.onOpen(this); // a newer version on GitHub Releases installs itself
         web.evaluateJavascript("window.appResume && window.appResume()", null);
     }
 
     @Override
     protected void onPause() {
+        onScreen = false;
         web.onPause();
         super.onPause();
     }

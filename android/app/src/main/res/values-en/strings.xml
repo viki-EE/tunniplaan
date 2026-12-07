@@ -35,4 +35,7 @@
     <string name="bell_first">First lesson in</string>
     <string name="sample_subject">Mathematics</string>
     <string name="widget_next_label">Next · 10:45</string>
+    <string name="update_title">An update is ready</string>
+    <string name="update_text">Tap to install Tunniplaan %1$s</string>
+    <string name="ch_updates">App updates</string>
 </resources>

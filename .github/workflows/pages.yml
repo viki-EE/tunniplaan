@@ -66,7 +66,8 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v5
   menu:
-    # this week's canteen menu still missing on a school day → start the menu watch (scripts/menu-watch.js)
+    # this week's canteen menu still missing on a school day → start the menu watch (scripts/menu-watch.js);
+    # then check what went live (scripts/check-menu.js): a menu read wrong fails this job, so it doesn't go unnoticed
     needs: deploy
     runs-on: ubuntu-latest
     permissions:
@@ -77,3 +78,5 @@ jobs:
       - run: node scripts/menu-watch.js kick
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Check the published menu (read right, translated, this week's there)
+        run: node scripts/check-menu.js

@@ -82,6 +82,8 @@ function startMock() {
         for (const day of ['2026-10-21', '2026-10-22']) for (let h = 0; h < 24; h++) { time.push(`${day}T${String(h).padStart(2, '0')}:00`); H.temperature_2m.push(-1); H.apparent_temperature.push(-5); H.precipitation_probability.push(70); H.precipitation.push(0.4); H.snowfall.push(0); H.weather_code.push(61); H.wind_speed_10m.push(5); H.wind_gusts_10m.push(8); H.uv_index.push(0); }
         res.end(JSON.stringify({ hourly: { time, ...H }, daily: { time: ['2026-10-21', '2026-10-22'], weather_code: [61, 3], temperature_2m_max: [2, 3], temperature_2m_min: [-3, -2], sunrise: ['2026-10-21T07:40', '2026-10-22T07:42'], sunset: ['2026-10-21T17:50', '2026-10-22T17:48'] }, current: { time: '2026-10-21T09:00', temperature_2m: 0, apparent_temperature: -3, weather_code: 61, wind_speed_10m: 5 } })); return;
       }
+      // MyMemory (machine translation of new dishes): "[en] <text>"; "…riisipada" stands for a quota error
+      if (req.url.startsWith('/mt/get?')) { const q = new URL(req.url, 'http://x').searchParams, lang = q.get('langpair').split('|')[1]; res.setHeader('Content-Type', 'application/json'); return res.end(JSON.stringify(/riisipada/.test(q.get('q')) ? { responseStatus: 429, quotaFinished: true, responseData: { translatedText: 'MYMEMORY WARNING: YOU USED ALL AVAILABLE FREE TRANSLATIONS FOR TODAY' } } : { responseStatus: 200, responseData: { translatedText: `[${lang}] ${q.get('q')}` } })); }
       if (req.url === '/sookla-menuu') { res.setHeader('Content-Type', 'text/html'); return res.end('<ul><li><a href="/files/Koolil%C3%B5una_men%C3%BC%C3%BC_19_10-23_10_2026.pdf">Koolilõuna menüü kooliastmeti 19-23.10.2026</a></li><li><a href="/files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_19_10-23_10_2026.pdf"><span>Pikapäevarühma menüü 19-23.10.2026</span></a></li></ul>'); }
       if (req.url === '/blocked') { res.statusCode = 403; res.setHeader('Server', 'cloudflare'); return res.end('<title>Just a moment...</title>Enable JavaScript and cookies to continue'); }
       if (req.url.startsWith('/files/') && !MOCK_FILES.includes(decodeURIComponent(req.url.slice(7)))) { res.statusCode = 404; return res.end(); }
@@ -98,8 +100,10 @@ const MOCK_FILES = ['Koolilõuna_menüü_19_10-23_10_2026.pdf', 'Pikapäevarühm
 function menuPdf(kind = 'lunch') {
   // lunch: the caterer's table layout (as in the real PDFs); after-school: plain weekday rows
   const rows = kind === 'lunch'
-    ? [['Esmasp\\344ev', 'Kogus, g', 'Rasvad, g', 'Valgud, g', 'S\\374sivesikud, g', 'Kcal'], ['Hakklihakaste (sea- ja veisehakkliha,'], ['', '120', '15,63', '9,84', '4,24', '197'], ['sibul) (L, G)'], ['Piim 2,5% (L) (PRIA)', '100', '2,5', '3,4', '4,55', '54'], ['             Kokku', '', '26,83', '26,91', '99,76', '748'],
-      ['Pasta tomatiga (pasta, tomat) (G), (T)', '250', '4,37', '8,4', '41,5', '249'], ['Teisip\\344ev', 'Kogus, g', 'Rasvad, g', 'Valgud, g', 'S\\374sivesikud, g', 'Kcal'], ['Seljanka (L)', '250', '15,91', '9,91', '14,28', '240'], ['* L \\226 laktoos'], ['* G \\226 gluteen']]
+    ? [['Esmasp\\344ev', 'Kogus, g', 'Rasvad, g', 'Valgud, g', 'S\\374sivesikud, g', 'Kcal'], ['Hakklihakaste (sea- ja veisehakkliha,'], ['', '120', '15,63', '9,84', '4,24', '197'], ['sibul) (L, G)'], ['Piim 2,5% (L) (PRIA)', '100', '2,5', '3,4', '4,55', '54'], ['             Kokku', '', '18,13', '13,24', '8,79', '251'],
+      ['Pasta tomatiga (pasta, tomat) (G), (T)', '250', '4,37', '8,4', '41,5', '249'], ['Teisip\\344ev', 'Kogus, g', 'Rasvad, g', 'Valgud, g', 'S\\374sivesikud, g', 'Kcal'], ['Seljanka (L)', '250', '15,91', '9,91', '14,28', '240'], ['Kolmap\\344ev', 'Kogus, g', 'Rasvad, g', 'Valgud, g', 'S\\374sivesikud, g', 'Kcal'], ['Kana-riisipada', '250', '9,5', '20,1', '35,2', '300'],
+      ['Neljap\\344ev', 'Kogus, g', 'Rasvad, g', 'Valgud, g', 'S\\374sivesikud, g', 'Kcal'], ['Kalapulgad (G)', '150', '12', '15', '20', '250'],
+      ['Reede', 'Kogus, g', 'Rasvad, g', 'Valgud, g', 'S\\374sivesikud, g', 'Kcal'], ['Pannkoogid moosiga (L, G, M)', '200', '10', '8', '50', '320'], ['* L \\226 laktoos'], ['* G \\226 gluteen']]
     : [['Esmasp\\344ev 19.10', 'Hakklihakaste, kartul'], ['', 'Kapsasalat'], ['Teisip\\344ev', 'Seljanka'], ['Kolmap\\344ev', 'Kana-riisipada'], ['Neljap\\344ev', 'Kalapulgad'], ['Reede', 'Pannkoogid moosiga']];
   let y = 760; const ops = ['BT /F1 12 Tf 50 800 Td (Koolil\\365una men\\374\\374 19.10-23.10.2026) Tj ET'];
   const X = kind === 'lunch' ? [40, 280, 330, 380, 430, 500] : [50, 220];
@@ -114,6 +118,6 @@ function menuPdf(kind = 'lunch') {
   return Buffer.from(out, 'latin1');
 }
 const setEnv = (port) => {
-  Object.assign(process.env, { EDUPAGE_BASE: `http://127.0.0.1:${port}`, GEOCODE_BASE: `http://127.0.0.1:${port}`, OTP_URL: `http://127.0.0.1:${port}/otp`, WEATHER_BASE: `http://127.0.0.1:${port}`, MENU_URL: `http://127.0.0.1:${port}/sookla-menuu`, MENU_FILES: `http://127.0.0.1:${port}/files/`, SCHOOL_LAT: '59.40', SCHOOL_LON: '24.65', GEO_GAP: '0', PORT: '0', DATA_DIR: require('fs').mkdtempSync(require('os').tmpdir() + '/oismae-test-') });
+  Object.assign(process.env, { EDUPAGE_BASE: `http://127.0.0.1:${port}`, GEOCODE_BASE: `http://127.0.0.1:${port}`, OTP_URL: `http://127.0.0.1:${port}/otp`, WEATHER_BASE: `http://127.0.0.1:${port}`, MENU_URL: `http://127.0.0.1:${port}/sookla-menuu`, MENU_FILES: `http://127.0.0.1:${port}/files/`, MT_URL: `http://127.0.0.1:${port}/mt/get`, SCHOOL_LAT: '59.40', SCHOOL_LON: '24.65', GEO_GAP: '0', PORT: '0', DATA_DIR: require('fs').mkdtempSync(require('os').tmpdir() + '/oismae-test-') });
 };
 module.exports = { startMock, setEnv, menuPdf };

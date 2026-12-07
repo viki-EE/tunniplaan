@@ -36,4 +36,7 @@
     <string name="bell_first">Esimese tunnini</string>
     <string name="sample_subject">Matemaatika</string>
     <string name="widget_next_label">Järgmine · 10:45</string>
+    <string name="update_title">Uus versioon on valmis</string>
+    <string name="update_text">Puuduta, et paigaldada Tunniplaan %1$s</string>
+    <string name="ch_updates">Rakenduse uuendused</string>
 </resources>

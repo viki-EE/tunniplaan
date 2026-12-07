@@ -100,7 +100,7 @@ async function run(name, env, fn) {
       E.click('act', { act: 'menukind', v: 'lunch' }); assert.ok(E.get('view').innerHTML.includes('Minced meat sauce') && E.get('view').innerHTML.includes('translated automatically'), 'menu in English');
       E.click('act', { act: 'menufood', d: '0', k: '0' }); assert.ok(E.get('sheet').innerHTML.includes('In Estonian: Hakklihakaste'), 'popup shows the Estonian name too'); E.click('act', { act: 'close' });
       E.click('go', { go: 'class:c1' }); E.click('act', { act: 'view', v: 'day' }); E.click('act', { act: 'day', d: '0' });
-      assert.ok(E.get('view').innerHTML.includes('class="card lunch"') && E.get('view').innerHTML.includes('Minced meat sauce') && E.get('view').innerHTML.includes('Pasta with tomato'), 'lunch card on Monday');
+      assert.ok(E.get('view').innerHTML.includes('class="card lunch"') && E.get('view').innerHTML.includes('Minced meat sauce') && E.get('view').innerHTML.includes('[en] Pasta tomatiga'), 'lunch card on Monday (a new dish: machine translated, here by the mock MyMemory)');
       E.click('act', { act: 'day', d: '2' });
     }
     // parallel lessons: overlapping blocks form one cluster, a room change stays one block

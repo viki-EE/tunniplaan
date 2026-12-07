@@ -35,4 +35,7 @@
     <string name="bell_first">До первого урока</string>
     <string name="sample_subject">Математика</string>
     <string name="widget_next_label">Следующий · 10:45</string>
+    <string name="update_title">Доступно обновление</string>
+    <string name="update_text">Нажмите, чтобы установить Tunniplaan %1$s</string>
+    <string name="ch_updates">Обновления приложения</string>
 </resources>

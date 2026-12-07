@@ -9,6 +9,8 @@
     <!-- exact lesson reminders: allowed by default up to Android 12L, USE_EXACT_ALARM from Android 13 (sideloaded app) -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- the app installs its own updates from GitHub Releases (Updater) -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:allowBackup="true"
@@ -124,6 +126,10 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_count_info" />
         </receiver>
+
+        <receiver
+            android:name=".UpdateReceiver"
+            android:exported="false" />
 
         <receiver
             android:name=".AlarmReceiver"

@@ -71,6 +71,7 @@ function parseTable(text) {
     const l = raw.replace(/\s+$/, ''), tl = l.trim();
     if (!tl) continue;
     if (/OÜ BRAMOS|Reg nr/i.test(tl)) { const g = tl.match(/(\d{1,2}\.\s*[-–]\s*\d{1,2}\.\s*klass\w*)/i); if (g) grade = g[1]; continue; }
+    if (/^\d{1,2}\.\s*[-–]\s*\d{1,2}\.\s*klass\w*$/i.test(tl)) { grade = grade || tl.replace(/\s+/g, ' '); continue; } // "4.-9. klass" above each day
     if (/^N(ä|a)dala\s+ke\S{4,7}/i.test(tl)) { tail = true; continue; } // "Nädala keskmine" (the week's average), typos too ("keslmine")
     if (tail || /^\*/.test(tl)) {
       tail = true; const m = tl.match(/^\*\s*([A-ZÕÄÖÜ]{1,4})\s+[–-]\s+(.+)$/);
@@ -97,14 +98,46 @@ function parseTable(text) {
   const out = days.map((ds) => ds.map(({ text, ns, alt }) => {
     const groups = [...text.matchAll(/\(([^()]*)\)/g)].map((x) => x[1].trim());
     const tags = [...new Set(groups.filter((g) => CODES.test(g)).flatMap((g) => g.split(/\s*,\s*/)))];
-    const info = groups.find((g) => !CODES.test(g)) || '';
-    const name = text.replace(/\s*\(.*$/, '').replace(/[,\s]+$/, '').trim() || text;
+    let info = groups.find((g) => !CODES.test(g)) || '';
+    let name = text.replace(/\s*\(.*$/, '').replace(/[,\s]+$/, '').trim() || text;
+    // "Tomati-oahautis punased oad, tomat, sibul, porgand, …": ingredients without brackets → the dish, then its info
+    const bare = !info && (name.match(/,/g) || []).length >= 3 && name.match(/^(\S{6,})\s+([a-zõäöüšž].*)$/);
+    if (bare) { name = bare[1]; info = bare[2]; }
     const full = ns && ns.length >= 5; // Kogus, Rasvad, Valgud, Süsivesikud, Kcal
     return { name, info: info.replace(/\s+/g, ' ').replace(/\s+\)/g, ')').trim(), tags, g: ns ? num(ns[0]) : null,
       fat: full ? num(ns[1]) : null, protein: full ? num(ns[2]) : null, carbs: full ? num(ns[3]) : null, kcal: full ? num(ns[ns.length - 1]) : null, alt };
   }));
   if (!out.some((x) => x.length)) return null;
   return { days: out, kcal, totals, grade, legend, notes };
+}
+
+const isTable = (text) => /Kogus/i.test(text) && /Kcal/i.test(text);
+// What could have gone wrong reading a week (published menus must pass; the build and the nightly test check them):
+// the caterer's table not read, a school day without dishes, column headers / totals / numbers read as dishes, or
+// a day's dishes not adding up to its "Kokku" (columns read crooked). [] = fine.
+function checkWeek(w, text = '') {
+  const out = [], D = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], days = w.days;
+  if (isTable(text) && !(days && w.kcal)) return ['the caterer\'s table could not be read'];
+  if (!days) return text && !w.error ? ['no days found'] : [];
+  const from = w.from || '', to = w.to || '', wd0 = from ? (new Date(from + 'T12:00:00Z').getUTCDay() + 6) % 7 : 0, wd1 = to ? (new Date(to + 'T12:00:00Z').getUTCDay() + 6) % 7 : 4;
+  const junk = /^(kogus|rasvad|valgud|süsivesikud|kcal|kokku|nädala|\d{1,2}\.\s*[-–]\s*\d{1,2}\.\s*klass)|OÜ BRAMOS|REG NR/i;
+  const hol = new Set(from ? require('./extras.js').holidaysOf(+from.slice(0, 4)) : []);
+  for (let d = wd0; d <= Math.min(wd1, 4); d++) {
+    if (from && hol.has(addDays(from, d - wd0))) continue; // a public holiday inside the week: no lunch
+    const ds = days[d] || [], items = ds.filter((x) => x && typeof x === 'object');
+    if (!ds.length) { out.push(`${D[d]}: no dishes`); continue; }
+    for (const x of ds) {
+      const name = typeof x === 'object' ? x.name : String(x);
+      if (junk.test(name.trim()) || (name.match(/\d+(?:[.,]\d+)?/g) || []).length >= 4 || /^[\d\s.,·]+$/.test(name)) out.push(`${D[d]}: "${name.slice(0, 50)}" is not a dish`);
+    }
+    if (items.length && w.kcal) {
+      const main = items.filter((x) => !x.alt), withK = main.filter((x) => x.kcal != null), sum = withK.reduce((a, x) => a + x.kcal, 0);
+      if (!main.length) out.push(`${D[d]}: only the vegetarian option`);
+      else if (withK.length < main.length * 0.6) out.push(`${D[d]}: numbers missing for ${main.length - withK.length} of ${main.length} dishes`);
+      else if (w.kcal[d] && Math.abs(sum - w.kcal[d]) > Math.max(25, w.kcal[d] * 0.08)) out.push(`${D[d]}: dishes add up to ${Math.round(sum)} kcal, the day's total says ${w.kcal[d]}`);
+    }
+  }
+  return out;
 }
 
 // Layout text → five days of lines, or null if no weekday names were found.
@@ -228,15 +261,18 @@ async function fetchMenu({ url = MENU_URL, today, prev } = {}) {
       if (text == null) pdftotext = false;
       else {
         w.text = text.replace(/\f/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
-      Object.defineProperty(w, 'raw', { value: text, enumerable: false }); // for the build log, not published
-        const tb = parseTable(text), s = tb ? null : splitDays(text);
+        Object.defineProperty(w, 'raw', { value: text, enumerable: false }); // for the build log, not published
+        const tb = parseTable(text), s = tb || isTable(text) ? null : splitDays(text); // a caterer's table is never split as plain text
         if (tb) Object.assign(w, tb); else if (s) { w.days = s.days; w.head = s.head; }
+        w.problems = checkWeek(w, text);
+        if (w.problems.length) { w.days = null; w.head = []; for (const k of ['kcal', 'totals']) delete w[k]; } // not published half-read: the page shows the text and the PDF
         if (w.days && w.days.some((d) => d.length)) w.text = ''; // only kept as a fallback when the days couldn't be read
       }
     } catch (e) { w.error = String(e.message || e); }
     weeks.push(w);
   }
-  return require('./menu-i18n.js').translateMenu({ fetchedAt: new Date().toISOString(), source: url, via, pageError, pdftotext, weeks });
+  const i18n = require('./menu-i18n.js'), menu = i18n.translateMenu({ fetchedAt: new Date().toISOString(), source: url, via, pageError, pdftotext, weeks });
+  return process.env.MT === 'off' ? menu : i18n.machineTranslate(menu, { prev }); // dishes the dictionary doesn't know
 }
 
-module.exports = { guessLinks, candidates, weekMondays, isoToday, fileUrl, fetchMenu, findMenuLinks, parseRange, splitDays, parseTable, pickWeeks, pdfToText, MENU_URL };
+module.exports = { checkWeek, guessLinks, candidates, weekMondays, isoToday, fileUrl, fetchMenu, findMenuLinks, parseRange, splitDays, parseTable, pickWeeks, pdfToText, MENU_URL };
