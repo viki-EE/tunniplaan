@@ -80,3 +80,6 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Check the published menu (read right, translated, this week's there)
         run: node scripts/check-menu.js
+      - name: Bus, address search and weather answer the site from a browser (CORS)
+        if: always()
+        run: node scripts/check-live.js

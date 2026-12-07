@@ -207,6 +207,9 @@ jobs:
       - run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends poppler-utils)
       - name: The published canteen menu (read right, translated, this week's there)
         run: node scripts/check-menu.js
+      - name: Bus, address search and weather answer the site from a browser (CORS)
+        if: always()
+        run: node scripts/check-live.js
       - name: Download the published timetable
         run: curl -fsSL --retry 3 https://viki-ee.github.io/tunniplaan/data/timetable.json -o live-timetable.json && node -e "const t=require('./live-timetable.json');console.log(t.timetable&&t.timetable.name, t.lessons.length+' lessons', t.fetchedAt)"
       - name: Replay it (school day, whole year, calendars, app widgets, class teachers still match)
