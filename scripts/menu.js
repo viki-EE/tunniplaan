@@ -57,11 +57,13 @@ const tidy = (lines) => lines.map((l) => l.trim().replace(/\s{3,}/g, ' · ')).fi
 // over several lines with the numbers on one of them, "Kokku" (day total), then the vegetarian alternative.
 // → { days: [[{ name, info, tags, g, fat, protein, carbs, kcal, alt }]], kcal: [5], totals: [5 × { fat, protein, carbs, kcal }],
 //     grade, legend: { L: 'laktoos' }, notes: [] } or null. Numbers are per the listed portion (Kogus, g).
+const HEAD_WORDS = /\b(kogus|rasvad|valgud|süsivesikud|susivesikud|kcal|kj|energia|g)\b/gi;
 const CODES = /^[A-ZÕÄÖÜ]{1,4}(\s*,\s*[A-ZÕÄÖÜ]{1,4})*$/;
 const num = (x) => { const n = Number(String(x).replace(',', '.')); return isFinite(n) ? n : null; };
 function parseTable(text) {
   const lines = String(text || '').replace(/\f/g, '\n').split('\n');
-  if (!lines.some((l) => dayOf(l.trim().split(/\s+/)[0]) >= 0 && /Kogus/i.test(l))) return null;
+  // the caterer's table: weekday headings and a "Kogus, g  Rasvad, g …" header, on the weekday's line or on its own
+  if (!/Kogus/i.test(text) || !lines.some((l) => dayOf(l.trim().split(/\s+/)[0]) >= 0)) return null;
   const days = [[], [], [], [], []], kcal = [null, null, null, null, null], totals = [null, null, null, null, null], legend = {}, notes = [];
   let d = -1, alt = false, it = null, tail = false, grade = '';
   const open = (x) => (x.match(/\(/g) || []).length > (x.match(/\)/g) || []).length;
@@ -75,9 +77,10 @@ function parseTable(text) {
       if (m) legend[m[1]] = m[2].trim(); else if (/^\*/.test(tl) || !notes.length) notes.push(tl.replace(/^\*\s*/, '')); else notes[notes.length - 1] += ' ' + tl;
       continue;
     }
-    const wd = dayOf(tl.split(/\s+/)[0]);
-    if (wd >= 0 && /Kogus/i.test(tl)) { d = wd; alt = false; it = null; continue; }
+    const wd = dayOf(tl.split(/\s+/)[0]), bare = (x) => x.replace(HEAD_WORDS, '').replace(/[\s,.:;|/]+/g, '');
+    if (wd >= 0 && !bare(tl.replace(/^\S+/, '').replace(/\d{1,2}\.\s*\d{1,2}\.?(\s*\d{4})?/g, ''))) { d = wd; alt = false; it = null; continue; } // "ESMASPÄEV 07.12  Kogus, g …"
     if (d < 0) continue;
+    if (!bare(tl)) continue; // the column header on its own line
     if (/^Kokku\b/i.test(tl)) {
       const ns = (tl.match(/\d[\d.,]*/g) || []).map(num);
       if (ns.length) kcal[d] = ns[ns.length - 1];
@@ -225,6 +228,7 @@ async function fetchMenu({ url = MENU_URL, today, prev } = {}) {
       if (text == null) pdftotext = false;
       else {
         w.text = text.replace(/\f/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+      Object.defineProperty(w, 'raw', { value: text, enumerable: false }); // for the build log, not published
         const tb = parseTable(text), s = tb ? null : splitDays(text);
         if (tb) Object.assign(w, tb); else if (s) { w.days = s.days; w.head = s.head; }
         if (w.days && w.days.some((d) => d.length)) w.text = ''; // only kept as a fallback when the days couldn't be read
