@@ -235,4 +235,4 @@ async function fetchMenu({ url = MENU_URL, today, prev } = {}) {
   return require('./menu-i18n.js').translateMenu({ fetchedAt: new Date().toISOString(), source: url, via, pageError, pdftotext, weeks });
 }
 
-module.exports = { guessLinks, candidates, weekMondays, fileUrl, fetchMenu, findMenuLinks, parseRange, splitDays, parseTable, pickWeeks, pdfToText, MENU_URL };
+module.exports = { guessLinks, candidates, weekMondays, isoToday, fileUrl, fetchMenu, findMenuLinks, parseRange, splitDays, parseTable, pickWeeks, pdfToText, MENU_URL };

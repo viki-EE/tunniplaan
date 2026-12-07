@@ -39,7 +39,7 @@ jobs:
       - name: pdftotext (for the canteen menu PDFs)
         run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends poppler-utils)
       - name: Tests (only when code changed; a failing test stops the deploy — the long ones are in tests.yml)
-        if: github.event_name != 'schedule'
+        if: github.event_name == 'push'
         run: |
           node test/api.test.js
           node test/menu.test.js
@@ -65,3 +65,15 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+  menu:
+    # this week's canteen menu still missing on a school day → start the menu watch (scripts/menu-watch.js)
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v7
+      - run: node scripts/menu-watch.js kick
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

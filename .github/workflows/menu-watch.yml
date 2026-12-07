@@ -1,0 +1,29 @@
+name: Menu watch
+# Waits for this week's canteen menu on files.tallinn.ee and starts "Deploy site" as soon as it's out
+# (scripts/menu-watch.js). Runs on school-day mornings and around noon, and after every deploy while this week's
+# menu is still missing (GitHub may run the schedules late or skip them). Polls every 10 min for up to 5 h 45 min,
+# only on school days between 05:00 and 18:00 Tallinn time; one watch at a time.
+on:
+  schedule:
+    - cron: '13 3 * * 1-5'
+    - cron: '13 9 * * 1-5'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: menu-watch
+  cancel-in-progress: false
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: node scripts/menu-watch.js
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

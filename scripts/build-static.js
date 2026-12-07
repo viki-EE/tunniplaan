@@ -66,6 +66,7 @@ const note = (lvl, title, msg) => console.log(process.env.GITHUB_ACTIONS ? `::${
   }
   fs.writeFileSync(path.join(OUT, 'data', 'menu.json'), JSON.stringify(menu));
   meta.menuFetchedAt = menu.fetchedAt || null; // a kept copy keeps its old time
+  meta.menuWeeks = (menu.weeks || []).map((w) => [w.kind, w.from, w.to]); // scripts/needs-build.js: is this week's menu out?
   fs.writeFileSync(path.join(OUT, 'data', 'meta.json'), JSON.stringify(meta));
 
   const ev = path.join(ROOT, 'events.json');

@@ -70,5 +70,58 @@ const { startMock, setEnv } = require('./mock');
     assert.deepEqual(menu.weekMondays('2026-12-05'), ['2026-11-30', '2026-12-07'], 'on Saturday: this week + next');
     console.log('PASS menu: links, dates, caterer table, rows/columns, /api/menu, blocked page → guessed PDFs');
   } catch (e) { console.error('FAIL menu', e); process.exitCode = 1; }
+  // the menu watch (scripts/menu-watch.js): a new week's menu goes live within one poll of appearing on files.tallinn.ee
+  try {
+    const W = require('../scripts/menu-watch.js'), menu = require('../scripts/menu.js');
+    const wk = (kind, from, to) => ({ kind, from, to, url: 'x' }), THIS = { weeks: [wk('lunch', '2026-11-30', '2026-12-04'), wk('after', '2026-12-01', '2026-12-04')] };
+    assert.deepEqual(W.missing({ weeks: [] }, '2026-12-03'), ['lunch', 'after']);
+    assert.deepEqual(W.missing({ weeks: [THIS.weeks[0], wk('lunch', '2026-12-07', '2026-12-11')] }, '2026-12-03'), ['after'], 'next week does not count for this one');
+    assert.deepEqual(W.missing(THIS, '2026-12-04'), [], 'a week starting on Tuesday counts');
+    // when: school days 05:00–18:00 Tallinn time (UTC+2 in winter, +3 in summer)
+    assert.equal(W.watchTime(new Date('2026-12-07T03:00:00Z')), '2026-12-07', 'Monday 05:00');
+    assert.equal(W.watchTime(new Date('2026-12-07T02:59:00Z')), null, '04:59');
+    assert.equal(W.watchTime(new Date('2026-12-07T16:00:00Z')), null, '18:00');
+    assert.equal(W.watchTime(new Date('2026-12-05T09:00:00Z')), null, 'Saturday');
+    assert.equal(W.watchTime(new Date('2026-12-22T09:00:00Z')), null, 'Christmas break');
+    assert.equal(W.watchTime(new Date('2027-02-24T09:00:00Z')), null, 'Independence Day');
+    assert.equal(W.watchTime(new Date('2027-05-03T02:30:00Z')), '2027-05-03', 'summer time: 05:30');
+    // finds this week's real file names on files.tallinn.ee (the mock has them)
+    const real = async (url) => { const r = await fetch(url, { method: 'HEAD' }); return { ok: r.ok && /pdf/.test(r.headers.get('content-type') || '') }; };
+    assert.deepEqual((await W.findNew(['lunch', 'after'], '2026-12-03', real)).map((f) => decodeURIComponent(f.url.split('/').pop())), ['Koolilõuna_menüü_30_11-04_12_2026_TOG.pdf', 'Pikapäevarühma_menüü_01_12-04_12_2026 (1).pdf']);
+    // a fake world: the clock moves with sleep(), the PDFs appear at `out`, a deploy lands `lands` ms after it's started
+    const world = ({ start, out = Infinity, lands = 5 * 6e4, live0 = { weeks: [] } }) => {
+      let t = Date.parse(start); const calls = [], deployed = [], log = [];
+      const names = new Set(menu.candidates('lunch', '2026-11-30').slice(0, 1).concat(menu.candidates('after', '2026-11-30').slice(3, 4)).map((c) => c.url));
+      return { calls, log, polls: () => log.filter((x) => x === 'live').length,
+        now: () => new Date(t), sleep: async (ms) => { t += ms; },
+        liveMenu: async () => { log.push('live'); return deployed.some((d) => t >= d + lands) ? THIS : live0; },
+        exists: async (url) => ({ ok: t >= Date.parse(out) && names.has(url) }),
+        dispatch: async (wf) => { calls.push([wf, new Date(t).toISOString()]); if (wf === 'pages.yml') deployed.push(t); },
+        notice: (a, b) => log.push(a + ': ' + b) };
+    };
+    // Monday-like: watch from 07:00, the menu appears at 07:32 → one deploy at the 07:40 poll, done when it's live
+    let w = world({ start: '2026-12-03T05:00:00Z', out: '2026-12-03T05:32:00Z' });
+    let r = await W.watch(w);
+    assert.equal(r.done, 'have'); assert.deepEqual(w.calls, [['pages.yml', '2026-12-03T05:40:00.000Z']], 'one deploy, at the first poll after the PDFs appeared');
+    // a deploy that doesn't land: asked again every 45 min, never more often; gives up after 5 h 45 min
+    w = world({ start: '2026-12-03T05:00:00Z', out: '2026-12-03T05:00:00Z', lands: Infinity });
+    r = await W.watch(w);
+    assert.equal(r.done, 'timeout'); assert.ok(w.calls.length >= 6 && w.calls.length <= 8, `${w.calls.length} deploys`);
+    assert.ok(w.calls.every(([, at], i) => !i || Date.parse(at) - Date.parse(w.calls[i - 1][1]) >= 45 * 6e4), 'at least 45 min apart');
+    assert.ok(w.polls() <= W.MAX_H * 60 / W.POLL_MIN + 1, `${w.polls()} polls`);
+    // stops at 18:00, doesn't start at night, on weekends or when the menu is live
+    w = world({ start: '2026-12-03T15:45:00Z' }); r = await W.watch(w); assert.equal(r.done, 'closed'); assert.equal(w.polls(), 2, 'polls at 17:45 and 17:55, then stops');
+    for (const start of ['2026-12-03T01:37:00Z', '2026-12-05T09:00:00Z', '2026-12-22T09:00:00Z']) { w = world({ start }); r = await W.watch(w); assert.equal(r.done, 'closed', start); assert.equal(w.calls.length + w.polls(), 0, start); }
+    w = world({ start: '2026-12-03T05:00:00Z', live0: THIS }); r = await W.watch(w); assert.equal(r.done, 'have'); assert.equal(w.calls.length, 0);
+    // after a deploy: start a watch only when this week's menu is missing on a school day
+    w = world({ start: '2026-12-07T06:00:00Z', live0: THIS }); assert.equal(await W.kick(w), true); assert.deepEqual(w.calls.map((c) => c[0]), ['menu-watch.yml'], 'Monday: last week\'s menu only → watch');
+    w = world({ start: '2026-12-03T06:00:00Z', live0: THIS }); assert.equal(await W.kick(w), false); assert.equal(w.calls.length, 0);
+    w = world({ start: '2026-12-07T01:00:00Z' }); assert.equal(await W.kick(w), false, 'at 03:00 the watch waits for the morning');
+    // the hourly deploy check also rebuilds while this week's lunch menu is missing
+    const { decide } = require('../scripts/needs-build.js'), now = Date.parse('2026-12-07T08:45:00Z'), ago = (h) => new Date(now - h * 36e5).toISOString();
+    assert.equal(decide({ ttFetchedAt: ago(1), menuFetchedAt: ago(1), scraped: true, menuWeeks: [['lunch', '2026-11-30', '2026-12-04']] }, now).go, true, 'Monday, last week\'s menu → rebuild');
+    assert.equal(decide({ ttFetchedAt: ago(1), menuFetchedAt: ago(1), scraped: true, menuWeeks: [['lunch', '2026-12-07', '2026-12-11']] }, now).go, false, 'this week\'s menu → no rebuild');
+    console.log('PASS menu watch: school days 05–18, finds the real file names, one deploy per new menu, gives up in time');
+  } catch (e) { console.error('FAIL menu watch', e); process.exitCode = 1; }
   server.close(); m.server.close();
 })();
