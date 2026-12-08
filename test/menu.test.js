@@ -158,8 +158,8 @@ const { startMock, setEnv } = require('./mock');
       const fs2 = require('fs'), { growVocab, readVocab } = require('../scripts/menu-i18n.js'), os = require('os'), vf = require('path').join(fs2.mkdtempSync(require('path').join(os.tmpdir(), 'vocab-')), 'v.txt');
       fs2.writeFileSync(vf, '# test\n[dishes]\nkala | Fish | Рыба | Риба\n\n[words]\nsool | salt | соль | сіль\n');
       const asked = [], tr = async (x, l) => { asked.push(x); return `[${l}] ${x}`; };
-      const added = await growVocab(['Hakklihakaste', 'Zzzkook', 'Zzzkook', 'Mustikazzz', 'Kapsas, porgand, till', 'Hiinakapsas / kaalikas / salatikaste'], ['zzzmari', 'sool'], { translate: tr, file: vf });
-      assert.deepEqual(added, ['Zzzkook', 'Mustikazzz', 'zzzmari']); assert.ok(!asked.some((x) => /Hakklihakaste|sool|Kapsas|Hiinakapsas/.test(x)), 'known names and lists of known words are not sent');
+      const added = await growVocab(['Hakklihakaste', 'Zzzkook', 'Zzzkook', 'Mustikazzz', 'Kapsas, porgand, till', 'Hiinakapsas / kaalikas / salatikaste', 'Tee/suhkur'], ['zzzmari', 'sool'], { translate: tr, file: vf });
+      assert.deepEqual(added, ['Zzzkook', 'Mustikazzz', 'zzzmari']); assert.ok(!asked.some((x) => /Hakklihakaste|sool|Kapsas|Hiinakapsas|Tee/.test(x)), 'known names and lists of known words are not sent');
       const V = readVocab(vf); assert.deepEqual(V.dishes.get('zzzkook'), { tr: ['[en] Zzzkook', '[ru] Zzzkook', '[uk] Zzzkook'], mt: true }); assert.ok(V.dishes.get('kala') && V.words.get('zzzmari').mt && V.words.get('sool'), 'sections kept');
       assert.deepEqual(await growVocab(['Zzzkook'], ['zzzmari'], { translate: tr, file: vf }), [], 'added once');
     }

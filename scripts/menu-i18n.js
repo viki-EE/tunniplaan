@@ -459,8 +459,8 @@ async function machineTranslate(menu, { prev = null, translate = myMemory, budge
 // scripts/menu-vocab.txt with "| mt", so they're translated the same way in every later build (menu-archive.js).
 async function growVocab(names, words, { translate = myMemory, file = VOCAB, budgetMs = 240000 } = {}) {
   const start = Date.now(), added = [], k = (x) => norm(x);
-  // lists ("Kapsas, porgand, till", "a / b") the dictionary already translates item by item need no line of their own
-  const list = (x) => /,\s|\s\/\s/.test(x) && phrase(x, new Set()).ok;
+  // lists ("Kapsas, porgand, till", "a / b", "a/b") the dictionary already translates item by item need no line of their own
+  const list = (x) => /,\s|\s\/\s|(?<=\p{L})\/(?=\p{L})/u.test(x) && phrase(x, new Set()).ok;
   const need = (map, xs) => [...new Set(xs.map((x) => String(x).trim()).filter(Boolean))].filter((x) => !map.has(k(x)) && !(map === DISH && (WORD.has(k(x)) || list(x))));
   const one = async (src) => { const out = []; for (const l of LANGS) { const t = (await translate(src, l)).trim(); if (!usable(src, t)) return null; out.push(t); } return out; };
   const lines = { dishes: [], words: [] };
