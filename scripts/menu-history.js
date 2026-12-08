@@ -25,6 +25,9 @@ const SOUP = /supp|borš|seljanka|soljanka|rassolnik|šurpa/i;
 const BASIC = /leib|leiva|sepik|saia|piim|kefiir|tee\b|vesi\b|jook|mahl|moos|hapukoor|kaste\b|salat|keedetud|kartul\b|kartulipüree|riis\b|tatar|pasta\b|makaron|valik|seemne|puuvil|õun|pirn|banaan|apelsin|mandariin|kiivi|ploom|melon|greip|ampsud|kurk|tomat\b|porgand\b|kapsas\b|peakapsas|hiinakapsas|redis|peet\b|kaalikas|rukola|lehtsalat/i;
 const median = (xs) => { const v = xs.filter((x) => x != null && isFinite(x)).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)] : null; };
 
+// an older menu found by its file name only (scripts/menu-dig.js) counts once it's shown to be this school's, not the
+// other school the caterer cooks for
+const counted = (e) => !e.dug || e.ours === true;
 // the weeks: [{ kind, from, to, days }] from the archive (read with today's reader) and the site's menu
 function weeks(current) {
   const out = [], seen = new Set();
@@ -32,6 +35,7 @@ function weeks(current) {
   for (const w of (current && current.weeks) || []) if (w.days && !(w.problems && w.problems.length)) add(w);
   const ix = fs.existsSync(path.join(DIR, 'index.json')) ? JSON.parse(fs.readFileSync(path.join(DIR, 'index.json'), 'utf8')) : [];
   for (const e of ix) {
+    if (!counted(e)) continue;
     const f = path.join(DIR, e.file + '.txt'); if (!fs.existsSync(f)) continue;
     const text = fs.readFileSync(f, 'utf8'), tb = menu.parseTable(text); if (!tb) continue;
     const w = { kind: e.kind, from: e.from, to: e.to, ...tb, ...(e.dug ? { dug: true } : {}) };
@@ -105,5 +109,5 @@ function build(current) {
   return { builtAt: new Date().toISOString(), weeks: ws.map((w) => [w.kind, w.from, w.to]), cover, ...(dug.length ? { dug: { n: dug.length, to: dugTo } } : {}), days, dishes };
 }
 
-module.exports = { build, fold, keyOf, oneMore };
+module.exports = { build, fold, keyOf, oneMore, counted };
 if (require.main === module) { const h = build(null); console.log(`${h.weeks.length} weeks, ${Object.keys(h.days).length} lunch days, ${h.dishes.length} dishes`); }

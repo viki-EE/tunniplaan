@@ -268,7 +268,14 @@ const { startMock, setEnv } = require('./mock');
     const t = fs.readFileSync(path.join(D, 'after-2025-10-06.txt'), 'utf8');
     assert.deepEqual(dig.verify('after', '2025-10-06', t), { from: '2025-10-06', to: '2025-10-10' });
     assert.ok(dig.verify('lunch', '2025-10-06', t).why && dig.verify('after', '2025-10-13', t).why && dig.verify('after', '2025-10-06', t.replace(/BRAMOS/gi, 'Daily')).why, 'another kind, week or caterer is not kept');
-    console.log('PASS menu dig: older name styles tried within a budget, only the caterer\'s menu of that week kept');
+    // whose: the same menus as this school's in a week where both are known, or other ones (the other school's)
+    const t13 = fs.readFileSync(path.join(D, 'after-2025-10-13.txt'), 'utf8'), t12 = fs.readFileSync(path.join(D, 'after-2026-12-07.txt'), 'utf8');
+    assert.ok(dig.similar(t13, t13) === 1 && dig.similar(t13, t12) < 0.5, `same ${dig.similar(t13, t13)}, other ${dig.similar(t13, t12)}`);
+    assert.deepEqual([{ same: 2, other: 0 }, { same: 0, other: 1 }, { same: 1, other: 1 }, { same: 0, other: 0 }, undefined].map(dig.verdict), ['ours', 'theirs', 'mixed', 'unknown', 'unknown']);
+    assert.equal(dig.styleOf({ kind: 'after', from: '2025-04-28', url: require('../scripts/menu.js').fileUrl('pikapäevarühm_28_04-30_04.pdf') }), '0.0.0.0');
+    const { counted } = require('../scripts/menu-history.js');
+    assert.ok(counted({}) && counted({ dug: true, ours: true }) && !counted({ dug: true }) && !counted({ dug: true, ours: false }), 'an older menu counts only when shown to be this school\'s');
+    console.log('PASS menu dig: older name styles tried within a budget, only the caterer\'s menu of that week kept, counted only when shown to be this school\'s');
   } catch (e) { console.error('FAIL menu dig', e); process.exitCode = 1; }
   // every dish ever served (scripts/menu-history.js) and the food statistics page that shows it (public/toidud-x7q4.html)
   try {
