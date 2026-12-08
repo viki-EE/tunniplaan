@@ -152,7 +152,10 @@ async function main() {
   fs.writeFileSync(INDEX, JSON.stringify(index, null, 1) + '\n');
 
   const bad = index.filter((e) => e.problems.length), alarm = bad.filter((e) => e.ok || fresh.has(e)), rows = index.map((e) => `| ${e.from} | ${e.kind} | ${e.name} | ${e.table ? 'table' : 'text'}, ${e.dishes} dishes | ${e.problems.join('; ') || 'read right'} | ${e.quirks.join('; ') || ''} |`);
-  const report = [`## Menu archive: ${index.length} PDFs (${found.length} new), ${bad.length} not read right${vocab.length ? `; ${vocab.length} new names translated by machine (scripts/menu-vocab.txt): ${vocab.join(', ')}` : ''}`, '', '| week | kind | file | read as | check | what it got past |', '|---|---|---|---|---|---|', ...rows, '', missed.length ? `Not found: ${missed.join(', ')}` : ''].join('\n');
+  // breaks have no menu: only school weeks are worth listing (weeks before the calendar's first year stay in)
+  const cal = require('./school-calendar.js'), sw = new Set(cal.schoolWeeks('2024-09-02', mon0));
+  const school = missed.filter((x) => { const mon = x.split(' ')[1]; return mon < '2024-09-02' || sw.has(mon); });
+  const report = [`## Menu archive: ${index.length} PDFs (${found.length} new), ${bad.length} not read right${vocab.length ? `; ${vocab.length} new names translated by machine (scripts/menu-vocab.txt): ${vocab.join(', ')}` : ''}`, '', '| week | kind | file | read as | check | what it got past |', '|---|---|---|---|---|---|', ...rows, '', school.length ? `Not found (school weeks only): ${school.join(', ')}` : ''].join('\n');
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, report + '\n');
   console.log(report);
   for (const e of alarm) console.log(process.env.GITHUB_ACTIONS ? `::error title=Menu archive::${e.name}: ${e.problems.join('; ')}` : `NOT READ RIGHT ${e.name}: ${e.problems.join('; ')}`);

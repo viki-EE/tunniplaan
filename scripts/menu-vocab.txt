@@ -13,6 +13,7 @@ ahjuõun moosiga | Baked apple with jam | Печёное яблоко с вар�
 apelsini ampsud | Orange pieces | Дольки апельсина | Часточки апельсина
 apelsini mahlajook | Orange juice drink | Апельсиновый сокосодержащий напиток | Апельсиновий соковий напій
 apelsinijook | Orange drink | Апельсиновый напиток | Апельсиновий напій
+apelsinikissell | Orange kissel | Апельсиновый кисель | Апельсиновий кисіль
 apelsinikissell vahukoorega | Orange kissel with whipped cream | Апельсиновый кисель со взбитыми сливками | Апельсиновий кисіль зі збитими вершками
 aurutatud riis | Steamed rice | Рис на пару | Рис на пару
 banaani-jogurtimagustoit | Banana yogurt dessert | Бананово-йогуртовый десерт | Бананово-йогуртовий десерт
@@ -122,8 +123,8 @@ kanaliha guljašš | Chicken goulash | Куриный гуляш | Курячи�
 kanaliha koorekastmes | Chicken in cream sauce | Курица в сливочном соусе | Курка у вершковому соусі
 kanaliha magus-hapus kastmes | Chicken in sweet and sour sauce | Курица в кисло-сладком соусе | Курка в кисло-солодкому соусі
 kanaliha toorjuustukastmes | Chicken in cream cheese sauce | Курица в соусе из сливочного сыра | Курка в соусі з вершкового сиру
-kanaliha-koorekaste | Chicken in cream sauce | Курица в сливочном соусе | Курка у вершковому соусі
 kanaliha, hapukoorekaste | Chicken, sour cream sauce | Курица, сметанный соус | Курка, сметанний соус
+kanaliha-koorekaste | Chicken in cream sauce | Курица в сливочном соусе | Курка у вершковому соусі
 kanalihaguljašš | Chicken goulash | Куриный гуляш | Курячий гуляш
 kanapikkpoiss | Chicken meatloaf | Куриный мясной рулет | Курячий м'ясний рулет
 kanapilaff | Chicken pilaf | Плов с курицей | Плов із куркою
@@ -227,9 +228,10 @@ linnuliha punases kastmes | Poultry in red sauce | Мясо птицы в кра
 linnuliha-koorekaste | Poultry in cream sauce | Мясо птицы в сливочном соусе | М'ясо птиці у вершковому соусі
 linnuliha-paprikakaste | Poultry and pepper sauce | Мясо птицы с паприкой в соусе | М'ясо птиці з паприкою в соусі
 linnulihakaste | Poultry in sauce | Мясо птицы в соусе | М'ясо птиці в соусі
-lõhe koorekastmes | Salmon in cream sauce | Лосось в сливочном соусе | Лосось у вершковому соусі
 läätse bolognese | Lentil bolognese | Болоньезе из чечевицы | Болоньєзе із сочевиці
 läätse-aedviljakarri | Lentil and vegetable curry | Карри из чечевицы и овощей | Карі із сочевиці та овочів
+lõhe koorekastmes | Salmon in cream sauce | Лосось в сливочном соусе | Лосось у вершковому соусі
+magus-hapu kana | Sweet and sour chicken | Курица в кисло-сладком соусе | Курка в кисло-солодкому соусі
 magus-hapu sealiha | Sweet and sour pork | Свинина в кисло-сладком соусе | Свинина в кисло-солодкому соусі
 magustoit | Dessert | Десерт | Десерт
 maisihelbed piimaga | Cornflakes with milk | Кукурузные хлопья с молоком | Кукурудзяні пластівці з молоком
@@ -325,8 +327,8 @@ sealiha juurviljadega punases kastmes | Pork with vegetables in red sauce | Св
 sealiha punases kastmes | Pork in red sauce | Свинина в красном соусе | Свинина в червоному соусі
 sealiha-hapukoorekaste | Pork in sour cream sauce | Свинина в сметанном соусе | Свинина в сметанному соусі
 sealiha-kruubisupp | Pork and barley soup | Суп со свининой и перловкой | Суп зі свининою та перловкою
-sealiha-šampinjonikaste | Pork and mushroom sauce | Свинина с шампиньонами в соусе | Свинина з печерицями в соусі
 sealiha-tatrapada | Buckwheat with pork | Гречка со свининой | Гречка зі свининою
+sealiha-šampinjonikaste | Pork and mushroom sauce | Свинина с шампиньонами в соусе | Свинина з печерицями в соусі
 sealihakaste ürtidega | Pork in herb sauce | Свинина в соусе с травами | Свинина в соусі з травами
 sidruni tee | Lemon tea | Чай с лимоном | Чай із лимоном
 sidruni tee / suhkur | Lemon tea / sugar | Чай с лимоном / сахар | Чай із лимоном / цукор
@@ -337,8 +339,6 @@ sooja lisandi valik | Choice of warm sides | Гарниры на выбор | Г
 sooja lisandi valik, seemnesegu | Choice of warm sides, seed mix | Гарниры на выбор, смесь семян | Гарніри на вибір, суміш насіння
 soojalisandi valik, seemnesegu | Choice of warm sides, seed mix | Гарниры на выбор, смесь семян | Гарніри на вибір, суміш насіння
 strooganov sealihast | Pork stroganoff | Строганов из свинины | Строганов зі свинини
-šampinjoni-köögiviljasupp | Mushroom and vegetable soup | Суп с шампиньонами и овощами | Суп з печерицями та овочами
-šampinjonisupp | Mushroom soup | Грибной суп из шампиньонов | Грибний суп із печериць
 talupojasupp | Peasant soup | Крестьянский суп | Селянський суп
 tar-tar kaste | Tartar sauce | Соус тартар | Соус тартар
 tatar köögiviljade ja tomatikastmega | Buckwheat with vegetables and tomato sauce | Гречка с овощами и томатным соусом | Гречка з овочами та томатним соусом
@@ -375,6 +375,8 @@ värskekapsasupp | Fresh cabbage soup | Щи из свежей капусты | 
 õunamoos | Apple jam | Яблочное варенье | Яблучне варення
 ühepajatoit lihata | One-pot stew without meat | Рагу без мяса | Рагу без м'яса
 ühepajatoit roheliste hernestega | One-pot stew with green peas | Рагу с зелёным горошком | Рагу із зеленим горошком
+šampinjoni-köögiviljasupp | Mushroom and vegetable soup | Суп с шампиньонами и овощами | Суп з печерицями та овочами
+šampinjonisupp | Mushroom soup | Грибной суп из шампиньонов | Грибний суп із печериць
 
 [words]
 abaliha | shoulder meat | лопатка | лопатка
@@ -436,4 +438,5 @@ tursa- | cod | треска | тріска
 uba | bean | фасоль | квасоля
 veise- | beef | говяжий | яловичий
 viilud | slices | ломтики | скибочки
+šampinjonid | champignons | шампиньоны | печериці
 želatiin | gelatine | желатин | желатин

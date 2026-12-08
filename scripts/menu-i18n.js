@@ -340,9 +340,9 @@ function phrase(text, unknown) {
   const k = norm(text);
   if (DISH.has(k)) { const [en, ru, uk] = DISH.get(k); return { en, ru, uk, ok: true }; }
   if (WORD.has(k)) { const [en, ru, uk] = WORD.get(k); return { en, ru, uk, ok: true }; }
-  // "X / Y / Z": either of them, each translated
-  if (/\s\/\s/.test(text)) {
-    const xs = text.split(/\s+\/\s+/).map((x) => phrase(x, unknown));
+  // "X / Y / Z" (or "X/Y"): either of them, each translated
+  if (/\s\/\s|(?<=\p{L})\/(?=\p{L})/u.test(text)) { // "Tee/suhkur" too, never "50/50"
+    const xs = text.split(/\s+\/\s+|(?<=\p{L})\/(?=\p{L})/u).map((x) => phrase(x, unknown));
     const out = { ok: xs.every((x) => x.ok) }; LANGS.forEach((l) => { out[l] = xs.map((x, i) => (i ? x[l].charAt(0).toLowerCase() + x[l].slice(1) : x[l])).join(' / '); }); return out;
   }
   // comma lists: translate each item
