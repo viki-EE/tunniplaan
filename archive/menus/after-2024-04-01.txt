@@ -1,0 +1,36 @@
+      OÜ BRAMOS
+      Reg nr 10166635   Pikapäevarühma menüü 01.-05.04.2024
+
+Esmaspäev                           Kogus, g Rasvad, g Valgud, g Süsivesikud, g Kcal
+Küpsetatud kala                     50
+Keedetud tatar                      150
+Värske juurviljasalat               50          20        19           73       551
+Leib, sepik                         35
+Mahlajook                           200
+
+Teisipäev                           Kogus, g Rasvad, g Valgud, g Süsivesikud, g Kcal
+Kanalihakaste                       100
+Keedetud riis                       150
+Värske juurviljasalat               50          15        14           78       507
+Leib, sepik                         35
+Mahlajook                           200
+
+Kolmapäev                           Kogus, g Rasvad, g Valgud, g Süsivesikud, g Kcal
+Köögiviljasupp                      250
+Magustoit                           150         19        19           59       490
+Leib, sepik                         35
+
+Neljapäev                           Kogus, g Rasvad, g Valgud, g Süsivesikud, g Kcal
+Hakkliha-pastaroog                  100
+Värske juurviljasalat               50
+                                                12        14           64       418
+Leib, sepik                         35
+Mahlajook                           200
+
+Reede                               Kogus, g Rasvad, g Valgud, g Süsivesikud, g Kcal
+Kartuli-lihahautis                  200
+Värske juurviljasalat               50
+                                                18        16           60       466
+Leib, sepik                         35
+Mahlajook                           200
+
