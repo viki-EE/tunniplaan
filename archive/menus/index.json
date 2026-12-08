@@ -1661,6 +1661,56 @@
  },
  {
   "kind": "after",
+  "from": "2025-10-06",
+  "to": "2025-10-10",
+  "file": "after-2025-10-06",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Pikap%C3%A4evar%C3%BChma_men%C3%BC%C3%BC_06_10-10_10.pdf",
+  "name": "Pikapäevarühma_menüü_06_10-10_10.pdf",
+  "bytes": 161218,
+  "sha256": "9471556d846e3069a386662ca3bbc1858339322899995d6e34f8d60854b9ee2d",
+  "archivedAt": "2026-12-08T09:09:04.319Z",
+  "table": true,
+  "dishes": 21,
+  "problems": [],
+  "quirks": [
+   "portions only"
+  ],
+  "kcal": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "ok": true
+ },
+ {
+  "kind": "lunch",
+  "from": "2025-10-06",
+  "to": "2025-10-10",
+  "file": "lunch-2025-10-06",
+  "url": "https://files.tallinn.ee/live/s3fs-public/inline-files/Koolil%C3%B5una_men%C3%BC%C3%BC_06_10-10_10.pdf",
+  "name": "Koolilõuna_menüü_06_10-10_10.pdf",
+  "bytes": 341112,
+  "sha256": "e572d10575e4830c47a2c394480538cf8668f28558a3aa2699c55d128d53dd87",
+  "archivedAt": "2026-12-08T09:09:00.622Z",
+  "table": true,
+  "dishes": 66,
+  "problems": [],
+  "quirks": [
+   "two things in one cell (\"50/50\")"
+  ],
+  "kcal": [
+   776,
+   716,
+   668,
+   714,
+   711
+  ],
+  "ok": true
+ },
+ {
+  "kind": "after",
   "from": "2025-09-29",
   "to": "2025-10-03",
   "file": "after-2025-09-29",

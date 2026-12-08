@@ -377,6 +377,7 @@ värskekapsasupp | Fresh cabbage soup | Щи из свежей капусты | 
 ühepajatoit roheliste hernestega | One-pot stew with green peas | Рагу с зелёным горошком | Рагу із зеленим горошком
 šampinjoni-köögiviljasupp | Mushroom and vegetable soup | Суп с шампиньонами и овощами | Суп з печерицями та овочами
 šampinjonisupp | Mushroom soup | Грибной суп из шампиньонов | Грибний суп із печериць
+tee/suhkur | Tea/sugar | Чай/сахар | Чай/цукор | mt
 
 [words]
 abaliha | shoulder meat | лопатка | лопатка
