@@ -1,8 +1,9 @@
 'use strict';
 // Every dish the canteen has served, for the food statistics page (public/toidud-x7q4.html, not linked anywhere):
 // built from the menu archive (archive/menus/, every week since the first PDF found) plus the weeks on the site now.
-// → data/menu-history.json: { builtAt, weeks: [[kind, from, to]], days: { "2026-12-07": kcal }, dishes: [{ n, tr, t, g, k, s }] }
-//   s = when it was served: "261207lm" = 2026-12-07, l(unch)/a(fter-school group), m(ain)/v(alternative)/s(ide).
+// → data/menu-history.json: { builtAt, weeks: [[kind, from, to]], cover: { weeks, lunch, missing: [mondays] }, days: { "2026-12-07": kcal }, dishes: [{ n, tr, t, g, k, s }] }
+//   s = when it was served: "261207lm" = 2026-12-07, l(unch)/a(fter-school group), m(ain)/p (a soup day's second
+//   course)/v(alternative)/s(ide).
 // Spellings of one dish ("Kodune praad", "Kodunepraad", "Keedetu pasta") are one dish under its latest spelling.
 const fs = require('fs'), path = require('path');
 const menu = require('./menu.js'), i18n = require('./menu-i18n.js');
@@ -20,6 +21,8 @@ function oneMore(a, b) {
   for (let i = 0; i < l.length; i++) if (s === l.slice(0, i) + l.slice(i + 1)) return true;
   return false;
 }
+const SOUP = /supp|borš|seljanka|soljanka|rassolnik|šurpa/i;
+const BASIC = /leib|leiva|sepik|saia|piim|kefiir|tee\b|vesi\b|jook|mahl|moos|hapukoor|kaste\b|salat|keedetud|kartul\b|kartulipüree|riis\b|tatar|pasta\b|makaron|valik|seemne|puuvil|õun|pirn|banaan|apelsin|mandariin|kiivi|ploom|melon|greip|ampsud|kurk|tomat\b|porgand\b|kapsas\b|peakapsas|hiinakapsas|redis|peet\b|kaalikas|rukola|lehtsalat/i;
 const median = (xs) => { const v = xs.filter((x) => x != null && isFinite(x)).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)] : null; };
 
 // the weeks: [{ kind, from, to, days }] from the archive (read with today's reader) and the site's menu
@@ -51,6 +54,8 @@ function build(current) {
       const mainAt = ds.findIndex((x) => x && typeof x === 'object' && !x.alt), withK = w.days.some((dd) => (dd || []).some((x) => x && x.kcal != null));
       // an alternative is a dish of its own; the older menus also list a salad or "Sooja lisandi valik" (the warm sides) there: sides
       const side = (x) => (withK && x.kcal == null) || /\bvalik\b|salatikaste|seemnesegu/i.test(x.name);
+      // a soup day's second course ("Kapsasupp", then "Pannkook"): the first real dish after the soup, not bread or a drink
+      const second = mainAt >= 0 && SOUP.test(ds[mainAt].name) ? ds.findIndex((x, i) => i > mainAt && x && typeof x === 'object' && !x.alt && !BASIC.test(x.name)) : -1;
       ds.forEach((x, i) => {
         if (!x || typeof x !== 'object' || !x.name) return;
         const key = keyOf(x.name); if (!key) return;
@@ -58,7 +63,7 @@ function build(current) {
         if (!e) byKey.set(key, (e = { key, names: {}, last: {}, tr: [], t: new Set(), g: [], k: [], s: [] }));
         e.names[x.name] = (e.names[x.name] || 0) + 1; if (!(e.last[x.name] >= date)) e.last[x.name] = date;
         if (x.tr) e.tr.push(x.tr); (x.tags || []).forEach((c) => e.t.add(c)); e.g.push(x.g); e.k.push(x.kcal);
-        e.s.push(date.slice(2).replace(/-/g, '') + (w.kind === 'lunch' ? 'l' : 'a') + (x.alt ? (side(x) ? 's' : 'v') : i === mainAt ? 'm' : 's'));
+        e.s.push(date.slice(2).replace(/-/g, '') + (w.kind === 'lunch' ? 'l' : 'a') + (x.alt ? (side(x) ? 's' : 'v') : i === mainAt ? 'm' : i === second ? 'p' : 's'));
       });
     });
   }
@@ -86,7 +91,15 @@ function build(current) {
     const other = sp.slice(1).map(([x]) => x).slice(0, 6); if (other.length) o.a = other; // its other spellings
     return o;
   }).sort((a, b) => b.s.length - a.s.length || a.n.localeCompare(b.n, 'et'));
-  return { builtAt: new Date().toISOString(), weeks: ws.map((w) => [w.kind, w.from, w.to]), days, dishes };
+  // how many of the school weeks have a lunch menu (from the start of the oldest menu's school year to this week)
+  const cal = require('./school-calendar.js'), lunch = ws.filter((w) => w.kind === 'lunch'), today = new Date().toISOString().slice(0, 10);
+  let cover = null;
+  if (lunch.length) {
+    const y = +lunch[0].from.slice(0, 4) - (lunch[0].from.slice(5, 7) >= '09' ? 0 : 1), sw = cal.schoolWeeks(`${y}-09-01`, cal.mondayOf(today));
+    const has = new Set(lunch.map((w) => cal.mondayOf(w.from)));
+    cover = { from: `${y}-09-01`, weeks: sw.length, lunch: sw.filter((m) => has.has(m)).length, missing: sw.filter((m) => !has.has(m)) };
+  }
+  return { builtAt: new Date().toISOString(), weeks: ws.map((w) => [w.kind, w.from, w.to]), cover, days, dishes };
 }
 
 module.exports = { build, fold, keyOf, oneMore };

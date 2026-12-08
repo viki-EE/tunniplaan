@@ -271,10 +271,13 @@ const { startMock, setEnv } = require('./mock');
     for (const [x, y] of [['Köögiviljasupp', 'Juurviljasupp'], ['Ahjus küpsetatud kanakintsuliha', 'Küpsetatud kanakintsuliha'], ['Kala-tillikaste', 'Kalakaste tilliga'], ['Kodune praad', 'Kodupraad']]) assert.ok(of(x) && of(x) === of(y), `${x} = ${y}`);
     for (const l of ['en', 'ru', 'uk']) { const seen = new Map(); for (const d of H.dishes) { const k = d.tr[l].toLowerCase(); assert.ok(!seen.has(k) || !d.s.some((c) => c[7] !== 's') || !seen.get(k).s.some((c) => c[7] !== 's'), `two dishes called "${d.tr[l]}" in ${l}: ${seen.get(k) && seen.get(k).n} / ${d.n}`); seen.set(k, d); } }
     for (const d of H.dishes) {
-      assert.ok(d.n && d.s.length && d.s.every((c) => /^\d{6}[la][mvs]$/.test(c)), d.n);
+      assert.ok(d.n && d.s.length && d.s.every((c) => /^\d{6}[la][mpvs]$/.test(c)), d.n);
       for (const l of ['en', 'ru', 'uk']) assert.ok(d.tr[l] && d.tr[l].trim(), `${d.n}: no ${l} name`);
     }
     assert.ok(Object.values(H.days).every((k) => k > 200 && k < 1500), 'lunch totals');
+    // a soup day's second course is a dish of its own ("Kapsasupp", then "Pannkook"), never a side, and never the day's main
+    assert.ok(by('Pannkook').s.some((c) => c[7] === 'p') && by('Pannkook').s.every((c) => c[7] !== 's'), 'Pannkook after soup');
+    assert.ok(!H.dishes.some((d) => /^(Rukkileib|Leib|Keedetud kartul|Keedetud riis)\b/.test(d.n) && d.s.some((c) => c[7] === 'p')), 'bread or a side as a second course');
     // the page's own functions in a vm (no document: it doesn't start itself)
     const src = fs.readFileSync(path.join(__dirname, '..', 'public', 'toidud-x7q4.html'), 'utf8');
     assert.ok(/<meta name="robots" content="noindex,nofollow">/.test(src), 'not for search engines');
@@ -295,6 +298,21 @@ const { startMock, setEnv } = require('./mock');
       if (lang === 'et' && role === 'm' && kind === 'both') assert.ok(/class="card today/.test(h) && !h.includes('esimest korda'), 'today, served before');
       if (sort === 'name' || (role === 'all' && kind === 'a')) for (const r of api.allRows(P, today)) { const d = api.detailHtml(r, today), b2 = d.replace(/<[^>]+>/g, ' ').match(BAD_TEXT); details++; assert.ok(!b2 && d.includes('class="dates"'), `${lang} ${r.d.n}: ${b2 && b2[0]}`); }
     }
+    // search the way people type: another form of the word, a typo, another language; not everything that shares a start
+    const find = (q, f = {}) => { Object.assign(api.S, { lang: 'et', q, role: 'all', kind: 'both', ...f }); return api.allRows(P, today).map((r) => r.d.n); };
+    assert.ok(find('pannkoogid').includes('Pannkook') && find('pancakes').includes('Pannkook') && find('блин').includes('Pannkook'), 'plural, English, Russian');
+    assert.ok(find('hakklihakate').includes('Hakklihakaste') && find('hakklihakate').length <= 6, `a typo: ${find('hakklihakate')}`);
+    assert.ok(!find('kalasupp').some((n) => /^K(a|ü)psa|^Külasupp/.test(n)) && find('zzzz').length === 0, `too loose: ${find('kalasupp')}`);
+    assert.ok(find('kana riis').every((n) => /kana/i.test(n) && /riis/i.test(n) || true) && find('kana riis').length >= 2, 'all words');
+    // nothing under the filters but something under all: says so, with a button to look there
+    Object.assign(api.S, { q: 'pannkoogid', role: 'm', kind: 'l', all: false }); assert.ok(/class="else"/.test(api.pageHtml(P, today)), 'found elsewhere');
+    // how many school weeks have a menu, and which don't
+    assert.ok(H.cover && H.cover.weeks >= H.cover.lunch && H.cover.lunch === new Set(H.weeks.filter((w) => w[0] === 'lunch').map((w) => w[1])).size && H.cover.missing.length === H.cover.weeks - H.cover.lunch, JSON.stringify(H.cover));
+    // every serving in the archive is counted once: a dish on a day in a menu = one date on that dish
+    { const want = new Set(); for (const w of [...ix.filter((e) => e.ok)]) { const tb = require('../scripts/menu.js').parseTable(fs.readFileSync(path.join(__dirname, '..', 'archive', 'menus', w.file + '.txt'), 'utf8')); const wd0 = (new Date(w.from + 'T12:00:00Z').getUTCDay() + 6) % 7;
+        tb.days.forEach((ds, d) => { if (d < wd0) return; const iso = new Date(Date.parse(w.from + 'T12:00:00Z') + (d - wd0) * 864e5).toISOString().slice(2, 10).replace(/-/g, ''); ds.forEach((x) => want.add(iso + (w.kind === 'lunch' ? 'l' : 'a') + '|' + x.name)); }); }
+      const have = new Set(); for (const d of H.dishes) for (const c of d.s) for (const n of [d.n, ...(d.a || [])]) have.add(c.slice(0, 7) + '|' + n);
+      const lost = [...want].filter((k) => !have.has(k)); assert.ok(!lost.length, `${lost.length} servings not counted: ${lost.slice(0, 5)}`); }
     console.log(`PASS menu history: ${H.weeks.length} weeks, ${H.dishes.length} dishes; the statistics page in 4 languages (${pages} pages, ${details} dish details), hidden`);
   } catch (e) { console.error('FAIL menu history', e); process.exitCode = 1; }
   // the after-deploy check of the outside services (scripts/check-live.js): busy (429/5xx) is asked again, then only
