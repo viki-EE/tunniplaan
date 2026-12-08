@@ -28,4 +28,4 @@ function schoolWeeks(from, to, B = breaks()) {
   }
   return out;
 }
-module.exports = { breaks, schoolWeeks, mondayOf, addDays };
+module.exports = { breaks, schoolWeeks, mondayOf, addDays, FIRST_DAY };

@@ -1,0 +1,57 @@
+name: Menu dig
+# Looks for canteen menus older than the archive under the other names they were saved with (scripts/menu-dig.js):
+# hours of polite requests to files.tallinn.ee, so only by hand (Run workflow) or when the script changes. What it
+# finds goes into archive/menus/ marked "dug"; archive/menus/dig.json remembers which name styles answered.
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: The oldest week to look at (YYYY-MM-DD)
+        default: '2022-08-29'
+      budget:
+        description: Names to try per week and kind
+        default: '240'
+      rps:
+        description: Requests a second (at most 8)
+        default: '5'
+  push:
+    branches: [main]
+    paths: ['scripts/menu-dig.js']
+permissions:
+  contents: write
+concurrency:
+  group: menu-archive
+  cancel-in-progress: false
+jobs:
+  dig:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends poppler-utils)
+      - name: Try the older names, week by week (stops by itself after 5 h 20 min)
+        env:
+          DIG_FROM: ${{ inputs.from || '2022-08-29' }}
+          DIG_BUDGET: ${{ inputs.budget || '240' }}
+          DIG_RPS: ${{ inputs.rps || '5' }}
+          DIG_MINUTES: '320'
+        run: node scripts/menu-dig.js
+      - name: Save what it found (as the repo's owner)
+        if: always()
+        env:
+          GIT_AUTHOR_NAME: viki-EE
+          GIT_AUTHOR_EMAIL: viki-EE@users.noreply.github.com
+          GIT_COMMITTER_NAME: viki-EE
+          GIT_COMMITTER_EMAIL: viki-EE@users.noreply.github.com
+        run: |
+          git add archive/menus
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git commit -q -m "Menu archive: older menus dug up $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do
+            if git pull -q --rebase origin main && git push -q origin HEAD:main; then exit 0; fi
+            git rebase --abort 2>/dev/null || true; sleep 5
+          done; exit 1

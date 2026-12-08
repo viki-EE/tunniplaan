@@ -1,7 +1,7 @@
 'use strict';
 // Every dish the canteen has served, for the food statistics page (public/toidud-x7q4.html, not linked anywhere):
 // built from the menu archive (archive/menus/, every week since the first PDF found) plus the weeks on the site now.
-// → data/menu-history.json: { builtAt, weeks: [[kind, from, to]], cover: { weeks, lunch, missing: [mondays] }, days: { "2026-12-07": kcal }, dishes: [{ n, tr, t, g, k, s }] }
+// → data/menu-history.json: { builtAt, weeks: [[kind, from, to]], cover: { weeks, lunch, missing: [mondays] }, dug?: { n, to }, days: { "2026-12-07": kcal }, dishes: [{ n, tr, t, g, k, s }] }
 //   s = when it was served: "261207lm" = 2026-12-07, l(unch)/a(fter-school group), m(ain)/p (a soup day's second
 //   course)/v(alternative)/s(ide).
 // Spellings of one dish ("Kodune praad", "Kodunepraad", "Keedetu pasta") are one dish under its latest spelling.
@@ -34,7 +34,7 @@ function weeks(current) {
   for (const e of ix) {
     const f = path.join(DIR, e.file + '.txt'); if (!fs.existsSync(f)) continue;
     const text = fs.readFileSync(f, 'utf8'), tb = menu.parseTable(text); if (!tb) continue;
-    const w = { kind: e.kind, from: e.from, to: e.to, ...tb };
+    const w = { kind: e.kind, from: e.from, to: e.to, ...tb, ...(e.dug ? { dug: true } : {}) };
     if (menu.checkWeek(w, text).length) continue; // only weeks read right
     add(w);
   }
@@ -95,11 +95,14 @@ function build(current) {
   const cal = require('./school-calendar.js'), lunch = ws.filter((w) => w.kind === 'lunch'), today = new Date().toISOString().slice(0, 10);
   let cover = null;
   if (lunch.length) {
-    const y = +lunch[0].from.slice(0, 4) - (lunch[0].from.slice(5, 7) >= '09' ? 0 : 1), sw = cal.schoolWeeks(`${y}-09-01`, cal.mondayOf(today));
+    // the calendar knows the breaks from 2024/25 on: older menus are counted from there
+    const y = Math.max(+cal.FIRST_DAY.slice(0, 4), +lunch[0].from.slice(0, 4) - (lunch[0].from.slice(5, 7) >= '09' ? 0 : 1)), sw = cal.schoolWeeks(`${y}-09-01`, cal.mondayOf(today));
     const has = new Set(lunch.map((w) => cal.mondayOf(w.from)));
     cover = { from: `${y}-09-01`, weeks: sw.length, lunch: sw.filter((m) => has.has(m)).length, missing: sw.filter((m) => !has.has(m)) };
   }
-  return { builtAt: new Date().toISOString(), weeks: ws.map((w) => [w.kind, w.from, w.to]), cover, days, dishes };
+  // weeks found by their file name only (scripts/menu-dig.js): the page says so, up to the newest of them
+  const dug = ws.filter((w) => w.dug), dugTo = dug.reduce((a, w) => (w.to > a ? w.to : a), '');
+  return { builtAt: new Date().toISOString(), weeks: ws.map((w) => [w.kind, w.from, w.to]), cover, ...(dug.length ? { dug: { n: dug.length, to: dugTo } } : {}), days, dishes };
 }
 
 module.exports = { build, fold, keyOf, oneMore };

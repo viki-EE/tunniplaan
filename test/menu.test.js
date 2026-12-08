@@ -258,6 +258,18 @@ const { startMock, setEnv } = require('./mock');
     assert.ok(ix.length >= 68 && ix.filter((e) => e.ok).length >= 68, `${ix.length} archived`);
     console.log(`PASS menu archive: ${ix.length} menus since ${ix[ix.length - 1].from}, ${dishes} dishes, ${fixes} of the caterer's slips put right`);
   } catch (e) { console.error('FAIL menu archive', e); process.exitCode = 1; }
+  // the dig for older menus (scripts/menu-dig.js): the names it tries and what it keeps
+  try {
+    const fs = require('fs'), path = require('path'), dig = require('../scripts/menu-dig.js'), D = path.join(__dirname, '..', 'archive', 'menus');
+    const after = dig.plan('after', '2025-04-28', 0, { '0.0.0.0': 1 }).map((c) => c.name), lunch = dig.plan('lunch', '2026-12-07', 3, {}).map((c) => c.name);
+    assert.ok(after.includes('pikapäevarühm_28_04-30_04.pdf') && lunch.includes('Koolilõuna_menüü_07_12-11_12_2026.pdf') && lunch.includes('koolilõuna_07_12-11_12.pdf'), 'the known names are tried');
+    for (const ns of [after, lunch]) assert.ok(ns.length <= 240 && new Set(ns).size === ns.length && ns.every((n) => n.endsWith('.pdf')), 'a budget of different names');
+    assert.notDeepEqual(dig.plan('lunch', '2024-10-07', 0, {}).slice(135), dig.plan('lunch', '2024-10-07', 1, {}).slice(135), 'a different slice of the rarer names each week');
+    const t = fs.readFileSync(path.join(D, 'after-2025-10-06.txt'), 'utf8');
+    assert.deepEqual(dig.verify('after', '2025-10-06', t), { from: '2025-10-06', to: '2025-10-10' });
+    assert.ok(dig.verify('lunch', '2025-10-06', t).why && dig.verify('after', '2025-10-13', t).why && dig.verify('after', '2025-10-06', t.replace(/BRAMOS/gi, 'Daily')).why, 'another kind, week or caterer is not kept');
+    console.log('PASS menu dig: older name styles tried within a budget, only the caterer\'s menu of that week kept');
+  } catch (e) { console.error('FAIL menu dig', e); process.exitCode = 1; }
   // every dish ever served (scripts/menu-history.js) and the food statistics page that shows it (public/toidud-x7q4.html)
   try {
     const fs = require('fs'), path = require('path'), vm = require('vm'), { build, oneMore } = require('../scripts/menu-history.js'), { BAD_TEXT } = require('./lib/page');
@@ -307,7 +319,9 @@ const { startMock, setEnv } = require('./mock');
     // nothing under the filters but something under all: says so, with a button to look there
     Object.assign(api.S, { q: 'pannkoogid', role: 'm', kind: 'l', all: false }); assert.ok(/class="else"/.test(api.pageHtml(P, today)), 'found elsewhere');
     // how many school weeks have a menu, and which don't
-    assert.ok(H.cover && H.cover.weeks >= H.cover.lunch && H.cover.lunch === new Set(H.weeks.filter((w) => w[0] === 'lunch').map((w) => w[1])).size && H.cover.missing.length === H.cover.weeks - H.cover.lunch, JSON.stringify(H.cover));
+    assert.ok(H.cover && H.cover.weeks >= H.cover.lunch && H.cover.lunch === new Set(H.weeks.filter((w) => w[0] === 'lunch' && w[1] >= H.cover.from).map((w) => w[1])).size && H.cover.missing.length === H.cover.weeks - H.cover.lunch, JSON.stringify(H.cover));
+    // weeks found by their file name only: the page says where they came from (and that they may be another school's)
+    for (const lang of ['et', 'en', 'ru', 'uk']) { Object.assign(api.S, { lang, q: '', role: 'm', kind: 'both' }); const h = api.pageHtml({ ...P, dug: { n: 3, to: '2025-06-06' } }, today); assert.ok(/Tehnika|техническ|технічн/.test(h) && !api.pageHtml(P, today).match(/Tehnikag/) === !H.dug, `${lang}: where the older menus came from`); }
     // every serving in the archive is counted once: a dish on a day in a menu = one date on that dish
     { const want = new Set(); for (const w of [...ix.filter((e) => e.ok)]) { const tb = require('../scripts/menu.js').parseTable(fs.readFileSync(path.join(__dirname, '..', 'archive', 'menus', w.file + '.txt'), 'utf8')); const wd0 = (new Date(w.from + 'T12:00:00Z').getUTCDay() + 6) % 7;
         tb.days.forEach((ds, d) => { if (d < wd0) return; const iso = new Date(Date.parse(w.from + 'T12:00:00Z') + (d - wd0) * 864e5).toISOString().slice(2, 10).replace(/-/g, ''); ds.forEach((x) => want.add(iso + (w.kind === 'lunch' ? 'l' : 'a') + '|' + x.name)); }); }
