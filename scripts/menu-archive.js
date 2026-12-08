@@ -30,8 +30,25 @@ const summer = (mon) => { const md = mon.slice(5); return md >= '06-15' && md <=
 async function head(url) {
   try { const r = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(15000) }); return r.ok && /pdf|octet/i.test(r.headers.get('content-type') || ''); } catch { return false; }
 }
-async function find(kind, mon) { // the first spelling that answers, a few at a time
-  const cs = names(kind, mon);
+// For a school week with no menu under the usual names: other ways people have written them — the link's own style
+// ("07-11.12.2026", "07.12-11.12.2026"), no leading zeros, no year or last year's in January, "kooliastmeti", plain ASCII
+function huntNames(kind, mon) {
+  const k = menu.KINDS[kind], seen = new Set(names(kind, mon).map((c) => c.url)), out = [];
+  const add = (file, from, to) => { const url = menu.fileUrl(file); if (!seen.has(url)) { seen.add(url); out.push({ url, from, to }); } };
+  const prefixes = kind === 'lunch' ? [k.prefix, 'Koolilõuna_menüü_kooliastmeti_', 'Koolilouna_menuu_'] : [k.prefix, 'Pikapaevaruhma_menuu_'];
+  const spans = [[mon, addDays(mon, 4)], [addDays(mon, 1), addDays(mon, 4)], [mon, addDays(mon, 3)]];
+  const styles = ([a, b]) => {
+    const [, am, ad] = a.split('-'), [by, bm, bd] = b.split('-'), ys = [by, ...(bm <= '02' ? [String(+by - 1)] : [])], out = [];
+    for (const y of ys) out.push(`${ad}_${am}-${bd}_${bm}_${y}`, `${ad}-${bd}_${bm}_${y}`, `${ad}-${bd}.${bm}.${y}`, `${ad}.${am}-${bd}.${bm}.${y}`, `${+ad}_${+am}-${+bd}_${+bm}_${y}`);
+    out.push(`${ad}_${am}-${bd}_${bm}`);
+    return [...new Set(out)];
+  };
+  for (const p of prefixes) for (const sp of spans) for (const st of styles(sp)) for (const suf of ['', '_TOG', ' (1)', '_TOG (1)']) {
+    const f = `${p}${st}${suf}.pdf`; add(f, sp[0], sp[1]); add(f.normalize('NFD'), sp[0], sp[1]);
+  }
+  return out;
+}
+async function find(kind, mon, cs = names(kind, mon)) { // the first spelling that answers, a few at a time
   for (let i = 0; i < cs.length; i += 6) {
     const ok = await Promise.all(cs.slice(i, i + 6).map((c) => head(c.url)));
     const j = ok.indexOf(true); if (j >= 0) return cs[i + j];
@@ -69,13 +86,26 @@ function read(kind, from, to, text) {
   return { table: !!tb, dishes, problems, quirks: got, kcal: tb ? tb.kcal : null };
 }
 
+let DIR_INDEX = null, FOUND = null;
+// download a found PDF into the archive with its text and what the reader made of it
+async function keep(kind, c) {
+  const r = await fetch(c.url, { signal: AbortSignal.timeout(60000) }).catch(() => null);
+  if (!r || !r.ok) return false;
+  const buf = Buffer.from(await r.arrayBuffer()), base = `${kind}-${c.from}`, text = menu.pdfToText(buf) || '';
+  fs.writeFileSync(path.join(DIR, base + '.pdf'), buf);
+  fs.writeFileSync(path.join(DIR, base + '.txt'), text);
+  const e = { kind, from: c.from, to: c.to, file: base, url: c.url, name: decodeURIComponent(c.url.split('/').pop()), bytes: buf.length, sha256: crypto.createHash('sha256').update(buf).digest('hex'), archivedAt: new Date().toISOString(), ...read(kind, c.from, c.to, text) };
+  DIR_INDEX.push(e); FOUND.push(e);
+  return true;
+}
+
 async function main() {
   // a number: that many weeks back; "all": back until 12 school weeks in a row have no menu (older than the archive)
   const all = process.argv[2] === 'all', back = all ? 520 : Math.max(0, Math.min(520, Number(process.argv[2] || 3)));
   fs.mkdirSync(DIR, { recursive: true });
   const index = fs.existsSync(INDEX) ? JSON.parse(fs.readFileSync(INDEX, 'utf8')) : [];
   const has = (kind, mon) => index.some((e) => e.kind === kind && e.from >= mon && e.from <= addDays(mon, 4));
-  const mon0 = menu.weekMondays(menu.isoToday())[0], found = [], missed = [], oldest = index.reduce((a, e) => (e.from < a ? e.from : a), mon0);
+  const mon0 = menu.weekMondays(menu.isoToday())[0], found = [], missed = []; DIR_INDEX = index; FOUND = found; const oldest = index.reduce((a, e) => (e.from < a ? e.from : a), mon0);
   let dry = 0;
   for (let k = 0; k <= back; k++) {
     const mon = addDays(mon0, -7 * k);
@@ -86,16 +116,23 @@ async function main() {
       if (has(kind, mon)) continue;
       const c = await find(kind, mon);
       if (!c) { missed.push(`${kind} ${mon}`); continue; }
-      any = true;
-      const r = await fetch(c.url, { signal: AbortSignal.timeout(60000) });
-      if (!r.ok) { missed.push(`${kind} ${mon} (HTTP ${r.status})`); continue; }
-      const buf = Buffer.from(await r.arrayBuffer()), base = `${kind}-${c.from}`, text = menu.pdfToText(buf) || '';
-      fs.writeFileSync(path.join(DIR, base + '.pdf'), buf);
-      fs.writeFileSync(path.join(DIR, base + '.txt'), text);
-      const e = { kind, from: c.from, to: c.to, file: base, url: c.url, name: decodeURIComponent(c.url.split('/').pop()), bytes: buf.length, sha256: crypto.createHash('sha256').update(buf).digest('hex'), archivedAt: new Date().toISOString(), ...read(kind, c.from, c.to, text) };
-      index.push(e); found.push(e);
+      if (await keep(kind, c)) any = true; else missed.push(`${kind} ${mon} (download failed)`);
     }
     dry = any ? 0 : dry + 1;
+  }
+  // school weeks still without a menu (this school year and the last): more spellings; a few weeks of the year before
+  // as a probe, and that whole year too if the probe finds any
+  if (all) {
+    const cal = require('./school-calendar.js'), y = +mon0.slice(0, 4) - (mon0.slice(5, 7) >= '09' ? 1 : 2);
+    const hunt = async (weeks) => { let n = 0; for (const mon of weeks) for (const kind of ['lunch', 'after']) {
+      if (has(kind, mon)) continue;
+      const c = await find(kind, mon, huntNames(kind, mon));
+      if (c && await keep(kind, c)) { n++; const i = missed.indexOf(`${kind} ${mon}`); if (i >= 0) missed.splice(i, 1); }
+    } return n; };
+    const got = await hunt(cal.schoolWeeks(`${y}-09-01`, mon0));
+    const before = cal.schoolWeeks(`${y - 1}-09-01`, `${y}-08-31`), probe = await hunt([before[5], before[10], before[25]].filter(Boolean));
+    if (probe) await hunt(before);
+    console.log(`Looked harder for the school weeks without a menu: ${got} found${probe ? `, and ${y - 1}/${y} has menus too` : ''}.`);
   }
   // the reader may have improved since: every archived menu read again
   const fresh = new Set(found);
@@ -122,4 +159,4 @@ async function main() {
   if (alarm.length) process.exitCode = 1; // a new menu the reader gets wrong, or one it used to read: red until scripts/menu.js reads it
 }
 if (require.main === module) main().catch((e) => { console.error(e); process.exitCode = 1; });
-module.exports = { quirks, read, names, summer };
+module.exports = { quirks, read, names, huntNames, summer };
